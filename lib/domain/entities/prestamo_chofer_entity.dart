@@ -29,6 +29,13 @@ class PrestamoChoferEntity {
   final String estadoDisponibilidad;
   final int requiereChofer;
 
+  /// Por qué el coche no está disponible (vacío si lo está o si ya se entregó).
+  final String motivoCoche;
+
+  /// Permisos de quien consulta (tabla tpre_Responsable): 1 sí, 0 no.
+  final int puedeAprobar;
+  final int puedeEntregar;
+
   final String estadoLateralesEntregaAux;
   final String estadoInteriorEntregaAux;
   final String estadoDelanteraEntregaAux;
@@ -80,5 +87,8 @@ class PrestamoChoferEntity {
     required this.estadoDelanteraRecepcionAux,
     required this.estadoTraseraRecepcionAux,
     required this.estadoCapoteRecepcionAux,
+    this.motivoCoche = '',
+    this.puedeAprobar = 0,
+    this.puedeEntregar = 0,
   });
 }

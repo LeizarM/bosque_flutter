@@ -162,6 +162,17 @@ class AppConstants {
       '/prestamo-coches/registroPrestamo';
   static const String preActualizarSolicitud =
       '/prestamo-coches/actualizarSolicitud';
+  static const String preMisPermisos = '/prestamo-coches/misPermisos';
+  static const String preResponsables = '/prestamo-coches/responsables';
+  static const String preResponsablesCandidatos =
+      '/prestamo-coches/responsablesCandidatos';
+  static const String preRegistroResponsable =
+      '/prestamo-coches/registroResponsable';
+  static const String preEliminarResponsable =
+      '/prestamo-coches/eliminarResponsable';
+
+  // Pantalla de responsables del préstamo (tb_vista, sql/2026-11-24_tpre_03_vistas.sql)
+  static const String rutaPrestamoResponsables = 'tpre_Solicitud/Responsables';
 
   // Endpoints para la gestion de empleados y dependientes
   static const String empListarEmpleadosDependientes =

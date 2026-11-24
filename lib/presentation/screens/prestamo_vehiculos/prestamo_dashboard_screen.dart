@@ -1,14 +1,23 @@
-import 'package:bosque_flutter/core/utils/console_log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:bosque_flutter/presentation/widgets/prestamo_vehiculos/estado_vehiculos_screen.dart';
-import 'package:bosque_flutter/presentation/widgets/prestamo_vehiculos/solicitud_vehiculos_screen.dart';
-import 'package:bosque_flutter/presentation/widgets/shared/aviso.dart';
+
 import 'package:bosque_flutter/core/state/prestamo_vehiculos_provider.dart'
     as prestamo;
-import 'package:bosque_flutter/domain/entities/solicitud_chofer_entity.dart';
 import 'package:bosque_flutter/core/state/user_provider.dart';
+import 'package:bosque_flutter/core/ui/aviso.dart';
+import 'package:bosque_flutter/core/ui/estados_vista.dart';
+import 'package:bosque_flutter/core/ui/piezas_bosque.dart';
+import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
+import 'package:bosque_flutter/core/utils/console_log.dart';
+import 'package:bosque_flutter/core/utils/responsive_utils_bosque.dart';
+import 'package:bosque_flutter/domain/entities/solicitud_chofer_entity.dart';
+import 'package:bosque_flutter/presentation/widgets/prestamo_vehiculos/estado_vehiculos_screen.dart';
+import 'package:bosque_flutter/presentation/widgets/prestamo_vehiculos/prestamo_piezas.dart';
+import 'package:bosque_flutter/presentation/widgets/prestamo_vehiculos/solicitud_vehiculos_screen.dart';
 
+/// Pedir un vehículo: qué coches hay libres, las solicitudes propias y el alta.
+/// Teléfono: pestañas abajo y botón flotante. Escritorio: selector arriba y el
+/// botón en la misma barra.
 class PrestamoDashboardScreen extends ConsumerStatefulWidget {
   const PrestamoDashboardScreen({super.key});
 
@@ -19,72 +28,133 @@ class PrestamoDashboardScreen extends ConsumerStatefulWidget {
 
 class _PrestamoDashboardScreenState
     extends ConsumerState<PrestamoDashboardScreen> {
-  int _selectedIndex = 0;
+  int _indice = 0;
 
-  final List<Widget> _screens = [
-    const EstadoVehiculosScreen(),
-    const SolicitudVehiculosScreen(),
-  ];
-
-  void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
+  Future<void> _recargar() async {
+    ref.invalidate(prestamo.cochesDisponiblesProvider);
+    ref.invalidate(prestamo.tipoSolicitudesProvider);
+    final codEmpleado = await ref.read(userProvider.notifier).getCodEmpleado();
+    if (!mounted) return;
+    await ref
+        .read(prestamo.solicitudesNotifierProvider.notifier)
+        .cargarSolicitudesEmpleado(codEmpleado);
   }
 
-  void _mostrarFormularioSolicitud() {
-    showDialog(
+  Future<void> _nuevaSolicitud() async {
+    final guardada = await showDialog<bool>(
       context: context,
-      builder: (BuildContext context) => const NuevaSolicitudDialog(),
+      builder: (_) => const NuevaSolicitudDialog(),
     );
+    if (guardada != true || !mounted) return;
+    mostrarAviso(context, 'Solicitud enviada: queda pendiente de aprobación.');
+    setState(() => _indice = 1);
+    _recargar();
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Gestión de Vehículos'),
-        backgroundColor: colors.primary,
-        foregroundColor: colors.onPrimary,
-        automaticallyImplyLeading: false,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: () {
-              // Refresh action
-              ref.refresh(prestamo.tipoSolicitudesProvider);
-              ref.refresh(prestamo.cochesDisponiblesProvider);
-            },
+    final cs = Theme.of(context).colorScheme;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final chico = Aire.de(constraints.maxWidth).esChico;
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(
+              'Gestión de Vehículos',
+              style: ResponsiveUtilsBosque.getTitleStyle(context),
+            ),
+            backgroundColor: cs.primary,
+            foregroundColor: cs.onPrimary,
+            automaticallyImplyLeading: false,
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.refresh),
+                tooltip: 'Actualizar',
+                onPressed: _recargar,
+              ),
+            ],
           ),
-        ],
-      ),
-      body: _screens[_selectedIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        onTap: _onItemTapped,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.directions_car),
-            label: 'Estado de Vehículos',
+          body: Column(
+            children: [
+              if (!chico)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(Esp.l, Esp.m, Esp.l, 0),
+                  // Wrap: con letra grande el botón baja de renglón en vez de salirse.
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: Esp.m,
+                    runSpacing: Esp.s,
+                    children: [
+                      SegmentedButton<int>(
+                        showSelectedIcon: false,
+                        segments: const [
+                          ButtonSegment(
+                            value: 0,
+                            icon: Icon(Icons.directions_car_outlined),
+                            label: Text('Estado de vehículos'),
+                          ),
+                          ButtonSegment(
+                            value: 1,
+                            icon: Icon(Icons.assignment_outlined),
+                            label: Text('Mis solicitudes'),
+                          ),
+                        ],
+                        selected: {_indice},
+                        onSelectionChanged:
+                            (s) => setState(() => _indice = s.first),
+                      ),
+                      FilledButton.icon(
+                        onPressed: _nuevaSolicitud,
+                        icon: const Icon(Icons.add),
+                        label: const Text('Nueva solicitud'),
+                      ),
+                    ],
+                  ),
+                ),
+              Expanded(
+                child:
+                    _indice == 0
+                        ? const EstadoVehiculosScreen()
+                        : const SolicitudVehiculosScreen(),
+              ),
+            ],
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.assignment),
-            label: 'Mis Solicitudes',
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _mostrarFormularioSolicitud,
-        backgroundColor: colors.primary,
-        child: const Icon(Icons.add),
-      ),
+          bottomNavigationBar:
+              chico
+                  ? NavigationBar(
+                    selectedIndex: _indice,
+                    onDestinationSelected: (i) => setState(() => _indice = i),
+                    destinations: const [
+                      NavigationDestination(
+                        icon: Icon(Icons.directions_car_outlined),
+                        selectedIcon: Icon(Icons.directions_car),
+                        label: 'Vehículos',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.assignment_outlined),
+                        selectedIcon: Icon(Icons.assignment),
+                        label: 'Mis solicitudes',
+                      ),
+                    ],
+                  )
+                  : null,
+          floatingActionButton:
+              chico
+                  ? FloatingActionButton.extended(
+                    onPressed: _nuevaSolicitud,
+                    icon: const Icon(Icons.add),
+                    label: const Text('Nueva solicitud'),
+                  )
+                  : null,
+        );
+      },
     );
   }
 }
 
-// Nueva Solicitud Dialog Widget
+/// Formulario de alta. Los coches no disponibles se ven con su motivo pero no se
+/// pueden elegir; igual el backend vuelve a validar y rechaza con el motivo.
 class NuevaSolicitudDialog extends ConsumerStatefulWidget {
   const NuevaSolicitudDialog({super.key});
 
@@ -94,401 +164,348 @@ class NuevaSolicitudDialog extends ConsumerStatefulWidget {
 }
 
 class _NuevaSolicitudDialogState extends ConsumerState<NuevaSolicitudDialog> {
-  final _formKey = GlobalKey<FormState>();
-  final _motivoController = TextEditingController();
-  final DateTime _fechaSolicitud = DateTime.now();
+  final _form = GlobalKey<FormState>();
+  final _motivo = TextEditingController();
+  final DateTime _fecha = DateTime.now();
   bool _requiereChofer = false;
-  int? _tipoSolicitudSeleccionado;
-  int? _cocheSeleccionado;
-  String? _cocheDescripcion;
-  int _caracteresMotivo = 0;
+  int? _tipo;
+  SolicitudChoferEntity? _coche;
+  String? _errorCoche;
 
-  // User data
   String _cargo = '';
   int _codEmpleado = 0;
   int _codUsuario = 0;
   int _codSucursal = 0;
-  bool _isLoadingUserData = true;
+  bool _cargandoUsuario = true;
 
   @override
   void initState() {
     super.initState();
-    _motivoController.addListener(() {
-      setState(() {
-        _caracteresMotivo = _motivoController.text.length;
-      });
-    });
-    _loadUserData();
+    _cargarUsuario();
   }
 
-  Future<void> _loadUserData() async {
-    final userNotifier = ref.read(userProvider.notifier);
-
+  Future<void> _cargarUsuario() async {
+    final user = ref.read(userProvider.notifier);
     try {
-      // Get values from user provider
-      final cargo = await userNotifier.getCargo();
-      final codEmpleado = await userNotifier.getCodEmpleado();
-      final codUsuario = await userNotifier.getCodUsuario();
-      final codSucursal = await userNotifier.getCodSucursal();
-
-      if (mounted) {
-        setState(() {
-          // Use the cargo value from provider, not hardcoded
-          _cargo = cargo.isEmpty ? 'Sin cargo asignado' : cargo;
-          _codEmpleado = codEmpleado;
-          _codUsuario = codUsuario;
-          _codSucursal = codSucursal;
-          _isLoadingUserData = false;
-        });
-      }
+      final cargo = await user.getCargo();
+      final codEmpleado = await user.getCodEmpleado();
+      final codUsuario = await user.getCodUsuario();
+      final codSucursal = await user.getCodSucursal();
+      if (!mounted) return;
+      setState(() {
+        _cargo = cargo.isEmpty ? 'Sin cargo asignado' : cargo;
+        _codEmpleado = codEmpleado;
+        _codUsuario = codUsuario;
+        _codSucursal = codSucursal;
+        _cargandoUsuario = false;
+      });
     } catch (e) {
-      console('Error loading user data: $e');
-      if (mounted) {
-        setState(() {
-          _isLoadingUserData = false;
-          _cargo = "ERROR AL CARGAR CARGO";
-        });
-        mostrarAviso(
-          context,
-          'Error al cargar datos del usuario: $e',
-          tono: TonoAviso.error,
-        );
-      }
+      console('Error cargando datos del usuario: $e');
+      if (!mounted) return;
+      setState(() => _cargandoUsuario = false);
+      mostrarAviso(
+        context,
+        'No se pudieron leer tus datos. Cierra y vuelve a abrir la solicitud.',
+        tono: TonoAviso.error,
+      );
     }
   }
 
   @override
   void dispose() {
-    _motivoController.dispose();
+    _motivo.dispose();
     super.dispose();
+  }
+
+  Future<void> _guardar() async {
+    final valido = _form.currentState?.validate() ?? false;
+    setState(
+      () => _errorCoche = _coche == null ? 'Elige un coche disponible' : null,
+    );
+    if (!valido || _coche == null) return;
+
+    final solicitud = SolicitudChoferEntity(
+      idSolicitud: 0,
+      fechaSolicitud: _fecha,
+      motivo: _motivo.text.trim(),
+      codEmpSoli: _codEmpleado,
+      cargo: _cargo,
+      estado: 1,
+      idCocheSol: _coche!.idCocheSol,
+      idES: _tipo!,
+      requiereChofer: _requiereChofer ? 1 : 0,
+      audUsuario: _codUsuario,
+      fechaSolicitudCad: fechaCorta(_fecha),
+      estadoCad: 'PENDIENTE',
+      codSucursal: _codSucursal,
+      coche: _coche!.coche,
+    );
+
+    final guardada =
+        await ref
+            .read(prestamo.registroSolicitudProvider.notifier)
+            .registrarSolicitud(solicitud);
+    if (!mounted) return;
+    if (guardada) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+
+    // Lo más común: otro tomó el coche mientras tanto. Se explica y se refresca la lista.
+    final error = ref.read(prestamo.registroSolicitudProvider).error;
+    mostrarAviso(context, textoParaUsuario(error), tono: TonoAviso.error);
+    ref.invalidate(prestamo.cochesDisponiblesProvider);
+    setState(() => _coche = null);
   }
 
   @override
   Widget build(BuildContext context) {
-    final tipoSolicitudes = ref.watch(prestamo.tipoSolicitudesProvider);
+    final tipos = ref.watch(prestamo.tipoSolicitudesProvider);
     final coches = ref.watch(prestamo.cochesDisponiblesProvider);
-    final registroState = ref.watch(prestamo.registroSolicitudProvider);
-
-    // Get theme colors
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final guardando = ref.watch(prestamo.registroSolicitudProvider).isLoading;
+    final cs = Theme.of(context).colorScheme;
 
     return Dialog(
-      backgroundColor: theme.dialogBackgroundColor,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Container(
-        padding: const EdgeInsets.all(24.0),
-        width: MediaQuery.of(context).size.width * 0.8,
+      insetPadding: const EdgeInsets.symmetric(horizontal: Esp.m, vertical: Esp.l),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Nueva Solicitud',
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Esp.xl, Esp.l, Esp.xl, Esp.s),
+              child: Row(
+                children: [
+                  Icon(Icons.directions_car_outlined, color: cs.primary),
+                  const SizedBox(width: Esp.m),
+                  Expanded(
+                    child: Text(
+                      'Nueva solicitud',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                   ),
-                ),
-                IconButton(
-                  icon: Icon(Icons.close, color: colors.onSurface),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
+                ],
+              ),
             ),
-            if (_isLoadingUserData)
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(16.0),
-                  child: CircularProgressIndicator(),
-                ),
+            if (_cargandoUsuario)
+              const Padding(
+                padding: EdgeInsets.all(Esp.xl),
+                child: Center(child: CircularProgressIndicator()),
               )
             else
               Flexible(
                 child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: Esp.xl),
                   child: Form(
-                    key: _formKey,
+                    key: _form,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          'Fecha de Solicitud',
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${_fechaSolicitud.day}/${_fechaSolicitud.month}/${_fechaSolicitud.year}',
-                          style: theme.textTheme.bodyLarge,
-                        ),
-                        const SizedBox(height: 20),
-
-                        tipoSolicitudes.when(
+                        DatoPrestamo('Fecha', fechaCorta(_fecha)),
+                        DatoPrestamo('Cargo', _cargo),
+                        const SizedBox(height: Esp.m),
+                        tipos.when(
+                          loading: () => const LinearProgressIndicator(),
+                          error:
+                              (e, _) => MensajeError(
+                                error: e,
+                                compacto: true,
+                                onReintentar:
+                                    () => ref.invalidate(
+                                      prestamo.tipoSolicitudesProvider,
+                                    ),
+                              ),
                           data:
-                              (tipos) => DropdownButtonFormField<int>(
-                                decoration: InputDecoration(
-                                  labelText: 'Tipo de Solicitud',
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  filled: true,
-                                  fillColor: colors.surface,
+                              (lista) => DropdownButtonFormField<int>(
+                                value: _tipo,
+                                isExpanded: true,
+                                decoration: const InputDecoration(
+                                  labelText: 'Tipo de solicitud',
+                                  border: OutlineInputBorder(),
                                 ),
-                                value: _tipoSolicitudSeleccionado,
-                                items:
-                                    tipos.map((tipo) {
-                                      return DropdownMenuItem(
-                                        value: tipo.idES,
-                                        child: Text(tipo.descripcion),
-                                      );
-                                    }).toList(),
-                                onChanged: (value) {
-                                  setState(() {
-                                    _tipoSolicitudSeleccionado = value;
-                                  });
-                                },
-                                validator: (value) {
-                                  if (value == null) {
-                                    return 'Seleccione un tipo de solicitud';
-                                  }
-                                  return null;
-                                },
+                                items: [
+                                  for (final t in lista)
+                                    DropdownMenuItem(
+                                      value: t.idES,
+                                      child: Text(t.descripcion),
+                                    ),
+                                ],
+                                onChanged: (v) => setState(() => _tipo = v),
+                                validator:
+                                    (v) =>
+                                        v == null
+                                            ? 'Seleccione un tipo de solicitud'
+                                            : null,
                               ),
-                          loading:
-                              () => const Center(
-                                child: CircularProgressIndicator(),
-                              ),
-                          error: (error, _) => Text('Error: $error'),
                         ),
-
-                        const SizedBox(height: 20),
+                        const SizedBox(height: Esp.l),
                         TextFormField(
-                          controller: _motivoController,
-                          decoration: InputDecoration(
-                            labelText: 'Motivo',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            filled: true,
-                            fillColor: colors.surface,
-                            alignLabelWithHint: true,
-                            counterText: '$_caracteresMotivo/500',
-                          ),
+                          controller: _motivo,
                           maxLines: 3,
                           maxLength: 500,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Por favor ingrese el motivo';
-                            }
-                            return null;
-                          },
+                          decoration: const InputDecoration(
+                            labelText: 'Motivo',
+                            alignLabelWithHint: true,
+                            border: OutlineInputBorder(),
+                          ),
+                          validator:
+                              (v) =>
+                                  (v ?? '').trim().isEmpty
+                                      ? 'Ingrese el motivo de la solicitud'
+                                      : null,
                         ),
-
-                        const SizedBox(height: 20),
+                        const SizedBox(height: Esp.s),
+                        Text('Vehículo', style: context.tituloSeccion()),
+                        const SizedBox(height: Esp.s),
                         coches.when(
-                          data:
-                              (cochesData) => DropdownButtonFormField<int>(
-                                isExpanded:
-                                    true, // Make dropdown use full width
-                                menuMaxHeight:
-                                    300, // Limit menu height to prevent overflow
-                                decoration: InputDecoration(
-                                  labelText: 'Coche para solicitar',
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  filled: true,
-                                  fillColor: colors.surface,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 16,
-                                  ),
-                                ),
-                                value: _cocheSeleccionado,
-                                items:
-                                    cochesData.map((coche) {
-                                      return DropdownMenuItem<int>(
-                                        value: coche.idCocheSol,
-                                        child: Text(
-                                          coche.coche,
-                                          overflow:
-                                              TextOverflow
-                                                  .ellipsis, // Handle text overflow
-                                          maxLines: 1, // Ensure single line
-                                          style: theme.textTheme.bodyMedium,
-                                        ),
-                                      );
-                                    }).toList(),
-                                onChanged: (value) {
-                                  setState(() {
-                                    _cocheSeleccionado = value;
-                                    _cocheDescripcion =
-                                        cochesData
-                                            .firstWhere(
-                                              (coche) =>
-                                                  coche.idCocheSol == value,
-                                            )
-                                            .coche;
-                                  });
-                                },
-                                validator: (value) {
-                                  if (value == null) {
-                                    return 'Seleccione un coche';
-                                  }
-                                  return null;
-                                },
-                              ),
-                          loading:
-                              () => const Center(
-                                child: CircularProgressIndicator(),
-                              ),
-                          error: (error, _) => Text('Error: $error'),
-                        ),
-
-                        const SizedBox(height: 20),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              '¿Requiere chofer?',
-                              style: theme.textTheme.bodyLarge,
-                            ),
-                            Switch(
-                              value: _requiereChofer,
-                              activeColor: Colors.green,
-                              onChanged: (value) {
-                                setState(() {
-                                  _requiereChofer = value;
-                                });
-                              },
-                            ),
-                          ],
-                        ),
-
-                        // Cargo field - updated with more visible styling
-                        const SizedBox(height: 20),
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey.shade300),
-                            borderRadius: BorderRadius.circular(8),
-                            color: colors.surface,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Cargo',
-                                style: theme.textTheme.labelLarge?.copyWith(
-                                  color: colors.primary,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                // Add default text if cargo is empty
-                                _cargo.isEmpty ? 'Cargando...' : _cargo,
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-
-                        SizedBox(
-                          width: double.infinity,
-                          height: 50,
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor:
-                                  Colors
-                                      .green, // Using green as shown in the image
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            onPressed:
-                                (registroState.isLoading || _isLoadingUserData)
-                                    ? null
-                                    : () async {
-                                      if (_formKey.currentState?.validate() ??
-                                          false) {
-                                        if (_tipoSolicitudSeleccionado !=
-                                                null &&
-                                            _cocheSeleccionado != null) {
-                                          // Create a properly formatted solicitud object
-                                          final solicitud = SolicitudChoferEntity(
-                                            idSolicitud: 0,
-                                            fechaSolicitud: _fechaSolicitud,
-                                            motivo: _motivoController.text,
-                                            codEmpSoli: _codEmpleado,
-                                            cargo: _cargo,
-                                            estado: 1,
-                                            idCocheSol: _cocheSeleccionado!,
-                                            idES: _tipoSolicitudSeleccionado!,
-                                            requiereChofer:
-                                                _requiereChofer ? 1 : 0,
-                                            audUsuario: _codUsuario,
-                                            fechaSolicitudCad:
-                                                '${_fechaSolicitud.day}/${_fechaSolicitud.month}/${_fechaSolicitud.year}',
-                                            estadoCad: 'PENDIENTE',
-                                            codSucursal: _codSucursal,
-                                            coche: _cocheDescripcion ?? '',
-                                          );
-
-                                          final result = await ref
-                                              .read(
-                                                prestamo
-                                                    .registroSolicitudProvider
-                                                    .notifier,
-                                              )
-                                              .registrarSolicitud(solicitud);
-
-                                          if (result && mounted) {
-                                            Navigator.of(context).pop();
-                                            mostrarAviso(
-                                              context,
-                                              'Solicitud guardada con éxito',
-                                            );
-                                            // Refresh the lists after successful submission
-                                            ref.refresh(
-                                              prestamo
-                                                  .cochesDisponiblesProvider,
-                                            );
-                                          }
-                                        }
-                                      }
-                                    },
-                            child:
-                                registroState.isLoading
-                                    ? const CircularProgressIndicator(
-                                      color: Colors.white,
-                                    )
-                                    : const Text(
-                                      'Guardar Solicitud',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                          loading: () => const LinearProgressIndicator(),
+                          error:
+                              (e, _) => MensajeError(
+                                error: e,
+                                compacto: true,
+                                onReintentar:
+                                    () => ref.invalidate(
+                                      prestamo.cochesDisponiblesProvider,
                                     ),
-                          ),
+                              ),
+                          data:
+                              (lista) => _ListaCoches(
+                                coches: lista,
+                                elegido: _coche?.idCocheSol,
+                                error: _errorCoche,
+                                onElegir:
+                                    (c) => setState(() {
+                                      _coche = c;
+                                      _errorCoche = null;
+                                    }),
+                              ),
                         ),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('¿Requiere chofer?'),
+                          value: _requiereChofer,
+                          onChanged: (v) => setState(() => _requiereChofer = v),
+                        ),
+                        const SizedBox(height: Esp.s),
                       ],
                     ),
                   ),
                 ),
               ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Esp.xl, Esp.s, Esp.xl, Esp.l),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Wrap(
+                  spacing: Esp.s,
+                  runSpacing: Esp.s,
+                  alignment: WrapAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed:
+                          guardando ? null : () => Navigator.of(context).pop(),
+                      child: const Text('Cancelar'),
+                    ),
+                    FilledButton(
+                      onPressed: (guardando || _cargandoUsuario) ? null : _guardar,
+                      child:
+                          guardando
+                              ? const SizedBox.square(
+                                dimension: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                              : const Text('Guardar solicitud'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Los coches con su disponibilidad: los libres se eligen, los demás explican por qué no.
+class _ListaCoches extends StatelessWidget {
+  const _ListaCoches({
+    required this.coches,
+    required this.elegido,
+    required this.error,
+    required this.onElegir,
+  });
+
+  final List<SolicitudChoferEntity> coches;
+  final int? elegido;
+  final String? error;
+  final ValueChanged<SolicitudChoferEntity> onElegir;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final libres = coches.where((c) => c.disponible == 1).length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (libres == 0)
+          const NotaDelDato(
+            tono: TonoNota.aviso,
+            texto:
+                'Ahora no hay vehículos disponibles. Vuelven a estar libres cuando se devuelven o el chofer finaliza su ruta.',
+          ),
+        const SizedBox(height: Esp.s),
+        Container(
+          constraints: const BoxConstraints(maxHeight: 260),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Esquina.chica),
+            border: Border.all(color: error == null ? cs.outlineVariant : cs.error),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final c in coches)
+                ListTile(
+                  enabled: c.disponible == 1,
+                  selected: elegido == c.idCocheSol,
+                  leading: Icon(
+                    elegido == c.idCocheSol
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                  ),
+                  title: Text(c.coche),
+                  subtitle:
+                      c.disponible == 1
+                          ? null
+                          : Text(
+                            c.motivoCoche,
+                            style: TextStyle(color: cs.onSurfaceVariant),
+                          ),
+                  trailing:
+                      c.disponible == 1
+                          ? null
+                          : const Etiqueta(
+                            texto: 'No disponible',
+                            tono: TonoEtiqueta.error,
+                          ),
+                  onTap: c.disponible == 1 ? () => onElegir(c) : null,
+                ),
+            ],
+          ),
+        ),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: Esp.xs, left: Esp.m),
+            child: Text(
+              error!,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: cs.error),
+            ),
+          ),
+      ],
     );
   }
 }

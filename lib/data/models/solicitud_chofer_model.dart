@@ -27,6 +27,9 @@ class SolicitudChoferModel {
   final String estadoCad;
   final int codSucursal;
   final String coche;
+  final int disponible;
+  final String motivoCoche;
+  final String usuarioCoche;
 
   SolicitudChoferModel({
     required this.idSolicitud,
@@ -43,6 +46,9 @@ class SolicitudChoferModel {
     required this.estadoCad,
     required this.codSucursal,
     required this.coche,
+    this.disponible = 1,
+    this.motivoCoche = '',
+    this.usuarioCoche = '',
   });
 
   factory SolicitudChoferModel.fromJson(Map<String, dynamic> json) =>
@@ -64,6 +70,9 @@ class SolicitudChoferModel {
         estadoCad: json["estadoCad"] ?? '',
         codSucursal: json["codSucursal"] ?? 0,
         coche: json["coche"] ?? '',
+        disponible: json["disponible"] ?? 1,
+        motivoCoche: json["motivoCoche"] ?? '',
+        usuarioCoche: json["usuarioCoche"] ?? '',
       );
 
   Map<String, dynamic> toJson() => {
@@ -81,6 +90,9 @@ class SolicitudChoferModel {
     "estadoCad": estadoCad,
     "codSucursal": codSucursal,
     "coche": coche,
+    "disponible": disponible,
+    "motivoCoche": motivoCoche,
+    "usuarioCoche": usuarioCoche,
   };
 
   // Método para convertir de Model a Entity
@@ -99,6 +111,9 @@ class SolicitudChoferModel {
     estadoCad: estadoCad,
     codSucursal: codSucursal,
     coche: coche,
+    disponible: disponible,
+    motivoCoche: motivoCoche,
+    usuarioCoche: usuarioCoche,
   );
 
   // Método factory para convertir de Entity a Model
@@ -118,5 +133,8 @@ class SolicitudChoferModel {
         estadoCad: entity.estadoCad,
         codSucursal: entity.codSucursal,
         coche: entity.coche,
+        disponible: entity.disponible,
+        motivoCoche: entity.motivoCoche,
+        usuarioCoche: entity.usuarioCoche,
       );
 }

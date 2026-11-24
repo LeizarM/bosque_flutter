@@ -1,5 +1,7 @@
-import 'package:bosque_flutter/core/state/user_provider.dart';
+import 'package:bosque_flutter/core/ui/mensajes_usuario.dart';
+import 'package:bosque_flutter/domain/entities/estado_chofer_entity.dart';
 import 'package:bosque_flutter/domain/entities/prestamo_chofer_entity.dart';
+import 'package:bosque_flutter/domain/entities/responsable_prestamo_entity.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bosque_flutter/data/repositories/prestamo_vehiculos_impl.dart';
 import 'package:bosque_flutter/domain/entities/solicitud_chofer_entity.dart';
@@ -26,6 +28,19 @@ final cochesDisponiblesProvider = FutureProvider<List<SolicitudChoferEntity>>((
   final repository = ref.watch(prestamoVehiculosProvider);
   return await repository.obtainCoches();
 });
+
+/// Qué puede hacer quien está conectado: aprobar y/o entregar y recibir coches.
+/// Sale de tpre_Responsable (sin permisos si no está en la tabla).
+final permisosPrestamoProvider =
+    FutureProvider.autoDispose<ResponsablePrestamoEntity>((ref) async {
+      return await ref.watch(prestamoVehiculosProvider).misPermisos();
+    });
+
+/// Condiciones posibles de cada zona del coche (tpre_estado: Bueno, Regular, Rayón…).
+final estadosPrestamoProvider =
+    FutureProvider.autoDispose<List<EstadoChoferEntity>>((ref) async {
+      return await ref.watch(prestamoVehiculosProvider).lstEstados();
+    });
 
 // Provider para entregas - para obtener choferes
 final entregasProvider = Provider<EntregasImpl>((ref) {
@@ -94,7 +109,7 @@ class SolicitudesNotifier extends StateNotifier<SolicitudesState> {
       } else {
         state = state.copyWith(
           status: FetchStatus.error,
-          errorMessage: e.toString(),
+          errorMessage: textoParaUsuario(e),
         );
       }
     }
@@ -236,7 +251,7 @@ class SolicitudesPrestamosNotifier
       } else {
         state = state.copyWith(
           status: FetchStatus.error,
-          errorMessage: e.toString(),
+          errorMessage: textoParaUsuario(e),
         );
       }
     }
@@ -256,7 +271,7 @@ class SolicitudesPrestamosNotifier
     } catch (e) {
       state = state.copyWith(
         choferesStatus: FetchStatus.error,
-        errorMessage: e.toString(),
+        errorMessage: textoParaUsuario(e),
       );
     }
   }
@@ -325,7 +340,7 @@ class SolicitudesPrestamosNotifier
 
       return false;
     } catch (e) {
-      state = state.copyWith(errorMessage: e.toString());
+      state = state.copyWith(errorMessage: textoParaUsuario(e));
       return false;
     }
   }
@@ -395,17 +410,13 @@ class SolicitudesPrestamosNotifier
 
       return false;
     } catch (e) {
-      state = state.copyWith(errorMessage: e.toString());
+      state = state.copyWith(errorMessage: textoParaUsuario(e));
       return false;
     }
   }
 
   Future<bool> aprobarSolicitud(int idSolicitud) async {
     try {
-      // Obtener el código de usuario para auditoría
-      final userNotifier = UserStateNotifier();
-      final audUsuario = await userNotifier.getCodUsuario();
-
       final solicitudEntity = SolicitudChoferEntity(
         idSolicitud: idSolicitud,
         fechaSolicitud: DateTime.now(), // Será ignorado por el backend
@@ -416,7 +427,8 @@ class SolicitudesPrestamosNotifier
         idCocheSol: 0,
         idES: 0,
         requiereChofer: 0,
-        audUsuario: audUsuario,
+        audUsuario: 0, // El backend toma el usuario del token
+
         fechaSolicitudCad: '',
         estadoCad: '',
         codSucursal: 0,
@@ -431,17 +443,13 @@ class SolicitudesPrestamosNotifier
 
       return false;
     } catch (e) {
-      state = state.copyWith(errorMessage: e.toString());
+      state = state.copyWith(errorMessage: textoParaUsuario(e));
       return false;
     }
   }
 
   Future<bool> rechazarSolicitud(int idSolicitud) async {
     try {
-      // Obtener el código de usuario para auditoría
-      final userNotifier = UserStateNotifier();
-      final audUsuario = await userNotifier.getCodUsuario();
-
       final solicitudEntity = SolicitudChoferEntity(
         idSolicitud: idSolicitud,
         fechaSolicitud: DateTime.now(), // Será ignorado por el backend
@@ -452,7 +460,8 @@ class SolicitudesPrestamosNotifier
         idCocheSol: 0,
         idES: 0,
         requiereChofer: 0,
-        audUsuario: audUsuario,
+        audUsuario: 0, // El backend toma el usuario del token
+
         fechaSolicitudCad: '',
         estadoCad: '',
         codSucursal: 0,
@@ -467,7 +476,7 @@ class SolicitudesPrestamosNotifier
 
       return false;
     } catch (e) {
-      state = state.copyWith(errorMessage: e.toString());
+      state = state.copyWith(errorMessage: textoParaUsuario(e));
       return false;
     }
   }

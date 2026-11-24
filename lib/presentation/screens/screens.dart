@@ -55,6 +55,7 @@ export 'package:bosque_flutter/presentation/screens/pagos-extranjeros/pagos_extr
 export 'package:bosque_flutter/presentation/screens/pagos-extranjeros/pagos_extranjeros_view_screen.dart';
 export 'package:bosque_flutter/presentation/screens/prestamo_vehiculos/prestamo_dashboard_screen.dart';
 export 'package:bosque_flutter/presentation/screens/prestamo_vehiculos/prestamo_view_screen.dart';
+export 'package:bosque_flutter/presentation/screens/prestamo_vehiculos/responsables_prestamo_screen.dart';
 export 'package:bosque_flutter/presentation/screens/registro_empleado/lista_empleados.dart';
 export 'package:bosque_flutter/presentation/screens/usuarios/usuarios_home_screen.dart';
 export 'package:bosque_flutter/presentation/screens/ventas/ventas_home_screen.dart';

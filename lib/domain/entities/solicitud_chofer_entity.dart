@@ -14,6 +14,15 @@ class SolicitudChoferEntity {
   final int codSucursal;
   final String coche;
 
+  /// 1 si el coche se puede solicitar; 0 si está prestado, en ruta o inactivo.
+  final int disponible;
+
+  /// Por qué no está disponible (vacío si lo está).
+  final String motivoCoche;
+
+  /// Quién lo tiene ahora (chofer en ruta o solicitante del préstamo); vacío si está libre.
+  final String usuarioCoche;
+
   SolicitudChoferEntity({
     required this.idSolicitud,
     required this.fechaSolicitud,
@@ -29,5 +38,8 @@ class SolicitudChoferEntity {
     required this.estadoCad,
     required this.codSucursal,
     required this.coche,
+    this.disponible = 1,
+    this.motivoCoche = '',
+    this.usuarioCoche = '',
   });
 }

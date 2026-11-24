@@ -113,6 +113,8 @@ void main() {
     AppConstants.rutaHexParametros: 'HexParametrosScreen',
     AppConstants.rutaHexAprobadores: 'HexAprobadoresScreen',
     AppConstants.rutaHexAsignacion: 'HexAsignacionScreen',
+    // Préstamo de vehículos: 'Responsables' (padre 124, el de VerSolicitud), sql/2026-11-24_tpre_03_vistas.sql.
+    AppConstants.rutaPrestamoResponsables: 'ResponsablesPrestamoScreen',
   };
 
   late Set<String> paths;

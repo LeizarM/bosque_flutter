@@ -204,6 +204,11 @@ final routerProvider = Provider<GoRouter>((ref) {
               name: 'tpre_SolicitudView',
               builder: (context, state) => const PrestamoViewScreen(),
             ),
+            GoRoute(
+              path: '/dashboard/${AppConstants.rutaPrestamoResponsables}',
+              name: 'tpre_SolicitudResponsables',
+              builder: (context, state) => const ResponsablesPrestamoScreen(),
+            ),
             // Para la gestion de empleados y dependientes
             GoRoute(
               path: '/dashboard/ted_EmpleadoDependiente/register',
@@ -1321,6 +1326,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           path: '/tpre_Solicitud/VerSolicitud',
           redirect:
               (context, state) => '/dashboard/tpre_Solicitud/VerSolicitud',
+        ),
+        GoRoute(
+          path: '/${AppConstants.rutaPrestamoResponsables}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaPrestamoResponsables}',
         ),
 
         GoRoute(

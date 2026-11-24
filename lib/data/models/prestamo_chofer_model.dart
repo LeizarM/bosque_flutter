@@ -42,6 +42,9 @@ class PrestamoChoferModel {
   final String coche;
   final String estadoDisponibilidad;
   final int requiereChofer;
+  final String motivoCoche;
+  final int puedeAprobar;
+  final int puedeEntregar;
   final String estadoLateralesEntregaAux;
   final String estadoInteriorEntregaAux;
   final String estadoDelanteraEntregaAux;
@@ -93,6 +96,9 @@ class PrestamoChoferModel {
     required this.estadoDelanteraRecepcionAux,
     required this.estadoTraseraRecepcionAux,
     required this.estadoCapoteRecepcionAux,
+    this.motivoCoche = '',
+    this.puedeAprobar = 0,
+    this.puedeEntregar = 0,
   });
 
   factory PrestamoChoferModel.fromJson(Map<String, dynamic> json) =>
@@ -129,6 +135,9 @@ class PrestamoChoferModel {
         coche: json["coche"] ?? '',
         estadoDisponibilidad: json["estadoDisponibilidad"] ?? '',
         requiereChofer: json["requiereChofer"] ?? 0,
+        motivoCoche: json["motivoCoche"] ?? '',
+        puedeAprobar: json["puedeAprobar"] ?? 0,
+        puedeEntregar: json["puedeEntregar"] ?? 0,
         estadoLateralesEntregaAux: json["estadoLateralesEntregaAux"] ?? '',
         estadoInteriorEntregaAux: json["estadoInteriorEntregaAux"] ?? '',
         estadoDelanteraEntregaAux: json["estadoDelanteraEntregaAux"] ?? '',
@@ -171,6 +180,9 @@ class PrestamoChoferModel {
     "coche": coche,
     "estadoDisponibilidad": estadoDisponibilidad,
     "requiereChofer": requiereChofer,
+    "motivoCoche": motivoCoche,
+    "puedeAprobar": puedeAprobar,
+    "puedeEntregar": puedeEntregar,
     "estadoLateralesEntregaAux": estadoLateralesEntregaAux,
     "estadoInteriorEntregaAux": estadoInteriorEntregaAux,
     "estadoDelanteraEntregaAux": estadoDelanteraEntregaAux,
@@ -214,6 +226,9 @@ class PrestamoChoferModel {
     coche: coche,
     estadoDisponibilidad: estadoDisponibilidad,
     requiereChofer: requiereChofer,
+    motivoCoche: motivoCoche,
+    puedeAprobar: puedeAprobar,
+    puedeEntregar: puedeEntregar,
     estadoLateralesEntregaAux: estadoLateralesEntregaAux,
     estadoInteriorEntregaAux: estadoInteriorEntregaAux,
     estadoDelanteraEntregaAux: estadoDelanteraEntregaAux,
@@ -258,6 +273,9 @@ class PrestamoChoferModel {
         coche: entity.coche,
         estadoDisponibilidad: entity.estadoDisponibilidad,
         requiereChofer: entity.requiereChofer,
+        motivoCoche: entity.motivoCoche,
+        puedeAprobar: entity.puedeAprobar,
+        puedeEntregar: entity.puedeEntregar,
         // Asegurar que todos los campos Aux estén incluidos
         estadoLateralesEntregaAux: entity.estadoLateralesEntregaAux,
         estadoInteriorEntregaAux: entity.estadoInteriorEntregaAux,
