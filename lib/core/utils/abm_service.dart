@@ -1,4 +1,5 @@
 // lib/core/utils/abm_service.dart
+import 'package:bosque_flutter/core/ui/aviso.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -73,10 +74,22 @@ Future<bool> _showConfirmationDialog({
 }) async {
   final result = await showDialog<bool>(
     context: context,
-    builder:
-        (context) => AlertDialog(
-          title: Text(title),
-          content: Text(message),
+    builder: (context) {
+      // En móvil casi ancho completo; en web/escritorio ancho de lectura.
+      final movil = MediaQuery.sizeOf(context).width < 600;
+      return AlertDialog(
+          insetPadding: EdgeInsets.symmetric(
+            horizontal: movil ? 16 : 40,
+            vertical: 24,
+          ),
+          scrollable: true,
+          icon: Icon(Icons.help_outline, color: confirmButtonColor),
+          title: Text(title, textAlign: TextAlign.center),
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Text(message),
+          ),
+          actionsOverflowButtonSpacing: 8,
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
@@ -93,21 +106,18 @@ Future<bool> _showConfirmationDialog({
               ),
             ),
           ],
-        ),
+        );
+    },
   );
 
   return result ?? false;
 }
 
+/// Mensaje de éxito. Se dibuja en el Overlay raíz ([avisar]) y no como
+/// SnackBar: así se ve aunque la operación se lance desde un diálogo.
 void showSuccessMessage(BuildContext context, String message) {
   if (!context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(message),
-      backgroundColor: Colors.green,
-      behavior: SnackBarBehavior.floating,
-    ),
-  );
+  avisar(context, message);
 }
 
 // =============================================================================
@@ -130,20 +140,7 @@ void showErrorMessage(BuildContext context, dynamic error) {
     errorMessage = error;
   }
 
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Row(
-        children: [
-          const Icon(Icons.error_outline, color: Colors.white, size: 20),
-          const SizedBox(width: 10),
-          Expanded(child: Text(errorMessage)),
-        ],
-      ),
-      backgroundColor: Colors.red.shade800,
-      behavior: SnackBarBehavior.floating,
-      duration: const Duration(
-        seconds: 4,
-      ), // Un poco más de tiempo para leer errores largos
-    ),
-  );
+  // Overlay raíz: el @errormsg del SP queda visible encima del diálogo que lo
+  // provocó (con SnackBar quedaba detrás del velo del diálogo).
+  avisar(context, errorMessage, esError: true);
 }

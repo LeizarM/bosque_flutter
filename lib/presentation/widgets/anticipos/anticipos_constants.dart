@@ -61,7 +61,7 @@ ECfg eCfg(String estado, bool isDark) => switch (estado.toUpperCase()) {
     icon: Icons.cancel_rounded,
     label: estado,
   ),
-  'CANCELADO' => (
+  'EJECUTADO' => (
     bg: isDark ? const Color(0xFF1A1A2E) : const Color(0xFFEDE7F6),
     fg: isDark ? const Color(0xFFB39DDB) : const Color(0xFF4527A0),
     icon: Icons.lock_outline_rounded,

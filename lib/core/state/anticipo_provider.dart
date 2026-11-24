@@ -2,10 +2,12 @@ import 'dart:math' show max;
 import 'package:bosque_flutter/data/models/anticipo_preview_model.dart';
 import 'package:bosque_flutter/data/repositories/anticipo_impl.dart';
 import 'package:bosque_flutter/data/repositories/registro_empleado_impl.dart';
+import 'package:bosque_flutter/domain/entities/alerta_descanso_entity.dart';
 import 'package:bosque_flutter/domain/entities/anticipo_detalle_entity.dart';
 import 'package:bosque_flutter/domain/entities/anticipo_entity.dart';
 import 'package:bosque_flutter/domain/entities/empleado_entity.dart';
 import 'package:bosque_flutter/domain/entities/persona_entity.dart';
+import 'package:bosque_flutter/domain/repositories/anticipo_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Filtros persistentes: no es autoDispose para conservar los valores al cambiar de empresa.
@@ -676,6 +678,7 @@ class AsignacionManualNotifier extends StateNotifier<AsignacionManualState> {
       if (!mounted) return;
       final list =
           detalles
+              .where((d) => d.estadoAnticipo.toUpperCase() != 'ANULADO')
               .map(
                 (d) => EmpleadoAsignacion(
                   codEmpleado: d.codEmpleado,
@@ -768,3 +771,60 @@ final restriccionAccionesProvider = FutureProvider.family.autoDispose<
     return false; // Por seguridad, si falla la red, permitimos ver los botones
   }
 });
+
+// ─── ALERTA DE PERSONAL EN DESCANSO LABORAL (ACCION R4) ──────────────────────
+class AlertaDescansoState {
+  final List<AlertaDescansoEntity> items;
+  final bool cargando;
+  final String? mensajeError;
+
+  const AlertaDescansoState({
+    this.items = const [],
+    this.cargando = false,
+    this.mensajeError,
+  });
+
+  AlertaDescansoState copyWith({
+    List<AlertaDescansoEntity>? items,
+    bool? cargando,
+    String? mensajeError,
+  }) => AlertaDescansoState(
+    items: items ?? this.items,
+    cargando: cargando ?? this.cargando,
+    mensajeError: mensajeError,
+  );
+}
+
+class AlertaDescansoNotifier extends StateNotifier<AlertaDescansoState> {
+  final AnticipoRepository _repo;
+  final int? _codEmpresa;
+
+  AlertaDescansoNotifier(this._repo, this._codEmpresa)
+      : super(const AlertaDescansoState()) {
+    Future.microtask(cargar);
+  }
+
+  Future<void> cargar() async {
+    state = state.copyWith(cargando: true, mensajeError: null);
+    try {
+      final data = await _repo.getAlertasDescanso(codEmpresa: _codEmpresa);
+      if (!mounted) return;
+      state = state.copyWith(items: data, cargando: false);
+    } catch (e) {
+      if (!mounted) return;
+      state = state.copyWith(cargando: false, mensajeError: e.toString());
+    }
+  }
+
+  Future<void> recargar() => cargar();
+}
+
+final alertaDescansoProvider = StateNotifierProvider.family.autoDispose<
+  AlertaDescansoNotifier,
+  AlertaDescansoState,
+  int
+>((ref, codEmpresa) {
+  final repo = ref.read(_repoProvider);
+  return AlertaDescansoNotifier(repo, codEmpresa == 0 ? null : codEmpresa);
+});
+

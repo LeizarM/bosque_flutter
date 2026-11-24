@@ -1,19 +1,25 @@
 import 'package:bosque_flutter/core/state/registro_empleado_provider.dart';
-import 'package:bosque_flutter/core/utils/abm_service.dart';
-import 'package:bosque_flutter/presentation/widgets/registro_empleado/registro_empleado_utils.dart';
-import 'package:bosque_flutter/presentation/widgets/registro_empleado/responsive_utils_registro_empleado.dart';
 import 'package:bosque_flutter/domain/entities/licencia_conducir_entity.dart';
 import 'package:bosque_flutter/domain/entities/tipo_licencia_entity.dart';
+import 'package:bosque_flutter/presentation/widgets/dependientes/shared/ficha_dialog_wrapper.dart';
+import 'package:bosque_flutter/presentation/widgets/registro_empleado/registro_empleado_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// Alta/edición de una licencia de conducir. El rango de fechas y los
+/// duplicados los valida p_abm_Licencia; si rechaza, su mensaje se muestra tal
+/// cual y el diálogo queda abierto.
 class FormularioLicenciaConducir extends ConsumerStatefulWidget {
   final String title;
   final LicenciaConducirEntity? licenciaInicial;
   final int codPersona;
   final int audUsuario;
   final bool isEditing;
+
+  /// Guarda en el backend y refresca lo necesario. Debe lanzar si falla.
   final Function(LicenciaConducirEntity) onSave;
+
+  /// Cierra el diálogo.
   final VoidCallback onCancel;
 
   const FormularioLicenciaConducir({
@@ -35,169 +41,76 @@ class FormularioLicenciaConducir extends ConsumerStatefulWidget {
 class _FormularioLicenciaConducirState
     extends ConsumerState<FormularioLicenciaConducir> {
   final _formKey = GlobalKey<FormState>();
-  late TextEditingController _fechaCaducidadController;
-  String? _selectedCategoria;
-  DateTime? _selectedFechaCaducidad;
+  late String? _categoria = widget.licenciaInicial?.categoria;
+  late DateTime? _fechaCaducidad = widget.licenciaInicial?.fechaCaducidad;
+  late final _fechaController = TextEditingController(
+    text: FechaUtils.formatDate(_fechaCaducidad),
+  );
 
   @override
-  void initState() {
-    super.initState();
+  void dispose() {
+    _fechaController.dispose();
+    super.dispose();
+  }
 
-    _selectedCategoria = widget.licenciaInicial?.categoria;
-    _selectedFechaCaducidad = widget.licenciaInicial?.fechaCaducidad;
-    _fechaCaducidadController = TextEditingController(
-      text:
-          _selectedFechaCaducidad != null
-              ? FechaUtils.formatDate(_selectedFechaCaducidad!)
-              : '',
+  Future<void> _guardar() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final licencia = LicenciaConducirEntity(
+      codLicencia: widget.licenciaInicial?.codLicencia ?? 0,
+      codPersona: widget.codPersona,
+      categoria: _categoria!.trim(),
+      fechaCaducidad: _fechaCaducidad!,
+      audUsuario: widget.audUsuario,
+    );
+    return guardarFormularioFicha(
+      ref: ref,
+      context: context,
+      operation: () async => await widget.onSave(licencia),
+      successMessage:
+          widget.isEditing
+              ? 'Licencia actualizada correctamente'
+              : 'Licencia registrada correctamente',
     );
   }
 
   @override
-  void dispose() {
-    _fechaCaducidadController.dispose();
-    super.dispose();
-  }
-
-  void _handleSave() {
-    if (_formKey.currentState!.validate() &&
-        _selectedFechaCaducidad != null &&
-        _selectedCategoria != null &&
-        _selectedCategoria!.isNotEmpty) {
-      FocusManager.instance.primaryFocus?.unfocus();
-
-      final nuevaLicencia = LicenciaConducirEntity(
-        codLicencia: widget.licenciaInicial?.codLicencia ?? 0,
-        codPersona: widget.codPersona,
-        categoria: _selectedCategoria!.trim(),
-        fechaCaducidad: _selectedFechaCaducidad!,
-        audUsuario: widget.audUsuario,
-      );
-
-      widget.onSave(nuevaLicencia);
-    }
-  }
-
-  void _handleCancel() {
-    FocusManager.instance.primaryFocus?.unfocus();
-    widget.onCancel();
-    Navigator.of(context).pop();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final tiposLicenciaAsync = ref.watch(obtenerTipoLicenciaConducirProvider);
-
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    widget.title,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: _handleCancel,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // Categoría
-              tiposLicenciaAsync.when(
-                data:
-                    (tipos) => Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: CustomDropdown<TipoLicenciaEntity>(
-                        asyncValue: AsyncValue.data(tipos),
-                        label: 'Categoría *',
-                        currentValue: _selectedCategoria,
-                        onChanged: (newValue) {
-                          setState(() => _selectedCategoria = newValue);
-                        },
-                        getName: (e) => e.nombre,
-                        getCode: (e) => e.codTipos,
-                        validator:
-                            (val) =>
-                                (val == null || val.isEmpty)
-                                    ? 'Seleccione una categoría'
-                                    : null,
-                      ),
-                    ),
-                loading:
-                    () => const Padding(
-                      padding: EdgeInsets.only(bottom: 16),
-                      child: CircularProgressIndicator(),
-                    ),
-                error:
-                    (error, _) => Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: Text('Error: $error'),
-                    ),
-              ),
-
-              // Fecha de Caducidad
-              Padding(
-                padding: const EdgeInsets.only(bottom: 24),
-                child: CustomDatePicker(
-                  controller: _fechaCaducidadController,
-                  label: 'Fecha de Caducidad *',
-                  firstDate: DateTime.now(),
-                  lastDate: DateTime(2100),
-                  onDateSelected: (date) {
-                    setState(() {
-                      _selectedFechaCaducidad = date;
-                    });
-                  },
-                  validator: (val) {
-                    if (val == null || val.isEmpty) return 'Requerido';
-                    if (_selectedFechaCaducidad == null) {
-                      return 'Seleccione una fecha válida';
-                    }
-                    return null;
-                  },
-                ),
-              ),
-
-              // Botones
-              Align(
-                alignment: Alignment.centerRight,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.close),
-                      label: const Text('Cancelar'),
-                      onPressed: _handleCancel,
-                    ),
-                    const SizedBox(width: 12),
-                    ElevatedButton.icon(
-                      icon: const Icon(Icons.check),
-                      label: const Text('Guardar'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green.shade600,
-                      ),
-                      onPressed: _handleSave,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+    return FichaDialogWrapper(
+      title: widget.title,
+      formKey: _formKey,
+      maxWidth: 520,
+      onCancelar: widget.onCancel,
+      onGuardar: _guardar,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // La entidad exige categoría y fecha: por eso son obligatorias aquí.
+          CustomDropdown<TipoLicenciaEntity>(
+            asyncValue: ref.watch(obtenerTipoLicenciaConducirProvider),
+            label: 'Categoría *',
+            currentValue: _categoria,
+            onChanged: (v) => setState(() => _categoria = v),
+            getName: (e) => e.nombre,
+            getCode: (e) => e.codTipos,
+            validator:
+                (v) => (v == null || v.isEmpty) ? 'Seleccione una categoría' : null,
           ),
-        ),
+          const SizedBox(height: 16),
+          CustomDatePicker(
+            controller: _fechaController,
+            label: 'Fecha de Caducidad *',
+            // Se admiten licencias ya vencidas (carga de historial); el rango
+            // válido lo decide p_abm_Licencia.
+            firstDate: DateTime(1950),
+            lastDate: DateTime(2100),
+            onDateSelected: (d) => setState(() => _fechaCaducidad = d),
+            validator:
+                (v) =>
+                    (v == null || v.isEmpty || _fechaCaducidad == null)
+                        ? 'Seleccione una fecha válida'
+                        : null,
+          ),
+        ],
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:bosque_flutter/core/state/empleados_dependientes_provider.dart';
 import 'package:bosque_flutter/data/repositories/registro_empleado_impl.dart';
+import 'package:bosque_flutter/domain/repositories/registro_empleado_repository.dart';
 import 'package:bosque_flutter/domain/entities/Ciudad_entity.dart';
 import 'package:bosque_flutter/domain/entities/afiliacion_seguro_entity.dart';
 import 'package:bosque_flutter/domain/entities/banco_entity.dart';
@@ -254,14 +255,9 @@ final eliminarCuentaBancaria = FutureProvider.family<void, int>((
   final repo = RegistroEmpleadoImpl();
   await repo.eliminarCuentaBancaria(codCuenta);
 });
-//provider para eliminar una relacion laboral por su codigo
-final eliminarRelacionLaboral = FutureProvider.family<void, int>((
-  ref,
-  codRelEmplEmpr,
-) async {
-  final repo = RegistroEmpleadoImpl();
-  await repo.eliminarRelacionLaboral(codRelEmplEmpr);
-});
+// eliminarRelacionLaboral y eliminarEmpleadoCargo (providers) se eliminaron:
+// estaban indexados por id y un error quedaba cacheado. Se llama directo a
+// registroEmpleadoRepositoryProvider.
 //provider para obtener el detalle de un empleado por su codigo
 
 final detalleEmpleadoProvider = FutureProvider.family<EmpleadoEntity, int>((
@@ -297,17 +293,6 @@ final getHistorialRelLabEmpleado =
       final relacion = await repo.obtenerHistorialRelLabEmpleado(codEmpleado);
       return relacion;
     });
-//provider para eliminar un cargo de un empleado
-final eliminarEmpleadoCargo =
-    FutureProvider.family<void, (int, int, DateTime, int)>((ref, params) async {
-      final repo = RegistroEmpleadoImpl();
-      await repo.eliminarEmpleadoCargo(
-        params.$1,
-        params.$2,
-        params.$3,
-        params.$4,
-      );
-    });
 //obtener ultima relacion laboral de un empleado
 final obtenerUltimaRelacionLaboralProvider =
     FutureProvider.family<RelacionLaboralEntity, int>((ref, codEmpleado) async {
@@ -323,24 +308,14 @@ final obtenerLicenciasConducirProvider =
       final repo = RegistroEmpleadoImpl();
       return await repo.obtenerLicenciasConducir(codPersona);
     });
-//REGISTRAR LICENCIA DE CONDUCIR
-final registrarLicenciaConducirProvider =
-    FutureProvider.family<LicenciaConducirEntity, LicenciaConducirEntity>((
-      ref,
-      licencia,
-    ) async {
-      final repo = RegistroEmpleadoImpl();
-      final registrarLicencia = await repo.registrarLicenciaConducir(licencia);
-      return registrarLicencia;
-    });
-//ELIMINAR LICENCIA DE CONDUCIR
-final eliminarLicenciaConducirProvider = FutureProvider.family<void, int>((
-  ref,
-  codLicencia,
-) async {
-  final repo = RegistroEmpleadoImpl();
-  await repo.eliminarLicenciaConducir(codLicencia);
-});
+/// Repositorio del registro de empleado. Las mutaciones (licencia de conducir)
+/// se llaman directo sobre él y después se hace ref.invalidate: un
+/// FutureProvider.family cachea el error y el reintento no volvía al backend.
+/// registrarLicenciaConducirProvider y eliminarLicenciaConducirProvider se
+/// eliminaron por eso (el de borrado además se tragaba el error).
+final registroEmpleadoRepositoryProvider = Provider<RegistroEmpleadoRepository>(
+  (ref) => RegistroEmpleadoImpl(),
+);
 //OBTENER TIPOS DE LICENCIA DE CONDUCIR
 final obtenerTipoLicenciaConducirProvider =
     FutureProvider<List<TipoLicenciaEntity>>((ref) async {

@@ -1,6 +1,7 @@
 // lib/presentation/widgets/registro_empleado/seccion_fotos.dart
 
 import 'dart:typed_data';
+import 'package:bosque_flutter/core/ui/imagen_protegida.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -10,7 +11,6 @@ import 'package:bosque_flutter/core/utils/console_log.dart';
 import 'package:bosque_flutter/core/utils/abm_service.dart';
 import 'package:bosque_flutter/core/constants/app_constants.dart';
 import 'package:bosque_flutter/data/repositories/ficha_trabajador_impl.dart';
-import 'package:bosque_flutter/core/network/dio_client.dart';
 
 class DetalleDocumentosEmpleado extends ConsumerStatefulWidget {
   final int codEmpleado;
@@ -663,29 +663,8 @@ class _DocumentosDialogState extends ConsumerState<_DocumentosDialog> {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: Image.network(
-                url,
-                headers: DioClient.encabezadosImagen(),
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: Colors.grey.shade200,
-                    child: Icon(
-                      Icons.broken_image,
-                      color: Colors.grey.shade400,
-                    ),
-                  );
-                },
-                loadingBuilder: (context, child, loadingProgress) {
-                  if (loadingProgress == null) return child;
-                  return Container(
-                    color: Colors.grey.shade100,
-                    child: const Center(
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  );
-                },
-              ),
+              // Los documentos ya no son públicos: se piden con el token.
+              child: ImagenProtegida(url, fit: BoxFit.cover),
             ),
             // Label en la parte inferior
             Positioned(
@@ -769,21 +748,7 @@ class _DocumentosDialogState extends ConsumerState<_DocumentosDialog> {
                         boundaryMargin: const EdgeInsets.all(20),
                         minScale: 1.0,
                         maxScale: 4.0,
-                        child: Image.network(
-                          url,
-                          headers: DioClient.encabezadosImagen(),
-                          fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Container(
-                              color: Colors.grey.shade200,
-                              child: Icon(
-                                Icons.broken_image,
-                                color: Colors.grey.shade400,
-                                size: 48,
-                              ),
-                            );
-                          },
-                        ),
+                        child: ImagenProtegida(url, fit: BoxFit.contain),
                       ),
                     ),
                   ),

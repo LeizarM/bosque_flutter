@@ -24,11 +24,18 @@ class DashboardScreen extends ConsumerWidget {
     final sidebarVisible = ref.watch(sidebarVisibilityProvider);
     final themeMode = ref.watch(themeNotifierProvider);
 
-    // ADVERTENCIA: lógica de bloqueo
-    final warningCount = ref.watch(warningCounterProvider);
-    final warningLimit = ref.watch(warningLimitProvider);
+    // Bloqueo por ficha incompleta: lo decide el servidor (antes, un contador
+    // de 5 advertencias en memoria). Consultar la completitud propia además
+    // hace que el servidor reevalúe el estado (p_abm_UsuarioBloqueado 'E1').
+    final codEmpleadoPropio = ref.watch(userProvider)?.codEmpleado ?? 0;
     final currentRoute = GoRouterState.of(context).uri.toString();
-    final isBlocked = warningCount >= warningLimit;
+    final isBlocked =
+        ref
+            .watch(fichaCompletitudProvider(codEmpleadoPropio))
+            .valueOrNull
+            ?.estado
+            .bloqueado ??
+        false;
     final isOnRegister =
         currentRoute == '/dashboard/ted_EmpleadoDependiente/register';
 

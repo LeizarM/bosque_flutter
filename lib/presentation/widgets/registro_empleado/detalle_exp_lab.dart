@@ -449,7 +449,8 @@ class _DetalleExperienciaLaboralState
   // ============================================================================
 
   Future<void> _saveToServer(ExperienciaLaboralEntity exp) async {
-    await executeABM(
+    // Si el SP rechaza, executeABM muestra su mensaje y el formulario se conserva.
+    final ok = await executeABM(
       ref: ref,
       context: context,
       operation:
@@ -458,7 +459,7 @@ class _DetalleExperienciaLaboralState
       successMessage: '✅ Experiencia guardada: ${exp.cargo}',
     );
 
-    if (mounted) {
+    if (ok && mounted) {
       _resetFormState();
     }
   }
@@ -468,9 +469,9 @@ class _DetalleExperienciaLaboralState
       ref: ref,
       context: context,
       operation:
-          () => ref.read(
-            eliminarExperienciaLaboralProvider(codExperienciaLaboral).future,
-          ),
+          () => ref
+              .read(fichaTrabajadorRepositoryProvider)
+              .eliminarExpLab(codExperienciaLaboral),
       providersToInvalidate: [experienciaLaboralProvider(widget.codEmpleado)],
       successMessage: 'Experiencia eliminada correctamente',
       requireConfirmation: true,

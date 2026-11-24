@@ -21,12 +21,16 @@ class LicenciaConducirModel {
   final DateTime fechaCaducidad;
   final int audUsuario;
 
+  /// Solo lectura: lo calcula p_list_Licencia. No se envía al guardar.
+  final bool esVencida;
+
   LicenciaConducirModel({
     required this.codLicencia,
     required this.codPersona,
     required this.categoria,
     required this.fechaCaducidad,
     required this.audUsuario,
+    this.esVencida = false,
   });
 
   factory LicenciaConducirModel.fromJson(Map<String, dynamic> json) =>
@@ -38,6 +42,7 @@ class LicenciaConducirModel {
           json["fechaCaducidad"] ?? DateTime.now().toIso8601String(),
         ),
         audUsuario: json["audUsuario"] ?? 0,
+        esVencida: json["esVencida"] == true || json["esVencida"] == 1,
       );
 
   Map<String, dynamic> toJson() => {
@@ -55,6 +60,7 @@ class LicenciaConducirModel {
     categoria: categoria,
     fechaCaducidad: fechaCaducidad,
     audUsuario: audUsuario,
+    esVencida: esVencida,
   );
   //metodo para convertir de Entity a Model
   factory LicenciaConducirModel.fromEntity(LicenciaConducirEntity entity) =>
@@ -64,5 +70,6 @@ class LicenciaConducirModel {
         categoria: entity.categoria,
         fechaCaducidad: entity.fechaCaducidad,
         audUsuario: entity.audUsuario,
+        esVencida: entity.esVencida,
       );
 }

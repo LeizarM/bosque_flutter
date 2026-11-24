@@ -7,12 +7,20 @@ class DatePickerField extends StatelessWidget {
   final String? Function(String?)? validator;
   final bool permitirFechaFutura; // Nuevo parámetro
 
+  /// false: campo atenuado, sin selector y sin validar (p. ej. C.I. indefinido).
+  final bool enabled;
+
+  /// Texto de ayuda cuando el campo está vacío (p. ej. "Indefinido").
+  final String? hintText;
+
   const DatePickerField({
     super.key,
     required this.controller,
     required this.labelText,
     this.validator,
     this.permitirFechaFutura = false, // false por defecto
+    this.enabled = true,
+    this.hintText,
   });
 
   // Misma regla que FormatearFecha.formatearFecha: se delega ahi en vez de
@@ -24,8 +32,12 @@ class DatePickerField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
+      enabled: enabled,
       decoration: InputDecoration(
         labelText: labelText,
+        hintText: hintText,
+        floatingLabelBehavior:
+            hintText != null ? FloatingLabelBehavior.always : null,
         border: OutlineInputBorder(),
         suffixIcon: const Icon(Icons.calendar_today),
       ),
@@ -34,8 +46,8 @@ class DatePickerField extends StatelessWidget {
         final DateTime? picked = await showDatePicker(
           context: context,
           initialDate: DateTime.now(),
-          firstDate: DateTime(1960),
-          lastDate: DateTime(2050),
+          firstDate: FormatearFecha.fechaMinima,
+          lastDate: FormatearFecha.fechaMaxima,
         );
 
         if (picked != null) {
@@ -43,7 +55,9 @@ class DatePickerField extends StatelessWidget {
         }
       },
       validator:
-          validator ??
+          !enabled
+              ? (_) => null
+              : validator ??
           (value) => FormatearFecha.validarFecha(
             value,
             permitirFechaFutura: permitirFechaFutura,
@@ -75,6 +89,11 @@ class FormatearFecha {
   // pantalla (flutter_localizations, material_localizations.dart, delegate
   // .load() -> util.loadDateIntlDataIfNotLoaded()). Agregar la llamada de
   // nuevo aca seria redundante.
+  /// Límites del selector de fechas. Antes era 1960–2050 y eso impedía
+  /// registrar a cualquier persona nacida antes de 1960 (padres, garantes).
+  static final DateTime fechaMinima = DateTime(1900);
+  static final DateTime fechaMaxima = DateTime(2100);
+
   static final DateFormat _formatoFecha = DateFormat('dd/MM/yyyy');
   static final DateFormat _formatoHora = DateFormat('HH:mm');
   static final DateFormat _formatoFechaHora = DateFormat('dd/MM/yyyy HH:mm');
@@ -115,9 +134,8 @@ class FormatearFecha {
         return 'La fecha no puede ser en el futuro';
       }
 
-      // Validar que la fecha esté dentro del rango permitido
-      DateTime fechaMinima = DateTime(1960);
-      DateTime fechaMaxima = DateTime(2050);
+      // Rango técnico del selector, no una regla de negocio: las reglas de cada
+      // fecha (edad mínima, vencimientos, etc.) las valida el SP correspondiente.
       if (fechaIngresada.isBefore(fechaMinima) ||
           fechaIngresada.isAfter(fechaMaxima)) {
         return 'La fecha debe estar entre ${formatearFecha(fechaMinima)} y ${formatearFecha(fechaMaxima)}';

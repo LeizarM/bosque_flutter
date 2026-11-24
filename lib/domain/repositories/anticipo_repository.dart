@@ -1,7 +1,8 @@
 import 'package:bosque_flutter/data/models/anticipo_model.dart';
+import 'package:bosque_flutter/data/models/anticipo_preview_model.dart';
+import 'package:bosque_flutter/domain/entities/alerta_descanso_entity.dart';
 import 'package:bosque_flutter/domain/entities/anticipo_detalle_entity.dart';
 import 'package:bosque_flutter/domain/entities/anticipo_entity.dart';
-import 'package:bosque_flutter/data/models/anticipo_preview_model.dart';
 
 abstract class AnticipoRepository {
   Future<List<AnticipoEntity>> getAnticiposSAP(
@@ -62,4 +63,6 @@ abstract class AnticipoRepository {
     required int codAnticipo,
     required int audUsuarioI,
   });
+
+  Future<List<AlertaDescansoEntity>> getAlertasDescanso({int? codEmpresa});
 }

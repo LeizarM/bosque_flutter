@@ -1,19 +1,21 @@
 import 'package:bosque_flutter/core/state/empleados_dependientes_provider.dart';
-import 'package:bosque_flutter/core/state/user_provider.dart';
-import 'package:bosque_flutter/core/utils/responsive_utils_bosque.dart';
-import 'package:bosque_flutter/core/utils/validators.dart';
 import 'package:bosque_flutter/domain/entities/telefono_entity.dart';
-import 'package:bosque_flutter/presentation/widgets/dependientes/confirm_dialogs.dart';
+import 'package:bosque_flutter/presentation/widgets/dependientes/shared/ficha_dialog_wrapper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:phone_numbers_parser/phone_numbers_parser.dart';
 
+/// Alta/edición de un teléfono. Formulario "tonto": arma la entidad y llama a
+/// [onSave]; si el SP rechaza (formato, largo, duplicado, permisos), su mensaje
+/// se muestra tal cual y el diálogo queda abierto.
 class FormularioTelefono extends ConsumerStatefulWidget {
   final String title;
   final TelefonoEntity? telefono;
   final int codPersona;
   final bool isEditing;
+
+  /// Guarda en el backend y refresca lo necesario. Debe lanzar si falla.
   final Function(TelefonoEntity) onSave;
   final VoidCallback onCancel;
 
@@ -33,9 +35,7 @@ class FormularioTelefono extends ConsumerStatefulWidget {
 
 class FormularioTelefonoState extends ConsumerState<FormularioTelefono> {
   final _formKey = GlobalKey<FormState>();
-  //final _telefonoController = TextEditingController();
   int? _tipoSeleccionado;
-
   String _codigoPais = 'BO';
   String _telefonoSoloNumero = '';
   String _telefonoCompleto = '';
@@ -43,276 +43,93 @@ class FormularioTelefonoState extends ConsumerState<FormularioTelefono> {
   @override
   void initState() {
     super.initState();
-    if (widget.isEditing && widget.telefono != null) {
-      _parsePhoneNumber(widget.telefono!.telefono);
-      _tipoSeleccionado = widget.telefono!.codTipoTel;
-    }
-  }
-
-  Future<void> _parsePhoneNumber(String telefono) async {
+    final tel = widget.isEditing ? widget.telefono : null;
+    if (tel == null) return;
+    _tipoSeleccionado = tel.codTipoTel;
+    _telefonoCompleto = tel.telefono;
     try {
-      final phoneNumber = PhoneNumber.parse(telefono);
-      setState(() {
-        _codigoPais = phoneNumber.isoCode.name;
-        _telefonoSoloNumero = phoneNumber.nsn;
-        _telefonoCompleto = phoneNumber.international;
-      });
-    } catch (e) {
-      setState(() {
-        _codigoPais = 'BO';
-        _telefonoSoloNumero = telefono;
-        _telefonoCompleto = telefono;
-      });
+      final numero = PhoneNumber.parse(tel.telefono);
+      _codigoPais = numero.isoCode.name;
+      _telefonoSoloNumero = numero.nsn;
+      _telefonoCompleto = numero.international;
+    } catch (_) {
+      _telefonoSoloNumero = tel.telefono;
     }
   }
 
-  @override
-  void dispose() {
-    //_telefonoController.dispose();
-    super.dispose();
+  Future<void> _guardar() {
+    final telefono = TelefonoEntity(
+      codTelefono: widget.telefono?.codTelefono ?? 0,
+      codPersona: widget.codPersona,
+      telefono: _telefonoCompleto,
+      // Sin tipo por defecto: si falta, lo rechaza p_abm_Telefono.
+      codTipoTel: _tipoSeleccionado ?? 0,
+      audUsuario: 0, // el backend lo toma del token
+    );
+    return guardarFormularioFicha(
+      ref: ref,
+      context: context,
+      operation: () async => await widget.onSave(telefono),
+      successMessage:
+          widget.isEditing
+              ? 'Teléfono actualizado correctamente'
+              : 'Teléfono agregado correctamente',
+    );
   }
 
-  Future<int> getCodUsuario() async {
-    return await ref.read(userProvider.notifier).getCodUsuario();
-  }
-
-  void _handleSubmit() async {
-    if (_formKey.currentState?.validate() ?? false) {
-      try {
-        final telefono =
-            widget.isEditing && widget.telefono != null
-                ? widget.telefono!.copyWith(
-                  codTelefono: widget.telefono!.codTelefono,
-                  codPersona: widget.codPersona,
-                  telefono: _telefonoCompleto,
-                  codTipoTel: _tipoSeleccionado ?? widget.telefono!.codTipoTel,
-                  audUsuario: await getCodUsuario(),
-                )
-                : TelefonoEntity(
-                  codTelefono: 0,
-                  codPersona: widget.codPersona,
-                  telefono: _telefonoCompleto,
-                  codTipoTel: _tipoSeleccionado ?? 1,
-                  audUsuario: await getCodUsuario(),
-                );
-
-        // Verificar si el widget sigue montado antes de continuar
-        if (!mounted) return;
-        // --- VALIDACIÓN DE DUPLICIDAD ANTES DE GUARDAR ---
-        final existente = await ref.read(
-          obtenerCorporativoEmpleado((
-            telefono.codTipoTel,
-            telefono.telefono,
-          )).future,
-        );
-        if (existente.codTelefono != 0 &&
-            (!widget.isEditing ||
-                existente.codTelefono != telefono.codTelefono)) {
-          if (context.mounted) {
-            AppSnackbarCustom.showError(
-              context,
-              'El teléfono ya se encuentra registrado.',
-            );
-          }
-          return;
-        }
-
-        // Llamar a onSave y esperar a que termine
-        await widget.onSave(telefono);
-
-        // Mostrar SnackBar de éxito
-        // Usar los nuevos SnackBars personalizados
-        if (context.mounted) {
-          if (widget.isEditing) {
-            AppSnackbarCustom.showEdit(
-              context,
-              'Teléfono actualizado correctamente',
-            );
-          } else {
-            AppSnackbarCustom.showAdd(
-              context,
-              'Teléfono agregado correctamente',
-            );
-          }
-          Navigator.of(context).pop();
-        }
-      } catch (e) {
-        // Mostrar SnackBar de error
-        if (context.mounted) {
-          String errorMessage;
-
-          // e.toString() ahora contiene el mensaje claro (Ej: "Exception: Error: La combinación de...")
-
-          // Eliminamos los prefijos para obtener solo el mensaje de negocio
-          errorMessage = e.toString().replaceFirst('Exception: ', '');
-
-          // Si el mensaje aún tiene el prefijo "Error: ", lo quitamos para ser más amigable
-          if (errorMessage.startsWith("Error: ")) {
-            errorMessage = errorMessage.replaceFirst("Error: ", "");
-          }
-
-          // Fallback genérico (en caso de que el mensaje sea muy corto)
-          if (errorMessage.isEmpty) {
-            errorMessage =
-                'Ocurrió un error inesperado al guardar el teléfono.';
-          }
-
-          // El mensaje ahora será: "La combinación de número y tipo de teléfono ya existe."
-          AppSnackbarCustom.showError(context, errorMessage);
-        }
-      }
-    }
-  }
-
-  //check point
   @override
   Widget build(BuildContext context) {
-    final isDesktop = ResponsiveUtilsBosque.isDesktop(context);
-    final screenWidth = MediaQuery.of(context).size.width;
-    final horizontalPadding = ResponsiveUtilsBosque.getHorizontalPadding(
-      context,
-    );
-    final verticalPadding = ResponsiveUtilsBosque.getVerticalPadding(context);
-
-    return Container(
-      width:
-          isDesktop
-              ? screenWidth *
-                  0.4 // 40% del ancho en desktop
-              : screenWidth * 0.9, // 90% del ancho en móvil
-      padding: EdgeInsets.symmetric(
-        horizontal: horizontalPadding,
-        vertical: verticalPadding,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Contenido del formulario
-          _buildHeader(context),
-          SizedBox(height: verticalPadding),
-          _buildForm(context),
-          SizedBox(height: verticalPadding),
-          _buildButtons(context),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    return Text(
-      widget.title,
-      style: ResponsiveUtilsBosque.getTitleStyle(context),
-      textAlign: TextAlign.center,
-    );
-  }
-
-  Widget _buildForm(BuildContext context) {
-    final spacing = ResponsiveUtilsBosque.getVerticalPadding(context);
-
-    return Form(
-      key: _formKey,
+    final tipos = ref.watch(tipoTelefonoProvider);
+    return FichaDialogWrapper(
+      title: widget.title,
+      formKey: _formKey,
+      maxWidth: 520,
+      onCancelar: widget.onCancel,
+      onGuardar: _guardar,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildPhoneInput(),
-          SizedBox(height: spacing),
-          _buildPhoneTypeDropdown(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPhoneInput() {
-    return IntlPhoneField(
-      initialValue: _telefonoSoloNumero,
-      initialCountryCode: _codigoPais, // Debe ser 'BO'
-      decoration: InputDecoration(
-        labelText: 'Número de teléfono',
-        border: const OutlineInputBorder(),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: ResponsiveUtilsBosque.getHorizontalPadding(context),
-          vertical: 16,
-        ),
-      ),
-      validator:
-          (value) => validarSoloNumeros(value?.number, esObligatorio: true),
-      onChanged: (phone) {
-        _codigoPais = phone.countryISOCode; // Ejemplo: 'BO'
-        _telefonoSoloNumero = phone.number;
-        _telefonoCompleto = phone.completeNumber;
-      },
-      disableLengthCheck: false,
-      showDropdownIcon: true,
-      dropdownIconPosition: IconPosition.trailing,
-    );
-  }
-
-  Widget _buildPhoneTypeDropdown() {
-    final tiposTelefonoAsync = ref.watch(tipoTelefonoProvider);
-
-    return tiposTelefonoAsync.when(
-      data:
-          (tiposTelefono) => DropdownButtonFormField<int>(
-            value: _tipoSeleccionado,
-            decoration: InputDecoration(
-              labelText: 'Tipo de teléfono',
-              border: const OutlineInputBorder(),
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: ResponsiveUtilsBosque.getHorizontalPadding(context),
-                vertical: 16,
-              ),
-            ),
-            items:
-                tiposTelefono
-                    .map(
-                      (tipo) => DropdownMenuItem(
-                        value: tipo.codTipoTel,
-                        child: Text(tipo.tipo),
-                      ),
-                    )
-                    .toList(),
-            onChanged: (value) => setState(() => _tipoSeleccionado = value),
+          IntlPhoneField(
+            initialValue: _telefonoSoloNumero,
+            initialCountryCode: _codigoPais,
+            decoration: fichaInputDecoration('Número de teléfono'),
+            // Solo "obligatorio": largo y formato los valida p_abm_Telefono.
             validator:
                 (value) =>
-                    validarDropdown(value?.toString(), 'tipo de teléfono'),
+                    (value == null || value.number.trim().isEmpty)
+                        ? 'Ingrese el número de teléfono'
+                        : null,
+            onChanged: (phone) {
+              _codigoPais = phone.countryISOCode;
+              _telefonoSoloNumero = phone.number;
+              _telefonoCompleto = phone.completeNumber;
+            },
+            showDropdownIcon: true,
+            dropdownIconPosition: IconPosition.trailing,
           ),
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, _) => Text('Error: $error'),
-    );
-  }
-
-  Widget _buildButtons(BuildContext context) {
-    // final isDesktop = ResponsiveUtilsBosque.isDesktop(context);
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        TextButton(
-          onPressed: widget.onCancel,
-          style: TextButton.styleFrom(
-            padding: EdgeInsets.symmetric(
-              horizontal:
-                  ResponsiveUtilsBosque.getHorizontalPadding(context) / 2,
-              vertical: 12,
-            ),
+          const SizedBox(height: 4),
+          tipos.when(
+            data:
+                (lista) => DropdownButtonFormField<int>(
+                  value:
+                      lista.any((t) => t.codTipoTel == _tipoSeleccionado)
+                          ? _tipoSeleccionado
+                          : null,
+                  isExpanded: true,
+                  decoration: fichaInputDecoration('Tipo de teléfono'),
+                  items: [
+                    for (final t in lista)
+                      DropdownMenuItem(value: t.codTipoTel, child: Text(t.tipo)),
+                  ],
+                  onChanged: (v) => setState(() => _tipoSeleccionado = v),
+                  validator:
+                      (v) => v == null ? 'Seleccione el tipo de teléfono' : null,
+                ),
+            loading: () => const LinearProgressIndicator(),
+            error: (e, _) => Text('Error: $e'),
           ),
-          child: const Text('Cancelar'),
-        ),
-        SizedBox(
-          width: ResponsiveUtilsBosque.getHorizontalPadding(context) / 2,
-        ),
-        ElevatedButton(
-          onPressed: _handleSubmit,
-          style: ElevatedButton.styleFrom(
-            padding: EdgeInsets.symmetric(
-              horizontal:
-                  ResponsiveUtilsBosque.getHorizontalPadding(context) / 2,
-              vertical: 12,
-            ),
-          ),
-          child: const Text('Guardar'),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

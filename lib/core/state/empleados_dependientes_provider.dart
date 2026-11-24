@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:bosque_flutter/core/state/notifiers/dependientes_notifier.dart';
+import 'package:bosque_flutter/domain/repositories/ficha_trabajador_repository.dart';
+import 'package:bosque_flutter/core/state/button_permissions_provider.dart';
 import 'package:bosque_flutter/core/state/user_provider.dart';
 import 'package:bosque_flutter/core/utils/console_log.dart';
 import 'package:bosque_flutter/core/utils/permisos_edicion.dart';
@@ -26,7 +27,7 @@ import 'package:bosque_flutter/domain/entities/tipo_duracion_formacion_entity.da
 import 'package:bosque_flutter/domain/entities/tipo_formacion_entity.dart';
 import 'package:bosque_flutter/domain/entities/tipo_garante_referencia_entity.dart';
 import 'package:bosque_flutter/domain/entities/tipo_telefono_entity.dart';
-import 'package:bosque_flutter/domain/entities/usuario_bloqueado_entity.dart';
+import 'package:bosque_flutter/domain/entities/ficha_completitud_entity.dart';
 import 'package:bosque_flutter/domain/entities/zona_entity.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -113,10 +114,12 @@ final sexoProvider = FutureProvider<List<SexoEntity>>((ref) async {
   return sexos;
 });
 
-final dependientesNotifierProvider =
-    AsyncNotifierProvider<DependientesNotifier, List<DependienteEntity>>(() {
-      return DependientesNotifier();
-    });
+/// Repositorio de la ficha. Las mutaciones se llaman directo sobre él (no con
+/// FutureProvider.family: esos cachean el error y un reintento con los mismos
+/// datos nunca volvía a llamar al backend) y después se hace ref.invalidate.
+final fichaTrabajadorRepositoryProvider = Provider<FichaTrabajadorRepository>(
+  (ref) => FichaTrabajadorImpl(),
+);
 final ciudadProvider = FutureProvider.family<List<CiudadEntity>, int>((
   ref,
   codPais,
@@ -125,22 +128,23 @@ final ciudadProvider = FutureProvider.family<List<CiudadEntity>, int>((
   final ciudades = await repo.obtenerCiudad(codPais);
   return ciudades;
 });
-final editarDependienteProvider =
-    StateProvider.family<Future<List<DependienteEntity>>, DependienteEntity>(
-      (ref, dependiente) => ref
-          .read(dependientesNotifierProvider.notifier)
-          .editarDependiente(dependiente),
-    );
+
+/// Ciudades del formulario de persona de la ficha: las del país elegido más
+/// las del país sede, ya combinadas y ordenadas por SQL (p_list_Ciudad 'F').
+final ciudadFichaProvider = FutureProvider.family<List<CiudadEntity>, int>(
+  (ref, codPais) =>
+      ref.read(fichaTrabajadorRepositoryProvider).obtenerCiudadFicha(codPais),
+);
+/// Alta o edición de una persona. El error del SP se propaga tal cual (antes se
+/// envolvía en "Error al registrar persona: ..." y tapaba el mensaje).
+///
+/// PersonaEntity no define ==, así que cada guardado es una clave nueva y un
+/// error no queda cacheado para el reintento. Código nuevo: llamar directo a
+/// fichaTrabajadorRepositoryProvider en lugar de usar este provider.
 final registrarPersonaProvider =
     FutureProvider.family<PersonaEntity, PersonaEntity>((ref, persona) async {
-      try {
-        final repo = FichaTrabajadorImpl();
-        final personaModel = PersonaModel.fromEntity(persona);
-        final result = await repo.registrarPersona(personaModel);
-        return result;
-      } catch (e) {
-        throw Exception('Error al registrar persona: $e');
-      }
+      final repo = ref.read(fichaTrabajadorRepositoryProvider);
+      return repo.registrarPersona(PersonaModel.fromEntity(persona));
     });
 final obtenerPersonaProvider = FutureProvider.family<PersonaEntity, int>((
   ref,
@@ -149,14 +153,6 @@ final obtenerPersonaProvider = FutureProvider.family<PersonaEntity, int>((
   final repo = FichaTrabajadorImpl();
   return await repo.obtenerPersona(codPersona);
 });
-final editarDepProvider =
-    FutureProvider.family<List<DependienteEntity>, DependienteEntity>((
-      ref,
-      dependiente,
-    ) async {
-      final repo = FichaTrabajadorImpl();
-      return await repo.editarDep(dependiente);
-    });
 // providers para manejar telefono
 final telefonoProvider = FutureProvider.family<List<TelefonoEntity>, int>((
   ref,
@@ -173,27 +169,24 @@ final tipoTelefonoProvider = FutureProvider<List<TipoTelefonoEntity>>((
   final tiposTelefono = await repo.obtenerTipoTelefono();
   return tiposTelefono;
 });
+/// Alta/edición de teléfono; devuelve el codTelefono. Lo usa el asistente de
+/// registro de empleado. Código nuevo: llamar directo a
+/// fichaTrabajadorRepositoryProvider (las mutaciones no deben cachearse).
+/// Los providers de borrado (eliminarTelefono/Email/GaranteReferencia) se
+/// eliminaron: estaban indexados por id y un error quedaba cacheado, así que el
+/// reintento no volvía a llamar al backend.
 final registrarTelefonoProvider =
-    FutureProvider.family<List<TelefonoEntity>, TelefonoEntity>((
-      ref,
-      telefono,
-    ) async {
-      final repo = FichaTrabajadorImpl();
-      return await repo.registrarTelefono(telefono);
+    FutureProvider.family<int, TelefonoEntity>((ref, telefono) async {
+      return ref.read(fichaTrabajadorRepositoryProvider).registrarTelefono(telefono);
     });
-final eliminarTelefonoProvider = FutureProvider.family<void, int>((
-  ref,
-  codTelefono,
-) async {
-  final repo = FichaTrabajadorImpl();
-  await repo.eliminarTelefono(codTelefono);
-});
 // providers para manejar email
-final registrarEmailProvider =
-    FutureProvider.family<List<EmailEntity>, EmailEntity>((ref, email) async {
-      final repo = FichaTrabajadorImpl();
-      return await repo.registrarEmail(email);
-    });
+/// Alta/edición de correo; devuelve el codEmail. Ver registrarTelefonoProvider.
+final registrarEmailProvider = FutureProvider.family<int, EmailEntity>((
+  ref,
+  email,
+) async {
+  return ref.read(fichaTrabajadorRepositoryProvider).registrarEmail(email);
+});
 final emailProvider = FutureProvider.family<List<EmailEntity>, int>((
   ref,
   codPersona,
@@ -201,13 +194,6 @@ final emailProvider = FutureProvider.family<List<EmailEntity>, int>((
   final repo = FichaTrabajadorImpl();
   final emails = await repo.obtenerEmail(codPersona);
   return emails;
-});
-final eliminarEmailProvider = FutureProvider.family<void, int>((
-  ref,
-  codEmail,
-) async {
-  final repo = FichaTrabajadorImpl();
-  await repo.eliminarEmail(codEmail);
 });
 //providers para manejar formacion
 final formacionProvider = FutureProvider.family<List<FormacionEntity>, int>((
@@ -218,21 +204,15 @@ final formacionProvider = FutureProvider.family<List<FormacionEntity>, int>((
   final formacion = await repo.obtenerFormacion(codEmpleado);
   return formacion;
 });
-final registrarFormacionProvider =
-    FutureProvider.family<List<FormacionEntity>, FormacionEntity>((
-      ref,
-      formacion,
-    ) async {
-      final repo = FichaTrabajadorImpl();
-      return await repo.registrarFormacion(formacion);
-    });
-final eliminarFormacionProvider = FutureProvider.family<void, int>((
-  ref,
-  codFormacion,
-) async {
-  final repo = FichaTrabajadorImpl();
-  await repo.eliminarFormacion(codFormacion);
-});
+/// Alta/edición de formación; devuelve el codFormacion. Lo usa el asistente de
+/// registro de empleado. Código nuevo: llamar directo a
+/// fichaTrabajadorRepositoryProvider (las mutaciones no deben cachearse).
+/// eliminarFormacionProvider se eliminó: estaba indexado por id y un error
+/// quedaba cacheado, así que el reintento no volvía a llamar al backend.
+final registrarFormacionProvider = FutureProvider.family<int, FormacionEntity>(
+  (ref, formacion) =>
+      ref.read(fichaTrabajadorRepositoryProvider).registrarFormacion(formacion),
+);
 final obtenerTipoFormacionProvider = FutureProvider<List<TipoFormacionEntity>>((
   ref,
 ) async {
@@ -255,20 +235,14 @@ final experienciaLaboralProvider = FutureProvider.family<
   final experienciaLaboral = await repo.obtenerExperienciaLaboral(codEmpleado);
   return experienciaLaboral;
 });
-final registrarExperienciaLaboralProvider = FutureProvider.family<
-  List<ExperienciaLaboralEntity>,
-  ExperienciaLaboralEntity
->((ref, experienciaLaboral) async {
-  final repo = FichaTrabajadorImpl();
-  return await repo.registrarExpLaboral(experienciaLaboral);
-});
-final eliminarExperienciaLaboralProvider = FutureProvider.family<void, int>((
-  ref,
-  codExpLaboral,
-) async {
-  final repo = FichaTrabajadorImpl();
-  await repo.eliminarExpLab(codExpLaboral);
-});
+/// Alta/edición de experiencia laboral; devuelve el código. Ver
+/// registrarFormacionProvider (el provider de borrado también se eliminó).
+final registrarExperienciaLaboralProvider =
+    FutureProvider.family<int, ExperienciaLaboralEntity>(
+      (ref, experienciaLaboral) => ref
+          .read(fichaTrabajadorRepositoryProvider)
+          .registrarExpLaboral(experienciaLaboral),
+    );
 //providers para manejar garante y referencias
 final obtenerTipoGaranteReferenciaProvider =
     FutureProvider<List<TipoGaranteReferenciaEntity>>((ref) async {
@@ -283,20 +257,6 @@ final obtenerGaranteReferenciaProvider = FutureProvider.family<
   final repo = FichaTrabajadorImpl();
   final garanteReferencia = await repo.obtenerGaranteReferencia(codEmpleado);
   return garanteReferencia;
-});
-final registrarGaranteReferenciaProvider = FutureProvider.family<
-  List<GaranteReferenciaEntity>,
-  GaranteReferenciaEntity
->((ref, garanteReferencia) async {
-  final repo = FichaTrabajadorImpl();
-  return await repo.registrarGaranteReferencia(garanteReferencia);
-});
-final eliminarGaranteReferenciaProvider = FutureProvider.family<void, int>((
-  ref,
-  codGarante,
-) async {
-  final repo = FichaTrabajadorImpl();
-  await repo.eliminarGarRef(codGarante);
 });
 //provider para manejar relacion laboral
 final relacionLaboralProvider =
@@ -379,25 +339,24 @@ final permissionServiceProvider = Provider<PermissionVerificationService>((
 ) {
   return PermissionVerificationService(ref);
 });
-//provider para manejar zona
-final registrarZonaProvider =
-    FutureProvider.family<List<ZonaEntity>, ZonaEntity>((ref, zona) async {
-      final repo = FichaTrabajadorImpl();
-      return await repo.registrarZona(zona);
-    });
-final registrarCiudadProvider =
-    FutureProvider.family<List<CiudadEntity>, CiudadEntity>((
-      ref,
-      ciudad,
-    ) async {
-      final repo = FichaTrabajadorImpl();
-      return await repo.registrarCiudad(ciudad);
-    });
-final registrarPaisProvider =
-    FutureProvider.family<List<PaisEntity>, PaisEntity>((ref, pais) async {
-      final repo = FichaTrabajadorImpl();
-      return await repo.registrarPais(pais);
-    });
+
+/// ¿El usuario puede editar la ficha de [codEmpleado]? (admin, dueño o
+/// btnEditarFichaOtros). Es solo para mostrar u ocultar botones: quien decide
+/// de verdad es cada SP.
+final puedeEditarFichaProvider = FutureProvider.autoDispose.family<bool, int>((
+  ref,
+  codEmpleado,
+) {
+  // Se recalcula al cambiar el usuario y cuando terminan de cargar los
+  // permisos de botones.
+  ref.watch(userProvider);
+  ref.watch(buttonPermissionsProvider);
+  return ref
+      .read(permissionServiceProvider)
+      .verificarPermisosEdicion(codEmpleado);
+});
+// registrarZona/Ciudad/PaisProvider se eliminaron: formulario_persona llama
+// directo a fichaTrabajadorRepositoryProvider y después invalida la lista.
 final todosLosDocumentosProvider =
     FutureProvider.family<Map<String, List<String>>, int>((
       ref,
@@ -413,31 +372,58 @@ final documentosPendientesProvider = FutureProvider<List<Map<String, dynamic>>>(
   },
 );
 
-class WarningCounterNotifier extends StateNotifier<int> {
-  final int codEmpleado;
-
-  WarningCounterNotifier(this.codEmpleado, int initialValue)
-    : super(initialValue);
-
-  Future<void> increment() async {
-    state++;
-  }
-
-  Future<void> reset() async {
-    state = 0;
-  }
-}
-
-final warningCounterProvider =
-    StateNotifierProvider<WarningCounterNotifier, int>((ref) {
-      final user = ref.watch(userProvider);
-      final codEmpleado = user?.codEmpleado ?? 0;
-      final initial = 0;
-      return WarningCounterNotifier(codEmpleado, initial);
+/// Completitud de la ficha de un empleado y estado de advertencia/bloqueo de
+/// su usuario, calculados por SQL (p_list_FichaCompletitud). Reemplaza al
+/// contador de advertencias (warningCounterProvider / warningLimitProvider = 5),
+/// a SharedPreferences('fechaAdvertenciaDatos') y a las reglas que vivían en
+/// los widgets. Tras guardar algo de la ficha basta con invalidarlo.
+final fichaCompletitudProvider =
+    FutureProvider.family<FichaCompletitudEntity, int>((ref, codEmpleado) {
+      if (codEmpleado <= 0) return Future.value(FichaCompletitudEntity.vacia);
+      return ref
+          .read(fichaTrabajadorRepositoryProvider)
+          .obtenerCompletitud(codEmpleado);
     });
 
-final warningLimitProvider = Provider<int>((ref) => 5);
-final warningCounterInitialProvider = Provider<int>((ref) => 0);
+/// Tablero de seguimiento de RRHH, por codEmpleado (p_list_FichaCompletitud
+/// 'R'). Sin btnFichaVerTodos devuelve un mapa vacío sin llamar al endpoint;
+/// el backend y el SP lo vuelven a exigir.
+final fichaResumenRrhhProvider =
+    FutureProvider<Map<int, FichaResumenRrhhEntity>>((ref) async {
+      final user = ref.watch(userProvider);
+      if (user == null) return const {};
+      final permisos = ref.watch(buttonPermissionsProvider);
+      final habilitado =
+          user.tipoUsuario == 'ROLE_ADM' ||
+          (permisos.hasValue &&
+              ref
+                  .read(buttonPermissionsProvider.notifier)
+                  .tienePermiso('btnFichaVerTodos'));
+      if (!habilitado) return const {};
+      final filas =
+          await ref.read(fichaTrabajadorRepositoryProvider).obtenerResumenRrhh();
+      return {for (final f in filas) f.codEmpleado: f};
+    });
+
+/// Punto GPS que significa "sin ubicación" (Plaza Murillo, La Paz). Es solo el
+/// respaldo mientras carga la completitud: el valor real lo manda el servidor
+/// (tb_parametro fichaLatDef / fichaLngDef en p_list_FichaCompletitud 'E').
+const ({double lat, double lng}) kPuntoGpsRespaldo = (
+  lat: -16.516064598979447,
+  lng: -68.13540079367057,
+);
+
+/// Punto GPS por defecto que usan los mapas de la ficha. Se lee de la
+/// completitud del propio usuario, que el dashboard ya mantiene cargada, así
+/// que no hace una consulta extra.
+final puntoGpsPorDefectoProvider = Provider<({double lat, double lng})>((ref) {
+  final yo = ref.watch(userProvider)?.codEmpleado ?? 0;
+  final estado = ref.watch(fichaCompletitudProvider(yo)).valueOrNull?.estado;
+  final lat = estado?.latDef;
+  final lng = estado?.lngDef;
+  if (lat == null || lng == null) return kPuntoGpsRespaldo;
+  return (lat: lat, lng: lng);
+});
 
 //reportes
 final jasperPdfProvider = FutureProvider.family<Uint8List, int>((
@@ -454,53 +440,21 @@ final cumpleanosProvider = FutureProvider<List<EmpleadoEntity>>((ref) async {
 });
 final cumpleMensajesProvider = StateProvider<List<String>>((ref) => []);
 
+/// Mensajes de cumpleaños del día. Quién cumple hoy, su edad y el texto los
+/// resuelve SQL con la fecha del servidor (p_list_Empleado 'W1'); antes se
+/// bajaba la lista de todos y se filtraba con el reloj del dispositivo.
 final cumpleMensajesInitProvider = FutureProvider<void>((ref) async {
-  final cumpleanios = await ref.read(cumpleanosProvider.future);
-  final hoy = DateTime.now();
-  final mensajes = <String>[];
-
-  for (final emp in cumpleanios) {
-    if (emp.persona.fechaNacimiento!.day == hoy.day &&
-        emp.persona.fechaNacimiento!.month == hoy.month) {
-      final nacimiento = emp.persona.fechaNacimiento;
-      int edad = hoy.year - nacimiento!.year;
-      if (hoy.month < nacimiento.month ||
-          (hoy.month == nacimiento.month && hoy.day < nacimiento.day)) {
-        edad--;
-      }
-      mensajes.add(
-        '🎉 ${emp.persona.datoPersona} de la Agencia: ${emp.sucursal.nombre} cumple $edad años',
-      );
-    }
-  }
-  ref.read(cumpleMensajesProvider.notifier).state = mensajes;
+  final cumpleanios =
+      await ref.read(fichaTrabajadorRepositoryProvider).obtenerCumplesHoy();
+  ref.read(cumpleMensajesProvider.notifier).state = [
+    for (final c in cumpleanios)
+      if (c.mensaje.isNotEmpty) '🎉 ${c.mensaje}',
+  ];
 });
-//bloqueo de usuario
-final registrarBloqueoUsuarioProvider =
-    FutureProvider.family<bool, Map<String, dynamic>>((ref, data) async {
-      final repo = FichaTrabajadorImpl();
-      return await repo.registrarAdvertenciaUsuario(
-        codUsuario: data['codUsuario'] as int,
-        fechaAdvertencia: data['fechaAdvertencia'] as DateTime,
-        fechaLimite: data['fechaLimite'] as DateTime,
-        bloqueado: data['bloqueado'] as int,
-        audUsuario: data['audUsuario'] as int,
-      );
-    });
-//desbloqueo de usuario
-final desbloquearUsuarioProvider = FutureProvider.family<bool, int>((
-  ref,
-  codUsuario,
-) async {
-  final repo = FichaTrabajadorImpl();
-  return await repo.desbloquearUsuario(codUsuario: codUsuario);
-});
-//ver usuario bloqueado
-final usuarioBloqueadoProvider =
-    FutureProvider.family<UsuarioBloqueadoEntity, int>((ref, codUsuario) async {
-      final repo = FichaTrabajadorImpl();
-      return await repo.obtenerUsuarioBloqueado(codUsuario);
-    });
+// registrarBloqueoUsuarioProvider, desbloquearUsuarioProvider y
+// usuarioBloqueadoProvider se eliminaron (P10): el bloqueo lo decide el
+// servidor y se lee con fichaCompletitudProvider. El desbloqueo manual de admin
+// llama directo a fichaTrabajadorRepositoryProvider.desbloquearUsuario.
 //Reporte de los dependientes
 final jasperPdfDependientesXEdad = FutureProvider<Uint8List>((ref) async {
   final repo = FichaTrabajadorImpl();

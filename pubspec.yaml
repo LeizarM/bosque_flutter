@@ -24,7 +24,6 @@ dependencies:
   flutter_map_cancellable_tile_provider: ^3.1.0
   flutter_riverpod: ^2.6.1
   flutter_secure_storage: ^9.2.4
-  flutter_speed_dial: ^7.0.0
   flutter_svg: ^1.1.6
   geocoding: ^3.0.0
   geolocator: ^14.0.0

@@ -191,6 +191,9 @@ class AppConstants {
   static const String depEditarDependiente =
       '/fichaTrabajador/registrarDependiente';
   static const String perLstCiudad = '/rrhh/ciudadxPais';
+
+  /// Ciudades del país + las del país sede (p_list_Ciudad 'F').
+  static const String perLstCiudadFicha = '/rrhh/ciudadxPaisFicha';
   static const String perRegistrarPersona = '/rrhh/registroPersona';
   static const String perObtenerTelefono = '/rrhh/telfPersona';
   static const String perObtenerTipoTelefono = '/rrhh/tipoTelefono';
@@ -233,9 +236,21 @@ class AppConstants {
       '/fichaTrabajador/uploads/pendientes/rechazar';
   static const String empExportarPdf = '/fichaTrabajador/pdf';
   static const String empObtenerCumpleanios = '/fichaTrabajador/cumples';
+
+  /// Cumpleaños de hoy con edad y mensaje listos (p_list_Empleado 'W1').
+  static const String empObtenerCumpleaniosHoy = '/fichaTrabajador/cumplesHoy';
+  // "Tengo todo al día" (P12): p_abm_FichaConfirmacion (domicilio, referencias o ambos).
+  static const String fichaConfirmarAlDia = '/fichaTrabajador/confirmarAlDia';
+  // Seguimiento de RRHH (P13): tablero (GET, p_list_FichaCompletitud 'R') y
+  // revisión R1 / observación O1 (p_abm_FichaConfirmacion). btnFichaVerTodos.
+  static const String fichaRrhhResumen = '/fichaTrabajador/rrhh/resumen';
+  static const String fichaRrhhRevisar = '/fichaTrabajador/rrhh/revisar';
   static const String ubBloquearUsuario = '/bloqueo/advertencia';
   static const String ubDesbloquearUsuario = '/bloqueo/desbloqueo';
   static const String ubVerUsuarioBloqueado = '/bloqueo/usuarioBloqueado';
+  // Completitud de ficha + estado de bloqueo (P10). Lo calcula SQL
+  // (p_list_FichaCompletitud); body {codEmpleado}.
+  static const String fichaCompletitud = '/fichaTrabajador/completitud';
   static const String depExportarPdfDependientes = '/rrhh/pdfDependientes';
   static const String depExportarPdfDependientesHijos =
       '/rrhh/pdfDependientesHijos';
@@ -674,6 +689,7 @@ class AppConstants {
   static const String antAnularAnticipo = '/anticipo/anularAnticipo';
   static const String antEditarAsignacion = '/anticipo/editarAsignacion';
   static const String antEstadoAnticipo = '/anticipo/estadoAnticipo';
+  static const String antAlertasDescanso = '/anticipo/alertasDescanso';
   // ═══════════════════════════════════════════════════════════════════════════════
   // RUTAS MODULO: PRESTAMOS (PERSONAL)
   // ═══════════════════════════════════════════════════════════════════════════════
@@ -775,6 +791,37 @@ class AppConstants {
       '/planillaIncapacidad/listarPlanillaIncapacidad';
   static const String planillaIncapacidadRevisar =
       '/planillaIncapacidad/revisarPlanillaIncapacidad';
+
+  // ═══════════════════════════════════════════════════════════════════════════════
+  // RUTAS MODULO: INCREMENTO SALARIAL Y PLANILLA RETROACTIVA
+  // ═══════════════════════════════════════════════════════════════════════════════
+  static const String rutaIncrementoSalarial =
+      'tplIncrementoSalarial/incrementoSalarial';
+  static const String incSalarialParametros = '/incrementoSalarial/parametros';
+  static const String incSalarialSimular =
+      '/incrementoSalarial/simularIncremento';
+  static const String incSalarialAplicar =
+      '/incrementoSalarial/aplicarIncremento';
+  static const String incSalarialListarHistorial =
+      '/incrementoSalarial/listarHistorialIncremento';
+  static const String incSalarialListarDetalleHistorial =
+      '/incrementoSalarial/listarDetalleIncremento';
+  static const String incSalarialListarPlanillaRetro =
+      '/incrementoSalarial/listarPlanillaRetroactivo';
+  static const String incSalarialListarPlanillaRetroDet =
+      '/incrementoSalarial/listarPlanillaRetroactivoDetalle';
+  static const String incSalarialGenerarPlanillaRetro =
+      '/incrementoSalarial/generarPlanillaRetroactivo';
+  static const String incSalarialEditarDetalleRetro =
+      '/incrementoSalarial/editarDetalleRetroactivo';
+  static const String incSalarialEjecutarPlanillaRetro =
+      '/incrementoSalarial/ejecutarPlanillaRetroactivo';
+  static const String incSalarialPagosBancarios =
+      '/incrementoSalarial/pagosBancarios';
+  static const String incSalarialPdfPlanillaRetro =
+      '/incrementoSalarial/pdfPlanillaRetroactivo';
+  static const String incSalarialExcelPlanillaRetro =
+      '/incrementoSalarial/excelPlanillaRetroactivo';
 
   // ==========================================================================
   // ROL DE TURNOS DE SABADO (modulo trs_)
@@ -2720,6 +2767,7 @@ class AppConstants {
   static const String hexConfiguracionHistorial =
       '$_hex/configuracion/historial';
 
+
   // ==================== LIMPIEZA (tlmp) ===================================
   // Contrato: MODELO_DATOS.md §5 del módulo. Todo POST; las escrituras
   // devuelven el id en `data`. Direcciones de tb_vista (bajo modTareas).
@@ -2751,4 +2799,24 @@ class AppConstants {
   static const String limpiezaObtenerLimpiezas = '$_limpieza/obtener-limpiezas';
   static const String limpiezaObtenerDetalleLimpieza =
       '$_limpieza/obtener-detalle-limpieza';
+  // ═══════════════════════════════════════════════════════════════════════════════
+  // RUTAS MODULO: AGUINALDOS
+  // ═══════════════════════════════════════════════════════════════════════════════
+  static const String aguinaldoListarAguinaldo = '/aguinaldo/listarAguinaldo';
+  static const String aguinaldoListarGestiones = '/aguinaldo/listarGestiones';
+  static const String aguinaldoListarTipos = '/aguinaldo/listarTipos';
+  static const String aguinaldoListarDetalle =
+      '/aguinaldo/listarAguinaldoDetalle';
+  static const String aguinaldoGenerar = '/aguinaldo/generarAguinaldo';
+  static const String aguinaldoEjecutar = '/aguinaldo/ejecutarAguinaldo';
+  static const String aguinaldoAbmDetalle = '/aguinaldo/abmDetalle';
+  static const String aguinaldoExcel = '/aguinaldo/excelAguinaldo';
+  static const String aguinaldoPagosBancarios = '/aguinaldo/pagosBancarios';
+  static const String aguinaldoPdfBoleta = '/aguinaldo/pdfBoletaAguinaldo';
+  static const String aguinaldoPdfPlanilla = '/aguinaldo/pdfPlanillaAguinaldo';
+  static const String aguinaldoPdfPlanillaInterno =
+      '/aguinaldo/pdfPlanillaAguinaldoInterno';
+  static const String aguinaldoPdfDescuentos =
+      '/aguinaldo/pdfDescuentosAguinaldo';
+
 }

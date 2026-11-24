@@ -362,7 +362,8 @@ class _DetalleEmailState extends ConsumerState<DetalleEmail> {
     await executeABM(
       ref: ref,
       context: context,
-      operation: () => ref.read(registrarEmailProvider(email).future),
+      operation:
+          () => ref.read(fichaTrabajadorRepositoryProvider).registrarEmail(email),
       providersToInvalidate: [emailProvider(widget.codPersona)],
       successMessage: '✅ Correo guardado: ${email.email}',
     );
@@ -376,7 +377,8 @@ class _DetalleEmailState extends ConsumerState<DetalleEmail> {
     final success = await executeABM(
       ref: ref,
       context: context,
-      operation: () => ref.read(eliminarEmailProvider(codEmail).future),
+      operation:
+          () => ref.read(fichaTrabajadorRepositoryProvider).eliminarEmail(codEmail),
       providersToInvalidate: [emailProvider(widget.codPersona)],
       successMessage: 'Correo eliminado correctamente',
       requireConfirmation: true,

@@ -6,7 +6,6 @@ import 'package:bosque_flutter/core/state/rrhh_provider.dart';
 import 'package:bosque_flutter/core/state/user_provider.dart';
 import 'package:bosque_flutter/core/utils/abm_service.dart';
 import 'package:bosque_flutter/core/utils/console_log.dart';
-import 'package:bosque_flutter/data/repositories/registro_empleado_impl.dart';
 import 'package:bosque_flutter/domain/entities/tipo_relacion_laboral_entity.dart';
 import 'package:bosque_flutter/presentation/screens/estructura-organizacional/cargos_screen.dart';
 import 'package:bosque_flutter/presentation/widgets/registro_empleado/detalle_haber_basico.dart';
@@ -17,7 +16,6 @@ import 'package:bosque_flutter/domain/entities/empleado_entity.dart';
 import 'package:bosque_flutter/domain/entities/empleado_cargo_entity.dart';
 import 'package:bosque_flutter/domain/entities/relacion_laboral_entity.dart';
 import 'package:bosque_flutter/presentation/widgets/registro_empleado/form_relacion_laboral.dart';
-import 'package:bosque_flutter/presentation/widgets/registro_empleado/validadores.dart';
 import 'package:bosque_flutter/presentation/widgets/shared/permission_widget.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
@@ -99,40 +97,21 @@ class _DetalleInformacionLaboralState
     );
   }
 
+  /// Alta/edición de una relación laboral (vigente o histórica). La cronología
+  /// la valida p_abm_RelEmplEmpr para ambos casos; aquí ya no se corren
+  /// validarHistorialRelacion / validarEdicionRelacionActiva ni se manda
+  /// validar=false. [esHistorial] solo decide si se enlaza al empleado.
   Future<void> _saveToServer(
     RelacionLaboralEntity relacion, {
-    bool validar = true,
     bool esHistorial = false,
   }) async {
-    console('Guardando relación laboral...');
-
     await executeABM(
       ref: ref,
       context: context,
       operation: () async {
-        if (esHistorial && validar) {
-          await validarHistorialRelacion(
-            fechaIni: relacion.fechaIni!,
-            fechaFin: relacion.fechaFin ?? DateTime.now(),
-            ref: ref,
-            codEmpleado: widget.codEmpleado,
-            codRelActual: null,
-          );
-        } else if (!esHistorial && validar) {
-          await validarEdicionRelacionActiva(
-            fechaIni: relacion.fechaIni!,
-            ref: ref,
-            codEmpleado: widget.codEmpleado,
-            codRelEmplEmprEdicion: relacion.codRelEmplEmpr,
-          );
-        }
-
-        final repo = RegistroEmpleadoImpl();
-        await repo.registrarRelacionLaboral(
-          relacion,
-          validar: validar,
-          esHistorico: esHistorial,
-        );
+        final guardada = await ref
+            .read(registroEmpleadoRepositoryProvider)
+            .registrarRelacionLaboral(relacion);
 
         if (!esHistorial) {
           final empleadoAsync = ref.read(
@@ -143,12 +122,16 @@ class _DetalleInformacionLaboralState
             orElse: () => throw Exception('No se pudo cargar el empleado'),
           );
 
+          // Se enlaza con el código real que devolvió el SP (antes, en un
+          // alta, se enlazaba el 0 que se había mandado).
           final empleadoActualizado = empleado.copyWith(
-            codRelBeneficios: relacion.codRelEmplEmpr,
-            codRelPlanilla: relacion.codRelEmplEmpr,
+            codRelBeneficios: guardada.codRelEmplEmpr,
+            codRelPlanilla: guardada.codRelEmplEmpr,
           );
 
-          await ref.read(registrarEmpleadoProvider(empleadoActualizado).future);
+          await ref
+              .read(registroEmpleadoRepositoryProvider)
+              .registrarEmpleado(empleadoActualizado);
         }
       },
       providersToInvalidate: [
@@ -1147,7 +1130,7 @@ class _DetalleInformacionLaboralState
                 audUsuario: audUsuario,
                 onSave:
                     (rel) =>
-                        _saveToServer(rel, validar: true, esHistorial: false),
+                        _saveToServer(rel, esHistorial: false),
                 onCancel: () => setState(() => _isEditing = false),
               ),
             if (_isAddingNewRelacion && !empleadoActivo)
@@ -1951,11 +1934,7 @@ class _DetalleInformacionLaboralState
                       audUsuario: audUsuario,
                       forceInactivo: true,
                       onSave:
-                          (rel) => _saveToServer(
-                            rel,
-                            validar: true,
-                            esHistorial: true,
-                          ),
+                          (rel) => _saveToServer(rel, esHistorial: true),
                       onCancel:
                           () => setState(() => _isAddingNewHistorial = false),
                     ),
@@ -2071,35 +2050,23 @@ class _DetalleInformacionLaboralState
             getListaEmpleados,
           ],
           operation: () async {
-            await validarFechaRelacionYCargo(
-              fechaRelacionText: FechaUtils.formatDate(rel.fechaIni!),
-              fechaCargoText: FechaUtils.formatDate(rel.fechaIni!),
-              ref: ref,
-              codEmpleado: widget.codEmpleado,
-            );
-            final repo = RegistroEmpleadoImpl();
-            await repo.registrarRelacionLaboral(rel, validar: true);
-            ref.invalidate(
-              obtenerUltimaRelacionLaboralProvider(widget.codEmpleado),
-            );
-
-            final relacionGuardada = await ref.read(
-              obtenerUltimaRelacionLaboralProvider(widget.codEmpleado).future,
-            );
+            // Cronología de relación y de cargo: p_abm_RelEmplEmpr y
+            // p_abm_EmpleadoCargo (antes validarFechaRelacionYCargo aquí).
+            // El cargo usa la misma fecha que la relación.
+            final repo = ref.read(registroEmpleadoRepositoryProvider);
+            final relacionGuardada = await repo.registrarRelacionLaboral(rel);
             final int codRelEmplEmprGuardado = relacionGuardada.codRelEmplEmpr;
 
-            await ref.read(
-              registrarEmpleadoCargoProvider(
-                EmpleadoCargoEntity(
-                  codEmpleado: widget.codEmpleado,
-                  codCargoSucursal: cargoInterno.codCargoSucursal,
-                  codCargoSucPlanilla: cargoPlanilla.codCargoSucursal,
-                  fechaInicio: rel.fechaIni,
-                  audUsuario: audUsuario,
-                  cargoPlanilla: '',
-                  existe: 0,
-                ),
-              ).future,
+            await repo.registroEmpleadoCargo(
+              EmpleadoCargoEntity(
+                codEmpleado: widget.codEmpleado,
+                codCargoSucursal: cargoInterno.codCargoSucursal,
+                codCargoSucPlanilla: cargoPlanilla.codCargoSucursal,
+                fechaInicio: rel.fechaIni,
+                audUsuario: audUsuario,
+                cargoPlanilla: '',
+                existe: 0,
+              ),
             );
 
             final empleado =
@@ -2206,14 +2173,14 @@ class _DetalleInformacionLaboralState
       confirmationTitle: 'Eliminar',
       confirmationMessage: 'Está seguro de eliminar este cargo?',
       operation:
-          () => ref.read(
-            eliminarEmpleadoCargo((
-              codEmpleado,
-              codCargoSucursal,
-              fechaInicio,
-              codCargoSucPlanilla,
-            )).future,
-          ),
+          () => ref
+              .read(registroEmpleadoRepositoryProvider)
+              .eliminarEmpleadoCargo(
+                codEmpleado,
+                codCargoSucursal,
+                fechaInicio,
+                codCargoSucPlanilla,
+              ),
       providersToInvalidate: [
         relacionLaboralProvider(widget.codEmpleado),
         detalleEmpleadoProvider(widget.codEmpleado),
@@ -2232,7 +2199,10 @@ class _DetalleInformacionLaboralState
       requireConfirmation: true,
       confirmationTitle: 'Eliminar',
       confirmationMessage: 'Está seguro? No se puede deshacer.',
-      operation: () => ref.read(eliminarRelacionLaboral(codRelEmplEmpr).future),
+      operation:
+          () => ref
+              .read(registroEmpleadoRepositoryProvider)
+              .eliminarRelacionLaboral(codRelEmplEmpr),
       providersToInvalidate: [
         relacionLaboralProvider(widget.codEmpleado),
         detalleEmpleadoProvider(widget.codEmpleado),
@@ -2716,15 +2686,12 @@ class _FormCargoEditState extends ConsumerState<_FormCargoEdit> {
         cargoActualEmpleadoProvider(widget.codEmpleado),
         getListaEmpleados,
       ],
-      operation: () async {
-        await validarCronologiaCargoUltimoRegistro(
-          fechaCargoText: _fechaController.text,
-          ref: ref,
-          codEmpleado: widget.codEmpleado,
-          fechaInicioOriginal: _fechaInicioOriginal,
-        );
-        await ref.read(registrarEmpleadoCargoProvider(payload).future);
-      },
+      // Fecha ocupada y cronología: p_abm_EmpleadoCargo (antes
+      // validarCronologiaCargoUltimoRegistro aquí).
+      operation:
+          () => ref
+              .read(registroEmpleadoRepositoryProvider)
+              .registroEmpleadoCargo(payload),
     );
     // ✅ Solo cierra si fue exitoso
     if (mounted && success) widget.onCancel();
@@ -3145,14 +3112,11 @@ class _FormCargoAddState extends ConsumerState<_FormCargoAdd> {
         cargoActualEmpleadoProvider(widget.codEmpleado),
         getListaEmpleados,
       ],
-      operation: () async {
-        await validarCronologiaCargoUltimoRegistro(
-          fechaCargoText: _fechaController.text,
-          ref: ref,
-          codEmpleado: widget.codEmpleado,
-        );
-        await ref.read(registrarEmpleadoCargoProvider(payload).future);
-      },
+      // Fecha ocupada y cronología: p_abm_EmpleadoCargo.
+      operation:
+          () => ref
+              .read(registroEmpleadoRepositoryProvider)
+              .registroEmpleadoCargo(payload),
     );
     // ✅ Solo cierra si fue exitoso
     if (mounted && success) widget.onCancel();

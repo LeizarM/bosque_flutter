@@ -1,7 +1,6 @@
 import 'package:bosque_flutter/data/models/feriado_model.dart';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:flutter/material.dart';
-import 'package:bosque_flutter/core/utils/responsive_utils_bosque.dart';
 
 Future<List<DateTime?>?> showCustomRangePickerDialog({
   required BuildContext context,
@@ -55,6 +54,7 @@ Future<List<DateTime?>?> showCustomRangePickerDialog({
     controlsTextStyle: TextStyle(
       color: isDark ? Colors.white : Colors.black87,
       fontWeight: FontWeight.bold,
+      fontSize: 13,
     ),
     weekdayLabelTextStyle: TextStyle(
       color: isDark ? Colors.white70 : Colors.black87,
@@ -120,18 +120,9 @@ Future<List<DateTime?>?> showCustomRangePickerDialog({
     },
   );
 
-  final dialogWidth = ResponsiveUtilsBosque.getResponsiveValue<double>(
-    context: context,
-    defaultValue: 325,
-    mobile: 310,
-    desktop: 380,
-  );
-  final dialogHeight = ResponsiveUtilsBosque.getResponsiveValue<double>(
-    context: context,
-    defaultValue: 400,
-    mobile: 380,
-    desktop: 440,
-  );
+  final screenSize = MediaQuery.sizeOf(context);
+  final dialogWidth = (screenSize.width - 32).clamp(325.0, 380.0);
+  final dialogHeight = (screenSize.height * 0.58).clamp(380.0, 440.0);
 
   return showCalendarDatePicker2Dialog(
     context: context,

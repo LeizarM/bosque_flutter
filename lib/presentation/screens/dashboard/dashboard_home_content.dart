@@ -10,10 +10,13 @@ import 'package:bosque_flutter/core/state/permisos_vacacion_provider.dart';
 import 'package:bosque_flutter/core/state/rrhh_provider.dart';
 import 'package:bosque_flutter/core/state/user_provider.dart';
 import 'package:bosque_flutter/presentation/widgets/agenda/agenda_empleados.dart';
+import 'package:bosque_flutter/presentation/widgets/dependientes/empleados/documentos_pendientes.dart';
 import 'package:bosque_flutter/presentation/widgets/examenes/pregunta_semana_inicio.dart';
 import 'package:bosque_flutter/presentation/widgets/permisos-vacaciones/ver_solicitudes_permiso_vacacion.dart';
+import 'package:bosque_flutter/presentation/widgets/shared/alerta_antiguedad_widget.dart';
 import 'package:bosque_flutter/presentation/widgets/shared/confetti_widget.dart';
 import 'package:bosque_flutter/presentation/widgets/shared/docs_vencidos.dart';
+import 'package:bosque_flutter/presentation/widgets/shared/permission_widget.dart';
 import 'package:bosque_flutter/presentation/widgets/permisos-vacaciones/permisos_dashboard_widget.dart';
 
 /// Dashboard home con diseño moderno y confeti en cumpleaños
@@ -38,6 +41,12 @@ class _DashboardHomeContentState extends ConsumerState<DashboardHomeContent>
       vsync: this,
       duration: const Duration(seconds: 3),
     )..repeat(reverse: true);
+    // El contador de fotos/documentos por aprobar se pide de nuevo cada vez
+    // que se entra al Dashboard. Si nadie lo escucha (usuario sin el botón
+    // btnDocumentosPendientes) invalidar no dispara ninguna consulta.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.invalidate(documentosPendientesProvider);
+    });
   }
 
   @override
@@ -133,6 +142,42 @@ class _DashboardHomeContentState extends ConsumerState<DashboardHomeContent>
 
     // Si tiene ambas cosas, lo mostramos.
     final mostrarDocs = tieneDatosDocs && tienePermisoDocs;
+
+    // 3. ¿Hay datos y permiso para Alertas de Antigüedad (5 años)?
+    final antiguedadState = ref.watch(alertaAntiguedadProvider);
+    final tieneDatosAntiguedad =
+        antiguedadState.cargando ||
+        antiguedadState.mensajeError != null ||
+        antiguedadState.items.isNotEmpty;
+
+    final tienePermisoAntiguedad =
+        (user != null && user.tipoUsuario == 'ROLE_ADM') ||
+        ref
+            .read(buttonPermissionsProvider.notifier)
+            .tienePermiso('btnVistaContratoXvencer');
+
+    final mostrarAntiguedad = tieneDatosAntiguedad && tienePermisoAntiguedad;
+
+    // 4. Fotos/documentos por aprobar (btnDocumentosPendientes). Solo se
+    //    consulta si tiene el botón, y solo se muestra con al menos uno.
+    final mostrarPendientes =
+        tienePermisoDeBoton(ref, 'btnDocumentosPendientes') &&
+        (ref.watch(documentosPendientesProvider).valueOrNull?.isNotEmpty ??
+            false);
+
+    final mostrarAlertasRrhh =
+        mostrarDocs || mostrarAntiguedad || mostrarPendientes;
+    final alertasRrhh = <Widget>[
+      if (mostrarPendientes) const DocumentosPendientesAviso(),
+      if (mostrarDocs) const DocsVencidosDashboardWidget(),
+      if (mostrarAntiguedad) const AlertaAntiguedadDashboardWidget(),
+    ];
+    final alertasConSeparacion = <Widget>[
+      for (var i = 0; i < alertasRrhh.length; i++) ...[
+        if (i > 0) const SizedBox(height: 16),
+        alertasRrhh[i],
+      ],
+    ];
     if (cumpleMensajes.isNotEmpty && !_confettiChecked) {
       _checkAndShowConfetti(cumpleMensajes);
     }
@@ -188,15 +233,18 @@ class _DashboardHomeContentState extends ConsumerState<DashboardHomeContent>
               // ─── Solicitudes y Ausencias Dinámicas ───
               PermisosYAusenciasSeccion(isWide: isWide),
 
-              // ─── Cumpleaños celebración ───
-              if (isWide && cumpleMensajes.isNotEmpty && mostrarDocs)
+              // ─── Cumpleaños celebración y Alertas de RRHH ───
+              if (isWide && cumpleMensajes.isNotEmpty && mostrarAlertasRrhh)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Docs ocupa 3/5 del ancho
-                    const Expanded(
+                    // Alertas ocupa 3/5 del ancho
+                    Expanded(
                       flex: 3,
-                      child: DocsVencidosDashboardWidget(),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: alertasConSeparacion,
+                      ),
                     ),
                     const SizedBox(width: 16),
                     // Cumpleaños ocupa 2/5
@@ -214,10 +262,10 @@ class _DashboardHomeContentState extends ConsumerState<DashboardHomeContent>
                 )
               else ...[
                 // Si la pantalla es pequeña, o si falta alguno de los widgets, caen aquí en formato columna:
-                if (mostrarDocs) const DocsVencidosDashboardWidget(),
+                ...alertasConSeparacion,
 
-                // Solo ponemos el separador si AMBOS widgets se van a dibujar apilados
-                if (mostrarDocs && cumpleMensajes.isNotEmpty)
+                // Solo ponemos el separador si hay alertas Y cumpleaños
+                if (mostrarAlertasRrhh && cumpleMensajes.isNotEmpty)
                   const SizedBox(height: 20),
 
                 if (cumpleMensajes.isNotEmpty)

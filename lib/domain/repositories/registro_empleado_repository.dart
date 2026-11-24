@@ -52,14 +52,16 @@ abstract class RegistroEmpleadoRepository {
   Future<EmpleadoCargoEntity> registroEmpleadoCargo(
     EmpleadoCargoEntity empleado,
   );
-  Future<bool> eliminarRelacionLaboral(int codRelEmplEmpr);
+  /// Lanza una excepción con el mensaje del SP si no se pudo eliminar.
+  Future<void> eliminarRelacionLaboral(int codRelEmplEmpr);
   Future<EmpleadoEntity> obtenerDetalleEmpleado(int codEmpleado);
   Future<EmpleadoEntity> obtenerCargoActual(int codEmpleado);
   Future<List<EmpleadoEntity>> obtenerHistorialCargosEmpleado(int codEmpleado);
   Future<List<RelacionLaboralEntity>> obtenerHistorialRelLabEmpleado(
     int codEmpleado,
   );
-  Future<bool> eliminarEmpleadoCargo(
+  /// Lanza una excepción con el mensaje del SP si no se pudo eliminar.
+  Future<void> eliminarEmpleadoCargo(
     int codEmpleado,
     int codCargoSucursal,
     DateTime fechaIni,
@@ -67,10 +69,13 @@ abstract class RegistroEmpleadoRepository {
   );
   Future<List<LicenciaConducirEntity>> obtenerLicenciasConducir(int codPersona);
   Future<RelacionLaboralEntity> obtenerUltimaRelacionLaboral(int codEmpleado);
-  Future<LicenciaConducirEntity> registrarLicenciaConducir(
-    LicenciaConducirEntity licencia,
-  );
-  Future<bool> eliminarLicenciaConducir(int codLicencia);
+  /// Alta (codLicencia = 0) o edición. Persona, categoría (v_tipos 17),
+  /// duplicado por categoría, fecha (se admiten vencidas) y permisos los valida
+  /// p_abm_Licencia; si rechaza, lanza su mensaje. Devuelve el codLicencia.
+  /// Lo usan la ficha del trabajador y el asistente de registro de empleado.
+  Future<int> registrarLicenciaConducir(LicenciaConducirEntity licencia);
+  /// Lanza una excepción con el mensaje del SP si no se pudo eliminar.
+  Future<void> eliminarLicenciaConducir(int codLicencia);
   Future<List<TipoLicenciaEntity>> obtenerTipoLicenciaConducir();
   Future<bool> eliminarFoto(
     int codEmpleado,

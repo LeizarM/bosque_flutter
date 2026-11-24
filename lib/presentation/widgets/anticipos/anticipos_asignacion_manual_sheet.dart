@@ -366,8 +366,12 @@ class _AsignacionManualSheetState extends ConsumerState<AsignacionManualSheet> {
         setState(() {
           for (final e in next.empleados) {
             _sel.add(e.codEmpleado);
-            if (e.tipo == 'F')
-              _montoCtrl(e.codEmpleado).text = e.monto.toString();
+            if (e.tipo == 'F') {
+              _montoCtrl(e.codEmpleado).text =
+                  e.monto == e.monto.truncateToDouble()
+                      ? e.monto.toInt().toString()
+                      : e.monto.toString();
+            }
           }
         });
       }
@@ -393,41 +397,82 @@ class _AsignacionManualSheetState extends ConsumerState<AsignacionManualSheet> {
       }
     });
 
+    final montoObjetivo = cab.debe > 0 ? cab.debe : -cab.haber;
     final sumaLocal = st.empleados.fold(
       0.0,
       (sum, e) => sum + (e.tipo == 'F' ? e.monto : 0.0),
     );
 
     final double montoCal;
-    final bool hayDif;
     if (st.preview.isNotEmpty) {
       montoCal = st.preview.first.sumaTotalCalculada;
-      hayDif = !st.preview.first.esValido;
     } else if (st.empleados.isNotEmpty) {
       montoCal = sumaLocal;
-      hayDif = (cab.debe - sumaLocal).abs() > 0.005;
     } else {
       montoCal = 0;
-      hayDif = false;
     }
+
+    final tieneFijoSinMonto = st.empleados.any(
+      (e) =>
+          e.tipo == 'F' &&
+          (montoObjetivo >= 0 ? e.monto <= 0 : e.monto == 0),
+    );
+    final tieneAutoInvalido =
+        st.preview.isNotEmpty &&
+        st.preview.any(
+          (p) =>
+              montoObjetivo >= 0
+                  ? p.montoCalculado <= 0
+                  : p.montoCalculado >= 0,
+        );
+    final excede =
+        montoObjetivo >= 0
+            ? (montoCal - montoObjetivo) > 0.005
+            : (montoCal.abs() - montoObjetivo.abs()) > 0.005 || montoCal > 0;
+    final faltante = (montoObjetivo - montoCal).abs();
+    final esParcial =
+        st.empleados.isNotEmpty &&
+        !excede &&
+        (montoObjetivo - montoCal).abs() > 0.005;
+    final esperandoCalculo =
+        st.empleados.isNotEmpty &&
+        st.preview.isEmpty &&
+        !st.cargando &&
+        st.error == null &&
+        !tieneFijoSinMonto;
 
     final puedeConfirmar =
         st.preview.isNotEmpty &&
-        !hayDif &&
         !st.cargando &&
-        st.empleados.isNotEmpty;
+        st.empleados.isNotEmpty &&
+        !tieneFijoSinMonto &&
+        !tieneAutoInvalido &&
+        !excede;
+
     final titulo =
         widget.esEdicion ? 'Editar distribución' : 'Asignación Manual';
     final labelBtn =
-        st.cargando
+        st.cargando || esperandoCalculo
             ? 'Calculando…'
             : st.empleados.isEmpty
             ? 'Selecciona al menos un empleado'
+            : tieneFijoSinMonto
+            ? 'Ingresa el monto para todos los empleados fijos'
+            : excede
+            ? 'La suma supera el monto del asiento'
+            : tieneAutoInvalido
+            ? 'Uno o más empleados quedarían con monto cero'
             : !puedeConfirmar
-            ? 'La suma debe cuadrar exactamente'
-            : widget.esEdicion
-            ? 'Guardar cambios'
-            : 'Confirmar Asignación';
+            ? 'Verifica la distribución'
+            : esParcial
+            ? (widget.esEdicion
+                ? 'Guardar cambios (Faltan Bs. ${fmtAnticipo.format(faltante)})'
+                : 'Guardar parcial (Faltan Bs. ${fmtAnticipo.format(faltante)})')
+            : (widget.esEdicion
+                ? (cab.estado.toUpperCase() == 'NO ASIGNADO'
+                    ? 'Completar y Asignar'
+                    : 'Guardar cambios')
+                : 'Confirmar Asignación');
 
     return AnticipoBaseSheet(
       initialChildSize: 0.88,
@@ -441,9 +486,10 @@ class _AsignacionManualSheetState extends ConsumerState<AsignacionManualSheet> {
                 icon: Icons.group_add_rounded,
               ),
               AnticipoMontoProgress(
-                montoTotal: cab.debe,
-                montoAsignado: montoCal,
+                montoTotal: cab.debe > 0 ? cab.debe : cab.haber,
+                montoAsignado: montoCal.abs(),
                 cargando: st.cargando,
+                esperando: esperandoCalculo,
                 hayItems: st.empleados.isNotEmpty,
                 prefixLabel: 'Calculado',
               ),
@@ -596,8 +642,11 @@ class _AsignacionManualSheetState extends ConsumerState<AsignacionManualSheet> {
                 enabled: puedeConfirmar,
                 loading: st.cargando,
                 label: labelBtn,
+                backgroundColor: esParcial ? Colors.orange.shade800 : null,
                 icon:
-                    widget.esEdicion
+                    esParcial
+                        ? Icons.pending_actions_rounded
+                        : widget.esEdicion
                         ? Icons.save_rounded
                         : Icons.check_circle_rounded,
                 onPressed:

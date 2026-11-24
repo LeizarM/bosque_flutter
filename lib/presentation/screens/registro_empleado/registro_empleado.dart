@@ -1275,69 +1275,30 @@ class _RegistroEmpleadoState extends ConsumerState<RegistroEmpleado> {
 
           int codRelEmplEmpr = 0;
 
+          // El backend devuelve el codRelEmplEmpr real (SCOPE_IDENTITY): ya no
+          // se espera 500 ms ni se consulta "la última relación". Si
+          // p_abm_RelEmplEmpr rechaza (cronología), el error sube tal cual.
+          final repoRegistro = ref.read(registroEmpleadoRepositoryProvider);
           for (var i = 0; i < relaciones.length; i++) {
             final rel = relaciones[i];
-            debugPrint('➡️ [4.${i + 1}] Registrando Relación Laboral');
-
-            try {
-              // Registrar la relación
-              await ref.read(
-                registrarRelacionLaboral(
-                  rel.copyWith(
-                    codEmpleado: codEmpleado,
-                    audUsuario: codUsuario,
-                  ),
-                ).future,
-              );
-              debugPrint('✅ [4.${i + 1}] Relación registrada correctamente');
-
-              // Esperar un poco para que se procese en BD
-              await Future.delayed(const Duration(milliseconds: 500));
-
-              // Invalidar y obtener el codRelEmplEmpr
-              ref.invalidate(obtenerUltimaRelacionLaboralProvider(codEmpleado));
-
-              try {
-                final ultimaRelacion = await ref.read(
-                  obtenerUltimaRelacionLaboralProvider(codEmpleado).future,
-                );
-                codRelEmplEmpr = ultimaRelacion.codRelEmplEmpr;
-                debugPrint(
-                  '✅ [4.${i + 1}] codRelEmplEmpr obtenido: $codRelEmplEmpr',
-                );
-              } catch (eInner) {
-                debugPrint(
-                  '⚠️ [4.${i + 1}] Error al obtener codRelEmplEmpr: $eInner',
-                );
-              }
-            } catch (e) {
-              debugPrint('❌ [4.${i + 1}] Error registrando relación: $e');
+            final guardada = await repoRegistro.registrarRelacionLaboral(
+              rel.copyWith(codEmpleado: codEmpleado, audUsuario: codUsuario),
+            );
+            // Se enlaza la vigente (sin fecha fin); si no hay, la última.
+            if (rel.fechaFin == null || codRelEmplEmpr == 0) {
+              codRelEmplEmpr = guardada.codRelEmplEmpr;
             }
           }
 
           // 4.2 Actualizar Empleado con codRelEmplEmpr si se obtuvo
           if (codRelEmplEmpr > 0) {
-            debugPrint(
-              '➡️ [4.2] Actualizando Empleado con codRelEmplEmpr=$codRelEmplEmpr',
-            );
-            try {
-              final empleadoActualizado = empleadoEntity.copyWith(
+            // Si p_abm_Empleado rechaza, el error sube (antes se tragaba).
+            await repoRegistro.registrarEmpleado(
+              empleadoEntity.copyWith(
                 codEmpleado: codEmpleado,
                 codRelBeneficios: codRelEmplEmpr,
                 codRelPlanilla: codRelEmplEmpr,
-              );
-              await ref.read(
-                registrarEmpleadoProvider(empleadoActualizado).future,
-              );
-              debugPrint(
-                '✅ [4.2] Empleado actualizado correctamente con codRelEmplEmpr=$codRelEmplEmpr',
-              );
-            } catch (e) {
-              debugPrint('❌ [4.2] Error actualizando empleado: $e');
-            }
-          } else {
-            debugPrint(
-              '⚠️ [4.2] codRelEmplEmpr no se obtuvo (=0), no se actualiza empleado',
+              ),
             );
           }
 

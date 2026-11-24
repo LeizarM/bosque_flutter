@@ -9,6 +9,7 @@ import 'package:bosque_flutter/presentation/widgets/registro_empleado/form_perso
 import 'package:bosque_flutter/presentation/widgets/registro_empleado/map_viewer.dart';
 import 'package:bosque_flutter/presentation/widgets/registro_empleado/registro_empleado_utils.dart';
 import 'package:bosque_flutter/presentation/widgets/registro_empleado/responsive_utils_registro_empleado.dart';
+import 'package:bosque_flutter/core/ui/mensajes_usuario.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -530,7 +531,7 @@ class _EditingFormPersonaState extends ConsumerState<_EditingFormPersona> {
       debugPrint('❌ Error en _EditingFormPersona: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error al guardar: $e'),
+          content: Text(textoParaUsuario(e)),
           backgroundColor: Colors.red,
         ),
       );

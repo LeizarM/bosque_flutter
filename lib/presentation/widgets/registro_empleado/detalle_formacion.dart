@@ -470,7 +470,8 @@ class _DetalleFormacionState extends ConsumerState<DetalleFormacion> {
   // ============================================================================
 
   Future<void> _saveToServer(FormacionEntity formacion) async {
-    await executeABM(
+    // Si el SP rechaza, executeABM muestra su mensaje y el formulario se conserva.
+    final ok = await executeABM(
       ref: ref,
       context: context,
       operation: () => ref.read(registrarFormacionProvider(formacion).future),
@@ -478,7 +479,7 @@ class _DetalleFormacionState extends ConsumerState<DetalleFormacion> {
       successMessage: '✅ Formación guardada: ${formacion.descripcion}',
     );
 
-    if (mounted) {
+    if (ok && mounted) {
       _resetFormState();
     }
   }
@@ -487,7 +488,10 @@ class _DetalleFormacionState extends ConsumerState<DetalleFormacion> {
     final success = await executeABM(
       ref: ref,
       context: context,
-      operation: () => ref.read(eliminarFormacionProvider(codFormacion).future),
+      operation:
+          () => ref
+              .read(fichaTrabajadorRepositoryProvider)
+              .eliminarFormacion(codFormacion),
       providersToInvalidate: [formacionProvider(widget.codEmpleado)],
       successMessage: 'Formación eliminada correctamente',
       requireConfirmation: true,

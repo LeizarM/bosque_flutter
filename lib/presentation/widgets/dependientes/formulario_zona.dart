@@ -1,7 +1,6 @@
 import 'package:bosque_flutter/core/state/empleados_dependientes_provider.dart';
-import 'package:bosque_flutter/core/state/user_provider.dart';
+import 'package:bosque_flutter/core/ui/aviso.dart';
 import 'package:bosque_flutter/core/utils/responsive_utils_bosque.dart';
-import 'package:bosque_flutter/core/utils/validators.dart';
 import 'package:bosque_flutter/domain/entities/Ciudad_entity.dart';
 import 'package:bosque_flutter/domain/entities/zona_entity.dart';
 import 'package:bosque_flutter/presentation/widgets/dependientes/confirm_dialogs.dart';
@@ -81,60 +80,27 @@ class FormularioZonaState extends ConsumerState<FormularioZona> {
     super.dispose();
   }
 
-  Future<int> getCodUsuario() async {
-    return await ref.read(userProvider.notifier).getCodUsuario();
-  }
-
+  /// Formulario "tonto": ciudad, nombre, normalización y duplicado los valida
+  /// p_abm_Zona; su mensaje se muestra tal cual y el diálogo no se cierra.
   void _handleSubmit() async {
-    if (_formKey.currentState?.validate() ?? false) {
-      if (_ciudadSeleccionada == null) {
-        AppSnackbar.showError(context, 'Debe seleccionar una ciudad');
-        return;
+    final zona = ZonaEntity(
+      codZona: widget.isEditing && widget.zona != null ? widget.zona!.codZona : 0,
+      codCiudad: _ciudadSeleccionada ?? 0,
+      zona: _zonaController.text.trim(),
+      audUsuario: 0, // el backend lo toma del token
+    );
+    try {
+      await widget.onSave(zona);
+      if (!mounted) return;
+      if (widget.isEditing) {
+        AppSnackbarCustom.showEdit(context, 'Zona actualizada correctamente');
+      } else {
+        AppSnackbarCustom.showAdd(context, 'Zona agregada correctamente');
       }
-      try {
-        final zona =
-            widget.isEditing && widget.zona != null
-                ? widget.zona!.copyWith(
-                  codZona: widget.zona!.codZona,
-                  codCiudad: _ciudadSeleccionada!,
-                  zona: _zonaController.text,
-                  audUsuario: await getCodUsuario(),
-                )
-                : ZonaEntity(
-                  codZona: 0,
-                  codCiudad: _ciudadSeleccionada!,
-                  zona: _zonaController.text,
-                  audUsuario: await getCodUsuario(),
-                );
-
-        // Verificar si el widget sigue montado antes de continuar
-        if (!mounted) return;
-
-        // Llamar a onSave y esperar a que termine
-        await widget.onSave(zona);
-
-        // Mostrar SnackBar de éxito
-        // Usar los nuevos SnackBars personalizados
-        if (context.mounted) {
-          if (widget.isEditing) {
-            AppSnackbarCustom.showEdit(
-              context,
-              'Zona actualizada correctamente',
-            );
-          } else {
-            AppSnackbarCustom.showAdd(context, 'Zona agregado correctamente');
-          }
-          Navigator.of(context).pop();
-        }
-      } catch (e) {
-        // Mostrar SnackBar de error
-        if (context.mounted) {
-          AppSnackbar.showError(
-            context,
-            'Error al ${widget.isEditing ? 'actualizar' : 'agregar'} la zona',
-          );
-        }
-      }
+      Navigator.of(context).pop();
+    } catch (e) {
+      if (!mounted) return;
+      AppSnackbar.showError(context, textoParaUsuario(e));
     }
   }
 
@@ -208,7 +174,6 @@ class FormularioZonaState extends ConsumerState<FormularioZona> {
           vertical: 16,
         ),
       ),
-      validator: (value) => validarTextoMixto(value, esObligatorio: true),
     );
   }
 
@@ -238,7 +203,6 @@ class FormularioZonaState extends ConsumerState<FormularioZona> {
                 _ciudadSeleccionada = null; // Limpiar ciudad al cambiar país
               });
             },
-            validator: (value) => value == null ? 'Seleccione un país' : null,
           ),
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => Text('Error: $error'),
@@ -269,8 +233,6 @@ class FormularioZonaState extends ConsumerState<FormularioZona> {
                     )
                     .toList(),
             onChanged: (value) => setState(() => _ciudadSeleccionada = value),
-            validator:
-                (value) => value == null ? 'Seleccione una ciudad' : null,
           ),
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => Text('Error: $error'),

@@ -1,6 +1,8 @@
 import 'package:bosque_flutter/core/constants/app_constants.dart';
 import 'package:bosque_flutter/core/network/dio_client.dart';
+import 'package:bosque_flutter/data/models/alerta_antiguedad_model.dart';
 import 'package:bosque_flutter/data/models/area_model.dart';
+import 'package:bosque_flutter/domain/entities/alerta_antiguedad_entity.dart';
 import 'package:bosque_flutter/data/models/cargo_model.dart';
 import 'package:bosque_flutter/data/models/cargo_sucursal_model.dart';
 import 'package:bosque_flutter/data/models/descuento_empleado_model.dart';
@@ -467,4 +469,41 @@ class RRHHRepositoryImpl implements RRHHRepository {
       throw Exception('Error inesperado getDocsVencidos: ${e.toString()}');
     }
   }
+
+  //==============
+  // OBTENDRA ALERTAS DE ANTIGÜEDAD (4 AÑOS 9 MESES / PRÓXIMOS A 5 AÑOS)
+  //==============
+  Future<List<AlertaAntiguedadEntity>> getAlertasAntiguedad({
+    int? codEmpresa,
+  }) async {
+    try {
+      final payload =
+          codEmpresa != null && codEmpresa > 0
+              ? {'codEmpresa': codEmpresa}
+              : <String, dynamic>{};
+      final response = await _dio.post(
+        AppConstants.alertaAntiguedad,
+        data: payload,
+      );
+      if (response.statusCode == 204 || response.data == null) return [];
+
+      if (response.statusCode == 200) {
+        final raw = response.data;
+        final data = raw is List ? raw : (raw['data'] ?? []);
+        if (data is! List) return [];
+        return (data as List<dynamic>)
+            .map((json) => AlertaAntiguedadModel.fromJson(json).toEntity())
+            .toList();
+      }
+      return [];
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 204) return [];
+      throw Exception('Error al obtener alertas de antigüedad: ${e.message}');
+    } catch (e) {
+      throw Exception(
+        'Error inesperado getAlertasAntiguedad: ${e.toString()}',
+      );
+    }
+  }
 }
+

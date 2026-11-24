@@ -313,11 +313,14 @@ class _DetalleLicenciaConducirState
   // ============================================================================
 
   Future<void> _saveToServer(LicenciaConducirEntity licencia) async {
-    await executeABM(
+    // Si el SP rechaza, executeABM muestra su mensaje y el formulario se conserva.
+    final ok = await executeABM(
       ref: ref,
       context: context,
       operation:
-          () => ref.read(registrarLicenciaConducirProvider(licencia).future),
+          () => ref
+              .read(registroEmpleadoRepositoryProvider)
+              .registrarLicenciaConducir(licencia),
       providersToInvalidate: [
         obtenerLicenciasConducirProvider(widget.codPersona),
       ],
@@ -327,7 +330,7 @@ class _DetalleLicenciaConducirState
               : 'Licencia actualizada correctamente',
     );
 
-    if (mounted) {
+    if (ok && mounted) {
       _resetFormState();
     }
   }
@@ -337,7 +340,9 @@ class _DetalleLicenciaConducirState
       ref: ref,
       context: context,
       operation:
-          () => ref.read(eliminarLicenciaConducirProvider(codLicencia).future),
+          () => ref
+              .read(registroEmpleadoRepositoryProvider)
+              .eliminarLicenciaConducir(codLicencia),
       providersToInvalidate: [
         obtenerLicenciasConducirProvider(widget.codPersona),
       ],

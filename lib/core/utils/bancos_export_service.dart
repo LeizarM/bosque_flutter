@@ -2,6 +2,25 @@ import 'package:bosque_flutter/core/constants/app_constants.dart';
 import 'package:bosque_flutter/core/network/base_api_repository.dart';
 import 'package:bosque_flutter/core/utils/descargar_archivo.dart';
 import 'package:excel/excel.dart';
+import 'package:flutter/material.dart' show IconData, Icons;
+
+enum BancoFormato { excel, txt }
+
+class BancoExportMeta {
+  final int id;
+  final String nombre;
+  final BancoFormato formato;
+  final IconData icon;
+
+  const BancoExportMeta({
+    required this.id,
+    required this.nombre,
+    required this.formato,
+    required this.icon,
+  });
+
+  String get formatoLabel => formato == BancoFormato.txt ? 'TXT' : 'EXCEL';
+}
 
 /// Servicio de exportación de planillas bancarias.
 /// El FORMATO de salida es fijo por banco (igual que el sistema antiguo):
@@ -11,6 +30,40 @@ import 'package:excel/excel.dart';
 ///   - Económico → Excel/CSV (.csv) con encabezado especial + datos desde fila 9
 ///   - Global    → Excel/CSV (.csv) cabeceras en fila 1
 class BancosExportService extends BaseApiRepository {
+  /// Retorna los metadatos tipados (formato, icono, nombre) según el banco.
+  static BancoExportMeta getBancoMeta(int codBanco, String nombreBanco) {
+    if (codBanco == 0) {
+      return const BancoExportMeta(
+        id: 0,
+        nombre: 'Todos los Bancos (Global)',
+        formato: BancoFormato.excel,
+        icon: Icons.table_chart,
+      );
+    }
+    if (codBanco == 3) {
+      return BancoExportMeta(
+        id: 3,
+        nombre: nombreBanco,
+        formato: BancoFormato.txt,
+        icon: Icons.description,
+      );
+    }
+    if (codBanco == 9) {
+      return BancoExportMeta(
+        id: 9,
+        nombre: nombreBanco,
+        formato: BancoFormato.excel,
+        icon: Icons.table_chart_rounded,
+      );
+    }
+    return BancoExportMeta(
+      id: codBanco,
+      nombre: nombreBanco,
+      formato: BancoFormato.excel,
+      icon: Icons.table_chart,
+    );
+  }
+
   // ─── Constantes de cuenta origen del Económico (igual que el sistema antiguo) ──
   static const String _econCuentaOrigen = '2101062761';
   static const String _econTipoCuenta = 'CA: Caja de ahorro';
@@ -31,7 +84,116 @@ class BancosExportService extends BaseApiRepository {
         'codBanco': codBanco,
         'codEmpresa': codEmpresa,
       },
-      fromJson: (json) => json as Map<String, dynamic>,
+      fromJson: (json) => json,
+    );
+  }
+
+  /// Obtiene los datos del endpoint de pagos bancarios para INCREMENTO SALARIAL (Retroactivo).
+  Future<List<Map<String, dynamic>>> obtenerDatosBancoIncremento({
+    required int gestion,
+    required int codBanco,
+    int? codEmpresa,
+  }) async {
+    return await postAndReturnList<Map<String, dynamic>>(
+      endpoint: AppConstants.incSalarialPagosBancarios,
+      data: {
+        'gestion': gestion,
+        'codBanco': codBanco,
+        if (codEmpresa != null) 'codEmpresa': codEmpresa,
+      },
+      fromJson: (json) => json,
+    );
+  }
+
+  /// Exporta los datos de INCREMENTO SALARIAL (Retroactivo) según el banco seleccionado.
+  Future<void> exportarIncrementoSalarial({
+    required int codBanco,
+    required List<Map<String, dynamic>> datos,
+    required int gestion,
+  }) async {
+    const String tipoSanitizado = 'IncrementoSalarial';
+    final Map<String, List<Map<String, dynamic>>> grupos = {};
+    for (final row in datos) {
+      final empresa = _v(row, '_nombreEmpresa').trim();
+      final key =
+          empresa.isNotEmpty
+              ? empresa.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_')
+              : 'General';
+      grupos.putIfAbsent(key, () => []).add(row);
+    }
+
+    for (final entry in grupos.entries) {
+      final empresaKey = entry.key;
+      final datosEmpresa = entry.value;
+
+      switch (codBanco) {
+        case 3: // BCP → TXT con comas
+          await _exportarBCP(
+            datosEmpresa,
+            tipoSanitizado,
+            gestion.toString(),
+            empresaKey,
+          );
+          break;
+        case 5: // Ganadero → Excel
+          await _exportarExcelSimple(
+            datosEmpresa,
+            'IncrementoGanadero',
+            tipoSanitizado,
+            gestion.toString(),
+            'BancoGanadero',
+            empresaKey,
+          );
+          break;
+        case 2: // Mercantil → Excel
+          await _exportarExcelSimple(
+            datosEmpresa,
+            'IncrementoMercantil',
+            tipoSanitizado,
+            gestion.toString(),
+            'BancoMercantil',
+            empresaKey,
+          );
+          break;
+        case 9: // Económico → Excel con encabezado especial
+          await _exportarEconomico(
+            datosEmpresa,
+            tipoSanitizado,
+            gestion.toString(),
+            empresaKey,
+          );
+          break;
+        default: // 0 = Global → Excel simple
+          await _exportarExcelSimple(
+            datosEmpresa,
+            'IncrementoGlobal',
+            tipoSanitizado,
+            gestion.toString(),
+            'IncrementoBancos',
+            empresaKey,
+          );
+          break;
+      }
+      await Future.delayed(const Duration(milliseconds: 300));
+    }
+  }
+
+  /// Obtiene los datos del endpoint de pagos bancarios para AGUINALDOS.
+  Future<List<Map<String, dynamic>>> obtenerDatosBancoAguinaldo({
+    required int gestion,
+    required String tipo,
+    required int codBanco,
+    int? codEmpresa,
+  }) async {
+    return await postAndReturnList<Map<String, dynamic>>(
+      endpoint: AppConstants.aguinaldoPagosBancarios,
+      data: {
+        'gestion': gestion,
+        'tipo': tipo,
+        'codBanco': codBanco,
+        'codEmpresa': codEmpresa,
+      },
+      fromJson: (json) => json,
     );
   }
 
@@ -97,6 +259,80 @@ class BancosExportService extends BaseApiRepository {
           break;
       }
       // Pequeña pausa para evitar que el navegador bloquee múltiples descargas
+      await Future.delayed(const Duration(milliseconds: 300));
+    }
+  }
+
+  /// Exporta los datos de AGUINALDOS según el banco seleccionado.
+  Future<void> exportarAguinaldo({
+    required int codBanco,
+    required List<Map<String, dynamic>> datos,
+    required int gestion,
+    required String tipo,
+  }) async {
+    final tipoSanitizado = tipo.replaceAll(' ', '_');
+    final Map<String, List<Map<String, dynamic>>> grupos = {};
+    for (final row in datos) {
+      final empresa = _v(row, '_nombreEmpresa').trim();
+      final key =
+          empresa.isNotEmpty
+              ? empresa.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_')
+              : 'General';
+      grupos.putIfAbsent(key, () => []).add(row);
+    }
+
+    for (final entry in grupos.entries) {
+      final empresaKey = entry.key;
+      final datosEmpresa = entry.value;
+
+      switch (codBanco) {
+        case 3: // BCP → TXT con comas
+          await _exportarBCP(
+            datosEmpresa,
+            tipoSanitizado,
+            gestion.toString(),
+            empresaKey,
+          );
+          break;
+        case 5: // Ganadero → Excel
+          await _exportarExcelSimple(
+            datosEmpresa,
+            'AguinaldoGanadero',
+            tipoSanitizado,
+            gestion.toString(),
+            'BancoGanadero',
+            empresaKey,
+          );
+          break;
+        case 2: // Mercantil → Excel
+          await _exportarExcelSimple(
+            datosEmpresa,
+            'AguinaldoMercantil',
+            tipoSanitizado,
+            gestion.toString(),
+            'BancoMercantil',
+            empresaKey,
+          );
+          break;
+        case 9: // Económico → Excel con encabezado especial
+          await _exportarEconomico(
+            datosEmpresa,
+            tipoSanitizado,
+            gestion.toString(),
+            empresaKey,
+          );
+          break;
+        default: // 0 = Global → Excel simple
+          await _exportarExcelSimple(
+            datosEmpresa,
+            'AguinaldoGlobal',
+            tipoSanitizado,
+            gestion.toString(),
+            'AguinaldoBancos',
+            empresaKey,
+          );
+          break;
+      }
       await Future.delayed(const Duration(milliseconds: 300));
     }
   }

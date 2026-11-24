@@ -24,6 +24,7 @@ import 'package:bosque_flutter/domain/entities/tipo_relacion_laboral_entity.dart
 import 'package:bosque_flutter/presentation/widgets/registro_empleado/detalle_persona.dart';
 import 'package:bosque_flutter/presentation/widgets/registro_empleado/registro_empleado_utils.dart';
 import 'package:bosque_flutter/presentation/widgets/registro_empleado/responsive_utils_registro_empleado.dart';
+import 'package:bosque_flutter/core/ui/mensajes_usuario.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -942,7 +943,7 @@ class _ResumenRegistroEmpleadoState
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Error en persona: $e'),
+              content: Text(textoParaUsuario(e)),
               backgroundColor: Colors.red,
             ),
           );

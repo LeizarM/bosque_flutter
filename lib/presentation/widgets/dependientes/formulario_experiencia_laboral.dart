@@ -1,17 +1,20 @@
-import 'package:bosque_flutter/core/state/user_provider.dart';
 import 'package:bosque_flutter/core/utils/formatear_fecha.dart';
-import 'package:bosque_flutter/core/utils/responsive_utils_bosque.dart';
-import 'package:bosque_flutter/core/utils/validators.dart';
 import 'package:bosque_flutter/domain/entities/experiencia_laboral_entity.dart';
-import 'package:bosque_flutter/presentation/widgets/dependientes/confirm_dialogs.dart';
+import 'package:bosque_flutter/presentation/widgets/dependientes/shared/ficha_dialog_wrapper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// Formulario "tonto" de experiencia laboral. Solo exige las dos fechas porque
+/// la entidad no admite fechas nulas; obligatorios, orden y rango de fechas y
+/// el formato del número de referencia los valida p_abm_ExperienciaLaboral,
+/// cuyo mensaje se muestra tal cual (el diálogo no se cierra).
 class FormularioExperienciaLaboral extends ConsumerStatefulWidget {
   final String title;
   final ExperienciaLaboralEntity? experienciaLaboral;
   final int codEmpleado;
   final bool isEditing;
+
+  /// Guarda en el backend y refresca lo necesario. Debe lanzar si falla.
   final Function(ExperienciaLaboralEntity) onSave;
   final VoidCallback onCancel;
 
@@ -33,291 +36,110 @@ class FormularioExperienciaLaboral extends ConsumerStatefulWidget {
 class FormularioExperienciaLaboralState
     extends ConsumerState<FormularioExperienciaLaboral> {
   final _formKey = GlobalKey<FormState>();
-  final _empresaController = TextEditingController();
-  final _cargoController = TextEditingController();
-  final _fechaInicioController = TextEditingController();
-  final _fechaFinController = TextEditingController();
-  final _descripcionController = TextEditingController();
-  final _nroReferenciaController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.isEditing && widget.experienciaLaboral != null) {
-      _empresaController.text = widget.experienciaLaboral!.nombreEmpresa;
-      _cargoController.text = widget.experienciaLaboral!.cargo;
-      _fechaInicioController.text = FormatearFecha.formatearFecha(
-        widget.experienciaLaboral!.fechaInicio,
-      );
-      _fechaFinController.text = FormatearFecha.formatearFecha(
-        widget.experienciaLaboral!.fechaFin,
-      );
-      _descripcionController.text = widget.experienciaLaboral!.descripcion;
-      _nroReferenciaController.text = widget.experienciaLaboral!.nroReferencia;
-    }
-  }
+  late final ExperienciaLaboralEntity? _inicial =
+      widget.isEditing ? widget.experienciaLaboral : null;
+  late final _empresa = TextEditingController(text: _inicial?.nombreEmpresa);
+  late final _cargo = TextEditingController(text: _inicial?.cargo);
+  late final _descripcion = TextEditingController(text: _inicial?.descripcion);
+  late final _nroReferencia = TextEditingController(
+    text: _inicial?.nroReferencia,
+  );
+  late final _fechaInicio = TextEditingController(
+    text:
+        _inicial == null
+            ? ''
+            : FormatearFecha.formatearFecha(_inicial.fechaInicio),
+  );
+  late final _fechaFin = TextEditingController(
+    text: _inicial == null ? '' : FormatearFecha.formatearFecha(_inicial.fechaFin),
+  );
 
   @override
   void dispose() {
-    _empresaController.dispose();
-    _cargoController.dispose();
-    _fechaInicioController.dispose();
-    _fechaFinController.dispose();
-    _descripcionController.dispose();
-    _nroReferenciaController.dispose();
+    for (final c in [
+      _empresa,
+      _cargo,
+      _descripcion,
+      _nroReferencia,
+      _fechaInicio,
+      _fechaFin,
+    ]) {
+      c.dispose();
+    }
     super.dispose();
   }
 
-  Future<int> getCodUsuario() async {
-    return await ref.read(userProvider.notifier).getCodUsuario();
+  Future<void> _guardar() {
+    final exp = ExperienciaLaboralEntity(
+      codExperienciaLaboral: _inicial?.codExperienciaLaboral ?? 0,
+      codEmpleado: widget.codEmpleado,
+      nombreEmpresa: _empresa.text.trim(),
+      cargo: _cargo.text.trim(),
+      fechaInicio: FormatearFecha.parseFecha(_fechaInicio.text),
+      fechaFin: FormatearFecha.parseFecha(_fechaFin.text),
+      descripcion: _descripcion.text.trim(),
+      nroReferencia: _nroReferencia.text.trim(),
+      audUsuario: 0, // el backend lo toma del token
+    );
+    return guardarFormularioFicha(
+      ref: ref,
+      context: context,
+      operation: () async => await widget.onSave(exp),
+      successMessage:
+          widget.isEditing
+              ? 'Experiencia Laboral actualizada correctamente'
+              : 'Experiencia Laboral agregada correctamente',
+    );
   }
 
-  void _handleSubmit() async {
-    if (_formKey.currentState?.validate() ?? false) {
-      try {
-        final experienciaLaboral =
-            widget.isEditing && widget.experienciaLaboral != null
-                ? widget.experienciaLaboral!.copyWith(
-                  codExperienciaLaboral:
-                      widget.experienciaLaboral!.codExperienciaLaboral,
-                  codEmpleado: widget.codEmpleado,
-                  nombreEmpresa: _empresaController.text,
-                  cargo: _cargoController.text,
-                  fechaInicio: FormatearFecha.parseFecha(
-                    _fechaInicioController.text,
-                  ),
-                  fechaFin: FormatearFecha.parseFecha(_fechaFinController.text),
-                  descripcion: _descripcionController.text,
-                  nroReferencia: _nroReferenciaController.text,
-                  audUsuario: await getCodUsuario(),
-                )
-                : ExperienciaLaboralEntity(
-                  codExperienciaLaboral:
-                      0, // Asignar un valor por defecto si es nuevo
-                  codEmpleado: widget.codEmpleado,
-                  nombreEmpresa: _empresaController.text,
-                  cargo: _cargoController.text,
-                  fechaInicio: FormatearFecha.parseFecha(
-                    _fechaInicioController.text,
-                  ),
-                  fechaFin: FormatearFecha.parseFecha(_fechaFinController.text),
-                  descripcion: _descripcionController.text,
-                  nroReferencia: _nroReferenciaController.text,
-                  audUsuario: await getCodUsuario(),
-                );
+  /// Solo "hay fecha": se necesita para armar la entidad. Que no sea futura y
+  /// el orden inicio/fin los decide el SP.
+  static String? _fechaRequerida(String? value) =>
+      (value == null || value.trim().isEmpty) ? 'La fecha es obligatoria' : null;
 
-        widget.onSave(experienciaLaboral);
-        // Usar los nuevos SnackBars personalizados
-        if (context.mounted) {
-          if (widget.isEditing) {
-            AppSnackbarCustom.showEdit(
-              context,
-              'Experiencia Laboral actualizada correctamente',
-            );
-          } else {
-            AppSnackbarCustom.showAdd(
-              context,
-              'Experiencia Laboral agregada correctamente',
-            );
-          }
-          Navigator.of(context).pop();
-        }
-      } catch (e) {
-        // Mostrar SnackBar de error
-        if (context.mounted) {
-          AppSnackbar.showError(
-            context,
-            'Error al ${widget.isEditing ? 'actualizar' : 'agregar'} la Experiencia Laboral',
-          );
-        }
-      }
-    }
-  }
+  // Sin validator: obligatorios, largos y formato los decide el SP.
+  Widget _texto(
+    TextEditingController c,
+    String label, {
+    int maxLines = 1,
+    TextInputType? keyboardType,
+  }) => TextFormField(
+    controller: c,
+    decoration: fichaInputDecoration(label),
+    maxLines: maxLines,
+    keyboardType: keyboardType,
+  );
 
   @override
   Widget build(BuildContext context) {
-    final isDesktop = ResponsiveUtilsBosque.isDesktop(context);
-    final screenWidth = MediaQuery.of(context).size.width;
-    final horizontalPadding = ResponsiveUtilsBosque.getHorizontalPadding(
-      context,
-    );
-    final verticalPadding = ResponsiveUtilsBosque.getVerticalPadding(context);
-
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: SingleChildScrollView(
-        child: Container(
-          width:
-              isDesktop
-                  ? screenWidth *
-                      0.5 // 50% del ancho en desktop
-                  : screenWidth * 0.9, // 90% del ancho en móvil
-          constraints: BoxConstraints(
-            maxWidth: 800,
-            maxHeight: MediaQuery.of(context).size.height * 0.9,
-          ),
-          padding: EdgeInsets.symmetric(
-            horizontal: horizontalPadding,
-            vertical: verticalPadding,
-          ),
-          child: _buildFormContent(context),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFormContent(BuildContext context) {
-    return Form(
-      key: _formKey,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+    return FichaDialogWrapper(
+      title: widget.title,
+      formKey: _formKey,
+      onCancelar: widget.onCancel,
+      onGuardar: _guardar,
+      child: FichaCamposGrid(
+        fullWidth: const {4, 5},
         children: [
-          _buildHeader(context),
-          const SizedBox(height: 16),
-          _buildInputFields(context),
-          const SizedBox(height: 24),
-          _buildButtons(context),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    return Text(
-      widget.title,
-      style: ResponsiveUtilsBosque.getTitleStyle(context),
-      textAlign: TextAlign.center,
-    );
-  }
-
-  Widget _buildInputFields(BuildContext context) {
-    final spacing = ResponsiveUtilsBosque.getVerticalPadding(context) / 2;
-    final isDesktop = ResponsiveUtilsBosque.isDesktop(context);
-
-    return Wrap(
-      runSpacing: spacing,
-      children: [
-        if (isDesktop)
-          Row(
-            children: [
-              Expanded(child: _buildTextField(_empresaController, 'EMPRESA')),
-              SizedBox(width: spacing),
-              Expanded(child: _buildTextField(_cargoController, 'CARGO')),
-            ],
-          )
-        else ...[
-          _buildTextField(_empresaController, 'EMPRESA'),
-          SizedBox(height: spacing),
-          _buildTextField(_cargoController, 'CARGO'),
-        ],
-        SizedBox(height: spacing),
-        if (isDesktop)
-          Row(
-            children: [
-              Expanded(
-                child: DatePickerField(
-                  controller: _fechaInicioController,
-                  labelText: 'FECHA DE INICIO',
-                ),
-              ),
-              SizedBox(width: spacing),
-              Expanded(
-                child: DatePickerField(
-                  controller: _fechaFinController,
-                  labelText: 'FECHA DE FINALIZACIÓN',
-                ),
-              ),
-            ],
-          )
-        else ...[
+          _texto(_empresa, 'EMPRESA'),
+          _texto(_cargo, 'CARGO'),
           DatePickerField(
-            controller: _fechaInicioController,
+            controller: _fechaInicio,
             labelText: 'FECHA DE INICIO',
+            validator: _fechaRequerida,
           ),
-          SizedBox(height: spacing),
           DatePickerField(
-            controller: _fechaFinController,
+            controller: _fechaFin,
             labelText: 'FECHA DE FINALIZACIÓN',
+            validator: _fechaRequerida,
+          ),
+          _texto(_descripcion, 'DESCRIPCIÓN', maxLines: 2),
+          _texto(
+            _nroReferencia,
+            'NÚMERO DE REFERENCIA',
+            keyboardType: TextInputType.phone,
           ),
         ],
-        SizedBox(height: spacing),
-        _buildTextField(
-          _descripcionController,
-          'DESCRIPCIÓN',
-          maxLines: 2,
-          validator: (value) => validarTextoMixto(value, esObligatorio: false),
-        ),
-        SizedBox(height: spacing),
-        _buildTextField(
-          _nroReferenciaController,
-          'NÚMERO DE REFERENCIA',
-          validator: (value) => validarSoloNumeros(value, esObligatorio: false),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTextField(
-    TextEditingController controller,
-    String label, {
-    int? maxLines,
-    String? Function(String?)? validator,
-  }) {
-    return TextFormField(
-      controller: controller,
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: ResponsiveUtilsBosque.getVerticalPadding(context) / 2,
-        ),
       ),
-      maxLines: maxLines ?? 1,
-      validator:
-          validator ?? (value) => validarTextoMixto(value, esObligatorio: true),
-      inputFormatters: bloquearEspacios,
-      style: TextStyle(
-        fontSize: ResponsiveUtilsBosque.getResponsiveValue<double>(
-          context: context,
-          defaultValue: 16,
-          mobile: 14,
-          tablet: 15,
-          desktop: 16,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildButtons(BuildContext context) {
-    final buttonSpacing =
-        ResponsiveUtilsBosque.getHorizontalPadding(context) / 2;
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        TextButton(
-          onPressed: widget.onCancel,
-          style: TextButton.styleFrom(
-            padding: EdgeInsets.symmetric(
-              horizontal: buttonSpacing,
-              vertical: 12,
-            ),
-          ),
-          child: const Text('Cancelar'),
-        ),
-        SizedBox(width: buttonSpacing),
-        ElevatedButton(
-          onPressed: _handleSubmit,
-          style: ElevatedButton.styleFrom(
-            padding: EdgeInsets.symmetric(
-              horizontal: buttonSpacing,
-              vertical: 12,
-            ),
-          ),
-          child: const Text('Guardar'),
-        ),
-      ],
     );
   }
 }

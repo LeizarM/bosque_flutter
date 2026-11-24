@@ -34,16 +34,22 @@ class VacacionResumenWidget extends ConsumerWidget {
                 size: isDesktop ? 22 : 18,
               ),
               const SizedBox(width: 8),
-              Text(
-                isDesktop
-                    ? 'DIAS DE VACACION DISPONIBLES'
-                    : 'Días de Vacación Disponibles',
-                style: TextStyle(
-                  fontSize: isDesktop ? 18 : 16,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.5,
-                  fontFamily: 'Montserrat',
-                  color: isDark ? Colors.white : Colors.grey.shade900,
+              // Expanded: en la columna angosta de la ficha el título largo
+              // desbordaba el Row (RenderFlex overflow).
+              Expanded(
+                child: Text(
+                  isDesktop
+                      ? 'DIAS DE VACACION DISPONIBLES'
+                      : 'Días de Vacación Disponibles',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: isDesktop ? 18 : 16,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.5,
+                    fontFamily: 'Montserrat',
+                    color: isDark ? Colors.white : Colors.grey.shade900,
+                  ),
                 ),
               ),
             ],

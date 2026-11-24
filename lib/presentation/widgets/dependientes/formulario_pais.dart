@@ -1,6 +1,5 @@
-import 'package:bosque_flutter/core/state/user_provider.dart';
+import 'package:bosque_flutter/core/ui/aviso.dart';
 import 'package:bosque_flutter/core/utils/responsive_utils_bosque.dart';
-import 'package:bosque_flutter/core/utils/validators.dart';
 import 'package:bosque_flutter/domain/entities/pais_entity.dart';
 import 'package:bosque_flutter/presentation/widgets/dependientes/confirm_dialogs.dart';
 
@@ -46,54 +45,27 @@ class FormularioPaisState extends ConsumerState<FormularioPais> {
     super.dispose();
   }
 
-  Future<int> getCodUsuario() async {
-    return await ref.read(userProvider.notifier).getCodUsuario();
-  }
-
+  /// Formulario "tonto": nombre obligatorio, normalización y duplicado los
+  /// valida p_abm_Pais. Antes cualquier fallo se mostraba como "Error al
+  /// agregar el país"; ahora se muestra el mensaje del SP y no se cierra.
   void _handleSubmit() async {
-    if (_formKey.currentState?.validate() ?? false) {
-      try {
-        final pais =
-            widget.isEditing && widget.pais != null
-                ? widget.pais!.copyWith(
-                  codPais: widget.pais!.codPais,
-                  pais: _paisController.text,
-                  audUsuario: await getCodUsuario(),
-                )
-                : PaisEntity(
-                  codPais: 0,
-                  pais: _paisController.text,
-                  audUsuario: await getCodUsuario(),
-                );
-
-        // Verificar si el widget sigue montado antes de continuar
-        if (!mounted) return;
-
-        // Llamar a onSave y esperar a que termine
-        await widget.onSave(pais);
-
-        // Mostrar SnackBar de éxito
-        // Usar los nuevos SnackBars personalizados
-        if (context.mounted) {
-          if (widget.isEditing) {
-            AppSnackbarCustom.showEdit(
-              context,
-              'País actualizado correctamente',
-            );
-          } else {
-            AppSnackbarCustom.showAdd(context, 'País agregado correctamente');
-          }
-          Navigator.of(context).pop();
-        }
-      } catch (e) {
-        // Mostrar SnackBar de error
-        if (context.mounted) {
-          AppSnackbar.showError(
-            context,
-            'Error al ${widget.isEditing ? 'actualizar' : 'agregar'} el país',
-          );
-        }
+    final pais = PaisEntity(
+      codPais: widget.isEditing && widget.pais != null ? widget.pais!.codPais : 0,
+      pais: _paisController.text.trim(),
+      audUsuario: 0, // el backend lo toma del token
+    );
+    try {
+      await widget.onSave(pais);
+      if (!mounted) return;
+      if (widget.isEditing) {
+        AppSnackbarCustom.showEdit(context, 'País actualizado correctamente');
+      } else {
+        AppSnackbarCustom.showAdd(context, 'País agregado correctamente');
       }
+      Navigator.of(context).pop();
+    } catch (e) {
+      if (!mounted) return;
+      AppSnackbar.showError(context, textoParaUsuario(e));
     }
   }
 
@@ -160,7 +132,6 @@ class FormularioPaisState extends ConsumerState<FormularioPais> {
           vertical: 16,
         ),
       ),
-      validator: (value) => validarTextoOpcional(value, esObligatorio: true),
     );
   }
 

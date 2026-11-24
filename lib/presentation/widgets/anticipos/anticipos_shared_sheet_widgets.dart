@@ -461,6 +461,7 @@ class AnticipoConfirmButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final IconData icon;
+  final Color? backgroundColor;
   const AnticipoConfirmButton({
     super.key,
     required this.enabled,
@@ -468,6 +469,7 @@ class AnticipoConfirmButton extends StatelessWidget {
     required this.label,
     this.onPressed,
     this.icon = Icons.assignment_turned_in_outlined,
+    this.backgroundColor,
   });
 
   @override
@@ -482,11 +484,11 @@ class AnticipoConfirmButton extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor:
                   (enabled && !loading)
-                      ? cs.primary
+                      ? (backgroundColor ?? cs.primary)
                       : cs.outline.withOpacity(0.3),
               foregroundColor:
                   (enabled && !loading)
-                      ? cs.onPrimary
+                      ? (backgroundColor != null ? Colors.white : cs.onPrimary)
                       : cs.onSurface.withOpacity(0.4),
               padding: const EdgeInsets.symmetric(vertical: 15),
               shape: RoundedRectangleBorder(

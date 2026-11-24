@@ -177,7 +177,9 @@ class _FormLicenciaConducirState extends ConsumerState<FormLicenciaConducir> {
     return CustomDatePicker(
       controller: _fechaCaducidadController,
       label: 'Fecha de Caducidad *',
-      firstDate: DateTime.now(),
+      // Se admiten licencias ya vencidas (carga de historial); el rango válido
+      // lo decide p_abm_Licencia.
+      firstDate: DateTime(1950),
       lastDate: DateTime(2100),
       onDateSelected: (date) {
         setState(() {

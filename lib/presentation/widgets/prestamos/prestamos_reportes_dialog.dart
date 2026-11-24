@@ -108,6 +108,11 @@ class _ReportesPrestamosDialogState
     return widget.tipoReporte == 'personal';
   }
 
+  /// Reportes que solo usan fecha de corte (préstamos vigentes a esa fecha).
+  bool get _soloFechaCorte {
+    return widget.tipoReporte == 'mayor_global_resumido';
+  }
+
   Future<void> _generarReporte() async {
     setState(() => _generando = true);
     try {
@@ -115,7 +120,7 @@ class _ReportesPrestamosDialogState
       final DateFormat df = DateFormat('yyyy-MM-dd');
 
       final params = <String, dynamic>{
-        'fechaDesde': df.format(_fechaDesde),
+        if (!_soloFechaCorte) 'fechaDesde': df.format(_fechaDesde),
         'fechaHasta': df.format(_fechaHasta),
         if (_requiereEmpleado && _codEmpleado != null)
           'codEmpleado': _codEmpleado,
@@ -200,7 +205,14 @@ class _ReportesPrestamosDialogState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (_requiereFechas) ...[
+            if (_soloFechaCorte) ...[
+              _FechaField(
+                label: 'Fecha de corte',
+                fecha: _fechaHasta,
+                onTap: () => _seleccionarFecha(false),
+              ),
+              const SizedBox(height: 16),
+            ] else if (_requiereFechas) ...[
               Row(
                 children: [
                   Expanded(

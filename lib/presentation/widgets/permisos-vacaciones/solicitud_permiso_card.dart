@@ -108,54 +108,87 @@ class SolicitudPermisoCard extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (showEmployeeInfo) ...[
-                          Text(
-                            _nombre,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
-                          ),
-                          Text(
-                            _cargo,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey[500],
-                            ),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      _nombre,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    Text(
+                                      _cargo,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.grey[500],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              if (topTrailingWidget != null)
+                                topTrailingWidget!
+                              else
+                                ChipPaso(
+                                  color: _getColor(context),
+                                  child: _buildTipoLabelWidget(context),
+                                ),
+                            ],
                           ),
                           const SizedBox(height: 8),
                         ],
                         if (!showEmployeeInfo) ...[
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 4,
-                            crossAxisAlignment: WrapCrossAlignment.center,
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildTipoLabelWidget(context),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.orange.withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Text(
-                                  textoDias,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.orange[800],
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                              Expanded(
+                                child: Wrap(
+                                  spacing: 8,
+                                  runSpacing: 4,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    _buildTipoLabelWidget(context),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.orange.withValues(
+                                          alpha: 0.1,
+                                        ),
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                      child: Text(
+                                        textoDias,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: Colors.orange[800],
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
+                              if (topTrailingWidget != null) ...[
+                                const SizedBox(width: 8),
+                                topTrailingWidget!,
+                              ],
                             ],
                           ),
                           const SizedBox(height: 4),
                         ],
                         if (showEmployeeInfo)
                           Wrap(
-                            spacing: 12,
+                            spacing: 8,
                             runSpacing: 6,
                             children: [
                               InfoChip(
@@ -182,15 +215,11 @@ class SolicitudPermisoCard extends ConsumerWidget {
                             (item.tipoPermiso.toLowerCase() == 'vac' ||
                                 item.tipoPermiso.toLowerCase() == 'pva')) ...[
                           const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              InfoChip(
-                                icon: Icons.account_balance_wallet_outlined,
-                                label:
-                                    'Saldo: ${item.diasDisponiblesTxt ?? "0 días"}',
-                                color: Colors.green[600]!,
-                              ),
-                            ],
+                          InfoChip(
+                            icon: Icons.account_balance_wallet_outlined,
+                            label:
+                                'Saldo: ${item.diasDisponiblesTxt ?? "0 días"}',
+                            color: Colors.green[600]!,
                           ),
                         ],
                         if (item.autorizador != null &&
@@ -227,13 +256,6 @@ class SolicitudPermisoCard extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  if (topTrailingWidget != null)
-                    topTrailingWidget!
-                  else if (showEmployeeInfo)
-                    ChipPaso(
-                      color: _getColor(context),
-                      child: _buildTipoLabelWidget(context),
-                    ),
                 ],
               ),
               const SizedBox(height: 12),

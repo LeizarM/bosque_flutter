@@ -85,6 +85,76 @@ class AnticiposAccionCell extends ConsumerWidget {
           onTap: onVerDetalle,
         );
       }
+
+      // Anticipo con asignación parcial guardada en tpl_anticipo (codAnticipo > 0)
+      if (anticipo.codAnticipo > 0) {
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnticiposIconBtn(
+              icon: Icons.visibility_outlined,
+              color: cs.primary,
+              tip: 'Ver avance parcial',
+              onTap: onVerDetalle,
+            ),
+            ref
+                .watch(restriccionAccionesProvider(anticipo.codAnticipo))
+                .when(
+                  data: (tieneRestriccion) {
+                    if (tieneRestriccion) return const SizedBox.shrink();
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        PermissionWidget(
+                          buttonName: 'btnAsignarAnticipo',
+                          child: FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: Colors.orange.shade700,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              textStyle: const TextStyle(fontSize: 11),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            icon: const Icon(
+                              Icons.assignment_ind_outlined,
+                              size: 14,
+                            ),
+                            label: const Text('Asignar'),
+                            onPressed: onAsignar,
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        PermissionWidget(
+                          buttonName: 'btnAnularAnticipo',
+                          child: AnticiposIconBtn(
+                            icon: Icons.cancel_outlined,
+                            color: cs.error,
+                            tip: 'Anular',
+                            onTap: () => _confirmarAnulacion(ctx, ref),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                  loading:
+                      () => SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 1.5,
+                          color: cs.outline,
+                        ),
+                      ),
+                  error: (_, __) => const SizedBox.shrink(),
+                ),
+          ],
+        );
+      }
+
       return PermissionWidget(
         buttonName: 'btnAsignarAnticipo',
         child: FilledButton.icon(

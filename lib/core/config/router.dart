@@ -416,6 +416,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               name: 'tplIndemnizacion',
               builder: (context, state) => const IndemnizacionScreen(),
             ),
+            // Aguinaldos
+            GoRoute(
+              path: '/dashboard/tplAguinaldo/aguinaldo',
+              name: 'tplAguinaldo',
+              builder: (context, state) => const AguinaldosScreen(),
+            ),
             // Gestión de vehículos (tac_coche). La ruta es EXACTAMENTE
             // '/dashboard/' + tb_vista.direccion, que vive en AppConstants.
             GoRoute(

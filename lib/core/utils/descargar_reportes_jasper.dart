@@ -14,15 +14,12 @@ Future<void> mostrarReportePdf({
   required BuildContext context,
   required Future<Uint8List> Function() downloadFunction,
   required String filename,
+  String? mensajeCarga,
 }) async {
   try {
     final pdfBytes = await downloadFunction();
-
     await Printing.sharePdf(bytes: pdfBytes, filename: filename);
   } catch (e) {
-    // Con `avisar` y no con un SnackBar: varios reportes se piden desde un
-    // diálogo, y el SnackBar lo dibuja el Scaffold de la ruta de abajo, así que
-    // el mensaje salía tapado por el propio diálogo que lo provocó.
     if (context.mounted) {
       avisar(
         context,
@@ -35,12 +32,13 @@ Future<void> mostrarReportePdf({
   }
 }
 
-// Función General para Descargar Archivos (ej. Excel)
+// Función General para Descargar Archivos (ej. Excel, PDF)
 Future<void> descargarArchivo({
   required BuildContext context,
   required Future<Uint8List> Function() downloadFunction,
   required String filename,
   required String mimeType,
+  String? mensajeCarga,
 }) async {
   try {
     final bytes = await downloadFunction();
@@ -51,6 +49,10 @@ Future<void> descargarArchivo({
         ..setAttribute('download', filename)
         ..click();
       html.Url.revokeObjectUrl(url);
+
+      if (context.mounted) {
+        avisar(context, 'Descarga iniciada: $filename');
+      }
     } else {
       // Descarga nativa (Android/iOS)
       final tempDir = await getTemporaryDirectory();
@@ -65,15 +67,15 @@ Future<void> descargarArchivo({
       final savedFilePath = await FlutterFileDialog.saveFile(params: params);
 
       if (savedFilePath != null && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Archivo guardado exitosamente')),
-        );
+        avisar(context, 'Archivo guardado exitosamente');
       }
     }
   } catch (e) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error al descargar el archivo $filename.')),
+      avisar(
+        context,
+        'Error al descargar el archivo $filename. Reintente.',
+        esError: true,
       );
     }
     console('Error de descarga detallado: $e');

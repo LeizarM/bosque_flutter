@@ -82,13 +82,19 @@ class _AsignacionTigoSheetState extends ConsumerState<AsignacionTigoSheet> {
     final montoSel = _montoSel(items);
     final hayDif = (cab.debe - montoSel).abs() > 0.005;
     final sinSel = _sel.isEmpty;
+    final totalPendientes =
+        st.totalRegistros > items.length ? st.totalRegistros : items.length;
     final todosSel =
         items.isNotEmpty && items.every((i) => _sel.contains(i.codAntDetalle));
+    final todosPendientesSel =
+        totalPendientes > 0 && _sel.length == totalPendientes;
     final labelBtn =
         st.asignando
             ? 'Asignando…'
             : sinSel
             ? 'Selecciona al menos un anticipo'
+            : !todosPendientesSel
+            ? 'Debes marcar todos los anticipos (${_sel.length}/$totalPendientes)'
             : hayDif
             ? 'El monto no coincide'
             : 'Confirmar asignación (${_sel.length})';
@@ -239,7 +245,7 @@ class _AsignacionTigoSheetState extends ConsumerState<AsignacionTigoSheet> {
                         ),
               ),
               AnticipoConfirmButton(
-                enabled: !sinSel && !hayDif,
+                enabled: todosPendientesSel && !hayDif,
                 loading: st.asignando,
                 label: labelBtn,
                 onPressed:

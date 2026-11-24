@@ -1,18 +1,22 @@
 import 'package:bosque_flutter/core/state/empleados_dependientes_provider.dart';
-import 'package:bosque_flutter/core/state/user_provider.dart';
 import 'package:bosque_flutter/core/utils/formatear_fecha.dart';
-import 'package:bosque_flutter/core/utils/responsive_utils_bosque.dart';
-import 'package:bosque_flutter/core/utils/validators.dart';
 import 'package:bosque_flutter/domain/entities/formacion_entity.dart';
-import 'package:bosque_flutter/presentation/widgets/dependientes/confirm_dialogs.dart';
+import 'package:bosque_flutter/presentation/widgets/dependientes/shared/ficha_dialog_wrapper.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// Formulario "tonto" de formación: arma la entidad con lo que haya y la manda.
+/// Obligatorios, catálogos, tope de duración por unidad (tb_parametro
+/// 'formDur') y la fecha los valida p_abm_Formacion; si rechaza, su mensaje se
+/// muestra tal cual y el diálogo no se cierra.
 class FormularioFormacion extends ConsumerStatefulWidget {
   final String title;
   final FormacionEntity? formacion;
   final int codEmpleado;
   final bool isEditing;
+
+  /// Guarda en el backend y refresca lo necesario. Debe lanzar si falla.
   final Function(FormacionEntity) onSave;
   final VoidCallback onCancel;
 
@@ -25,400 +29,140 @@ class FormularioFormacion extends ConsumerStatefulWidget {
     required this.onSave,
     required this.onCancel,
   });
+
   @override
   FormularioFormacionState createState() => FormularioFormacionState();
 }
 
 class FormularioFormacionState extends ConsumerState<FormularioFormacion> {
-  final _formKey = GlobalKey<FormState>();
-  final _descripcionController = TextEditingController();
-  final _institucionController = TextEditingController(); // ✅ AGREGAR
-  final _duracionController = TextEditingController();
-  final _tipoDuracionController = TextEditingController();
-  final _tipoFormacionController = TextEditingController();
-  final _fechaFinController = TextEditingController();
-  String? _tipoFormacionSeleccionado;
-  String? _tipoDuracionSeleccionado;
-  @override
-  void initState() {
-    super.initState();
-    if (widget.isEditing && widget.formacion != null) {
-      _descripcionController.text = widget.formacion!.descripcion;
-      _institucionController.text = widget.formacion!.institucion; // ✅ AGREGAR
-      _duracionController.text = widget.formacion!.duracion.toString();
-      // Asignar los valores seleccionados para los dropdowns
-      _tipoFormacionSeleccionado = widget.formacion!.tipoFormacion;
-      _tipoDuracionSeleccionado = widget.formacion!.tipoDuracion;
-      // Los controllers de tipo también se mantienen para respaldo
-      _tipoDuracionController.text = widget.formacion!.tipoDuracion;
-      _tipoFormacionController.text = widget.formacion!.tipoFormacion;
-      _fechaFinController.text = FormatearFecha.formatearFecha(
-        widget.formacion!.fechaFormacion!,
-      );
-    }
-  }
+  late final FormacionEntity? _inicial = widget.isEditing ? widget.formacion : null;
+  late final _descripcion = TextEditingController(text: _inicial?.descripcion);
+  late final _institucion = TextEditingController(text: _inicial?.institucion);
+  late final _duracion = TextEditingController(
+    text: _inicial == null ? '' : '${_inicial.duracion}',
+  );
+  late final _fechaFin = TextEditingController(
+    text:
+        _inicial?.fechaFormacion == null
+            ? ''
+            : FormatearFecha.formatearFecha(_inicial!.fechaFormacion!),
+  );
+  late String? _tipoFormacion = _inicial?.tipoFormacion;
+  late String? _tipoDuracion = _inicial?.tipoDuracion;
 
   @override
   void dispose() {
-    _descripcionController.dispose();
-    _institucionController.dispose(); // ✅ AGREGAR
-    _duracionController.dispose();
-    _tipoDuracionController.dispose();
-    _tipoFormacionController.dispose();
-    _fechaFinController.dispose();
+    _descripcion.dispose();
+    _institucion.dispose();
+    _duracion.dispose();
+    _fechaFin.dispose();
     super.dispose();
   }
 
-  Future<int> getCodUsuario() async {
-    return await ref.read(userProvider.notifier).getCodUsuario();
+  Future<void> _guardar() {
+    final fecha = _fechaFin.text.trim();
+    final formacion = FormacionEntity(
+      codFormacion: _inicial?.codFormacion ?? 0,
+      codEmpleado: widget.codEmpleado,
+      descripcion: _descripcion.text.trim(),
+      institucion: _institucion.text.trim(),
+      duracion: int.tryParse(_duracion.text.trim()) ?? 0,
+      tipoDuracion: _tipoDuracion ?? '',
+      tipoFormacion: _tipoFormacion ?? '',
+      fechaFormacion: fecha.isEmpty ? null : FormatearFecha.parseFecha(fecha),
+      audUsuario: 0, // el backend lo toma del token
+    );
+    return guardarFormularioFicha(
+      ref: ref,
+      context: context,
+      operation: () async => await widget.onSave(formacion),
+      successMessage:
+          widget.isEditing
+              ? 'Formación actualizada correctamente'
+              : 'Formación agregada correctamente',
+    );
   }
 
-  void _handleSubmit() async {
-    if (_formKey.currentState?.validate() ?? false) {
-      try {
-        final formacion =
-            widget.isEditing && widget.formacion != null
-                ? widget.formacion!.copyWith(
-                  codFormacion: widget.formacion!.codFormacion,
-                  codEmpleado: widget.codEmpleado,
-                  descripcion: _descripcionController.text,
-                  institucion: _institucionController.text.trim(), // ✅ AGREGAR
-                  duracion: int.parse(_duracionController.text),
-                  tipoDuracion:
-                      _tipoDuracionSeleccionado ?? _tipoDuracionController.text,
-                  tipoFormacion:
-                      _tipoFormacionSeleccionado ??
-                      _tipoFormacionController.text,
-                  fechaFormacion: FormatearFecha.parseFecha(
-                    _fechaFinController.text,
-                  ),
-                  audUsuario: await getCodUsuario(),
-                )
-                : FormacionEntity(
-                  codFormacion: 0, // Asignar un valor por defecto si es nuevo
-                  codEmpleado: widget.codEmpleado,
-                  descripcion: _descripcionController.text,
-                  institucion: _institucionController.text.trim(), // ✅ AGREGAR
-                  duracion: int.parse(_duracionController.text),
-                  tipoDuracion:
-                      _tipoDuracionSeleccionado ?? _tipoDuracionController.text,
-                  tipoFormacion:
-                      _tipoFormacionSeleccionado ??
-                      _tipoFormacionController.text,
-                  fechaFormacion: FormatearFecha.parseFecha(
-                    _fechaFinController.text,
-                  ),
-                  audUsuario: await getCodUsuario(),
-                );
-
-        widget.onSave(formacion);
-        // Usar los nuevos SnackBars personalizados
-        if (context.mounted) {
-          if (widget.isEditing) {
-            AppSnackbarCustom.showEdit(
-              context,
-              'Formación actualizada correctamente',
-            );
-          } else {
-            AppSnackbarCustom.showAdd(
-              context,
-              'Formación agregada correctamente',
-            );
-          }
-          Navigator.of(context).pop();
-        }
-      } catch (e) {
-        // Mostrar SnackBar de error
-        if (context.mounted) {
-          AppSnackbar.showError(
-            context,
-            'Error al ${widget.isEditing ? 'actualizar' : 'agregar'} la Formación',
-          );
-        }
-      }
-    }
+  /// Combo de catálogo (v_tipos): valor nulo si el actual no está en la lista.
+  Widget _combo<T>({
+    required AsyncValue<List<T>> async,
+    required String label,
+    required String? valor,
+    required String Function(T) codigo,
+    required String Function(T) nombre,
+    required ValueChanged<String?> onChanged,
+  }) {
+    return async.when(
+      data:
+          (lista) => DropdownButtonFormField<String>(
+            value: lista.any((t) => codigo(t) == valor) ? valor : null,
+            isExpanded: true,
+            decoration: fichaInputDecoration(label),
+            items: [
+              for (final t in lista)
+                DropdownMenuItem(
+                  value: codigo(t),
+                  child: Text(nombre(t), overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: onChanged,
+          ),
+      loading: () => const LinearProgressIndicator(),
+      error: (e, _) => Text('Error: $e'),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDesktop = ResponsiveUtilsBosque.isDesktop(context);
-    final screenWidth = MediaQuery.of(context).size.width;
-    final horizontalPadding = ResponsiveUtilsBosque.getHorizontalPadding(
-      context,
-    );
-    final verticalPadding = ResponsiveUtilsBosque.getVerticalPadding(context);
-
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: SingleChildScrollView(
-        child: Container(
-          width:
-              isDesktop
-                  ? screenWidth *
-                      0.5 // 50% del ancho en desktop
-                  : screenWidth * 0.9, // 90% del ancho en móvil
-          constraints: BoxConstraints(
-            maxWidth: 800, // Ancho máximo para evitar que sea demasiado ancho
-            maxHeight:
-                MediaQuery.of(context).size.height *
-                0.9, // 90% del alto de la pantalla
-          ),
-          padding: EdgeInsets.symmetric(
-            horizontal: horizontalPadding,
-            vertical: verticalPadding,
-          ),
-          child: _buildFormContent(context),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFormContent(BuildContext context) {
-    final isDesktop = ResponsiveUtilsBosque.isDesktop(context);
-
-    return Form(
-      key: _formKey,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+    return FichaDialogWrapper(
+      title: widget.title,
+      onCancelar: widget.onCancel,
+      onGuardar: _guardar,
+      child: FichaCamposGrid(
+        fullWidth: const {0, 1, 2, 5},
         children: [
-          _buildHeader(context),
-          const SizedBox(height: 16),
-          Flexible(
-            child: ListView(
-              shrinkWrap: true,
-              children:
-                  [
-                        _buildInstitucionField(), // ✅ AGREGAR
-                        _buildDescripcionField(),
-                        _buildTipoFormacionDropdown(),
-                        if (isDesktop) ...[
-                          Row(
-                            children: [
-                              Expanded(child: _buildTipoDuracionDropdown()),
-                              const SizedBox(width: 12),
-                              Expanded(child: _buildDuracionField()),
-                            ],
-                          ),
-                        ] else ...[
-                          _buildTipoDuracionDropdown(),
-                          _buildDuracionField(),
-                        ],
-                        _buildFechaField(),
-                        _buildButtons(context),
-                      ]
-                      .map(
-                        (widget) => Padding(
-                          padding: EdgeInsets.only(bottom: 12),
-                          child: widget,
-                        ),
-                      )
-                      .toList(),
-            ),
+          TextFormField(
+            controller: _institucion,
+            decoration: fichaInputDecoration('INSTITUCIÓN'),
+            maxLines: null,
+          ),
+          TextFormField(
+            controller: _descripcion,
+            decoration: fichaInputDecoration('DESCRIPCIÓN DE LA FORMACIÓN'),
+            maxLines: null,
+          ),
+          _combo(
+            async: ref.watch(obtenerTipoFormacionProvider),
+            label: 'TIPO DE FORMACIÓN',
+            valor: _tipoFormacion,
+            codigo: (t) => t.codTipos,
+            nombre: (t) => t.nombre,
+            onChanged: (v) => setState(() => _tipoFormacion = v),
+          ),
+          _combo(
+            async: ref.watch(obtenerTipoDuracionFormacionProvider),
+            label: 'TIPO DE DURACIÓN',
+            valor: _tipoDuracion,
+            codigo: (t) => t.codTipos,
+            nombre: (t) => t.nombre,
+            onChanged: (v) => setState(() => _tipoDuracion = v),
+          ),
+          TextFormField(
+            controller: _duracion,
+            decoration: fichaInputDecoration('DURACIÓN'),
+            keyboardType: TextInputType.number,
+            // Solo dígitos: es el formato del campo, no una regla. El tope por
+            // unidad lo valida p_abm_Formacion contra tb_parametro.
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          ),
+          // Sin validación local: obligatoria / no futura la decide el SP.
+          DatePickerField(
+            controller: _fechaFin,
+            labelText: 'FECHA DE FINALIZACIÓN',
+            validator: (_) => null,
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    return Text(
-      widget.title,
-      style: ResponsiveUtilsBosque.getTitleStyle(context),
-      textAlign: TextAlign.center,
-    );
-  }
-
-  // ✅ AGREGAR CAMPO INSTITUCIÓN
-  Widget _buildInstitucionField() {
-    return TextFormField(
-      controller: _institucionController,
-      decoration: InputDecoration(
-        labelText: 'INSTITUCIÓN',
-        border: const OutlineInputBorder(),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: ResponsiveUtilsBosque.getVerticalPadding(context),
-        ),
-      ),
-      maxLines: null,
-      validator: (value) => validarTextoMixto(value, esObligatorio: true),
-      inputFormatters: bloquearEspacios,
-    );
-  }
-
-  Widget _buildDescripcionField() {
-    return TextFormField(
-      controller: _descripcionController,
-      decoration: InputDecoration(
-        labelText: 'DESCRIPCIÓN DE LA FORMACIÓN',
-        border: const OutlineInputBorder(),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: ResponsiveUtilsBosque.getVerticalPadding(context),
-        ),
-      ),
-      maxLines: null, // Permite múltiples líneas
-      validator: (value) => validarTextoMixto(value, esObligatorio: true),
-      inputFormatters: bloquearEspacios,
-    );
-  }
-
-  Widget _buildTipoFormacionDropdown() {
-    return ref
-        .watch(obtenerTipoFormacionProvider)
-        .when(
-          data:
-              (tipoFormacion) => DropdownButtonFormField<String>(
-                value:
-                    tipoFormacion.any(
-                          (tipo) =>
-                              tipo.codTipos ==
-                              (_tipoFormacionSeleccionado ??
-                                  _tipoFormacionController.text),
-                        )
-                        ? (_tipoFormacionSeleccionado ??
-                            _tipoFormacionController.text)
-                        : null,
-                decoration: InputDecoration(
-                  labelText: 'TIPO DE FORMACIÓN',
-                  border: const OutlineInputBorder(),
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: ResponsiveUtilsBosque.getVerticalPadding(context),
-                  ),
-                ),
-                isExpanded: true,
-                items:
-                    tipoFormacion
-                        .map(
-                          (tipo) => DropdownMenuItem(
-                            value: tipo.codTipos,
-                            child: Text(
-                              tipo.nombre,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        )
-                        .toList(),
-                onChanged:
-                    (value) =>
-                        setState(() => _tipoFormacionSeleccionado = value),
-                validator:
-                    (value) =>
-                        validarDropdown(value?.toString(), 'tipo de formación'),
-              ),
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => Text('Error: $error'),
-        );
-  }
-
-  Widget _buildTipoDuracionDropdown() {
-    return ref
-        .watch(obtenerTipoDuracionFormacionProvider)
-        .when(
-          data:
-              (tipoDuracion) => DropdownButtonFormField<String>(
-                value:
-                    tipoDuracion.any(
-                          (tipo) =>
-                              tipo.codTipos ==
-                              (_tipoDuracionSeleccionado ??
-                                  _tipoDuracionController.text),
-                        )
-                        ? (_tipoDuracionSeleccionado ??
-                            _tipoDuracionController.text)
-                        : null,
-                decoration: InputDecoration(
-                  labelText: 'TIPO DE DURACIÓN',
-                  border: const OutlineInputBorder(),
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: ResponsiveUtilsBosque.getVerticalPadding(context),
-                  ),
-                ),
-                isExpanded: true,
-                items:
-                    tipoDuracion
-                        .map(
-                          (tipo) => DropdownMenuItem(
-                            value: tipo.codTipos,
-                            child: Text(
-                              tipo.nombre,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        )
-                        .toList(),
-                onChanged:
-                    (value) =>
-                        setState(() => _tipoDuracionSeleccionado = value),
-                validator:
-                    (value) =>
-                        validarDropdown(value?.toString(), 'tipo de duración'),
-              ),
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => Text('Error: $error'),
-        );
-  }
-
-  Widget _buildDuracionField() {
-    return TextFormField(
-      controller: _duracionController,
-      decoration: InputDecoration(
-        labelText: 'DURACIÓN DE LA FORMACIÓN',
-        border: const OutlineInputBorder(),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: ResponsiveUtilsBosque.getVerticalPadding(context),
-        ),
-      ),
-      keyboardType: TextInputType.number,
-      inputFormatters: bloquearEspacios,
-      validator:
-          (value) => validarDuracion(
-            value,
-            _tipoDuracionSeleccionado ?? _tipoDuracionController.text,
-            esObligatorio: true,
-          ),
-    );
-  }
-
-  Widget _buildFechaField() {
-    return DatePickerField(
-      controller: _fechaFinController,
-      labelText: 'FECHA DE FINALIZACIÓN',
-    );
-  }
-
-  Widget _buildButtons(BuildContext context) {
-    final buttonSpacing =
-        ResponsiveUtilsBosque.getHorizontalPadding(context) / 2;
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        TextButton(
-          onPressed: widget.onCancel,
-          style: TextButton.styleFrom(
-            padding: EdgeInsets.symmetric(
-              horizontal: buttonSpacing,
-              vertical: 12,
-            ),
-          ),
-          child: const Text('Cancelar'),
-        ),
-        SizedBox(width: buttonSpacing),
-        ElevatedButton(
-          onPressed: _handleSubmit,
-          style: ElevatedButton.styleFrom(
-            padding: EdgeInsets.symmetric(
-              horizontal: buttonSpacing,
-              vertical: 12,
-            ),
-          ),
-          child: const Text('Guardar'),
-        ),
-      ],
     );
   }
 }

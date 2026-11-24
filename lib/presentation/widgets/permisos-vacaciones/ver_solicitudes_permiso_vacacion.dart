@@ -126,9 +126,14 @@ class SolicitudesPendientesWidget extends ConsumerWidget {
                         size: 20,
                       ),
                       const SizedBox(width: 10),
-                      Text(
-                        'No hay solicitudes pendientes por revisar.',
-                        style: TextStyle(color: Colors.grey[500], fontSize: 13),
+                      Expanded(
+                        child: Text(
+                          'No hay solicitudes pendientes por revisar.',
+                          style: TextStyle(
+                            color: Colors.grey[500],
+                            fontSize: 13,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -210,9 +215,12 @@ class _SolicitudCardState extends ConsumerState<_SolicitudCard> {
                 size: 15,
                 color: Colors.orange,
               ),
-              label: const Text(
-                'Modificar',
-                style: TextStyle(color: Colors.orange, fontSize: 13),
+              label: const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'Modificar',
+                  style: TextStyle(color: Colors.orange, fontSize: 13),
+                ),
               ),
               style: OutlinedButton.styleFrom(
                 side: BorderSide(color: Colors.orange.withValues(alpha: 0.5)),
@@ -232,9 +240,12 @@ class _SolicitudCardState extends ConsumerState<_SolicitudCard> {
                 size: 15,
                 color: Colors.red,
               ),
-              label: const Text(
-                'Rechazar',
-                style: TextStyle(color: Colors.red, fontSize: 13),
+              label: const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'Rechazar',
+                  style: TextStyle(color: Colors.red, fontSize: 13),
+                ),
               ),
               style: OutlinedButton.styleFrom(
                 side: BorderSide(color: Colors.red.withValues(alpha: 0.5)),
@@ -255,9 +266,12 @@ class _SolicitudCardState extends ConsumerState<_SolicitudCard> {
                 size: 15,
                 color: Colors.white,
               ),
-              label: const Text(
-                'Aprobar',
-                style: TextStyle(fontSize: 13, color: Colors.white),
+              label: const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'Aprobar',
+                  style: TextStyle(fontSize: 13, color: Colors.white),
+                ),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.green[600],
@@ -318,7 +332,7 @@ class _SolicitudCardState extends ConsumerState<_SolicitudCard> {
               children: [
                 Icon(Icons.check_circle_outline, color: Colors.green),
                 SizedBox(width: 8),
-                Text('Aprobar solicitud'),
+                Expanded(child: Text('Aprobar solicitud')),
               ],
             ),
             content: Text(
@@ -364,7 +378,7 @@ class _SolicitudCardState extends ConsumerState<_SolicitudCard> {
               children: [
                 Icon(Icons.cancel_outlined, color: Colors.red),
                 SizedBox(width: 8),
-                Text('Rechazar solicitud'),
+                Expanded(child: Text('Rechazar solicitud')),
               ],
             ),
             content: Column(

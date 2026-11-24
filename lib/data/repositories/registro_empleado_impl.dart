@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:bosque_flutter/core/constants/app_constants.dart';
+import 'package:bosque_flutter/core/network/base_api_repository.dart';
 import 'package:bosque_flutter/core/network/dio_client.dart';
 import 'package:bosque_flutter/core/utils/console_log.dart';
 import 'package:bosque_flutter/data/models/Persona_model.dart';
@@ -39,7 +40,8 @@ import 'package:bosque_flutter/domain/entities/tipo_seguro_entity.dart';
 import 'package:bosque_flutter/domain/repositories/registro_empleado_repository.dart';
 import 'package:dio/dio.dart';
 
-class RegistroEmpleadoImpl implements RegistroEmpleadoRepository {
+class RegistroEmpleadoImpl extends BaseApiRepository
+    implements RegistroEmpleadoRepository {
   final Dio _dio = DioClient.getInstance();
   //OBTENDRA LA LISTA DE EMPLEADOS SEGUN FILTROS
   @override
@@ -77,205 +79,27 @@ class RegistroEmpleadoImpl implements RegistroEmpleadoRepository {
     }
   }
 
-  //REGISTRARA UN NUEVO EMPLEADO
+  //REGISTRARA (I1) O ACTUALIZARA (U1) UN EMPLEADO
+  // El backend devuelve el codEmpleado real en "data" (SCOPE_IDENTITY en
+  // p_abm_Empleado). Antes había que esperar 500 ms y pedir "el último
+  // empleado" (/ultimoCodEmpleado), con una lista de respaldo: todo eso sobra.
+  // Si el SP rechaza (persona duplicada, haber < SMN...), sube su mensaje tal cual.
   @override
   Future<EmpleadoEntity> registrarEmpleado(EmpleadoEntity empleado) async {
-    try {
-      console('========== REGISTRAR EMPLEADO ==========');
-      console('📤 Enviando empleado: ${empleado.toJson()}');
-
-      final response = await _dio.post(
-        AppConstants.rrhhRegistroEmpleado,
-        data: empleado.toJson(),
-      );
-
-      console('📥 Respuesta del servidor (código: ${response.statusCode})');
-      console('📥 Datos: ${response.data}');
-
-      if ((response.statusCode == 201 || response.statusCode == 200) &&
-          response.data != null &&
-          response.data['ok'] == 'ok') {
-        console('✅ [PASO 1] Empleado registrado en BD correctamente');
-        console('⏳ [PASO 2] Esperando 500ms para asegurar insert...');
-
-        // Pausa importante para que el insert termine
-        await Future.delayed(Duration(milliseconds: 500));
-
-        console('🔍 [PASO 3] Obteniendo último codEmpleado registrado...');
-
-        try {
-          final response2 = await _dio.post(
-            AppConstants.rrhhObtenerUltimoCodEmpleado,
-            data: {'codPersona': empleado.codPersona},
-          );
-
-          console('📥 Respuesta de ultimoCodEmpleado:');
-          console('   - statusCode: ${response2.statusCode}');
-          console('   - data: ${response2.data}');
-          console('   - tipo: ${response2.data.runtimeType}');
-
-          if (response2.statusCode == 200 && response2.data != null) {
-            int codEmpleado = 0;
-
-            // INTENTO 1: Si es un mapa
-            if (response2.data is Map) {
-              final dataMap = response2.data as Map<String, dynamic>;
-              console('   - Claves del mapa: ${dataMap.keys.toList()}');
-
-              if (dataMap.containsKey('codEmpleado')) {
-                codEmpleado = dataMap['codEmpleado'] as int? ?? 0;
-                console('   ✅ Encontrado como "codEmpleado": $codEmpleado');
-              } else if (dataMap.containsKey('id')) {
-                codEmpleado = dataMap['id'] as int? ?? 0;
-                console('   ✅ Encontrado como "id": $codEmpleado');
-              } else if (dataMap.containsKey('empleadoId')) {
-                codEmpleado = dataMap['empleadoId'] as int? ?? 0;
-                console('   ✅ Encontrado como "empleadoId": $codEmpleado');
-              } else {
-                // Buscar el primer valor numérico
-                for (final entry in dataMap.entries) {
-                  if (entry.value is int && entry.value > 0) {
-                    codEmpleado = entry.value as int;
-                    console(
-                      '   ✅ Encontrado como "${entry.key}": $codEmpleado',
-                    );
-                    break;
-                  }
-                }
-              }
-            }
-            // INTENTO 2: Si es un número directo
-            else if (response2.data is int) {
-              codEmpleado = response2.data as int;
-              console('   ✅ Es un número directo: $codEmpleado');
-            }
-
-            if (codEmpleado > 0) {
-              console('🎉 [PASO 4] ÉXITO - codEmpleado obtenido: $codEmpleado');
-
-              return EmpleadoEntity(
-                fila: empleado.fila,
-                codPersona: empleado.codPersona,
-                codZona: empleado.codZona,
-                nombres: empleado.nombres,
-                apPaterno: empleado.apPaterno,
-                apMaterno: empleado.apMaterno,
-                ciExpedido: empleado.ciExpedido,
-                ciFechaVencimiento: empleado.ciFechaVencimiento,
-                ciNumero: empleado.ciNumero,
-                direccion: empleado.direccion,
-                estadoCivil: empleado.estadoCivil,
-                fechaNacimiento: empleado.fechaNacimiento,
-                lugarNacimiento: empleado.lugarNacimiento,
-                nacionalidad: empleado.nacionalidad,
-                sexo: empleado.sexo,
-                lat: empleado.lat,
-                lng: empleado.lng,
-                audUsuarioI: empleado.audUsuarioI,
-                datoPersona: empleado.datoPersona,
-                codEmpleado: codEmpleado,
-                numCuenta: empleado.numCuenta,
-                codRelBeneficios: empleado.codRelBeneficios,
-                codRelPlanilla: empleado.codRelPlanilla,
-                codDependiente: empleado.codDependiente,
-                esActivoString: empleado.esActivoString,
-                persona: empleado.persona,
-                empleadoCargo: empleado.empleadoCargo,
-                dependiente: empleado.dependiente,
-                empresa: empleado.empresa,
-                sucursal: empleado.sucursal,
-                relEmpEmpr: empleado.relEmpEmpr,
-              );
-            } else {
-              console('❌ codEmpleado NO es válido (valor: $codEmpleado)');
-            }
-          } else {
-            console(
-              '❌ Respuesta inválida - statusCode: ${response2.statusCode}',
-            );
-          }
-        } catch (e) {
-          console('❌ Exception en ultimoCodEmpleado: $e');
-          console('   StackTrace: ${StackTrace.current}');
-        }
-
-        // FALLBACK: Si endpoint falla, usar la lista
-        console(
-          '⏳ [FALLBACK] Buscando en lista de empleados por codPersona...',
-        );
-        try {
-          final respLst = await _dio.post(
-            AppConstants.rrhhObtenerLstEmpleados,
-            data: {
-              'search': '${empleado.codPersona}',
-              'esActivo': null,
-              'pageNumber': 1,
-              'pageSize': 50,
-            },
-          );
-
-          // console('📥 Respuesta de lista: statusCode=${respLst.statusCode}, items=${respLst.data.length if respLst.data is List else 0}');
-
-          if (respLst.statusCode == 200 && respLst.data is List) {
-            final items =
-                (respLst.data as List<dynamic>)
-                    .map((json) => EmpleadoModel.fromJson(json))
-                    .toList();
-
-            console('📋 Encontrados ${items.length} empleados en búsqueda');
-
-            for (final emp in items) {
-              console(
-                '   - codPersona=${emp.codPersona}, codEmpleado=${emp.codEmpleado}',
-              );
-              if (emp.codPersona == empleado.codPersona &&
-                  emp.codEmpleado > 0) {
-                console(
-                  '✅ [FALLBACK-OK] Empleado encontrado: codEmpleado=${emp.codEmpleado}',
-                );
-                return emp.toEntity();
-              }
-            }
-
-            console(
-              '❌ No se encontró empleado en lista con codPersona=${empleado.codPersona}',
-            );
-          }
-        } catch (e) {
-          console('❌ Error en fallback: $e');
-        }
-
-        console('❌ FALLO FINAL: No se pudo obtener codEmpleado');
-        throw Exception(
-          'El empleado se registró pero no se pudo obtener su código',
-        );
-      } else {
-        console('❌ Error en registro: statusCode=${response.statusCode}');
-        console('   Mensaje: ${response.data?['msg'] ?? 'desconocido'}');
-        throw Exception(
-          '${response.data?['msg'] ?? 'Error desconocido en registro'}',
-        );
-      }
-    } on DioException catch (e) {
-      console('❌ DioException: ${e.message}');
-
-      String errorServidor = "Error de conexión";
-
-      // Si el servidor respondió (ej: el 400 Bad Request que pusimos en Java)
-      if (e.response != null && e.response?.data != null) {
-        console('   Response Data: ${e.response?.data}');
-        // Extraemos el mensaje que mandamos en el Map de Java
-        errorServidor =
-            e.response?.data['msg'] ?? "Error desconocido en el servidor";
-      }
-
-      throw Exception(
-        errorServidor,
-      ); // Lanzamos el mensaje limpio: "El sueldo es menor al..."
-    } catch (e) {
-      console('❌ Error inesperado: $e');
-      throw Exception('Error inesperado: $e');
-    }
+    final id = await postAndReturnId(
+      endpoint: AppConstants.rrhhRegistroEmpleado,
+      data: {
+        'codEmpleado': empleado.codEmpleado,
+        'codPersona': empleado.codPersona,
+        'numCuenta': empleado.numCuenta,
+        'codRelBeneficios': empleado.codRelBeneficios,
+        'codRelPlanilla': empleado.codRelPlanilla,
+        'haberBasico': empleado.haberBasico ?? 0,
+      },
+      errorMessage: 'No se pudo guardar el empleado.',
+    );
+    final codEmpleado = id.toInt() > 0 ? id.toInt() : empleado.codEmpleado;
+    return empleado.copyWith(codEmpleado: codEmpleado);
   }
 
   //OBTENDRA UNA LISTA DE PERSONAS QUE NO SON EMPLEADOS
@@ -479,35 +303,39 @@ class RegistroEmpleadoImpl implements RegistroEmpleadoRepository {
   }
 
   // REGISTRAR RELACION LABORAL
-  // REGISTRAR RELACION LABORAL
+  // La cronología (histórica / vigente, traslapes, relación activa única,
+  // último cargo) la valida SIEMPRE p_abm_RelEmplEmpr. Se quitó validar /
+  // esHistorico: iban en el body y el backend los esperaba en la URL, así que
+  // nunca se aplicaban. Devuelve la relación con el codRelEmplEmpr real.
   @override
   Future<RelacionLaboralEntity> registrarRelacionLaboral(
-    RelacionLaboralEntity relLab, {
-    bool validar = false,
-    bool esHistorico = false,
-  }) async {
-    try {
-      final response = await _dio.post(
-        AppConstants.rrhhRegistrarRelacionLaboral,
-        data: {
-          ...relLab.toJson(),
-          'validar': validar,
-          'esHistorico': esHistorico,
-        },
-      );
-
-      if (response.statusCode == 201 || response.statusCode == 200) {
-        if (response.data['ok'] == 'ok') {
-          return relLab;
-        } else {
-          throw Exception(response.data['msg'] ?? 'Error desconocido');
-        }
-      }
-      throw Exception('Error del servidor');
-    } on DioException catch (e) {
-      throw Exception(e.response?.data?['msg'] ?? 'Error de conexión');
-    }
+    RelacionLaboralEntity relLab,
+  ) async {
+    final id = await postAndReturnId(
+      endpoint: AppConstants.rrhhRegistrarRelacionLaboral,
+      data: {
+        'codRelEmplEmpr': relLab.codRelEmplEmpr,
+        'codEmpleado': relLab.codEmpleado,
+        'esActivo': relLab.esActivo,
+        'tipoRel': relLab.tipoRel,
+        'nombreFileContrato': relLab.nombreFileContrato,
+        'fechaIni': _soloFecha(relLab.fechaIni),
+        'fechaFin': _soloFecha(relLab.fechaFin),
+        'motivoFin': relLab.motivoFin,
+      },
+      errorMessage: 'No se pudo guardar la relación laboral.',
+    );
+    final cod = id.toInt() > 0 ? id.toInt() : relLab.codRelEmplEmpr;
+    return relLab.copyWith(codRelEmplEmpr: cod);
   }
+
+  /// Fecha sin hora (yyyy-MM-dd): el backend la toma como día de La Paz.
+  static String? _soloFecha(DateTime? f) =>
+      f == null
+          ? null
+          : '${f.year.toString().padLeft(4, '0')}-'
+              '${f.month.toString().padLeft(2, '0')}-'
+              '${f.day.toString().padLeft(2, '0')}';
 
   //OBTENER LISTA DE BANCOS
   @override
@@ -707,63 +535,49 @@ class RegistroEmpleadoImpl implements RegistroEmpleadoRepository {
     );
   }
 
-  //REGISTRARA UN NUEVO EMPLEADO
+  //REGISTRA (existe = 0) O ACTUALIZA (existe = 1) UN CARGO DEL EMPLEADO
+  // Fecha ocupada y cronología las valida p_abm_EmpleadoCargo; su mensaje sube
+  // tal cual (antes se adivinaba el éxito buscando "exitosa" en el texto).
   @override
   Future<EmpleadoCargoEntity> registroEmpleadoCargo(
     EmpleadoCargoEntity empleadoCargo,
   ) async {
-    try {
-      console('Enviando empleado: ${empleadoCargo.toJson()}');
-
-      final response = await _dio.post(
-        AppConstants.rrhhRegistrarEmpleadoCargo,
-        data: empleadoCargo.toJson(),
-      );
-
-      console('Respuesta del servidor: ${response.data}');
-
-      if ((response.statusCode == 201 || response.statusCode == 200) &&
-          response.data != null) {
-        final msg = response.data['msg']?.toString().toLowerCase() ?? '';
-        final ok = response.data['ok']?.toString().toLowerCase() ?? '';
-
-        if (ok == 'ok' ||
-            msg.contains('exitosa') ||
-            msg.contains('actualizados')) {
-          return empleadoCargo;
-        } else {
-          throw Exception(response.data['msg'] ?? 'Error desconocido');
-        }
-      } else {
-        throw Exception(response.data?['msg'] ?? 'Error al registrar empleado');
-      }
-    } on DioException catch (e) {
-      // Error de red o respuesta de error del servidor (400, 500, etc.)
-      final errorMsg =
-          e.response?.data?['msg'] ?? e.message ?? 'Error de conexión';
-      console('DioException en Repositorio: ${e.response?.data}');
-      throw Exception(errorMsg);
-    } catch (e, stackTrace) {
-      // Error de código (Null pointers, errores de casteo, etc.)
-      console('ERROR INESPERADO: $e');
-      console('STACKTRACE: $stackTrace');
-
-      // Al usuario le damos un mensaje amigable
-      throw Exception('Ocurrió un error inesperado al procesar los datos');
-    }
+    await postAndReturnId(
+      endpoint: AppConstants.rrhhRegistrarEmpleadoCargo,
+      data: {
+        'codEmpleado': empleadoCargo.codEmpleado,
+        'codCargoSucursal': empleadoCargo.codCargoSucursal,
+        'codCargoSucPlanilla': empleadoCargo.codCargoSucPlanilla,
+        'fechaInicio': _soloFecha(empleadoCargo.fechaInicio),
+        'existe': empleadoCargo.existe ?? 0,
+        'fechaInicioOriginal': _soloFecha(empleadoCargo.fechaInicioOriginal),
+      },
+      errorMessage: 'No se pudo guardar el cargo del empleado.',
+    );
+    return empleadoCargo;
   }
 
   //ELIMINAR RELACION LABORAL
+  // Antes devolvía false ante cualquier error y la pantalla seguía como si
+  // nada. Ahora sube el mensaje del SP.
   @override
-  Future<bool> eliminarRelacionLaboral(int codRelEmplEmpr) async {
+  Future<void> eliminarRelacionLaboral(int codRelEmplEmpr) async {
     try {
-      final response = await _dio.delete(
-        '${AppConstants.baseUrl}${AppConstants.rrhhEliminarRelacionLaboral}/$codRelEmplEmpr',
+      await dio.delete(
+        '${AppConstants.rrhhEliminarRelacionLaboral}/$codRelEmplEmpr',
       );
-      return response.statusCode == 200;
-    } catch (e) {
-      return false;
+    } on DioException catch (e) {
+      throw Exception(
+        _mensajeBackend(e, 'No se pudo eliminar la relación laboral.'),
+      );
     }
+  }
+
+  /// El "message" del ApiResponse (400 del SP / 403) o un texto genérico.
+  static String _mensajeBackend(DioException e, String porDefecto) {
+    final data = e.response?.data;
+    if (data is Map && data['message'] != null) return '${data['message']}';
+    return DioClient.handleDioError(e, porDefecto);
   }
 
   //obtener detalle empleado
@@ -874,32 +688,21 @@ class RegistroEmpleadoImpl implements RegistroEmpleadoRepository {
 
   //eliminar empleado cargo
   @override
-  Future<bool> eliminarEmpleadoCargo(
+  Future<void> eliminarEmpleadoCargo(
     int codEmpleado,
     int codCargoSucursal,
     DateTime fechaIni,
     int codCargoSucPlanilla,
   ) async {
+    final fecha = _soloFecha(fechaIni);
     try {
-      String fechaLimpia = fechaIni.toIso8601String().split('T')[0];
-
-      // console de parámetros
-      console('========== ELIMINAR EMPLEADO CARGO ==========');
-      console('📤 codEmpleado: $codEmpleado');
-      console('📤 codCargoSucursal: $codCargoSucursal');
-      console('📤 fechaIni: $fechaLimpia');
-      console('📤 codCargoSucPlanilla: $codCargoSucPlanilla');
-      console(
-        '📤 URL: ${AppConstants.baseUrl}${AppConstants.rrhhEliminarEmpleadoCargo}/$codEmpleado/$codCargoSucursal/$fechaLimpia/$codCargoSucPlanilla',
+      await dio.delete(
+        '${AppConstants.rrhhEliminarEmpleadoCargo}/$codEmpleado/$codCargoSucursal/$fecha/$codCargoSucPlanilla',
       );
-      console('==========================================');
-
-      final response = await _dio.delete(
-        '${AppConstants.baseUrl}${AppConstants.rrhhEliminarEmpleadoCargo}/$codEmpleado/$codCargoSucursal/$fechaLimpia/$codCargoSucPlanilla',
+    } on DioException catch (e) {
+      throw Exception(
+        _mensajeBackend(e, 'No se pudo eliminar el cargo del empleado.'),
       );
-      return response.statusCode == 200;
-    } catch (e) {
-      return false;
     }
   }
 
@@ -977,54 +780,34 @@ class RegistroEmpleadoImpl implements RegistroEmpleadoRepository {
   }
 
   // REGISTRAR LICENCIA DE CONDUCIR
+  // Las reglas las valida p_abm_Licencia. Antes se esperaba {ok: 'ok'} y todo
+  // error se envolvía en "Error de conexión: ..."; ahora sube el @errormsg.
   @override
-  Future<LicenciaConducirEntity> registrarLicenciaConducir(
-    LicenciaConducirEntity licencia,
-  ) async {
-    final model = LicenciaConducirModel.fromEntity(licencia);
-    try {
-      console('Enviando licencia de conducir: $licencia');
-
-      final response = await _dio.post(
-        AppConstants.registrarLicencia,
-        data: model.toJson(),
-      );
-
-      console('Respuesta del servidor: ${response.data}');
-
-      if ((response.statusCode == 201 || response.statusCode == 200) &&
-          response.data != null) {
-        if (response.data['ok'] == 'ok') {
-          return licencia; // Retornar la licencia que ya tenemos
-        } else {
-          throw Exception('${response.data['msg'] ?? 'Error desconocido'}');
-        }
-      } else {
-        throw Exception(
-          'Error al registrar licencia de conducir: ${response.statusCode} - ${response.data}',
-        );
-      }
-    } on DioException catch (e) {
-      console('DioException: ${e.response?.data}');
-      throw Exception('Error de conexión: ${e.message}');
-    } catch (e) {
-      console('Error inesperado: $e');
-      throw Exception('Error inesperado: $e');
-    }
+  Future<int> registrarLicenciaConducir(LicenciaConducirEntity licencia) async {
+    final json = LicenciaConducirModel.fromEntity(licencia).toJson();
+    final id = await postAndReturnId(
+      endpoint: AppConstants.registrarLicencia,
+      data: {
+        'codLicencia': json['codLicencia'],
+        'codPersona': json['codPersona'],
+        'categoria': json['categoria'],
+        'fechaCaducidad': json['fechaCaducidad'], // yyyy-MM-dd
+      },
+      errorMessage: 'No se pudo guardar la licencia de conducir.',
+    );
+    return id.toInt();
   }
 
   // ELIMINAR LICENCIA DE CONDUCIR PASANDO EL CODIGO EN EL DATA
+  // Antes devolvía false ante cualquier error (y el backend respondía 201, así
+  // que tampoco el éxito daba true). Ahora sube el mensaje del SP.
   @override
-  Future<bool> eliminarLicenciaConducir(int codLicencia) async {
-    try {
-      final response = await _dio.post(
-        AppConstants.eliminarLicencia,
-        data: {'codLicencia': codLicencia},
-      );
-      return response.statusCode == 200;
-    } catch (e) {
-      return false;
-    }
+  Future<void> eliminarLicenciaConducir(int codLicencia) async {
+    await postAndReturnId(
+      endpoint: AppConstants.eliminarLicencia,
+      data: {'codLicencia': codLicencia},
+      errorMessage: 'No se pudo eliminar la licencia de conducir.',
+    );
   }
 
   //OBTENER TIPO DE LICENCIA DE CONDUCIR

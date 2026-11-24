@@ -1,8 +1,10 @@
 import 'package:bosque_flutter/core/constants/app_constants.dart';
 import 'package:bosque_flutter/core/network/base_api_repository.dart';
+import 'package:bosque_flutter/data/models/alerta_descanso_model.dart';
 import 'package:bosque_flutter/data/models/anticipo_detalle_model.dart';
 import 'package:bosque_flutter/data/models/anticipo_model.dart';
 import 'package:bosque_flutter/data/models/anticipo_preview_model.dart';
+import 'package:bosque_flutter/domain/entities/alerta_descanso_entity.dart';
 import 'package:bosque_flutter/domain/entities/anticipo_detalle_entity.dart';
 import 'package:bosque_flutter/domain/entities/anticipo_entity.dart';
 import 'package:bosque_flutter/domain/repositories/anticipo_repository.dart';
@@ -284,5 +286,17 @@ class AnticipoImpl extends BaseApiRepository implements AnticipoRepository {
       fromJson: (json) => json['estadoAnticipo'] as String,
     );
     return response;
+  }
+
+  @override
+  Future<List<AlertaDescansoEntity>> getAlertasDescanso({int? codEmpresa}) async {
+    final modelos = await postAndReturnList<AlertaDescansoModel>(
+      endpoint: AppConstants.antAlertasDescanso,
+      data: {
+        'codEmpresa': codEmpresa,
+      },
+      fromJson: (json) => AlertaDescansoModel.fromJson(json),
+    );
+    return modelos.map((e) => e.toEntity()).toList();
   }
 }

@@ -1,21 +1,25 @@
 import 'package:bosque_flutter/core/state/empleados_dependientes_provider.dart';
-import 'package:bosque_flutter/core/state/user_provider.dart';
-import 'package:bosque_flutter/core/utils/responsive_utils_bosque.dart';
 import 'package:bosque_flutter/core/utils/validators.dart';
+import 'package:bosque_flutter/data/models/Persona_model.dart';
 import 'package:bosque_flutter/domain/entities/garante_referencia.dart';
 import 'package:bosque_flutter/domain/entities/persona_entity.dart';
-import 'package:bosque_flutter/presentation/widgets/dependientes/confirm_dialogs.dart';
 import 'package:bosque_flutter/presentation/widgets/dependientes/formulario_persona.dart';
+import 'package:bosque_flutter/presentation/widgets/dependientes/shared/ficha_dialog_wrapper.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// Alta/edición de un garante o referencia. Aquí no se valida ninguna regla de
+/// negocio: máximo 4 por empleado, duplicado, "no a sí mismo ni a un
+/// dependiente", mayoría de edad, largos/caracteres de los textos y permisos
+/// los valida p_abm_GaranteReferencia, y su mensaje se muestra tal cual.
 class FormularioGaranteReferencia extends ConsumerStatefulWidget {
   final String title;
   final GaranteReferenciaEntity? garanteReferencia;
   final int codEmpleado;
-
   final bool isEditing;
+
+  /// Guarda en el backend y refresca lo necesario. Debe lanzar si falla.
   final Function(GaranteReferenciaEntity) onSave;
   final VoidCallback onCancel;
 
@@ -24,7 +28,6 @@ class FormularioGaranteReferencia extends ConsumerStatefulWidget {
     required this.title,
     this.garanteReferencia,
     required this.codEmpleado,
-
     required this.isEditing,
     required this.onSave,
     required this.onCancel,
@@ -38,357 +41,150 @@ class FormularioGaranteReferencia extends ConsumerStatefulWidget {
 class _FormularioGaranteReferenciaState
     extends ConsumerState<FormularioGaranteReferencia> {
   final _formKey = GlobalKey<FormState>();
-  final _direccionTrabajoController = TextEditingController();
-  final _empresaTrabajoController = TextEditingController();
-  final _tipoGaranteController = TextEditingController();
-  final _observacionController = TextEditingController();
-  String? _tipoGaranteSeleccionado;
-  PersonaEntity? _personaSeleccionada;
+  late final GaranteReferenciaEntity? _inicial =
+      widget.isEditing ? widget.garanteReferencia : null;
+  late final _direccionTrabajo = TextEditingController(
+    text: _inicial?.direccionTrabajo,
+  );
+  late final _empresaTrabajo = TextEditingController(
+    text: _inicial?.empresaTrabajo,
+  );
+  late final _observacion = TextEditingController(text: _inicial?.observacion);
+  late String? _tipo = _inicial?.tipo;
+  late PersonaEntity? _persona = _inicial?.persona;
   String? _mensajeNuevaPersona;
 
   @override
   void initState() {
     super.initState();
-    if (widget.isEditing && widget.garanteReferencia != null) {
-      _direccionTrabajoController.text =
-          widget.garanteReferencia!.direccionTrabajo;
-      _empresaTrabajoController.text = widget.garanteReferencia!.empresaTrabajo;
-      _tipoGaranteSeleccionado = widget.garanteReferencia!.tipo;
-      _tipoGaranteController.text = widget.garanteReferencia!.tipo;
-      _observacionController.text = widget.garanteReferencia!.observacion;
-      _personaSeleccionada = widget.garanteReferencia!.persona;
-      // Cargar la persona seleccionada
-      ref.read(personaLstProvider.future).then((personas) {
-        final encontrada = personas.where(
-          (p) => p.codPersona == widget.garanteReferencia!.codPersona,
-        );
-        if (encontrada.isNotEmpty && mounted) {
-          setState(() {
-            _personaSeleccionada = encontrada.first;
-          });
-        }
-      });
-    }
+    final codPersona = _inicial?.codPersona;
+    if (codPersona == null) return;
+    // La entidad no siempre trae la persona: se busca en la lista.
+    ref.read(personaLstProvider.future).then((personas) {
+      final i = personas.indexWhere((p) => p.codPersona == codPersona);
+      if (i >= 0 && mounted) setState(() => _persona = personas[i]);
+    });
   }
 
   @override
   void dispose() {
-    _direccionTrabajoController.dispose();
-    _empresaTrabajoController.dispose();
-    _tipoGaranteController.dispose();
-    _observacionController.dispose();
+    _direccionTrabajo.dispose();
+    _empresaTrabajo.dispose();
+    _observacion.dispose();
     super.dispose();
   }
 
-  Future<int> getCodUsuario() async {
-    return await ref.read(userProvider.notifier).getCodUsuario();
-  }
-
-  void _handleSubmit() async {
-    // AÑADIDO: Validación de persona seleccionada
-    if (_personaSeleccionada == null) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Debe seleccionar o registrar una persona.'),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
-
-    if (_formKey.currentState?.validate() ?? false) {
-      final codEmpleado = widget.codEmpleado;
-      final garantesReferencias = await ref.read(
-        obtenerGaranteReferenciaProvider(codEmpleado).future,
-      );
-
-      // Validación de cantidad máxima (Mantenido)
-      const int maxGarantes = 4;
-      if (!widget.isEditing && garantesReferencias.length >= maxGarantes) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Solo se permite un máximo de $maxGarantes garantes/referencias.',
-            ),
-            backgroundColor: Colors.orange,
-          ),
-        );
-        return;
-      }
-
-      // Validacion de duplicados (Ajustado para usar _personaSeleccionada)
-      final existeDuplicado =
-          widget.isEditing
-              ? garantesReferencias.any(
-                (g) =>
-                    g.codPersona == _personaSeleccionada?.codPersona &&
-                    g.tipo == _tipoGaranteSeleccionado &&
-                    g.codGarante != widget.garanteReferencia?.codGarante,
-              )
-              : garantesReferencias.any(
-                (g) =>
-                    g.codPersona == _personaSeleccionada?.codPersona &&
-                    g.tipo == _tipoGaranteSeleccionado,
-              );
-
-      if (existeDuplicado) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              widget.isEditing
-                  ? 'Esta persona ya está registrada como garante o referencia.'
-                  : 'Esta persona ya está registrada con este tipo de garante/referencia.',
-            ),
-            backgroundColor: Colors.orange,
-          ),
-        );
-        return;
-      }
-
-      try {
-        // La PersonaEntity ya fue guardada/actualizada en el diálogo modal si fue necesario
-        final garamteReferencia =
-            widget.isEditing && widget.garanteReferencia != null
-                ? widget.garanteReferencia!.copyWith(
-                  codGarante: widget.garanteReferencia!.codGarante,
-                  // Usamos el codPersona de la persona seleccionada/creada
-                  codPersona: _personaSeleccionada!.codPersona,
-                  codEmpleado: widget.codEmpleado,
-                  direccionTrabajo: _direccionTrabajoController.text,
-                  empresaTrabajo: _empresaTrabajoController.text,
-                  tipo: _tipoGaranteSeleccionado ?? _tipoGaranteController.text,
-                  observacion: _observacionController.text,
-                  audUsuario: await getCodUsuario(),
-                )
-                : GaranteReferenciaEntity(
-                  codGarante: 0,
-                  codPersona: _personaSeleccionada!.codPersona,
-                  codEmpleado: widget.codEmpleado,
-                  direccionTrabajo: _direccionTrabajoController.text,
-                  empresaTrabajo: _empresaTrabajoController.text,
-                  tipo: _tipoGaranteSeleccionado ?? _tipoGaranteController.text,
-                  observacion: _observacionController.text,
-                  audUsuario: await getCodUsuario(),
-                );
-
-        // Se llama a onSave solo con GaranteReferenciaEntity
-        widget.onSave(garamteReferencia);
-
-        if (context.mounted) {
-          if (widget.isEditing) {
-            AppSnackbarCustom.showEdit(
-              context,
-              'Garante/Referencia actualizado correctamente',
-            );
-          } else {
-            AppSnackbarCustom.showAdd(
-              context,
-              'Garante/Referencia agregado correctamente',
-            );
-          }
-          if (Navigator.of(context).canPop() &&
-              !(ModalRoute.of(context)?.isFirst ?? false)) {
-            Navigator.of(context).pop();
-          }
-        }
-      } catch (e) {
-        // Mostrar SnackBar de error
-        if (context.mounted) {
-          AppSnackbar.showError(
-            context,
-            'Error al ${widget.isEditing ? 'actualizar' : 'agregar'} Garante/Referencia',
-          );
-        }
-      }
-    }
-  }
-
-  Future<void> _mostrarDialogoNuevaPersona() async {
-    await showDialog(
+  Future<void> _guardar() {
+    final garRef = GaranteReferenciaEntity(
+      codGarante: _inicial?.codGarante ?? 0,
+      // Sin persona va 0 y el SP responde "Debe seleccionar…".
+      codPersona: _persona?.codPersona ?? 0,
+      codEmpleado: widget.codEmpleado,
+      direccionTrabajo: _direccionTrabajo.text.trim(),
+      empresaTrabajo: _empresaTrabajo.text.trim(),
+      tipo: _tipo ?? '',
+      observacion: _observacion.text.trim(),
+      audUsuario: 0, // el backend lo toma del token
+    );
+    return guardarFormularioFicha(
+      ref: ref,
       context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: EdgeInsets.zero,
-          child: FormularioPersona(
+      operation: () async => await widget.onSave(garRef),
+      successMessage:
+          widget.isEditing
+              ? 'Garante/Referencia actualizado correctamente'
+              : 'Garante/Referencia agregado correctamente',
+    );
+  }
+
+  /// Registra una persona nueva y la deja seleccionada. Si p_abm_Persona
+  /// rechaza, el formulario de persona muestra el mensaje y no se cierra.
+  Future<void> _nuevaPersona() {
+    return showFichaFormDialog(
+      context: context,
+      completoEnMovil: true,
+      builder:
+          (ctx) => FormularioPersona(
             title: 'Registrar Nueva Persona',
             isEditing: false,
             codPersona: 0,
-            onCancel: () => Navigator.pop(context),
+            onCancel: () => Navigator.pop(ctx),
             onSave: (persona) async {
-              try {
-                // Guardar la persona
-                final newPersona = await ref.read(
-                  registrarPersonaProvider(persona).future,
-                );
-                // Invalidar el cache del provider de personas para forzar una recarga
-                ref.invalidate(personaLstProvider);
-
-                if (!mounted) return;
-                Navigator.pop(context);
-
-                // Actualizar el dropdown con la nueva persona
-                setState(() {
-                  _personaSeleccionada = newPersona;
-                  _mensajeNuevaPersona =
-                      'persona registrada correctamente. Por favor, complete los demas campos.';
-                });
-
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Persona registrada correctamente'),
-                    backgroundColor: Colors.green,
-                  ),
-                );
-              } catch (e) {
-                if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Error al registrar: $e'),
-                    backgroundColor: Colors.red,
-                  ),
-                );
-              }
+              final nueva = await ref
+                  .read(fichaTrabajadorRepositoryProvider)
+                  .registrarPersona(PersonaModel.fromEntity(persona));
+              ref.invalidate(personaLstProvider);
+              if (!mounted) return;
+              setState(() {
+                _persona = nueva;
+                _mensajeNuevaPersona =
+                    'Persona registrada correctamente. Complete los demás campos.';
+              });
             },
           ),
-        );
-      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDesktop = ResponsiveUtilsBosque.isDesktop(context);
-    final screenWidth = MediaQuery.of(context).size.width;
-    final horizontalPadding = ResponsiveUtilsBosque.getHorizontalPadding(
-      context,
-    );
-    final verticalPadding = ResponsiveUtilsBosque.getVerticalPadding(context);
-
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: SingleChildScrollView(
-        child: Container(
-          width:
-              isDesktop
-                  ? screenWidth *
-                      0.5 // 50% del ancho en desktop
-                  : screenWidth * 0.9, // 90% del ancho en móvil
-          constraints: BoxConstraints(
-            maxWidth: 800,
-            maxHeight: MediaQuery.of(context).size.height * 0.9,
-          ),
-          padding: EdgeInsets.symmetric(
-            horizontal: horizontalPadding,
-            vertical: verticalPadding,
-          ),
-          child: _buildFormContent(context),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFormContent(BuildContext context) {
-    return Form(
-      key: _formKey,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+    return FichaDialogWrapper(
+      title: widget.title,
+      formKey: _formKey,
+      onCancelar: widget.onCancel,
+      onGuardar: _guardar,
+      child: FichaCamposGrid(
+        fullWidth: const {0, 3, 4},
         children: [
-          _buildHeader(context),
-          const SizedBox(height: 16),
-          Flexible(
-            child: ListView(
-              shrinkWrap: true,
-              children:
-                  [
-                        _buildPersonaSelector(),
-                        _buildInputField(
-                          controller: _direccionTrabajoController,
-                          label: 'DIRECCIÓN DE TRABAJO',
-                        ),
-                        _buildInputField(
-                          controller: _empresaTrabajoController,
-                          label: 'EMPRESA DE TRABAJO',
-                        ),
-                        _buildTipoGaranteDropdown(),
-                        _buildObservacionField(),
-                        _buildButtons(context),
-                      ]
-                      .map(
-                        (widget) => Padding(
-                          padding: EdgeInsets.only(bottom: 12),
-                          child: widget,
-                        ),
-                      )
-                      .toList(),
-            ),
-          ),
+          _selectorPersona(),
+          _texto(_direccionTrabajo, 'DIRECCIÓN DE TRABAJO'),
+          _texto(_empresaTrabajo, 'EMPRESA DE TRABAJO'),
+          _tipoGarante(),
+          _texto(_observacion, 'OBSERVACIÓN', maxLines: 2),
         ],
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
-    return Text(
-      widget.title,
-      style: ResponsiveUtilsBosque.getTitleStyle(context),
-      textAlign: TextAlign.center,
-    );
-  }
+  // Sin validator: obligatorios, largos y caracteres los decide el SP.
+  Widget _texto(TextEditingController c, String label, {int maxLines = 1}) =>
+      TextFormField(
+        controller: c,
+        decoration: fichaInputDecoration(label),
+        maxLines: maxLines,
+        inputFormatters: bloquearEspacios,
+      );
 
-  Widget _buildPersonaSelector() {
+  Widget _selectorPersona() {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: DropdownSearch<PersonaEntity>(
                 dropdownDecoratorProps: DropDownDecoratorProps(
-                  dropdownSearchDecoration: InputDecoration(
-                    label: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        "SELECCIONAR PERSONA",
-                        style: TextStyle(fontSize: 16),
-                      ),
-                    ),
-                    border: const OutlineInputBorder(),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: ResponsiveUtilsBosque.getVerticalPadding(
-                        context,
-                      ),
-                    ),
+                  dropdownSearchDecoration: fichaInputDecoration(
+                    'SELECCIONAR PERSONA',
                   ),
                 ),
-                asyncItems: (String filter) async {
+                asyncItems: (filtro) async {
                   final personas = await ref.read(personaLstProvider.future);
-                  if (filter.isEmpty) return personas;
+                  if (filtro.isEmpty) return personas;
+                  final f = filtro.toLowerCase();
                   return personas
-                      .where(
-                        (persona) => persona.datoPersona!
-                            .toLowerCase()
-                            .contains(filter.toLowerCase()),
-                      )
+                      .where((p) => (p.datoPersona ?? '').toLowerCase().contains(f))
                       .toList();
                 },
-                itemAsString: (PersonaEntity? p) => p?.datoPersona ?? '',
-                selectedItem: _personaSeleccionada,
-                onChanged: (PersonaEntity? persona) {
-                  setState(() {
-                    _personaSeleccionada = persona;
-                    _mensajeNuevaPersona =
-                        null; // Oculta el mensaje si elige otra persona
-                  });
-                },
-                validator:
-                    (value) => value == null ? 'Seleccione una persona' : null,
+                itemAsString: (p) => p.datoPersona ?? '',
+                selectedItem: _persona,
+                onChanged:
+                    (p) => setState(() {
+                      _persona = p;
+                      _mensajeNuevaPersona = null;
+                    }),
+                validator: (v) => v == null ? 'Seleccione una persona' : null,
                 popupProps: PopupProps.menu(
                   showSearchBox: true,
                   searchFieldProps: const TextFieldProps(
@@ -398,14 +194,13 @@ class _FormularioGaranteReferenciaState
                     ),
                   ),
                   constraints: BoxConstraints(
-                    maxHeight: MediaQuery.of(context).size.height * 0.5,
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.5,
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 8),
             IconButton(
-              onPressed: _mostrarDialogoNuevaPersona,
+              onPressed: _nuevaPersona,
               icon: const Icon(Icons.person_add),
               tooltip: 'Agregar nueva persona',
             ),
@@ -413,13 +208,12 @@ class _FormularioGaranteReferenciaState
         ),
         if (_mensajeNuevaPersona != null)
           Padding(
-            padding: const EdgeInsets.only(top: 6.0, left: 4.0),
+            padding: const EdgeInsets.only(top: 6, left: 4),
             child: Text(
               _mensajeNuevaPersona!,
-              style: const TextStyle(
-                color: Colors.blue,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.primary,
                 fontWeight: FontWeight.bold,
-                fontSize: 14,
               ),
             ),
           ),
@@ -427,126 +221,22 @@ class _FormularioGaranteReferenciaState
     );
   }
 
-  Widget _buildInputField({
-    required TextEditingController controller,
-    required String label,
-  }) {
-    return TextFormField(
-      controller: controller,
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: ResponsiveUtilsBosque.getVerticalPadding(context),
-        ),
-      ),
-      validator: (value) => validarTextoMixto(value, esObligatorio: true),
-      inputFormatters: bloquearEspacios,
-    );
-  }
-
-  Widget _buildTipoGaranteDropdown() {
-    return ref
-        .watch(obtenerTipoGaranteReferenciaProvider)
-        .when(
-          data: (tipoGarante) {
-            // Lista de valores válidos
-            final opciones = tipoGarante.map((tipo) => tipo.codTipos).toList();
-            // Si el valor seleccionado no está en la lista, usa null
-            final value =
-                opciones.contains(_tipoGaranteSeleccionado)
-                    ? _tipoGaranteSeleccionado
-                    : null;
-
-            return DropdownButtonFormField<String>(
-              value: value,
-              decoration: InputDecoration(
-                label: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'TIPO DE GARANTE/REFERENCIA',
-                    style: TextStyle(fontSize: 16),
-                  ),
-                ),
-                border: const OutlineInputBorder(),
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: ResponsiveUtilsBosque.getVerticalPadding(context),
-                ),
-              ),
-              isExpanded: true,
-              items:
-                  tipoGarante
-                      .map(
-                        (tipo) => DropdownMenuItem(
-                          value: tipo.codTipos,
-                          child: Text(
-                            tipo.nombre,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      )
-                      .toList(),
-              onChanged:
-                  (value) => setState(() => _tipoGaranteSeleccionado = value),
-              validator:
-                  (value) =>
-                      validarDropdown(value?.toString(), 'Tipo de garante'),
-            );
-          },
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => Text('Error: $error'),
-        );
-  }
-
-  Widget _buildObservacionField() {
-    return TextFormField(
-      controller: _observacionController,
-      decoration: InputDecoration(
-        labelText: 'OBSERVACIÓN',
-        border: const OutlineInputBorder(),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: ResponsiveUtilsBosque.getVerticalPadding(context),
-        ),
-      ),
-      maxLines: 2,
-      validator: (value) => validarTextoMixto(value, esObligatorio: true),
-      inputFormatters: bloquearEspacios,
-    );
-  }
-
-  Widget _buildButtons(BuildContext context) {
-    final buttonSpacing =
-        ResponsiveUtilsBosque.getHorizontalPadding(context) / 2;
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        TextButton(
-          onPressed: widget.onCancel,
-          style: TextButton.styleFrom(
-            padding: EdgeInsets.symmetric(
-              horizontal: buttonSpacing,
-              vertical: 12,
-            ),
+  Widget _tipoGarante() {
+    final tipos =
+        ref.watch(obtenerTipoGaranteReferenciaProvider).valueOrNull ?? const [];
+    return DropdownButtonFormField<String>(
+      value: tipos.any((t) => t.codTipos == _tipo) ? _tipo : null,
+      isExpanded: true,
+      decoration: fichaInputDecoration('TIPO DE GARANTE/REFERENCIA'),
+      items: [
+        for (final t in tipos)
+          DropdownMenuItem(
+            value: t.codTipos,
+            child: Text(t.nombre, overflow: TextOverflow.ellipsis),
           ),
-          child: const Text('Cancelar'),
-        ),
-        SizedBox(width: buttonSpacing),
-        ElevatedButton(
-          onPressed: _handleSubmit,
-          style: ElevatedButton.styleFrom(
-            padding: EdgeInsets.symmetric(
-              horizontal: buttonSpacing,
-              vertical: 12,
-            ),
-          ),
-          child: const Text('Guardar'),
-        ),
       ],
+      onChanged: (v) => setState(() => _tipo = v),
+      validator: (v) => validarDropdown(v, 'tipo de garante'),
     );
   }
 }

@@ -467,15 +467,20 @@ class _DetalleRelacionLaboralState
   // ============================================================================
 
   Future<void> _saveToServer(RelacionLaboralEntity relacion) async {
-    await executeABM(
+    // Si p_abm_RelEmplEmpr rechaza, executeABM muestra su mensaje y el
+    // formulario se conserva.
+    final ok = await executeABM(
       ref: ref,
       context: context,
-      operation: () => ref.read(registrarRelacionLaboral(relacion).future),
+      operation:
+          () => ref
+              .read(registroEmpleadoRepositoryProvider)
+              .registrarRelacionLaboral(relacion),
       providersToInvalidate: [relacionLaboralProvider(widget.codEmpleado)],
       successMessage: '✅ Relación laboral guardada: ${relacion.tipoRel}',
     );
 
-    if (mounted) {
+    if (ok && mounted) {
       _resetFormState();
     }
   }
@@ -484,7 +489,10 @@ class _DetalleRelacionLaboralState
     final success = await executeABM(
       ref: ref,
       context: context,
-      operation: () => ref.read(eliminarRelacionLaboral(codRelEmplEmpr).future),
+      operation:
+          () => ref
+              .read(registroEmpleadoRepositoryProvider)
+              .eliminarRelacionLaboral(codRelEmplEmpr),
       providersToInvalidate: [relacionLaboralProvider(widget.codEmpleado)],
       successMessage: 'Relación laboral eliminada correctamente',
       requireConfirmation: true,

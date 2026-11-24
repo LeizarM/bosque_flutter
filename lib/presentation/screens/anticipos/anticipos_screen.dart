@@ -17,6 +17,7 @@ import 'package:bosque_flutter/presentation/widgets/anticipos/anticipos_modo_asi
 import 'package:bosque_flutter/presentation/widgets/anticipos/anticipos_asignacion_tigo_sheet.dart';
 import 'package:bosque_flutter/presentation/widgets/anticipos/anticipos_asignacion_manual_sheet.dart';
 import 'package:bosque_flutter/presentation/widgets/anticipos/anticipos_detalle_sheet.dart';
+import 'package:bosque_flutter/presentation/widgets/anticipos/alerta_descanso_card.dart';
 
 // Re-export para que screens.dart siga exportando BosqueFiltroDropdown
 export 'package:bosque_flutter/presentation/widgets/anticipos/anticipos_filter_bar.dart'
@@ -71,6 +72,22 @@ class _AnticiposScreenState extends ConsumerState<AnticiposScreen> {
 
   void _abrirAsignacion(BuildContext ctx, AnticipoEntity e) {
     final uid = _uid;
+    // Si ya fue importado parcialmente en tpl_anticipo (codAnticipo > 0),
+    // abre directamente Distribución Manual en modo edición para completar o reemplazar empleados.
+    if (e.codAnticipo > 0) {
+      showModalBottomSheet(
+        context: ctx,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder:
+            (_) => AsignacionManualSheet(
+              cabecera: e,
+              audUsuarioI: uid,
+              esEdicion: true,
+            ),
+      );
+      return;
+    }
     showDialog(
       context: ctx,
       builder:
@@ -135,6 +152,7 @@ class _AnticiposScreenState extends ConsumerState<AnticiposScreen> {
             onSearch: _onSearch,
             anios: _anios,
           ),
+          const AlertaDescansoCard(),
           Expanded(
             child:
                 isDesktop

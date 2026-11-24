@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bosque_flutter/domain/entities/solicitud_permiso_entity.dart';
 import 'package:intl/intl.dart';
-import 'package:bosque_flutter/core/utils/responsive_utils_bosque.dart';
 import 'package:bosque_flutter/presentation/widgets/registro_empleado/registro_empleado_utils.dart';
 import 'package:bosque_flutter/domain/entities/tipo_permiso_vacacion_entity.dart';
 import 'package:bosque_flutter/presentation/widgets/permisos-vacaciones/custom_range_picker_dialog.dart';
@@ -36,6 +35,7 @@ class SolicitudPermisoForm extends ConsumerStatefulWidget {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 640),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -59,6 +59,13 @@ class SolicitudPermisoForm extends ConsumerStatefulWidget {
 class _SolicitudPermisoFormState extends ConsumerState<SolicitudPermisoForm> {
   final _formKey = GlobalKey<FormState>();
   final _motivoController = TextEditingController();
+  final _motivoFocusNode = FocusNode();
+  final _scrollController = ScrollController();
+  String? _motivoError;
+
+  static final _motivoRegex = RegExp(
+    r'^[a-zA-Z0-9áéíóúüñÁÉÍÓÚÜÑ\s.,()\-/:#]+$',
+  );
 
   String _tipoPermiso = 'vac'; // Valor por defecto
 
@@ -112,6 +119,7 @@ class _SolicitudPermisoFormState extends ConsumerState<SolicitudPermisoForm> {
   // Variables para tope dinámico (por defecto a las 19:00 si falla)
   String _topeIngresoActual = '';
   String _topeSalidaActual = '19:00';
+  bool _preservarHorasEdicion = false;
 
   List<String> _generarHorariosPermitidos(String hrIngreso, String hrSalida) {
     try {
@@ -261,6 +269,8 @@ class _SolicitudPermisoFormState extends ConsumerState<SolicitudPermisoForm> {
   @override
   void dispose() {
     _motivoController.dispose();
+    _motivoFocusNode.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -273,17 +283,19 @@ class _SolicitudPermisoFormState extends ConsumerState<SolicitudPermisoForm> {
       _motivoController.text = s.motivo;
       _fechaDesde = s.desde;
       _fechaHasta = s.hasta;
+      _preservarHorasEdicion = true;
 
       // Formateamos las horas para que coincidan con el Dropdown (HH:mm)
-      String formattedInicio = DateFormat('HH:mm').format(s.desde);
-      if (_horariosPermitidos.contains(formattedInicio)) {
-        _horaInicio = formattedInicio;
+      final formattedInicio = DateFormat('HH:mm').format(s.desde);
+      final formattedFin = DateFormat('HH:mm').format(s.hasta);
+      if (!_horariosPermitidos.contains(formattedInicio)) {
+        _horariosPermitidos = [..._horariosPermitidos, formattedInicio]..sort();
       }
-
-      String formattedFin = DateFormat('HH:mm').format(s.hasta);
-      if (_horariosPermitidos.contains(formattedFin)) {
-        _horaFin = formattedFin;
+      if (!_horariosPermitidos.contains(formattedFin)) {
+        _horariosPermitidos = [..._horariosPermitidos, formattedFin]..sort();
       }
+      _horaInicio = formattedInicio;
+      _horaFin = formattedFin;
     }
 
     // Calculamos el saldo on-the-fly al inicio
@@ -294,8 +306,29 @@ class _SolicitudPermisoFormState extends ConsumerState<SolicitudPermisoForm> {
 
   // Eliminado: lógica de switch _porHoras
 
+  String? _obtenerErrorMotivo(String val) {
+    if (val.trim().isEmpty) {
+      return 'El motivo es obligatorio';
+    }
+    // Permite letras (con tildes y ñ), números, espacios y puntuación básica (. , - ( ) / :)
+    if (!_motivoRegex.hasMatch(val)) {
+      return 'El motivo contiene caracteres especiales no permitidos';
+    }
+    return null;
+  }
+
+  bool _validarMotivo() {
+    final error = _obtenerErrorMotivo(_motivoController.text);
+    if (_motivoError != error) {
+      setState(() => _motivoError = error);
+    }
+    return error == null;
+  }
+
   void _enviarSolicitud() {
-    if (!_formKey.currentState!.validate()) return;
+    final formValido = _formKey.currentState!.validate();
+    final motivoValido = _validarMotivo();
+    if (!formValido || !motivoValido) return;
 
     // Ocultar teclado
     FocusScope.of(context).unfocus();
@@ -414,19 +447,11 @@ class _SolicitudPermisoFormState extends ConsumerState<SolicitudPermisoForm> {
     final asyncFeriados = ref.watch(feriadosProvider(widget.codEmpleado));
     final feriados = asyncFeriados.value ?? [];
 
-    final hPadding = ResponsiveUtilsBosque.getHorizontalPadding(context);
-    final vPadding = ResponsiveUtilsBosque.getVerticalPadding(context);
-
-    return Padding(
-      padding: EdgeInsets.only(left: hPadding, right: hPadding, top: vPadding),
+    return _PaddingResponsivo(
       child: Form(
         key: _formKey,
         child: SingleChildScrollView(
-          padding: EdgeInsets.only(
-            // Padding dinámico dentro del scroll para que Flutter haga el auto-scroll
-            // sin desbordar el BottomSheet abruptamente en navegadores móviles.
-            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-          ),
+          controller: _scrollController,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -479,6 +504,7 @@ class _SolicitudPermisoFormState extends ConsumerState<SolicitudPermisoForm> {
 
                       // Actualizar Dropdowns basados en el primer día
                       WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (!mounted) return;
                         final hrIniReal =
                             horarios.first.horaIngreso?.substring(0, 5) ??
                             '08:00';
@@ -491,14 +517,30 @@ class _SolicitudPermisoFormState extends ConsumerState<SolicitudPermisoForm> {
                             hrIniReal,
                             hrFinReal,
                           );
+                          final preservarEdicion = _preservarHorasEdicion;
+                          _preservarHorasEdicion = false;
+
+                          if (preservarEdicion) {
+                            if (!nuevosHorarios.contains(_horaInicio)) {
+                              nuevosHorarios.add(_horaInicio);
+                            }
+                            if (!nuevosHorarios.contains(_horaFin)) {
+                              nuevosHorarios.add(_horaFin);
+                            }
+                            nuevosHorarios.sort();
+                          }
+
                           setState(() {
                             _topeSalidaActual = hrFinReal;
                             _topeIngresoActual = hrIniReal;
                             _horariosPermitidos = nuevosHorarios;
-                            // Siempre aplicamos el tope real del empleado
-                            // al detectar un horario diferente.
-                            _horaInicio = hrIniReal;
-                            _horaFin = hrFinReal;
+                            // En creación (o si cambia el horario tras editar fechas)
+                            // aplicamos el tope real del empleado; al abrir en edición
+                            // conservamos las horas registradas originalmente.
+                            if (!preservarEdicion) {
+                              _horaInicio = hrIniReal;
+                              _horaFin = hrFinReal;
+                            }
                           });
                           _calcularOnTheFly();
                         }
@@ -636,53 +678,19 @@ class _SolicitudPermisoFormState extends ConsumerState<SolicitudPermisoForm> {
               Row(
                 children: [
                   Expanded(
-                    child: DropdownButtonFormField<String>(
+                    child: _buildHoraDropdown(
+                      label: 'Hora Inicio',
                       value: _horaInicio,
-                      isDense: true,
-                      menuMaxHeight: 250,
-                      decoration: const InputDecoration(
-                        labelText: 'Hora Inicio',
-                        prefixIcon: Icon(Icons.access_time, size: 18),
-                        border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 10,
-                        ),
-                      ),
-                      items:
-                          _horariosPermitidos
-                              .map(
-                                (h) =>
-                                    DropdownMenuItem(value: h, child: Text(h)),
-                              )
-                              .toList(),
                       onChanged: (val) {
                         if (val != null) _actualizarHoraFin(val);
                       },
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: DropdownButtonFormField<String>(
+                    child: _buildHoraDropdown(
+                      label: 'Hora Fin',
                       value: _horaFin,
-                      isDense: true,
-                      menuMaxHeight: 250,
-                      decoration: const InputDecoration(
-                        labelText: 'Hora Fin',
-                        prefixIcon: Icon(Icons.access_time, size: 18),
-                        border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 10,
-                        ),
-                      ),
-                      items:
-                          _horariosPermitidos
-                              .map(
-                                (h) =>
-                                    DropdownMenuItem(value: h, child: Text(h)),
-                              )
-                              .toList(),
                       onChanged: (val) {
                         if (val != null) {
                           setState(() => _horaFin = val);
@@ -696,29 +704,26 @@ class _SolicitudPermisoFormState extends ConsumerState<SolicitudPermisoForm> {
               const SizedBox(height: 16),
 
               // MOTIVO
-              TextFormField(
+              TextField(
                 controller: _motivoController,
-                decoration: const InputDecoration(
+                focusNode: _motivoFocusNode,
+                decoration: InputDecoration(
                   labelText: 'Motivo / Justificación',
-                  border: OutlineInputBorder(),
-                  contentPadding: EdgeInsets.symmetric(
+                  border: const OutlineInputBorder(),
+                  contentPadding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 10,
                   ),
+                  errorText: _motivoError,
                 ),
                 maxLines: 2,
-                validator: (val) {
-                  if (val == null || val.trim().isEmpty) {
-                    return 'El motivo es obligatorio';
+                onChanged: (val) {
+                  if (_motivoError != null) {
+                    final nuevoError = _obtenerErrorMotivo(val);
+                    if (nuevoError != _motivoError) {
+                      setState(() => _motivoError = nuevoError);
+                    }
                   }
-                  // Permite letras (con tildes y ñ), números, espacios y puntuación básica (. , - ( ) / :)
-                  final regex = RegExp(
-                    r'^[a-zA-Z0-9áéíóúüñÁÉÍÓÚÜÑ\s.,()\-/:#]+$',
-                  );
-                  if (!regex.hasMatch(val)) {
-                    return 'El motivo contiene caracteres especiales no permitidos';
-                  }
-                  return null;
                 },
               ),
               const SizedBox(height: 16),
@@ -747,46 +752,33 @@ class _SolicitudPermisoFormState extends ConsumerState<SolicitudPermisoForm> {
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       const Divider(),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text('Días a solicitar:'),
-                          Text(
-                            _previewResult!.diasSolicitadosTxt ?? '0 días',
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                        ],
+                      _buildResumenRow(
+                        'Días a solicitar:',
+                        _previewResult!.diasSolicitadosTxt ?? '0 días',
+                        valueStyle: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       if (_tipoPermiso == 'vac' || _tipoPermiso == 'pva') ...[
                         const SizedBox(height: 4),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text('Saldo actual:'),
-                            Text(
-                              _previewResult!.saldoActualBaseTxt ?? '0 días',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
+                        _buildResumenRow(
+                          'Saldo actual:',
+                          _previewResult!.saldoActualBaseTxt ?? '0 días',
+                          valueStyle: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         const SizedBox(height: 4),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text('Saldo restante (proyectado):'),
-                            Text(
-                              _previewResult!.saldoRestanteTxt ?? '0 días',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color:
-                                    (_previewResult!.saldoRestante ?? 0.0) < 0
-                                        ? Colors.orange[800]
-                                        : Colors.green,
-                              ),
-                            ),
-                          ],
+                        _buildResumenRow(
+                          'Saldo restante (proyectado):',
+                          _previewResult!.saldoRestanteTxt ?? '0 días',
+                          valueStyle: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color:
+                                (_previewResult!.saldoRestante ?? 0.0) < 0
+                                    ? Colors.orange[800]
+                                    : Colors.green,
+                          ),
                         ),
                       ],
                       if ((_previewResult!.saldoRestante ?? 0.0) < 0 &&
@@ -890,11 +882,57 @@ class _SolicitudPermisoFormState extends ConsumerState<SolicitudPermisoForm> {
                           style: const TextStyle(fontSize: 16),
                         ),
               ),
-              const SizedBox(height: 20),
+              const _MargenTeclado(),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildHoraDropdown({
+    required String label,
+    required String value,
+    required ValueChanged<String?> onChanged,
+  }) {
+    return DropdownButtonFormField<String>(
+      value: value,
+      isDense: true,
+      isExpanded: true,
+      menuMaxHeight: 250,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: const Icon(Icons.access_time, size: 18),
+        prefixIconConstraints: const BoxConstraints(
+          minWidth: 34,
+          minHeight: 34,
+        ),
+        border: const OutlineInputBorder(),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+      ),
+      items:
+          _horariosPermitidos
+              .map(
+                (h) => DropdownMenuItem(
+                  value: h,
+                  child: Text(h, overflow: TextOverflow.ellipsis),
+                ),
+              )
+              .toList(),
+      onChanged: onChanged,
+    );
+  }
+
+  Widget _buildResumenRow(String label, String value, {TextStyle? valueStyle}) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: Text(label)),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(value, textAlign: TextAlign.end, style: valueStyle),
+        ),
+      ],
     );
   }
 
@@ -910,14 +948,61 @@ class _SolicitudPermisoFormState extends ConsumerState<SolicitudPermisoForm> {
         decoration: InputDecoration(
           labelText: label,
           prefixIcon: const Icon(Icons.calendar_today, size: 18),
+          prefixIconConstraints: const BoxConstraints(
+            minWidth: 38,
+            minHeight: 38,
+          ),
           border: const OutlineInputBorder(),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 10,
             vertical: 10,
           ),
         ),
-        child: Text(texto, style: const TextStyle(fontSize: 16)),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(texto, style: const TextStyle(fontSize: 16)),
+        ),
       ),
     );
+  }
+}
+
+/// Calcula el padding horizontal y vertical según el ancho disponible sin
+/// depender de `MediaQuery.of(context)`, evitando reconstruir [child] cuando
+/// cambia el alto del viewport al abrirse el teclado en web móvil.
+class _PaddingResponsivo extends StatelessWidget {
+  final Widget child;
+
+  const _PaddingResponsivo({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (_, constraints) {
+        final w = constraints.maxWidth;
+        final double hPadding = w > 800 ? 32.0 : (w > 450 ? 20.0 : 16.0);
+        final double vPadding = w > 800 ? 24.0 : (w > 450 ? 16.0 : 12.0);
+        return Padding(
+          padding: EdgeInsets.only(
+            left: hPadding,
+            right: hPadding,
+            top: vPadding,
+          ),
+          child: child,
+        );
+      },
+    );
+  }
+}
+
+/// Aísla la lectura de `viewInsets` en un widget hoja para no reconstruir el
+/// formulario entero en cada cuadro de animación del teclado.
+class _MargenTeclado extends StatelessWidget {
+  const _MargenTeclado();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(height: MediaQuery.viewInsetsOf(context).bottom + 20);
   }
 }

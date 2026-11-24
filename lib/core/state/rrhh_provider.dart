@@ -1,5 +1,6 @@
 import 'package:bosque_flutter/data/repositories/rrhh_repository_impl.dart';
 import 'package:bosque_flutter/data/repositories/nivel_jerarquico_impl.dart';
+import 'package:bosque_flutter/domain/entities/alerta_antiguedad_entity.dart';
 import 'package:bosque_flutter/domain/entities/area_entity.dart';
 import 'package:bosque_flutter/domain/entities/cargo_entity.dart';
 import 'package:bosque_flutter/domain/entities/cargo_sucursal_entity.dart';
@@ -356,8 +357,10 @@ class DocsVencidosNotifier extends StateNotifier<DocsVencidosState> {
     state = state.copyWith(cargando: true, mensajeError: null);
     try {
       final data = await _repo.getDocsVencidos();
+      if (!mounted) return;
       state = state.copyWith(items: data, cargando: false);
     } catch (e) {
+      if (!mounted) return;
       state = state.copyWith(cargando: false, mensajeError: e.toString());
     }
   }
@@ -371,3 +374,54 @@ final docsVencidosProvider =
     StateNotifierProvider.autoDispose<DocsVencidosNotifier, DocsVencidosState>(
       (ref) => DocsVencidosNotifier(ref.read(_rrhhRepoProvider)),
     );
+
+// ─── ALERTA DE ANTIGÜEDAD (4 AÑOS 9 MESES / PRÓXIMOS A 5 AÑOS) ─────────────
+class AlertaAntiguedadState {
+  final List<AlertaAntiguedadEntity> items;
+  final bool cargando;
+  final String? mensajeError;
+
+  const AlertaAntiguedadState({
+    this.items = const [],
+    this.cargando = false,
+    this.mensajeError,
+  });
+
+  AlertaAntiguedadState copyWith({
+    List<AlertaAntiguedadEntity>? items,
+    bool? cargando,
+    String? mensajeError,
+  }) => AlertaAntiguedadState(
+    items: items ?? this.items,
+    cargando: cargando ?? this.cargando,
+    mensajeError: mensajeError,
+  );
+}
+
+class AlertaAntiguedadNotifier extends StateNotifier<AlertaAntiguedadState> {
+  final RRHHRepositoryImpl _repo;
+
+  AlertaAntiguedadNotifier(this._repo) : super(const AlertaAntiguedadState()) {
+    Future.microtask(cargar);
+  }
+
+  Future<void> cargar({int? codEmpresa}) async {
+    state = state.copyWith(cargando: true, mensajeError: null);
+    try {
+      final data = await _repo.getAlertasAntiguedad(codEmpresa: codEmpresa);
+      if (!mounted) return;
+      state = state.copyWith(items: data, cargando: false);
+    } catch (e) {
+      if (!mounted) return;
+      state = state.copyWith(cargando: false, mensajeError: e.toString());
+    }
+  }
+
+  Future<void> recargar({int? codEmpresa}) => cargar(codEmpresa: codEmpresa);
+}
+
+final alertaAntiguedadProvider = StateNotifierProvider.autoDispose<
+  AlertaAntiguedadNotifier,
+  AlertaAntiguedadState
+>((ref) => AlertaAntiguedadNotifier(ref.read(_rrhhRepoProvider)));
+

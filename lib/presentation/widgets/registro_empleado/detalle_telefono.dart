@@ -407,7 +407,8 @@ class _DetalleTelefonoState extends ConsumerState<DetalleTelefono> {
     await executeABM(
       ref: ref,
       context: context,
-      operation: () => ref.read(registrarTelefonoProvider(telefono).future),
+      operation:
+          () => ref.read(fichaTrabajadorRepositoryProvider).registrarTelefono(telefono),
       providersToInvalidate: [telefonoProvider(widget.codPersona)],
       successMessage: 'Teléfono guardado',
     );
@@ -421,7 +422,8 @@ class _DetalleTelefonoState extends ConsumerState<DetalleTelefono> {
     final success = await executeABM(
       ref: ref,
       context: context,
-      operation: () => ref.read(eliminarTelefonoProvider(codTelefono).future),
+      operation:
+          () => ref.read(fichaTrabajadorRepositoryProvider).eliminarTelefono(codTelefono),
       providersToInvalidate: [telefonoProvider(widget.codPersona)],
       successMessage: 'Teléfono eliminado correctamente',
       requireConfirmation: true,
