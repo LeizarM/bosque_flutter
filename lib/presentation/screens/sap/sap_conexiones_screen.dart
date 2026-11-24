@@ -33,7 +33,9 @@ class SapConexionesScreen extends ConsumerWidget {
               _Encabezado(
                 aire: aire,
                 margen: margen,
-                onAgregar: conexiones.hasValue ? () => editarSapConexion(context, ref) : null,
+                onAgregar: conexiones.hasValue
+                    ? () => editarSapConexion(context, ref)
+                    : null,
               ),
               // Dos píxeles siempre reservados: así la página no salta en cada recarga.
               if (conexiones.isLoading && conexiones.hasValue)
@@ -43,34 +45,41 @@ class SapConexionesScreen extends ConsumerWidget {
               Expanded(
                 child: conexiones.when(
                   loading: () => const EsqueletoLista(filas: 3, altoFila: 150),
-                  error:
-                      (e, _) => MensajeError(
-                        error: e,
-                        onReintentar: () => ref.invalidate(sapConexionesProvider),
-                      ),
-                  data:
-                      (lista) =>
-                          lista.isEmpty
-                              ? const MensajeVacio(
-                                icono: Icons.hub_outlined,
-                                titulo: 'Ninguna conexión',
-                                detalle:
-                                    'Agrega una con «Agregar conexión»: la empresa, su base de SAP '
-                                    'y el usuario del Service Layer.',
-                              )
-                              : ListView.separated(
-                                padding: EdgeInsets.fromLTRB(margen, Esp.s, margen, Esp.xxl),
-                                itemCount: lista.length,
-                                separatorBuilder: (_, __) => const SizedBox(height: Esp.m),
-                                itemBuilder:
-                                    (_, i) => Align(
-                                      alignment: Alignment.topCenter,
-                                      child: ConstrainedBox(
-                                        constraints: const BoxConstraints(maxWidth: 1100),
-                                        child: _Tarjeta(conexion: lista[i], aire: aire),
-                                      ),
-                                    ),
+                  error: (e, _) => MensajeError(
+                    error: e,
+                    onReintentar: () => ref.invalidate(sapConexionesProvider),
+                  ),
+                  data: (lista) => lista.isEmpty
+                      ? const MensajeVacio(
+                          icono: Icons.hub_outlined,
+                          titulo: 'Ninguna conexión',
+                          detalle:
+                              'Agrega una con «Agregar conexión»: la empresa, su base de SAP '
+                              'y el usuario del Service Layer.',
+                        )
+                      : ListView.separated(
+                          padding: EdgeInsets.fromLTRB(
+                            margen,
+                            Esp.s,
+                            margen,
+                            Esp.xxl,
+                          ),
+                          itemCount: lista.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: Esp.m),
+                          itemBuilder: (_, i) => Align(
+                            alignment: Alignment.topCenter,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxWidth: 1100,
                               ),
+                              child: _Tarjeta(
+                                conexion: lista[i],
+                                aire: aire,
+                              ),
+                            ),
+                          ),
+                        ),
                 ),
               ),
             ],
@@ -82,7 +91,11 @@ class SapConexionesScreen extends ConsumerWidget {
 }
 
 class _Encabezado extends ConsumerWidget {
-  const _Encabezado({required this.aire, required this.margen, required this.onAgregar});
+  const _Encabezado({
+    required this.aire,
+    required this.margen,
+    required this.onAgregar,
+  });
 
   final Aire aire;
   final double margen;
@@ -102,7 +115,10 @@ class _Encabezado extends ConsumerWidget {
               children: [
                 Text(
                   'Conexiones SAP',
-                  style: tt.titleLarge?.copyWith(fontWeight: Peso.dato, letterSpacing: -0.4),
+                  style: tt.titleLarge?.copyWith(
+                    fontWeight: Peso.dato,
+                    letterSpacing: -0.4,
+                  ),
                 ),
                 if (!aire.esChico)
                   Text(
@@ -166,7 +182,9 @@ class _Tarjeta extends ConsumerWidget {
         label: const Text('Probar'),
       ),
       IconButton(
-        tooltip: enUso ? 'La usa ${_usos(c.enUso)}: no se puede quitar' : 'Quitar ${c.nombre}',
+        tooltip: enUso
+            ? 'La usa ${_usos(c.enUso)}: no se puede quitar'
+            : 'Quitar ${c.nombre}',
         onPressed: enUso ? null : () => eliminarSapConexion(context, ref, c),
         icon: Icon(Icons.delete_outline, color: enUso ? null : cs.error),
       ),
@@ -202,23 +220,41 @@ class _Tarjeta extends ConsumerWidget {
                   tono: c.habilitada ? TonoEtiqueta.exito : TonoEtiqueta.neutro,
                 ),
                 Etiqueta(
-                  texto: c.claveCargada ? 'Contraseña cargada' : 'Falta la contraseña',
-                  tono: c.claveCargada ? TonoEtiqueta.exito : TonoEtiqueta.aviso,
+                  texto: c.claveCargada
+                      ? 'Contraseña cargada'
+                      : 'Falta la contraseña',
+                  tono:
+                      c.claveCargada ? TonoEtiqueta.exito : TonoEtiqueta.aviso,
                 ),
-                if (enUso) Etiqueta(texto: 'La usa ${_usos(c.enUso)}', tono: TonoEtiqueta.neutro),
+                if (enUso)
+                  Etiqueta(
+                    texto: 'La usa ${_usos(c.enUso)}',
+                    tono: TonoEtiqueta.neutro,
+                  ),
               ],
             ),
             const SizedBox(height: Esp.m),
-            _Dato(etiqueta: 'Empresa', valor: c.empresa.isEmpty ? '${c.codEmpresa}' : c.empresa),
+            _Dato(
+              etiqueta: 'Empresa',
+              valor: c.empresa.isEmpty ? '${c.codEmpresa}' : c.empresa,
+            ),
             _Dato(
               etiqueta: 'Base de SAP',
-              valor: c.linkedServer.isEmpty ? c.baseSap : '[${c.linkedServer}].[${c.baseSap}]',
+              valor: c.linkedServer.isEmpty
+                  ? c.baseSap
+                  : '[${c.linkedServer}].[${c.baseSap}]',
             ),
-            _Dato(etiqueta: 'Service Layer', valor: '${c.slUsuario} en ${c.slUrl}'),
+            _Dato(
+              etiqueta: 'Service Layer',
+              valor: '${c.slUsuario} en ${c.slUrl}',
+            ),
             if (c.audFecha != null)
               Padding(
                 padding: const EdgeInsets.only(top: Esp.xs),
-                child: Text('Modificada el ${fechaCorta(c.audFecha)}', style: context.apagado()),
+                child: Text(
+                  'Modificada el ${fechaCorta(c.audFecha)}',
+                  style: context.apagado(),
+                ),
               ),
             if (aire.esChico) ...[
               const SizedBox(height: Esp.s),
@@ -230,7 +266,8 @@ class _Tarjeta extends ConsumerWidget {
     );
   }
 
-  static String _usos(int n) => n == 1 ? '1 configuración' : '$n configuraciones';
+  static String _usos(int n) =>
+      n == 1 ? '1 configuración' : '$n configuraciones';
 }
 
 class _Dato extends StatelessWidget {
@@ -241,16 +278,24 @@ class _Dato extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: Esp.xs),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 110,
-          child: Text(etiqueta, style: context.apagado()?.copyWith(fontWeight: Peso.titulo)),
+        padding: const EdgeInsets.only(bottom: Esp.xs),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 110,
+              child: Text(
+                etiqueta,
+                style: context.apagado()?.copyWith(fontWeight: Peso.titulo),
+              ),
+            ),
+            Expanded(
+              child: SelectableText(
+                valor,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+          ],
         ),
-        Expanded(child: SelectableText(valor, style: Theme.of(context).textTheme.bodySmall)),
-      ],
-    ),
-  );
+      );
 }

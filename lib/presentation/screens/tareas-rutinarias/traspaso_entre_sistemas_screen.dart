@@ -72,70 +72,66 @@ class _TraspasoEntreSistemasScreenState
 
     return TareasScope(
       child: Scaffold(
-      appBar: AppBarTareas(
-        titulo: widget.nombreTarea,
-        subtitulo: _subtitulo(state),
-        insignia: InsigniaTarea.deTipo(context, 12),
-        acciones: [
-          IconButton(
-            tooltip: 'Cambiar fecha',
-            icon: const Icon(Icons.event_outlined),
-            onPressed: state.cargando ? null : () => _elegirFecha(context, ref),
-          ),
-          IconButton(
-            tooltip: 'Volver a consultar el sistema',
-            icon: const Icon(Icons.refresh),
-            onPressed:
-                state.cargando
-                    ? null
-                    : () => ref.read(prov.notifier).cargar(),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: MargenPaginaTareas(
-        child:
-            !state.cargado
+        appBar: AppBarTareas(
+          titulo: widget.nombreTarea,
+          subtitulo: _subtitulo(state),
+          insignia: InsigniaTarea.deTipo(context, 12),
+          acciones: [
+            IconButton(
+              tooltip: 'Cambiar fecha',
+              icon: const Icon(Icons.event_outlined),
+              onPressed:
+                  state.cargando ? null : () => _elegirFecha(context, ref),
+            ),
+            IconButton(
+              tooltip: 'Volver a consultar el sistema',
+              icon: const Icon(Icons.refresh),
+              onPressed: state.cargando
+                  ? null
+                  : () => ref.read(prov.notifier).cargar(),
+            ),
+          ],
+        ),
+        body: SafeArea(
+          child: MargenPaginaTareas(
+            child: !state.cargado
                 // Sin una lectura buena no se muestra ni la grilla ni "no
                 // hubo traspasos": lo segundo habilitaría "Sin novedad".
                 ? (state.cargando
                     ? const Center(child: CircularProgressIndicator())
                     : EstadoTareas.error(
-                      titulo: 'No se pudo consultar los traspasos del sistema.',
-                      detalle:
-                          'Hasta leerlos no se puede marcar ni cerrar el día '
-                          'como sin novedad.',
-                      onReintentar: () => ref.read(prov.notifier).cargar(),
-                    ))
+                        titulo:
+                            'No se pudo consultar los traspasos del sistema.',
+                        detalle:
+                            'Hasta leerlos no se puede marcar ni cerrar el día '
+                            'como sin novedad.',
+                        onReintentar: () => ref.read(prov.notifier).cargar(),
+                      ))
                 : state.diaVacio
-                ? _SinTraspasos(
-                  fecha: state.fecha,
-                  // Mientras viaja el cierre, un segundo toque no lo repite.
-                  onSinNovedad:
-                      state.cargando
-                          ? null
-                          : () => _cerrarSinNovedad(context, ref),
-                )
-                // El ancho del cajón y no el de la ventana: el menú lateral
-                // del dashboard también ocupa lugar.
-                : AnchoDelCajon(
-                  builder:
-                      (context, cajon) => _Grilla(
-                        filas: state.filas,
-                        enTabla: cajon.maxWidth >= TareasBreakpoints.wideMax,
-                        guardando: state.guardando,
-                        onMarcar:
-                            (fila, cuadra) =>
-                                _marcar(context, ref, fila, cuadra),
+                    ? _SinTraspasos(
+                        fecha: state.fecha,
+                        // Mientras viaja el cierre, un segundo toque no lo repite.
+                        onSinNovedad: state.cargando
+                            ? null
+                            : () => _cerrarSinNovedad(context, ref),
+                      )
+                    // El ancho del cajón y no el de la ventana: el menú lateral
+                    // del dashboard también ocupa lugar.
+                    : AnchoDelCajon(
+                        builder: (context, cajon) => _Grilla(
+                          filas: state.filas,
+                          enTabla: cajon.maxWidth >= TareasBreakpoints.wideMax,
+                          guardando: state.guardando,
+                          onMarcar: (fila, cuadra) =>
+                              _marcar(context, ref, fila, cuadra),
+                        ),
                       ),
-                ),
+          ),
         ),
+        bottomNavigationBar: !state.cargado || state.diaVacio
+            ? null
+            : _BarraPie(pendientes: state.sinResponder),
       ),
-      bottomNavigationBar:
-          !state.cargado || state.diaVacio
-              ? null
-              : _BarraPie(pendientes: state.sinResponder),
-    ),
     );
   }
 
@@ -195,24 +191,23 @@ class _TraspasoEntreSistemasScreenState
   Future<void> _cerrarSinNovedad(BuildContext context, WidgetRef ref) async {
     final confirmado = await showDialog<bool>(
       context: context,
-      builder:
-          (ctx) => AlertDialog(
-            title: const Text('Cerrar sin novedad'),
-            content: const Text(
-              'Se va a dejar constancia de que revisaste y no hubo ningún '
-              'traspaso en esta fecha.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(false),
-                child: const Text('Cancelar'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.of(ctx).pop(true),
-                child: const Text('Sin novedad'),
-              ),
-            ],
+      builder: (ctx) => AlertDialog(
+        title: const Text('Cerrar sin novedad'),
+        content: const Text(
+          'Se va a dejar constancia de que revisaste y no hubo ningún '
+          'traspaso en esta fecha.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancelar'),
           ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Sin novedad'),
+          ),
+        ],
+      ),
     );
     if (confirmado != true || !mounted) return;
 
@@ -255,12 +250,11 @@ class _Grilla extends StatelessWidget {
       return ListView.builder(
         padding: const EdgeInsets.only(bottom: Esp.m),
         itemCount: filas.length,
-        itemBuilder:
-            (_, i) => _TarjetaTraspaso(
-              fila: filas[i],
-              guardando: guardando.contains(filas[i].idTrasp),
-              onMarcar: onMarcar,
-            ),
+        itemBuilder: (_, i) => _TarjetaTraspaso(
+          fila: filas[i],
+          guardando: guardando.contains(filas[i].idTrasp),
+          onMarcar: onMarcar,
+        ),
       );
     }
 
@@ -283,12 +277,11 @@ class _Grilla extends StatelessWidget {
           Expanded(
             child: ListView.builder(
               itemCount: filas.length,
-              itemBuilder:
-                  (_, i) => _FilaTraspaso(
-                    fila: filas[i],
-                    guardando: guardando.contains(filas[i].idTrasp),
-                    onMarcar: onMarcar,
-                  ),
+              itemBuilder: (_, i) => _FilaTraspaso(
+                fila: filas[i],
+                guardando: guardando.contains(filas[i].idTrasp),
+                onMarcar: onMarcar,
+              ),
             ),
           ),
         ],
@@ -372,9 +365,7 @@ class _Importe extends StatelessWidget {
     return Text(
       v == 0 ? '—' : '$simbolo ${FormatoMoneda.monto.format(v)}',
       textAlign: TextAlign.right,
-      style: const TextStyle(
-        fontFeatures: [FontFeature.tabularFigures()],
-      ),
+      style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
     );
   }
 }
@@ -456,9 +447,7 @@ class _Boton extends StatelessWidget {
             icono,
             size: 22,
             color:
-                activo
-                    ? color
-                    : Theme.of(context).colorScheme.outlineVariant,
+                activo ? color : Theme.of(context).colorScheme.outlineVariant,
           ),
         ),
       ),
@@ -487,8 +476,8 @@ class _Observacion extends StatelessWidget {
             child: Text(
               texto,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: TareasColors.eliminar(context),
-              ),
+                    color: TareasColors.eliminar(context),
+                  ),
             ),
           ),
         ],
@@ -520,11 +509,7 @@ class _TarjetaTraspaso extends StatelessWidget {
             Row(
               children: [
                 Expanded(child: _TextoSistema(fila: fila)),
-                _Marcador(
-                  fila: fila,
-                  guardando: guardando,
-                  onMarcar: onMarcar,
-                ),
+                _Marcador(fila: fila, guardando: guardando, onMarcar: onMarcar),
               ],
             ),
             const SizedBox(height: 6),
@@ -605,10 +590,9 @@ class _BarraPie extends StatelessWidget {
                 Icon(
                   listo ? Icons.check_circle_outline : Icons.pending_outlined,
                   size: 18,
-                  color:
-                      listo
-                          ? TareasColors.realizadoTexto(context)
-                          : TareasColors.pendienteTexto(context),
+                  color: listo
+                      ? TareasColors.realizadoTexto(context)
+                      : TareasColors.pendienteTexto(context),
                 ),
                 const SizedBox(width: Esp.s),
                 Expanded(
@@ -616,8 +600,8 @@ class _BarraPie extends StatelessWidget {
                     listo
                         ? 'Revisaste todos los traspasos del día.'
                         : pendientes == 1
-                        ? 'Falta 1 por revisar.'
-                        : 'Faltan $pendientes por revisar.',
+                            ? 'Falta 1 por revisar.'
+                            : 'Faltan $pendientes por revisar.',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ),

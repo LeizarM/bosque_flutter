@@ -31,12 +31,12 @@ String momento(DateTime? f, {DateTime? ahora}) {
 }
 
 IconData iconoPlataforma(String plataforma) => switch (plataforma) {
-  'web' => Icons.language,
-  'android' => Icons.phone_android,
-  'ios' => Icons.phone_iphone,
-  'windows' || 'macos' || 'linux' => Icons.desktop_windows_outlined,
-  _ => Icons.devices_other_outlined,
-};
+      'web' => Icons.language,
+      'android' => Icons.phone_android,
+      'ios' => Icons.phone_iphone,
+      'windows' || 'macos' || 'linux' => Icons.desktop_windows_outlined,
+      _ => Icons.devices_other_outlined,
+    };
 
 /// Cierra una sesión ajena tras confirmarlo y relee la lista. El backend no deja cerrar la propia.
 Future<void> cerrarSesion(BuildContext context, SesionEntity s) async {
@@ -54,7 +54,8 @@ Future<void> cerrarSesion(BuildContext context, SesionEntity s) async {
   );
   if (!ok || !context.mounted) return;
   try {
-    final mensaje = await contenedor.read(sesionesRepositoryProvider).cerrar(s.idSesion);
+    final mensaje =
+        await contenedor.read(sesionesRepositoryProvider).cerrar(s.idSesion);
     if (context.mounted) avisar(context, mensaje);
   } catch (e) {
     if (context.mounted) avisar(context, textoParaUsuario(e), esError: true);
@@ -71,15 +72,20 @@ class Presencia extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: sesion.textoEstado,
-    child: PuntoPresencia(conectada: sesion.conectada, abierta: sesion.abierta),
-  );
+        label: sesion.textoEstado,
+        child: PuntoPresencia(
+            conectada: sesion.conectada, abierta: sesion.abierta),
+      );
 }
 
 /// Lleno si la app mandó señal hace poco, hueco si no: la forma distingue, no solo el color.
 /// También es la leyenda del resumen de la pestaña Abiertas.
 class PuntoPresencia extends StatelessWidget {
-  const PuntoPresencia({super.key, required this.conectada, required this.abierta});
+  const PuntoPresencia({
+    super.key,
+    required this.conectada,
+    required this.abierta,
+  });
 
   final bool conectada;
   final bool abierta;
@@ -113,7 +119,9 @@ class EstadoSesion extends StatelessWidget {
       tono: switch (sesion.estado) {
         'C' => TonoEtiqueta.exito,
         'N' => TonoEtiqueta.aviso,
-        _ => sesion.motivoCierre == 'A' || sesion.motivoCierre == 'B' || sesion.motivoCierre == 'I'
+        _ => sesion.motivoCierre == 'A' ||
+                sesion.motivoCierre == 'B' ||
+                sesion.motivoCierre == 'I'
             ? TonoEtiqueta.error
             : TonoEtiqueta.neutro,
       },
@@ -136,12 +144,23 @@ class PersonaSesion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final nombre = sesion.nombreCompleto.isEmpty ? sesion.login : sesion.nombreCompleto;
+    final nombre =
+        sesion.nombreCompleto.isEmpty ? sesion.login : sesion.nombreCompleto;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(nombre, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: Peso.titulo)),
-        Text(sesion.login, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.apagado()),
+        Text(
+          nombre,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: Peso.titulo),
+        ),
+        Text(
+          sesion.login,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: context.apagado(),
+        ),
       ],
     );
   }
@@ -158,10 +177,18 @@ class EquipoSesion extends StatelessWidget {
     final version = sesion.versionApp == null ? '' : ' · ${sesion.versionApp}';
     return Row(
       children: [
-        Icon(iconoPlataforma(sesion.plataforma), size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
+        Icon(
+          iconoPlataforma(sesion.plataforma),
+          size: 18,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
         const SizedBox(width: Esp.s),
         Flexible(
-          child: Text('${sesion.textoPlataforma}$version', maxLines: 1, overflow: TextOverflow.ellipsis),
+          child: Text(
+            '${sesion.textoPlataforma}$version',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       ],
     );
@@ -210,30 +237,49 @@ class FilaTablaSesion extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: Esp.s),
       child: Row(
         children: [
-          Padding(padding: const EdgeInsets.only(right: Esp.m), child: Presencia(sesion: sesion)),
+          Padding(
+            padding: const EdgeInsets.only(right: Esp.m),
+            child: Presencia(sesion: sesion),
+          ),
           Expanded(flex: 4, child: PersonaSesion(sesion: sesion)),
           const SizedBox(width: Esp.m),
           Expanded(flex: 3, child: EquipoSesion(sesion: sesion)),
           if (amplio) ...[
             const SizedBox(width: Esp.m),
-            Expanded(flex: 2, child: Text(sesion.ip ?? '--', maxLines: 1, overflow: TextOverflow.ellipsis)),
+            Expanded(
+              flex: 2,
+              child: Text(
+                sesion.ip ?? '--',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
           if (amplio || historial)
-            SizedBox(width: anchoEntradaSesion, child: Text(momento(sesion.fechaInicio))),
+            SizedBox(
+              width: anchoEntradaSesion,
+              child: Text(momento(sesion.fechaInicio)),
+            ),
           const SizedBox(width: Esp.m),
           Expanded(
             flex: 3,
             child: Align(
               alignment: Alignment.centerLeft,
-              child:
-                  historial
-                      ? _Termino(sesion: sesion)
-                      : Text(haceCuanto(sesion.fechaUltimaSenal), maxLines: 1, overflow: TextOverflow.ellipsis),
+              child: historial
+                  ? _Termino(sesion: sesion)
+                  : Text(
+                      haceCuanto(sesion.fechaUltimaSenal),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
             ),
           ),
           SizedBox(
             width: anchoAccionSesion,
-            child: Align(alignment: Alignment.centerRight, child: AccionSesion(sesion: sesion)),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: AccionSesion(sesion: sesion),
+            ),
           ),
         ],
       ),
@@ -260,18 +306,21 @@ class _Termino extends StatelessWidget {
 
 /// Tarjeta de teléfono: lo mismo que la fila, apilado, con la acción en un menú.
 class TarjetaSesion extends StatelessWidget {
-  const TarjetaSesion({super.key, required this.sesion, required this.historial});
+  const TarjetaSesion({
+    super.key,
+    required this.sesion,
+    required this.historial,
+  });
 
   final SesionEntity sesion;
   final bool historial;
 
   @override
   Widget build(BuildContext context) {
-    final detalle =
-        historial
-            ? 'Entró ${momento(sesion.fechaInicio)} · '
-                '${sesion.fechaCierre == null ? sesion.textoEstado : '${sesion.textoCierre ?? 'Cerrada'} ${momento(sesion.fechaCierre)}'}'
-            : 'Entró ${momento(sesion.fechaInicio)} · señal ${haceCuanto(sesion.fechaUltimaSenal)}';
+    final detalle = historial
+        ? 'Entró ${momento(sesion.fechaInicio)} · '
+            '${sesion.fechaCierre == null ? sesion.textoEstado : '${sesion.textoCierre ?? 'Cerrada'} ${momento(sesion.fechaCierre)}'}'
+        : 'Entró ${momento(sesion.fechaInicio)} · señal ${haceCuanto(sesion.fechaUltimaSenal)}';
 
     return Card(
       margin: const EdgeInsets.only(bottom: Esp.s),
@@ -280,7 +329,10 @@ class TarjetaSesion extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(padding: const EdgeInsets.only(top: 5, right: Esp.m), child: Presencia(sesion: sesion)),
+            Padding(
+              padding: const EdgeInsets.only(top: 5, right: Esp.m),
+              child: Presencia(sesion: sesion),
+            ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -290,7 +342,8 @@ class TarjetaSesion extends StatelessWidget {
                   EquipoSesion(sesion: sesion),
                   const SizedBox(height: Esp.xs),
                   Text(detalle, style: context.apagado()),
-                  if (sesion.ip != null) Text('IP ${sesion.ip}', style: context.apagado()),
+                  if (sesion.ip != null)
+                    Text('IP ${sesion.ip}', style: context.apagado()),
                   if (!historial) ...[
                     const SizedBox(height: Esp.xs),
                     EstadoSesion(sesion: sesion),
@@ -299,22 +352,24 @@ class TarjetaSesion extends StatelessWidget {
               ),
             ),
             if (sesion.esActual)
-              const Padding(padding: EdgeInsets.only(right: Esp.s), child: Etiqueta(texto: 'Esta sesión'))
+              const Padding(
+                padding: EdgeInsets.only(right: Esp.s),
+                child: Etiqueta(texto: 'Esta sesión'),
+              )
             else if (sesion.abierta)
               PopupMenuButton<String>(
                 tooltip: 'Acciones de la sesión',
                 onSelected: (_) => cerrarSesion(context, sesion),
-                itemBuilder:
-                    (_) => const [
-                      PopupMenuItem(
-                        value: 'cerrar',
-                        child: ListTile(
-                          leading: Icon(Icons.logout),
-                          title: Text('Cerrar sesión'),
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                      ),
-                    ],
+                itemBuilder: (_) => const [
+                  PopupMenuItem(
+                    value: 'cerrar',
+                    child: ListTile(
+                      leading: Icon(Icons.logout),
+                      title: Text('Cerrar sesión'),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                ],
               ),
           ],
         ),

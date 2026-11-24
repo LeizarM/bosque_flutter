@@ -22,7 +22,8 @@ class RegistroExamenScreen extends ConsumerStatefulWidget {
   const RegistroExamenScreen({super.key});
 
   @override
-  ConsumerState<RegistroExamenScreen> createState() => _RegistroExamenScreenState();
+  ConsumerState<RegistroExamenScreen> createState() =>
+      _RegistroExamenScreenState();
 }
 
 class _RegistroExamenScreenState extends ConsumerState<RegistroExamenScreen> {
@@ -50,11 +51,11 @@ class _RegistroExamenScreenState extends ConsumerState<RegistroExamenScreen> {
     });
     try {
       await ref.read(postulanteExamenRepositoryProvider).registrarDatos(
-        ci: _ci.text,
-        nombres: _nombres.text,
-        apellidoPaterno: _paterno.text,
-        apellidoMaterno: _materno.text,
-      );
+            ci: _ci.text,
+            nombres: _nombres.text,
+            apellidoPaterno: _paterno.text,
+            apellidoMaterno: _materno.text,
+          );
       if (!mounted) return;
       ref.invalidate(sesionPostulanteProvider);
       // Reemplaza la entrada del historial: Atrás no vuelve al formulario (la ruta igual lo rechaza).
@@ -69,7 +70,8 @@ class _RegistroExamenScreenState extends ConsumerState<RegistroExamenScreen> {
   }
 
   // Basta un apellido, paterno o materno (p_abm_tcpe_Acceso 'R' exige al menos uno).
-  bool get _sinApellidos => _paterno.text.trim().isEmpty && _materno.text.trim().isEmpty;
+  bool get _sinApellidos =>
+      _paterno.text.trim().isEmpty && _materno.text.trim().isEmpty;
 
   TextFormField _campo(
     TextEditingController c,
@@ -78,25 +80,29 @@ class _RegistroExamenScreenState extends ConsumerState<RegistroExamenScreen> {
     String? Function(String valor)? validar,
     String? ayuda,
     bool ultimo = false,
-  }) => TextFormField(
-    controller: c,
-    textInputAction: ultimo ? TextInputAction.done : TextInputAction.next,
-    onFieldSubmitted: ultimo ? (_) => _guardar() : null,
-    textCapitalization: TextCapitalization.words,
-    inputFormatters: [LengthLimitingTextInputFormatter(largo)],
-    decoration: InputDecoration(
-      labelText: etiqueta,
-      helperText: ayuda,
-      helperMaxLines: 3,
-      border: const OutlineInputBorder(),
-    ),
-    validator: validar == null ? null : (v) => validar((v ?? '').trim()),
-  );
+  }) =>
+      TextFormField(
+        controller: c,
+        textInputAction: ultimo ? TextInputAction.done : TextInputAction.next,
+        onFieldSubmitted: ultimo ? (_) => _guardar() : null,
+        textCapitalization: TextCapitalization.words,
+        inputFormatters: [LengthLimitingTextInputFormatter(largo)],
+        decoration: InputDecoration(
+          labelText: etiqueta,
+          helperText: ayuda,
+          helperMaxLines: 3,
+          border: const OutlineInputBorder(),
+        ),
+        validator: validar == null ? null : (v) => validar((v ?? '').trim()),
+      );
 
   @override
   Widget build(BuildContext context) {
     // v11: quien no tiene carnet (o rinde una encuesta anónima) escribe el CI sin documento.
-    final cfg = ref.watch(configExamenesProvider(OrigenRendicion.postulante)).valueOrNull ?? TcpeConfiguracion.respaldo;
+    final cfg = ref
+            .watch(configExamenesProvider(OrigenRendicion.postulante))
+            .valueOrNull ??
+        TcpeConfiguracion.respaldo;
     return MarcoPublicoExamen(
       child: Form(
         key: _form,
@@ -106,13 +112,18 @@ class _RegistroExamenScreenState extends ConsumerState<RegistroExamenScreen> {
             Text(
               'PASO PREVIO · UNA SOLA VEZ',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontFamily: fuenteFija,
-                letterSpacing: 1.4,
-                color: Theme.of(context).colorScheme.primary,
-              ),
+                    fontFamily: fuenteFija,
+                    letterSpacing: 1.4,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
             ),
             const SizedBox(height: Esp.xs),
-            Text('Tus datos', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: Peso.titulo)),
+            Text(
+              'Tus datos',
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(fontWeight: Peso.titulo),
+            ),
             const SizedBox(height: Esp.s),
             Text(
               'Antes de empezar, completa tus datos tal como figuran en tu carnet. Se piden una sola vez.',
@@ -127,17 +138,24 @@ class _RegistroExamenScreenState extends ConsumerState<RegistroExamenScreen> {
               validar: (v) => v.isEmpty ? 'Escribe tu número de carnet' : null,
             ),
             const SizedBox(height: Esp.m),
-            _campo(_nombres, 'Nombres', validar: (v) => v.isEmpty ? 'Escribe tus nombres' : null),
+            _campo(
+              _nombres,
+              'Nombres',
+              validar: (v) => v.isEmpty ? 'Escribe tus nombres' : null,
+            ),
             const SizedBox(height: Esp.m),
             _campo(
               _paterno,
               'Apellido paterno',
               ayuda: 'Si tienes un solo apellido, deja vacío el otro.',
-              validar: (_) => _sinApellidos ? 'Escribe al menos un apellido: paterno o materno' : null,
+              validar: (_) => _sinApellidos
+                  ? 'Escribe al menos un apellido: paterno o materno'
+                  : null,
             ),
             const SizedBox(height: Esp.m),
             _campo(_materno, 'Apellido materno', ultimo: true),
-            if (_error != null) NotaDelDato(texto: _error!, tono: TonoNota.error),
+            if (_error != null)
+              NotaDelDato(texto: _error!, tono: TonoNota.error),
             const SizedBox(height: Esp.xl),
             SizedBox(
               height: 48,

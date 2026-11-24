@@ -41,76 +41,74 @@ class CochesScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBarTareas(
           titulo: nombreTarea,
-          subtitulo:
-              !state.cargado || total == 0
-                  ? null
-                  : revisados == total
-                  ? (total == 1 ? 'El coche está revisado' : 'Los $total coches están revisados')
+          subtitulo: !state.cargado || total == 0
+              ? null
+              : revisados == total
+                  ? (total == 1
+                      ? 'El coche está revisado'
+                      : 'Los $total coches están revisados')
                   : '$revisados de $total revisados',
           insignia: InsigniaTarea.deTipo(context, 6),
           // El avance como una línea fina bajo el encabezado: se lee de
           // reojo mientras se recorre la lista.
-          bottom:
-              total == 0
-                  ? null
-                  : PreferredSize(
-                    preferredSize: const Size.fromHeight(4),
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween(begin: 0, end: revisados / total),
-                      duration: const Duration(milliseconds: 350),
-                      curve: Curves.easeOutCubic,
-                      builder:
-                          (context, value, _) => LinearProgressIndicator(
-                            value: value,
-                            minHeight: 4,
-                            backgroundColor:
-                                Theme.of(
-                                  context,
-                                ).colorScheme.surfaceContainerHighest,
-                            valueColor: AlwaysStoppedAnimation(
-                              TareasColors.realizadoTexto(context),
-                            ),
-                          ),
+          bottom: total == 0
+              ? null
+              : PreferredSize(
+                  preferredSize: const Size.fromHeight(4),
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: revisados / total),
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, _) => LinearProgressIndicator(
+                      value: value,
+                      minHeight: 4,
+                      backgroundColor: Theme.of(
+                        context,
+                      ).colorScheme.surfaceContainerHighest,
+                      valueColor: AlwaysStoppedAnimation(
+                        TareasColors.realizadoTexto(context),
+                      ),
                     ),
                   ),
+                ),
         ),
         body: MargenPaginaTareas(
           abajo: false,
           child: RefreshIndicator(
-          onRefresh: notifier.cargar,
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 220),
-            child:
-                !state.cargado
-                    ? (state.cargando
-                        ? const Center(
+            onRefresh: notifier.cargar,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              child: !state.cargado
+                  ? (state.cargando
+                      ? const Center(
                           key: ValueKey('cargando'),
                           child: CircularProgressIndicator(),
                         )
-                        // Un error de lectura no es "no hay coches configurados".
-                        : EstadoTareas.error(
+                      // Un error de lectura no es "no hay coches configurados".
+                      : EstadoTareas.error(
                           key: const ValueKey('error'),
                           titulo: 'No se pudo leer los coches del día',
                           error: state.errorCarga,
                           onReintentar: notifier.cargar,
                         ))
-                    : state.items.isEmpty
-                    ? const EstadoTareas(
-                      key: ValueKey('vacio'),
-                      icono: Icons.directions_car_outlined,
-                      titulo: 'No hay coches activos configurados para tu sucursal',
-                    )
-                    : _Grilla(
-                      key: const ValueKey('lista'),
-                      items: state.items,
-                      guardandoIds: state.guardandoIds,
-                      onMarcar: (idCo, llego, obs) {
-                        HapticFeedback.selectionClick();
-                        notifier.marcarLlegada(idCo, llego, obs: obs);
-                      },
-                    ),
+                  : state.items.isEmpty
+                      ? const EstadoTareas(
+                          key: ValueKey('vacio'),
+                          icono: Icons.directions_car_outlined,
+                          titulo:
+                              'No hay coches activos configurados para tu sucursal',
+                        )
+                      : _Grilla(
+                          key: const ValueKey('lista'),
+                          items: state.items,
+                          guardandoIds: state.guardandoIds,
+                          onMarcar: (idCo, llego, obs) {
+                            HapticFeedback.selectionClick();
+                            notifier.marcarLlegada(idCo, llego, obs: obs);
+                          },
+                        ),
+            ),
           ),
-        ),
         ),
       ),
     );
@@ -147,49 +145,47 @@ class _Grilla extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnchoDelCajon(
       builder: (context, cajon) {
-    // El ancho del cajón y no el de la ventana: el sidebar del dashboard se
-    // come 260 px. Sin tope centrado: la planilla usa todo el ancho.
-    final esTabla = cajon.maxWidth >= TareasBreakpoints.splitMin;
+        // El ancho del cajón y no el de la ventana: el sidebar del dashboard se
+        // come 260 px. Sin tope centrado: la planilla usa todo el ancho.
+        final esTabla = cajon.maxWidth >= TareasBreakpoints.splitMin;
 
-    if (!esTabla) {
-      return ListView.builder(
-        padding: const EdgeInsets.only(bottom: Esp.m),
-        itemCount: items.length,
-        itemBuilder:
-            (context, i) => _CocheCard(
+        if (!esTabla) {
+          return ListView.builder(
+            padding: const EdgeInsets.only(bottom: Esp.m),
+            itemCount: items.length,
+            itemBuilder: (context, i) => _CocheCard(
               coche: items[i],
               guardando: guardandoIds.contains(items[i].idCo),
-              onMarcar:
-                  (llego, obs) => onMarcar(items[i].idCo, llego, obs),
+              onMarcar: (llego, obs) => onMarcar(items[i].idCo, llego, obs),
             ),
-      );
-    }
+          );
+        }
 
-    return ListView(
-      padding: const EdgeInsets.only(bottom: Esp.xl),
-      children: [
-        MarcoTabla(
-          child: Column(
-            children: [
-              const EncabezadoTabla(
-                anchos: _anchos,
-                titulos: ['Vehículo', 'Placa', 'Observación', 'Estado'],
+        return ListView(
+          padding: const EdgeInsets.only(bottom: Esp.xl),
+          children: [
+            MarcoTabla(
+              child: Column(
+                children: [
+                  const EncabezadoTabla(
+                    anchos: _anchos,
+                    titulos: ['Vehículo', 'Placa', 'Observación', 'Estado'],
+                  ),
+                  for (var i = 0; i < items.length; i++)
+                    _FilaTablaCoche(
+                      key: ValueKey(items[i].idCo),
+                      coche: items[i],
+                      anchos: _anchos,
+                      rayado: i.isOdd,
+                      guardando: guardandoIds.contains(items[i].idCo),
+                      onMarcar: (llego, obs) =>
+                          onMarcar(items[i].idCo, llego, obs),
+                    ),
+                ],
               ),
-              for (var i = 0; i < items.length; i++)
-                _FilaTablaCoche(
-                  key: ValueKey(items[i].idCo),
-                  coche: items[i],
-                  anchos: _anchos,
-                  rayado: i.isOdd,
-                  guardando: guardandoIds.contains(items[i].idCo),
-                  onMarcar:
-                      (llego, obs) => onMarcar(items[i].idCo, llego, obs),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
+            ),
+          ],
+        );
       },
     );
   }
@@ -242,15 +238,14 @@ class _FilaTablaCocheState extends State<_FilaTablaCoche> {
     final scheme = Theme.of(context).colorScheme;
     final marcado = c.yaMarcado;
 
-    final Color? fondo =
-        marcado
-            ? (c.llego == 1
-                    ? TareasColors.realizado(context)
-                    : TareasColors.vencido(context))
-                .withValues(alpha: 0.28)
-            : (widget.rayado
-                ? scheme.surfaceContainerHighest.withValues(alpha: 0.3)
-                : null);
+    final Color? fondo = marcado
+        ? (c.llego == 1
+                ? TareasColors.realizado(context)
+                : TareasColors.vencido(context))
+            .withValues(alpha: 0.28)
+        : (widget.rayado
+            ? scheme.surfaceContainerHighest.withValues(alpha: 0.3)
+            : null);
 
     return FilaTabla(
       anchos: widget.anchos,
@@ -278,8 +273,8 @@ class _FilaTablaCocheState extends State<_FilaTablaCoche> {
                           ? 'Coche'
                           : '${c.marca ?? ''} ${c.clase ?? ''}'.trim(),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                            fontWeight: FontWeight.w600,
+                          ),
                     ),
                   ),
                 ],
@@ -292,8 +287,8 @@ class _FilaTablaCocheState extends State<_FilaTablaCoche> {
                   child: Text(
                     _marcadoPor(c)!,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                          color: scheme.onSurfaceVariant,
+                        ),
                   ),
                 ),
             ],
@@ -311,9 +306,9 @@ class _FilaTablaCocheState extends State<_FilaTablaCoche> {
               ),
               Text(
                 '${c.color ?? ''} ${c.anio ?? ''}'.trim(),
-                style: Theme.of(
-                  context,
-                ).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
               ),
             ],
           ),
@@ -331,40 +326,39 @@ class _FilaTablaCocheState extends State<_FilaTablaCoche> {
               vertical: 10,
             ),
             border: const OutlineInputBorder(),
-            suffixIcon:
-                marcado && _obsCtrl.text.trim() != (c.obs ?? '').trim()
-                    ? IconButton(
-                      tooltip: 'Guardar observacion',
-                      icon: const Icon(Icons.save_outlined, size: 18),
-                      // Verde de "hecho": aparece solo cuando hay algo sin
-                      // guardar, asi que es una invitacion a confirmar, no un
-                      // adorno. En gris se confundia con el icono de un campo.
-                      color: TareasColors.realizadoTexto(context),
-                      onPressed: _guardarObs,
-                    )
-                    : null,
+            suffixIcon: marcado && _obsCtrl.text.trim() != (c.obs ?? '').trim()
+                ? IconButton(
+                    tooltip: 'Guardar observacion',
+                    icon: const Icon(Icons.save_outlined, size: 18),
+                    // Verde de "hecho": aparece solo cuando hay algo sin
+                    // guardar, asi que es una invitacion a confirmar, no un
+                    // adorno. En gris se confundia con el icono de un campo.
+                    color: TareasColors.realizadoTexto(context),
+                    onPressed: _guardarObs,
+                  )
+                : null,
           ),
         ),
         widget.guardando
             ? const Padding(
-              padding: EdgeInsets.symmetric(vertical: 10),
-              child: Center(
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2.4),
+                padding: EdgeInsets.symmetric(vertical: 10),
+                child: Center(
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2.4),
+                  ),
                 ),
-              ),
-            )
+              )
             : marcado
-            ? Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: _ResultadoLlegada(llego: c.llego == 1),
-            )
-            : _BotonesLlegada(
-              onMarcar:
-                  (llego) => widget.onMarcar(llego, _obsCtrl.text.trim()),
-            ),
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: _ResultadoLlegada(llego: c.llego == 1),
+                  )
+                : _BotonesLlegada(
+                    onMarcar: (llego) =>
+                        widget.onMarcar(llego, _obsCtrl.text.trim()),
+                  ),
       ],
     );
   }
@@ -412,19 +406,17 @@ class _CocheCardState extends State<_CocheCard> {
     final scheme = Theme.of(context).colorScheme;
     final marcado = c.yaMarcado;
 
-    final Color borderColor =
-        marcado
-            ? (c.llego == 1
+    final Color borderColor = marcado
+        ? (c.llego == 1
+            ? TareasColors.realizado(context)
+            : TareasColors.vencido(context))
+        : scheme.outlineVariant;
+    final Color fillColor = marcado
+        ? (c.llego == 1
                 ? TareasColors.realizado(context)
                 : TareasColors.vencido(context))
-            : scheme.outlineVariant;
-    final Color fillColor =
-        marcado
-            ? (c.llego == 1
-                    ? TareasColors.realizado(context)
-                    : TareasColors.vencido(context))
-                .withValues(alpha: 0.35)
-            : Colors.transparent;
+            .withValues(alpha: 0.35)
+        : Colors.transparent;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
@@ -456,15 +448,15 @@ class _CocheCardState extends State<_CocheCard> {
                             ? 'Coche'
                             : '${c.marca ?? ''} ${c.clase ?? ''}'.trim(),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                              fontWeight: FontWeight.w600,
+                            ),
                       ),
                       Text(
                         'Placa ${c.placa ?? '—'} · ${c.color ?? ''} ${c.anio ?? ''}'
                             .trim(),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
+                              color: scheme.onSurfaceVariant,
+                            ),
                       ),
                     ],
                   ),
@@ -495,8 +487,8 @@ class _CocheCardState extends State<_CocheCard> {
                   Text(
                     FormatearFecha.formatearFechaHora(c.fecha!),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                          color: scheme.onSurfaceVariant,
+                        ),
                   ),
                 ],
               ),
@@ -513,8 +505,8 @@ class _CocheCardState extends State<_CocheCard> {
                     child: Text(
                       'Marcó ${c.quienMarco!.trim()}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
+                            color: scheme.onSurfaceVariant,
+                          ),
                     ),
                   ),
                 ],
@@ -534,55 +526,50 @@ class _CocheCardState extends State<_CocheCard> {
                 isDense: true,
                 labelText: 'Observación (opcional)',
                 border: const OutlineInputBorder(),
-                suffixIcon:
-                    marcado &&
-                            _obsCtrl.text.trim() !=
-                                (widget.coche.obs ?? '').trim()
-                        ? IconButton(
-                          tooltip: 'Guardar observación',
-                          icon: const Icon(Icons.save_outlined, size: 20),
-                          color: TareasColors.realizadoTexto(context),
-                          onPressed: _guardarObs,
-                        )
-                        : null,
+                suffixIcon: marcado &&
+                        _obsCtrl.text.trim() != (widget.coche.obs ?? '').trim()
+                    ? IconButton(
+                        tooltip: 'Guardar observación',
+                        icon: const Icon(Icons.save_outlined, size: 20),
+                        color: TareasColors.realizadoTexto(context),
+                        onPressed: _guardarObs,
+                      )
+                    : null,
               ),
             ),
             const SizedBox(height: 10),
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
-              transitionBuilder:
-                  (child, animation) => FadeTransition(
-                    opacity: animation,
-                    child: SizeTransition(
-                      sizeFactor: animation,
-                      axisAlignment: -1,
-                      child: child,
-                    ),
-                  ),
-              child:
-                  widget.guardando
-                      ? const Padding(
-                        key: ValueKey('guardando'),
-                        padding: EdgeInsets.symmetric(vertical: 6),
-                        child: Center(
-                          child: SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2.4),
-                          ),
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SizeTransition(
+                  sizeFactor: animation,
+                  axisAlignment: -1,
+                  child: child,
+                ),
+              ),
+              child: widget.guardando
+                  ? const Padding(
+                      key: ValueKey('guardando'),
+                      padding: EdgeInsets.symmetric(vertical: 6),
+                      child: Center(
+                        child: SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2.4),
                         ),
-                      )
-                      : marcado
-                      ? _ResultadoLlegada(
-                        key: const ValueKey('marcado'),
-                        llego: c.llego == 1,
-                      )
-                      : _BotonesLlegada(
-                        key: const ValueKey('sinMarcar'),
-                        onMarcar:
-                            (llego) =>
-                                widget.onMarcar(llego, _obsCtrl.text.trim()),
                       ),
+                    )
+                  : marcado
+                      ? _ResultadoLlegada(
+                          key: const ValueKey('marcado'),
+                          llego: c.llego == 1,
+                        )
+                      : _BotonesLlegada(
+                          key: const ValueKey('sinMarcar'),
+                          onMarcar: (llego) =>
+                              widget.onMarcar(llego, _obsCtrl.text.trim()),
+                        ),
             ),
           ],
         ),
@@ -600,10 +587,9 @@ class _ResultadoLlegada extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color =
-        llego
-            ? TareasColors.realizadoTexto(context)
-            : TareasColors.vencidoTexto(context);
+    final color = llego
+        ? TareasColors.realizadoTexto(context)
+        : TareasColors.vencidoTexto(context);
     return Row(
       children: [
         Icon(llego ? Icons.check_circle : Icons.cancel, size: 18, color: color),

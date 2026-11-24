@@ -32,10 +32,9 @@ Widget _estado(bool activo, {String si = 'Activa', String no = 'Inactiva'}) =>
 /// Cada módulo con su ícono: Cheques y Precios se distinguen sin leer.
 Widget _modulo(String modulo) {
   final m = modulo.toLowerCase();
-  final icono =
-      m.contains('cheque')
-          ? Icons.request_quote_outlined
-          : m.contains('precio')
+  final icono = m.contains('cheque')
+      ? Icons.request_quote_outlined
+      : m.contains('precio')
           ? Icons.sell_outlined
           : Icons.apps_outlined;
   return PildoraDato(
@@ -46,9 +45,10 @@ Widget _modulo(String modulo) {
 }
 
 Widget _negrita(BuildContext c, String t) => Text(
-  t,
-  style: Theme.of(c).textTheme.bodyMedium?.copyWith(fontWeight: Peso.titulo),
-);
+      t,
+      style:
+          Theme.of(c).textTheme.bodyMedium?.copyWith(fontWeight: Peso.titulo),
+    );
 
 /// Un combo de filtro con «Todos» (valor 0 = sin filtro).
 class _Combo extends StatelessWidget {
@@ -68,17 +68,17 @@ class _Combo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DropdownMenu<int>(
-    key: ValueKey('$etiqueta-$valor-${opciones.length}'),
-    width: 240,
-    label: Text(etiqueta),
-    initialSelection: valor ?? 0,
-    dropdownMenuEntries: [
-      DropdownMenuEntry(value: 0, label: todos),
-      for (final (cod, texto) in opciones)
-        DropdownMenuEntry(value: cod, label: texto),
-    ],
-    onSelected: (v) => onElegir(v == null || v == 0 ? null : v),
-  );
+        key: ValueKey('$etiqueta-$valor-${opciones.length}'),
+        width: 240,
+        label: Text(etiqueta),
+        initialSelection: valor ?? 0,
+        dropdownMenuEntries: [
+          DropdownMenuEntry(value: 0, label: todos),
+          for (final (cod, texto) in opciones)
+            DropdownMenuEntry(value: cod, label: texto),
+        ],
+        onSelected: (v) => onElegir(v == null || v == 0 ? null : v),
+      );
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -91,8 +91,7 @@ class FuncionesModuloScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lectura = ref.watch(listaFuncionesModuloProvider);
-    final modulos =
-        ref.watch(modulosFuncionesProvider).valueOrNull ??
+    final modulos = ref.watch(modulosFuncionesProvider).valueOrNull ??
         const <OpcionEntity>[];
     final codModulo = ref.watch(moduloElegidoProvider);
     final ocupado = ref.watch(
@@ -101,7 +100,8 @@ class FuncionesModuloScreen extends ConsumerWidget {
 
     return PantallaCatalogo<FuncionModuloEntity>(
       titulo: 'Funciones por módulo',
-      subtitulo: 'Los roles que se asignan a los empleados en Cheques y Precios',
+      subtitulo:
+          'Los roles que se asignan a los empleados en Cheques y Precios',
       lectura: lectura,
       ocupado: ocupado,
       onRecargar: () {
@@ -110,47 +110,43 @@ class FuncionesModuloScreen extends ConsumerWidget {
       },
       etiquetaNuevo: 'Nueva función',
       icono: Icons.badge_outlined,
-      resumen:
-          (todas) => [
-            DatoResumen(
-              'funciones activas de ${todas.length}',
-              '${todas.where((f) => f.activo).length}',
-              icono: Icons.check_circle_outline,
-            ),
-            DatoResumen(
-              'requeridas para operar',
-              '${todas.where((f) => f.requerido).length}',
-              icono: Icons.priority_high_rounded,
-              tono: TonoDato.terciario,
-            ),
-            DatoResumen(
-              'asignaciones a empleados',
-              '${todas.fold<int>(0, (s, f) => s + f.asignaciones)}',
-              icono: Icons.group_outlined,
-              tono: TonoDato.neutro,
-            ),
-          ],
+      resumen: (todas) => [
+        DatoResumen(
+          'funciones activas de ${todas.length}',
+          '${todas.where((f) => f.activo).length}',
+          icono: Icons.check_circle_outline,
+        ),
+        DatoResumen(
+          'requeridas para operar',
+          '${todas.where((f) => f.requerido).length}',
+          icono: Icons.priority_high_rounded,
+          tono: TonoDato.terciario,
+        ),
+        DatoResumen(
+          'asignaciones a empleados',
+          '${todas.fold<int>(0, (s, f) => s + f.asignaciones)}',
+          icono: Icons.group_outlined,
+          tono: TonoDato.neutro,
+        ),
+      ],
       tituloRanking: 'Asignaciones por función',
-      ranking:
-          (todas) => [
-            for (final f in todas) BarraResumen(f.funcion, f.asignaciones),
-          ],
-      onNuevo:
-          () => abrirFormularioFuncion(
-            context,
-            modulos: modulos,
-            codModuloInicial: codModulo,
-          ),
+      ranking: (todas) => [
+        for (final f in todas) BarraResumen(f.funcion, f.asignaciones),
+      ],
+      onNuevo: () => abrirFormularioFuncion(
+        context,
+        modulos: modulos,
+        codModuloInicial: codModulo,
+      ),
       vacio: const MensajeVacio(
         icono: Icons.badge_outlined,
         titulo: 'Todavía no hay funciones',
         detalle: 'Cuando se registre la primera aparecerá aquí.',
       ),
       contenido: (todas) {
-        final items =
-            codModulo == null
-                ? todas
-                : todas.where((f) => f.codModulo == codModulo).toList();
+        final items = codModulo == null
+            ? todas
+            : todas.where((f) => f.codModulo == codModulo).toList();
         return ListaCatalogo<FuncionModuloEntity>(
           key: ValueKey('funciones-$codModulo'),
           items: items,
@@ -162,31 +158,28 @@ class FuncionesModuloScreen extends ConsumerWidget {
               todos: 'Todos los módulos',
               valor: codModulo,
               opciones: [for (final m in modulos) (m.codigo, m.nombre)],
-              onElegir:
-                  (v) => ref.read(moduloElegidoProvider.notifier).state = v,
+              onElegir: (v) =>
+                  ref.read(moduloElegidoProvider.notifier).state = v,
             ),
           ],
           clave: (f) => '${f.codFuncMod}',
           acento: (f) => f.activo ? TonoDato.principal : TonoDato.neutro,
           textoBusqueda: (f) => '${f.funcion} ${f.modulo} ${f.detalle}',
           tituloTarjeta: (f) => f.funcion,
-          detalleTarjeta:
-              (f) =>
-                  '${f.modulo} · ${f.asignaciones} '
-                  '${f.asignaciones == 1 ? 'asignación' : 'asignaciones'}',
-          pieTarjeta:
-              (_, f) => Wrap(
-                spacing: Esp.s,
-                runSpacing: Esp.xs,
-                children: [
-                  _estado(f.activo),
-                  if (f.requerido)
-                    const Etiqueta(
-                      texto: 'Requerida',
-                      tono: TonoEtiqueta.aviso,
-                    ),
-                ],
-              ),
+          detalleTarjeta: (f) => '${f.modulo} · ${f.asignaciones} '
+              '${f.asignaciones == 1 ? 'asignación' : 'asignaciones'}',
+          pieTarjeta: (_, f) => Wrap(
+            spacing: Esp.s,
+            runSpacing: Esp.xs,
+            children: [
+              _estado(f.activo),
+              if (f.requerido)
+                const Etiqueta(
+                  texto: 'Requerida',
+                  tono: TonoEtiqueta.aviso,
+                ),
+            ],
+          ),
           columnas: [
             ColumnaCatalogo(
               titulo: 'Módulo',
@@ -196,33 +189,28 @@ class FuncionesModuloScreen extends ConsumerWidget {
             ColumnaCatalogo(
               titulo: 'Función',
               flex: 3,
-              celda:
-                  (c, f) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _negrita(c, f.funcion),
-                      if (f.detalle.isNotEmpty)
-                        Text(
-                          f.detalle,
-                          style: c.apagado(),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                    ],
-                  ),
+              celda: (c, f) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _negrita(c, f.funcion),
+                  if (f.detalle.isNotEmpty)
+                    Text(
+                      f.detalle,
+                      style: c.apagado(),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                ],
+              ),
             ),
             ColumnaCatalogo(
               titulo: 'Requerida',
               ancho: 120,
-              celda:
-                  (c, f) => PildoraDato(
-                    f.requerido ? 'Requerida' : 'Opcional',
-                    icono:
-                        f.requerido
-                            ? Icons.priority_high_rounded
-                            : Icons.remove,
-                    tono: f.requerido ? TonoDato.terciario : TonoDato.neutro,
-                  ),
+              celda: (c, f) => PildoraDato(
+                f.requerido ? 'Requerida' : 'Opcional',
+                icono: f.requerido ? Icons.priority_high_rounded : Icons.remove,
+                tono: f.requerido ? TonoDato.terciario : TonoDato.neutro,
+              ),
             ),
             ColumnaCatalogo(
               titulo: 'Estado',
@@ -233,27 +221,22 @@ class FuncionesModuloScreen extends ConsumerWidget {
               titulo: 'Asignaciones',
               ancho: 120,
               alineacion: Alignment.centerRight,
-              celda:
-                  (c, f) => PildoraDato(
-                    '${f.asignaciones}',
-                    icono: Icons.group_outlined,
-                    tono:
-                        f.asignaciones > 0
-                            ? TonoDato.principal
-                            : TonoDato.neutro,
-                  ),
+              celda: (c, f) => PildoraDato(
+                '${f.asignaciones}',
+                icono: Icons.group_outlined,
+                tono: f.asignaciones > 0 ? TonoDato.principal : TonoDato.neutro,
+              ),
             ),
           ],
           acciones: [
             AccionCatalogo(
               etiqueta: 'Editar',
               icono: Icons.edit_outlined,
-              alElegir:
-                  (f) => abrirFormularioFuncion(
-                    context,
-                    modulos: modulos,
-                    existente: f,
-                  ),
+              alElegir: (f) => abrirFormularioFuncion(
+                context,
+                modulos: modulos,
+                existente: f,
+              ),
             ),
             AccionCatalogo(
               etiqueta: 'Eliminar',
@@ -277,11 +260,9 @@ class AsignacionFuncionesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lectura = ref.watch(listaAsignacionesProvider);
-    final funciones =
-        ref.watch(funcionesParaAsignarProvider).valueOrNull ??
+    final funciones = ref.watch(funcionesParaAsignarProvider).valueOrNull ??
         const <FuncionModuloEntity>[];
-    final sucursales =
-        ref.watch(sucursalesParaAsignarProvider).valueOrNull ??
+    final sucursales = ref.watch(sucursalesParaAsignarProvider).valueOrNull ??
         const <OpcionEntity>[];
     final filtro = ref.watch(filtroAsignacionesProvider);
     final ocupado = ref.watch(
@@ -298,28 +279,26 @@ class AsignacionFuncionesScreen extends ConsumerWidget {
         opciones: [
           for (final f in funciones) (f.codFuncMod.toInt(), f.funcion),
         ],
-        onElegir:
-            (v) => cambiar(
-              FiltroAsignaciones(
-                codFuncMod: v,
-                codSucursal: filtro.codSucursal,
-                activas: filtro.activas,
-              ),
-            ),
+        onElegir: (v) => cambiar(
+          FiltroAsignaciones(
+            codFuncMod: v,
+            codSucursal: filtro.codSucursal,
+            activas: filtro.activas,
+          ),
+        ),
       ),
       _Combo(
         etiqueta: 'Sucursal',
         todos: 'Todas las sucursales',
         valor: filtro.codSucursal,
         opciones: [for (final s in sucursales) (s.codigo, s.nombre)],
-        onElegir:
-            (v) => cambiar(
-              FiltroAsignaciones(
-                codFuncMod: filtro.codFuncMod,
-                codSucursal: v,
-                activas: filtro.activas,
-              ),
-            ),
+        onElegir: (v) => cambiar(
+          FiltroAsignaciones(
+            codFuncMod: filtro.codFuncMod,
+            codSucursal: v,
+            activas: filtro.activas,
+          ),
+        ),
       ),
       Wrap(
         spacing: Esp.s,
@@ -333,14 +312,13 @@ class AsignacionFuncionesScreen extends ConsumerWidget {
             ChoiceChip(
               label: Text(etiqueta),
               selected: filtro.activas == valor,
-              onSelected:
-                  (_) => cambiar(
-                    FiltroAsignaciones(
-                      codFuncMod: filtro.codFuncMod,
-                      codSucursal: filtro.codSucursal,
-                      activas: valor,
-                    ),
-                  ),
+              onSelected: (_) => cambiar(
+                FiltroAsignaciones(
+                  codFuncMod: filtro.codFuncMod,
+                  codSucursal: filtro.codSucursal,
+                  activas: valor,
+                ),
+              ),
             ),
         ],
       ),
@@ -384,14 +362,13 @@ class AsignacionFuncionesScreen extends ConsumerWidget {
         }
         return [for (final e in cuenta.entries) BarraResumen(e.key, e.value)];
       },
-      onNuevo:
-          () => abrirFormularioAsignacion(
-            context,
-            funciones: funciones,
-            sucursales: sucursales,
-            codFuncModInicial: filtro.codFuncMod,
-            codSucursalInicial: filtro.codSucursal,
-          ),
+      onNuevo: () => abrirFormularioAsignacion(
+        context,
+        funciones: funciones,
+        sucursales: sucursales,
+        codFuncModInicial: filtro.codFuncMod,
+        codSucursalInicial: filtro.codSucursal,
+      ),
       vacio: const MensajeVacio(
         icono: Icons.assignment_ind_outlined,
         titulo: 'Todavía no hay asignaciones',
@@ -409,8 +386,8 @@ class AsignacionFuncionesScreen extends ConsumerWidget {
           filtros: filtros,
           clave: (a) => '${a.codAsignacion}',
           acento: (a) => a.activo ? TonoDato.principal : TonoDato.neutro,
-          textoBusqueda:
-              (a) => '${a.empleado} ${a.funcion} ${a.sucursal} ${a.modulo}',
+          textoBusqueda: (a) =>
+              '${a.empleado} ${a.funcion} ${a.sucursal} ${a.modulo}',
           tituloTarjeta: (a) => a.empleado,
           detalleTarjeta: (a) => '${a.funcion} · ${a.modulo}\n${a.sucursal}',
           pieTarjeta: (_, a) => _estado(a.activo),
@@ -423,32 +400,30 @@ class AsignacionFuncionesScreen extends ConsumerWidget {
             ColumnaCatalogo(
               titulo: 'Función',
               flex: 2,
-              celda:
-                  (c, a) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        a.funcion,
-                        style: Theme.of(
-                          c,
-                        ).textTheme.bodyMedium?.copyWith(fontWeight: Peso.titulo),
-                      ),
-                      const SizedBox(height: Esp.xs),
-                      _modulo(a.modulo),
-                    ],
+              celda: (c, a) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    a.funcion,
+                    style: Theme.of(c).textTheme.bodyMedium?.copyWith(
+                          fontWeight: Peso.titulo,
+                        ),
                   ),
+                  const SizedBox(height: Esp.xs),
+                  _modulo(a.modulo),
+                ],
+              ),
             ),
             ColumnaCatalogo(
               titulo: 'Sucursal',
               flex: 2,
-              celda:
-                  (c, a) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(a.sucursal),
-                      Text(a.empresa, style: c.apagado()),
-                    ],
-                  ),
+              celda: (c, a) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(a.sucursal),
+                  Text(a.empresa, style: c.apagado()),
+                ],
+              ),
             ),
             ColumnaCatalogo(
               titulo: 'Estado',

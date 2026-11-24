@@ -34,11 +34,11 @@ class TareasColors {
       _toneText(context, hue: 32);
 
   static Color vencido(BuildContext context) => _tone(
-    context,
-    hue: 6,
-    lightBg: 0.94,
-    darkBg: 0.22,
-  ); // coral, no rojo puro
+        context,
+        hue: 6,
+        lightBg: 0.94,
+        darkBg: 0.22,
+      ); // coral, no rojo puro
   static Color vencidoTexto(BuildContext context) => _toneText(context, hue: 6);
 
   static Color realizado(BuildContext context) =>
@@ -127,6 +127,8 @@ class TareasColors {
     7: 350, // Caja chica: rosado, el de los vales
     11: 175, // Traspaso de efectivo (TesBase): turquesa
     12: 199, // Caja AXA: el azul de dato bancario de SAP
+    13: 130, // Limpieza de predios: verde
+    14: 290, // Revisión de limpieza: violeta, el paso del revisor
   };
 
   /// Fondo de la insignia de un tipo de tarea. Las tareas simples y las

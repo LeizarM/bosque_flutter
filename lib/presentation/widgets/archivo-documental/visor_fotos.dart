@@ -36,7 +36,11 @@ const Color _fondoVisor = Color(0xFF0E0E10);
 const Color _velo = Color(0x99000000);
 
 class _VisorFotos extends StatefulWidget {
-  const _VisorFotos({required this.caja, required this.fotos, required this.inicial});
+  const _VisorFotos({
+    required this.caja,
+    required this.fotos,
+    required this.inicial,
+  });
 
   final CajaArchivoEntity caja;
   final List<FotoCajaEntity> fotos;
@@ -90,9 +94,12 @@ class _VisorFotosState extends State<_VisorFotos> {
       backgroundColor: _fondoVisor,
       child: CallbackShortcuts(
         bindings: {
-          const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _ir(_actual - 1),
-          const SingleActivator(LogicalKeyboardKey.arrowRight): () => _ir(_actual + 1),
-          const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.of(context).pop(),
+          const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+              _ir(_actual - 1),
+          const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+              _ir(_actual + 1),
+          const SingleActivator(LogicalKeyboardKey.escape): () =>
+              Navigator.of(context).pop(),
         },
         child: Focus(
           autofocus: true,
@@ -101,23 +108,23 @@ class _VisorFotosState extends State<_VisorFotos> {
               Positioned.fill(
                 child: PageView.builder(
                   controller: _paginas,
-                  physics:
-                      _ampliada ? const NeverScrollableScrollPhysics() : const PageScrollPhysics(),
+                  physics: _ampliada
+                      ? const NeverScrollableScrollPhysics()
+                      : const PageScrollPhysics(),
                   itemCount: _total,
-                  onPageChanged:
-                      (i) => setState(() {
-                        _actual = i;
-                        _ampliada = false;
-                      }),
-                  itemBuilder:
-                      (context, i) => _FotoAmpliable(
-                        key: ValueKey(widget.fotos[i].codFoto),
-                        foto: widget.fotos[i],
-                        rotulo: _rotulo(i),
-                        onAmpliada: (v) {
-                          if (i == _actual && v != _ampliada) setState(() => _ampliada = v);
-                        },
-                      ),
+                  onPageChanged: (i) => setState(() {
+                    _actual = i;
+                    _ampliada = false;
+                  }),
+                  itemBuilder: (context, i) => _FotoAmpliable(
+                    key: ValueKey(widget.fotos[i].codFoto),
+                    foto: widget.fotos[i],
+                    rotulo: _rotulo(i),
+                    onAmpliada: (v) {
+                      if (i == _actual && v != _ampliada)
+                        setState(() => _ampliada = v);
+                    },
+                  ),
                 ),
               ),
               // Barra superior: cerrar y dónde estoy.
@@ -130,7 +137,12 @@ class _VisorFotosState extends State<_VisorFotos> {
                   child: SafeArea(
                     bottom: false,
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(Esp.xs, Esp.xs, Esp.l, Esp.xs),
+                      padding: const EdgeInsets.fromLTRB(
+                        Esp.xs,
+                        Esp.xs,
+                        Esp.l,
+                        Esp.xs,
+                      ),
                       child: Row(
                         children: [
                           IconButton(
@@ -156,7 +168,10 @@ class _VisorFotosState extends State<_VisorFotos> {
                                 ),
                                 Text(
                                   'Foto ${_actual + 1} de $_total',
-                                  style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 13),
+                                  style: const TextStyle(
+                                    color: Color(0xCCFFFFFF),
+                                    fontSize: 13,
+                                  ),
                                 ),
                               ],
                             ),
@@ -168,15 +183,9 @@ class _VisorFotosState extends State<_VisorFotos> {
                 ),
               ),
               if (_total > 1 && _actual > 0)
-                _Flecha(
-                  izquierda: true,
-                  onPressed: () => _ir(_actual - 1),
-                ),
+                _Flecha(izquierda: true, onPressed: () => _ir(_actual - 1)),
               if (_total > 1 && _actual < _total - 1)
-                _Flecha(
-                  izquierda: false,
-                  onPressed: () => _ir(_actual + 1),
-                ),
+                _Flecha(izquierda: false, onPressed: () => _ir(_actual + 1)),
               // Barra inferior: miniaturas para saltar y las acciones de la foto visible.
               Positioned(
                 left: 0,
@@ -215,9 +224,13 @@ class _VisorFotosState extends State<_VisorFotos> {
                             children: [
                               FilledButton.icon(
                                 style: estiloTonal(context, TonosArchivo.fotos),
-                                onPressed:
-                                    () => Navigator.of(context).pop((AccionFoto.reemplazar, foto)),
-                                icon: const Icon(Icons.flip_camera_ios_outlined, size: 18),
+                                onPressed: () => Navigator.of(
+                                  context,
+                                ).pop((AccionFoto.reemplazar, foto)),
+                                icon: const Icon(
+                                  Icons.flip_camera_ios_outlined,
+                                  size: 18,
+                                ),
                                 label: const Text('Reemplazar'),
                               ),
                               const SizedBox(width: Esp.s),
@@ -226,9 +239,13 @@ class _VisorFotosState extends State<_VisorFotos> {
                                   backgroundColor: peligro.fondo,
                                   foregroundColor: peligro.texto,
                                 ),
-                                onPressed:
-                                    () => Navigator.of(context).pop((AccionFoto.eliminar, foto)),
-                                icon: const Icon(Icons.delete_outline, size: 18),
+                                onPressed: () => Navigator.of(
+                                  context,
+                                ).pop((AccionFoto.eliminar, foto)),
+                                icon: const Icon(
+                                  Icons.delete_outline,
+                                  size: 18,
+                                ),
                                 label: const Text('Eliminar'),
                               ),
                             ],
@@ -255,23 +272,23 @@ class _Flecha extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Positioned(
-    left: izquierda ? Esp.s : null,
-    right: izquierda ? null : Esp.s,
-    top: 0,
-    bottom: 0,
-    child: Center(
-      child: IconButton.filled(
-        style: IconButton.styleFrom(
-          backgroundColor: const Color(0x33FFFFFF),
-          foregroundColor: Colors.white,
-          minimumSize: const Size(48, 48),
+        left: izquierda ? Esp.s : null,
+        right: izquierda ? null : Esp.s,
+        top: 0,
+        bottom: 0,
+        child: Center(
+          child: IconButton.filled(
+            style: IconButton.styleFrom(
+              backgroundColor: const Color(0x33FFFFFF),
+              foregroundColor: Colors.white,
+              minimumSize: const Size(48, 48),
+            ),
+            icon: Icon(izquierda ? Icons.chevron_left : Icons.chevron_right),
+            tooltip: izquierda ? 'Foto anterior' : 'Foto siguiente',
+            onPressed: onPressed,
+          ),
         ),
-        icon: Icon(izquierda ? Icons.chevron_left : Icons.chevron_right),
-        tooltip: izquierda ? 'Foto anterior' : 'Foto siguiente',
-        onPressed: onPressed,
-      ),
-    ),
-  );
+      );
 }
 
 class _MiniaturaVisor extends StatelessWidget {
@@ -291,29 +308,36 @@ class _MiniaturaVisor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: elegida,
-    label: rotulo,
-    excludeSemantics: true,
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(Esquina.chica),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        width: 52,
-        height: 52,
-        padding: const EdgeInsets.all(2),
-        decoration: BoxDecoration(
+        button: true,
+        selected: elegida,
+        label: rotulo,
+        excludeSemantics: true,
+        child: InkWell(
+          onTap: onTap,
           borderRadius: BorderRadius.circular(Esquina.chica),
-          border: Border.all(color: elegida ? borde : const Color(0x55FFFFFF), width: 2),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            width: 52,
+            height: 52,
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(Esquina.chica),
+              border: Border.all(
+                color: elegida ? borde : const Color(0x55FFFFFF),
+                width: 2,
+              ),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(Esquina.chica - 2),
+              child: ImagenDeFoto(
+                codFoto: foto.codFoto,
+                ruta: foto.ruta,
+                anchoLogico: 48,
+              ),
+            ),
+          ),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(Esquina.chica - 2),
-          child: ImagenDeFoto(codFoto: foto.codFoto, ruta: foto.ruta, anchoLogico: 48),
-        ),
-      ),
-    ),
-  );
+      );
 }
 
 /// Una foto que se amplía con pellizco o doble toque. Avisa cuando está
@@ -369,38 +393,36 @@ class _FotoAmpliableState extends State<_FotoAmpliable> {
     // Amplía 2,5 veces dejando quieto el punto tocado.
     const escala = 2.5;
     final p = _toque ?? Offset.zero;
-    _control.value =
-        Matrix4.diagonal3Values(escala, escala, 1)
-          ..setTranslationRaw(-p.dx * (escala - 1), -p.dy * (escala - 1), 0);
+    _control.value = Matrix4.diagonal3Values(escala, escala, 1)
+      ..setTranslationRaw(-p.dx * (escala - 1), -p.dy * (escala - 1), 0);
   }
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-      builder:
-          (context, r) => GestureDetector(
-            onDoubleTapDown: (d) => _toque = d.localPosition,
-            onDoubleTap: _dobleToque,
-            child: InteractiveViewer(
-              transformationController: _control,
-              minScale: 1,
-              maxScale: 5,
-              child: SizedBox(
-                width: r.maxWidth,
-                height: r.maxHeight,
-                child: ImagenDeFoto(
-                  codFoto: widget.foto.codFoto,
-                  ruta: widget.foto.ruta,
-                  anchoLogico: r.maxWidth,
-                  fit: BoxFit.contain,
-                  rotulo: widget.rotulo,
-                  mientras: const Center(
-                    child: CircularProgressIndicator(color: Colors.white),
-                  ),
-                ),
+      builder: (context, r) => GestureDetector(
+        onDoubleTapDown: (d) => _toque = d.localPosition,
+        onDoubleTap: _dobleToque,
+        child: InteractiveViewer(
+          transformationController: _control,
+          minScale: 1,
+          maxScale: 5,
+          child: SizedBox(
+            width: r.maxWidth,
+            height: r.maxHeight,
+            child: ImagenDeFoto(
+              codFoto: widget.foto.codFoto,
+              ruta: widget.foto.ruta,
+              anchoLogico: r.maxWidth,
+              fit: BoxFit.contain,
+              rotulo: widget.rotulo,
+              mientras: const Center(
+                child: CircularProgressIndicator(color: Colors.white),
               ),
             ),
           ),
+        ),
+      ),
     );
   }
 }

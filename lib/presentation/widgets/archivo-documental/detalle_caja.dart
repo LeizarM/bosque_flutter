@@ -71,7 +71,8 @@ class DetalleCaja extends StatelessWidget {
   final VoidCallback onEditarCaja;
   final VoidCallback onEliminarCaja;
   final VoidCallback onAgregarLinea;
-  final void Function(ContenidoCajaEntity linea, AccionLinea accion) onAccionLinea;
+  final void Function(ContenidoCajaEntity linea, AccionLinea accion)
+      onAccionLinea;
   final VoidCallback onPrestar;
   final VoidCallback onDestruir;
   final VoidCallback onReporte;
@@ -114,7 +115,11 @@ class DetalleCaja extends StatelessWidget {
               onPressed: onVolver,
             ),
             const SizedBox(width: Esp.s),
-            EtiquetaCaja(caja: caja, semilla: semillaArchivo, lado: compacto ? 72 : 88),
+            EtiquetaCaja(
+              caja: caja,
+              semilla: semillaArchivo,
+              lado: compacto ? 72 : 88,
+            ),
             const SizedBox(width: Esp.l),
             Expanded(
               child: Column(
@@ -122,7 +127,10 @@ class DetalleCaja extends StatelessWidget {
                 children: [
                   Text(
                     tituloCaja(caja),
-                    style: tt.headlineSmall?.copyWith(fontWeight: Peso.dato, letterSpacing: -0.4),
+                    style: tt.headlineSmall?.copyWith(
+                      fontWeight: Peso.dato,
+                      letterSpacing: -0.4,
+                    ),
                   ),
                   const SizedBox(height: Esp.xs),
                   Wrap(
@@ -136,7 +144,9 @@ class DetalleCaja extends StatelessWidget {
                         icono: Icons.warehouse_outlined,
                       ),
                       Text(
-                        (sucursal ?? '').isEmpty ? 'Sin sucursal asignada' : sucursal!,
+                        (sucursal ?? '').isEmpty
+                            ? 'Sin sucursal asignada'
+                            : sucursal!,
                         style: context.apagado(),
                       ),
                     ],
@@ -148,27 +158,37 @@ class DetalleCaja extends StatelessWidget {
               PopupMenuButton<int>(
                 tooltip: 'Acciones de la caja',
                 onSelected: (v) => v == 0 ? onEditarCaja() : onEliminarCaja(),
-                itemBuilder:
-                    (_) => [
-                      const PopupMenuItem(
-                        value: 0,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: IconoTono(Icons.edit_outlined, TonosArchivo.documentos, lado: 28),
-                          title: Text('Editar caja'),
-                        ),
+                itemBuilder: (_) => [
+                  const PopupMenuItem(
+                    value: 0,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: IconoTono(
+                        Icons.edit_outlined,
+                        TonosArchivo.documentos,
+                        lado: 28,
                       ),
-                      PopupMenuItem(
-                        value: 1,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: const IconoTono(Icons.delete_outline, TonosArchivo.peligro, lado: 28),
-                          title: Text('Eliminar caja', style: TextStyle(color: cs.error)),
-                        ),
+                      title: Text('Editar caja'),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 1,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: const IconoTono(
+                        Icons.delete_outline,
+                        TonosArchivo.peligro,
+                        lado: 28,
                       ),
-                    ],
+                      title: Text(
+                        'Eliminar caja',
+                        style: TextStyle(color: cs.error),
+                      ),
+                    ),
+                  ),
+                ],
               )
             else ...[
               FilledButton.tonalIcon(
@@ -221,7 +241,9 @@ class DetalleCaja extends StatelessWidget {
                 icono: Icons.outbox_outlined,
                 semilla: TonosArchivo.prestamo,
                 rotulo: 'Afuera',
-                valor: caja.prestados == 1 ? '1 prestado' : '${caja.prestados} prestados',
+                valor: caja.prestados == 1
+                    ? '1 prestado'
+                    : '${caja.prestados} prestados',
               ),
             if (caja.destruidos > 0)
               _Dato(
@@ -237,23 +259,27 @@ class DetalleCaja extends StatelessWidget {
           _Aviso(
             icono: Icons.delete_sweep_outlined,
             semilla: TonosArchivo.destruido,
-            texto: 'Caja destruida el ${oGuion(caja.fechaDestruccion)}. Ya no se le agregan, prestan ni mueven documentos.',
+            texto:
+                'Caja destruida el ${oGuion(caja.fechaDestruccion)}. Ya no se le agregan, prestan ni mueven documentos.',
           ),
         ] else if (caja.prestadaCompleta) ...[
           const SizedBox(height: Esp.m),
           _Aviso(
             icono: Icons.outbox_outlined,
             semilla: TonosArchivo.prestamo,
-            texto: 'La caja completa está prestada a ${oGuion(caja.prestadaA)} desde ${oGuion(caja.fechaPrestamo)}.',
-            accion:
-                _prestamoCaja == null
-                    ? null
-                    : FilledButton.tonalIcon(
-                      style: estiloTonal(context, TonosArchivo.ubicacion),
-                      onPressed: () => onDevolver(_prestamoCaja!),
-                      icon: const Icon(Icons.assignment_return_outlined, size: 18),
-                      label: const Text('Registrar devolución'),
+            texto:
+                'La caja completa está prestada a ${oGuion(caja.prestadaA)} desde ${oGuion(caja.fechaPrestamo)}.',
+            accion: _prestamoCaja == null
+                ? null
+                : FilledButton.tonalIcon(
+                    style: estiloTonal(context, TonosArchivo.ubicacion),
+                    onPressed: () => onDevolver(_prestamoCaja!),
+                    icon: const Icon(
+                      Icons.assignment_return_outlined,
+                      size: 18,
                     ),
+                    label: const Text('Registrar devolución'),
+                  ),
           ),
         ],
         if (obs.isNotEmpty) ...[
@@ -301,10 +327,13 @@ class DetalleCaja extends StatelessWidget {
             FilledButton.tonalIcon(
               style: estiloTonal(context, TonosArchivo.reportes),
               onPressed: generandoReporte ? null : onReporte,
-              icon:
-                  generandoReporte
-                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.picture_as_pdf_outlined, size: 18),
+              icon: generandoReporte
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.picture_as_pdf_outlined, size: 18),
               label: Text(generandoReporte ? 'Generando…' : 'Reporte PDF'),
             ),
           ],
@@ -316,11 +345,17 @@ class DetalleCaja extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: Esp.xl),
             child: Column(
               children: [
-                const IconoTono(Icons.inventory_2_outlined, TonosArchivo.caja, lado: 56),
+                const IconoTono(
+                  Icons.inventory_2_outlined,
+                  TonosArchivo.caja,
+                  lado: 56,
+                ),
                 const SizedBox(height: Esp.m),
                 Text('La caja está vacía', style: tt.titleMedium),
                 Text(
-                  caja.destruida ? 'Se destruyó completa.' : 'Registra lo que guarda con «Agregar documento».',
+                  caja.destruida
+                      ? 'Se destruyó completa.'
+                      : 'Registra lo que guarda con «Agregar documento».',
                   style: context.apagado(),
                 ),
               ],
@@ -348,11 +383,10 @@ class DetalleCaja extends StatelessWidget {
           icono: Icons.history,
           semilla: TonosArchivo.prestamo,
           titulo: 'Préstamos y destrucciones',
-          detalle:
-              movimientos == 0
-                  ? 'Todavía no se prestó ni se destruyó nada de esta caja.'
-                  : '${abiertos.length} afuera · ${devueltos.length} ${devueltos.length == 1 ? 'devuelto' : 'devueltos'}'
-                      ' · ${destrucciones.length} en la bitácora',
+          detalle: movimientos == 0
+              ? 'Todavía no se prestó ni se destruyó nada de esta caja.'
+              : '${abiertos.length} afuera · ${devueltos.length} ${devueltos.length == 1 ? 'devuelto' : 'devueltos'}'
+                  ' · ${destrucciones.length} en la bitácora',
         ),
         if (movimientos > 0) ...[
           const SizedBox(height: Esp.m),
@@ -364,8 +398,13 @@ class DetalleCaja extends StatelessWidget {
               onAnular: () => onAnularPrestamo(p),
             ),
           for (final d in destrucciones)
-            TarjetaDestruccion(destruccion: d, mostrarCaja: false, onAnular: () => onAnularDestruccion(d)),
-          for (final p in devueltos) TarjetaPrestamo(prestamo: p, mostrarCaja: false),
+            TarjetaDestruccion(
+              destruccion: d,
+              mostrarCaja: false,
+              onAnular: () => onAnularDestruccion(d),
+            ),
+          for (final p in devueltos)
+            TarjetaPrestamo(prestamo: p, mostrarCaja: false),
         ],
       ],
     );
@@ -373,13 +412,16 @@ class DetalleCaja extends StatelessWidget {
 
   /// Lo que se puede hacer con una línea según dónde está.
   List<AccionLinea> _accionesDe(ContenidoCajaEntity l) => [
-    AccionLinea.editar,
-    if (l.estaEnLaCaja && !caja.destruida) AccionLinea.prestar,
-    // La que salió con toda la caja vuelve con la caja (desde el aviso de arriba).
-    if (l.estaPrestada && l.codPrestamo != null && l.codPrestamo != caja.codPrestamoCaja) AccionLinea.devolver,
-    if (l.estaEnLaCaja && !caja.destruida) AccionLinea.destruir,
-    AccionLinea.eliminar,
-  ];
+        AccionLinea.editar,
+        if (l.estaEnLaCaja && !caja.destruida) AccionLinea.prestar,
+        // La que salió con toda la caja vuelve con la caja (desde el aviso de arriba).
+        if (l.estaPrestada &&
+            l.codPrestamo != null &&
+            l.codPrestamo != caja.codPrestamoCaja)
+          AccionLinea.devolver,
+        if (l.estaEnLaCaja && !caja.destruida) AccionLinea.destruir,
+        AccionLinea.eliminar,
+      ];
 }
 
 class _TituloSeccion extends StatelessWidget {
@@ -409,7 +451,9 @@ class _TituloSeccion extends StatelessWidget {
             children: [
               Text(
                 titulo,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: Peso.dato),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: Peso.dato),
               ),
               Text(detalle, style: context.apagado()),
             ],
@@ -421,16 +465,18 @@ class _TituloSeccion extends StatelessWidget {
     final botones = Wrap(spacing: Esp.s, runSpacing: Esp.s, children: acciones);
     // En un teléfono los botones bajan a su propia línea: al lado apretarían el título.
     return LayoutBuilder(
-      builder:
-          (context, r) =>
-              r.maxWidth < 760
-                  ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [cabeza, const SizedBox(height: Esp.s), botones],
-                  )
-                  : Row(
-                    children: [Expanded(child: cabeza), const SizedBox(width: Esp.m), Flexible(child: botones)],
-                  ),
+      builder: (context, r) => r.maxWidth < 760
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [cabeza, const SizedBox(height: Esp.s), botones],
+            )
+          : Row(
+              children: [
+                Expanded(child: cabeza),
+                const SizedBox(width: Esp.m),
+                Flexible(child: botones),
+              ],
+            ),
     );
   }
 }
@@ -472,7 +518,12 @@ class _Dato extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(rotulo, style: tt.labelSmall?.copyWith(color: t.texto.withValues(alpha: 0.85))),
+                  Text(
+                    rotulo,
+                    style: tt.labelSmall?.copyWith(
+                      color: t.texto.withValues(alpha: 0.85),
+                    ),
+                  ),
                   Text(
                     valor,
                     style: tt.titleSmall?.copyWith(
@@ -494,7 +545,12 @@ class _Dato extends StatelessWidget {
 /// La caja entera afuera o destruida: va arriba, sobre el fondo suave de su
 /// tono, con la acción que corresponde (si hay una).
 class _Aviso extends StatelessWidget {
-  const _Aviso({required this.icono, required this.semilla, required this.texto, this.accion});
+  const _Aviso({
+    required this.icono,
+    required this.semilla,
+    required this.texto,
+    this.accion,
+  });
 
   final IconData icono;
   final Color semilla;
@@ -511,7 +567,13 @@ class _Aviso extends StatelessWidget {
         IconoTono(icono, semilla, lado: 32),
         const SizedBox(width: Esp.m),
         Expanded(
-          child: Text(texto, style: tt.bodyLarge?.copyWith(color: t.texto, fontWeight: Peso.titulo)),
+          child: Text(
+            texto,
+            style: tt.bodyLarge?.copyWith(
+              color: t.texto,
+              fontWeight: Peso.titulo,
+            ),
+          ),
         ),
       ],
     );
@@ -522,13 +584,19 @@ class _Aviso extends StatelessWidget {
         borderRadius: BorderRadius.circular(Esquina.media),
         border: Border.all(color: t.fuerte.withValues(alpha: 0.5)),
       ),
-      child:
-          accion == null
-              ? mensaje
-              : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [mensaje, const SizedBox(height: Esp.s), Padding(padding: const EdgeInsets.only(left: 44), child: accion)],
-              ),
+      child: accion == null
+          ? mensaje
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                mensaje,
+                const SizedBox(height: Esp.s),
+                Padding(
+                  padding: const EdgeInsets.only(left: 44),
+                  child: accion,
+                ),
+              ],
+            ),
     );
   }
 }
@@ -553,7 +621,9 @@ class _Observacion extends StatelessWidget {
         children: [
           Icon(Icons.sticky_note_2_outlined, size: 18, color: t.fuerte),
           const SizedBox(width: Esp.s),
-          Expanded(child: Text(texto, style: Theme.of(context).textTheme.bodyMedium)),
+          Expanded(
+            child: Text(texto, style: Theme.of(context).textTheme.bodyMedium),
+          ),
         ],
       ),
     );
@@ -561,14 +631,21 @@ class _Observacion extends StatelessWidget {
 }
 
 /// La empresa de un documento como chip de su color, o «Sin empresa» en gris.
-Widget _chipEmpresa(ContenidoCajaEntity l, Color Function(int) semillaEmpresa) =>
+Widget _chipEmpresa(
+  ContenidoCajaEntity l,
+  Color Function(int) semillaEmpresa,
+) =>
     l.codEmpresa == null
-        ? const ChipTono(texto: 'Sin empresa', semilla: TonosArchivo.caja, neutro: true)
+        ? const ChipTono(
+            texto: 'Sin empresa',
+            semilla: TonosArchivo.caja,
+            neutro: true,
+          )
         : ChipTono(
-          texto: l.nombreEmpresa ?? 'Empresa ${l.codEmpresa}',
-          semilla: semillaEmpresa(l.codEmpresa!),
-          icono: Icons.business_outlined,
-        );
+            texto: l.nombreEmpresa ?? 'Empresa ${l.codEmpresa}',
+            semilla: semillaEmpresa(l.codEmpresa!),
+            icono: Icons.business_outlined,
+          );
 
 const _coincide = ChipTono(
   texto: 'Coincide con la búsqueda',
@@ -578,26 +655,62 @@ const _coincide = ChipTono(
 
 /// Las acciones de una línea en un menú: siempre las mismas palabras en la
 /// tabla y en las tarjetas.
-List<PopupMenuEntry<AccionLinea>> _menuLinea(BuildContext context, List<AccionLinea> acciones) {
+List<PopupMenuEntry<AccionLinea>> _menuLinea(
+  BuildContext context,
+  List<AccionLinea> acciones,
+) {
   final cs = Theme.of(context).colorScheme;
-  PopupMenuItem<AccionLinea> item(AccionLinea a, IconData icono, Color semilla, String texto, {bool peligro = false}) =>
+  PopupMenuItem<AccionLinea> item(
+    AccionLinea a,
+    IconData icono,
+    Color semilla,
+    String texto, {
+    bool peligro = false,
+  }) =>
       PopupMenuItem(
         value: a,
         child: ListTile(
           dense: true,
           contentPadding: EdgeInsets.zero,
           leading: IconoTono(icono, semilla, lado: 28),
-          title: Text(texto, style: peligro ? TextStyle(color: cs.error) : null),
+          title:
+              Text(texto, style: peligro ? TextStyle(color: cs.error) : null),
         ),
       );
   return [
     for (final a in acciones)
       switch (a) {
-        AccionLinea.editar => item(a, Icons.edit_outlined, TonosArchivo.documentos, 'Editar'),
-        AccionLinea.prestar => item(a, Icons.outbox_outlined, TonosArchivo.prestamo, 'Prestar'),
-        AccionLinea.devolver => item(a, Icons.assignment_return_outlined, TonosArchivo.ubicacion, 'Registrar devolución'),
-        AccionLinea.destruir => item(a, Icons.delete_sweep_outlined, TonosArchivo.destruido, 'Registrar destrucción'),
-        AccionLinea.eliminar => item(a, Icons.delete_outline, TonosArchivo.peligro, 'Eliminar', peligro: true),
+        AccionLinea.editar => item(
+            a,
+            Icons.edit_outlined,
+            TonosArchivo.documentos,
+            'Editar',
+          ),
+        AccionLinea.prestar => item(
+            a,
+            Icons.outbox_outlined,
+            TonosArchivo.prestamo,
+            'Prestar',
+          ),
+        AccionLinea.devolver => item(
+            a,
+            Icons.assignment_return_outlined,
+            TonosArchivo.ubicacion,
+            'Registrar devolución',
+          ),
+        AccionLinea.destruir => item(
+            a,
+            Icons.delete_sweep_outlined,
+            TonosArchivo.destruido,
+            'Registrar destrucción',
+          ),
+        AccionLinea.eliminar => item(
+            a,
+            Icons.delete_outline,
+            TonosArchivo.peligro,
+            'Eliminar',
+            peligro: true,
+          ),
       },
   ];
 }
@@ -630,9 +743,12 @@ class _TablaLineas extends StatelessWidget {
     );
 
     Widget celda(int i, Widget hijo) => Expanded(
-      flex: _flex[i],
-      child: Padding(padding: const EdgeInsets.symmetric(horizontal: Esp.s), child: hijo),
-    );
+          flex: _flex[i],
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Esp.s),
+            child: hijo,
+          ),
+        );
 
     return Container(
       decoration: BoxDecoration(
@@ -647,9 +763,13 @@ class _TablaLineas extends StatelessWidget {
             color: cs.surfaceContainerHigh,
             child: Row(
               children: [
-                for (final (i, r) in ['TIPO', 'DETALLE', 'GESTIÓN', 'EMPRESA'].indexed)
+                for (final (i, r)
+                    in ['TIPO', 'DETALLE', 'GESTIÓN', 'EMPRESA'].indexed)
                   celda(i, Text(r, style: estilo)),
-                SizedBox(width: 104, child: Center(child: Text('ACCIONES', style: estilo))),
+                SizedBox(
+                  width: 104,
+                  child: Center(child: Text('ACCIONES', style: estilo)),
+                ),
               ],
             ),
           ),
@@ -657,10 +777,12 @@ class _TablaLineas extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(vertical: Esp.s),
               decoration: BoxDecoration(
-                color:
-                    coinciden.contains(l.codContenido)
-                        ? tonoDe(context, TonosArchivo.ubicacion).fondo.withValues(alpha: 0.3)
-                        : (i.isEven ? Colors.transparent : cs.surfaceContainerLow),
+                color: coinciden.contains(l.codContenido)
+                    ? tonoDe(
+                        context,
+                        TonosArchivo.ubicacion,
+                      ).fondo.withValues(alpha: 0.3)
+                    : (i.isEven ? Colors.transparent : cs.surfaceContainerLow),
                 border: Border(top: BorderSide(color: cs.outlineVariant)),
               ),
               child: Row(
@@ -683,14 +805,22 @@ class _TablaLineas extends StatelessWidget {
                       children: [
                         Text(
                           l.detalle,
-                          style: tt.bodyMedium?.copyWith(color: l.estaDestruida ? cs.onSurfaceVariant : null),
+                          style: tt.bodyMedium?.copyWith(
+                            color: l.estaDestruida ? cs.onSurfaceVariant : null,
+                          ),
                         ),
                         if ((l.observacion ?? '').isNotEmpty)
                           Text(l.observacion!, style: context.apagado()),
                         if (!l.estaEnLaCaja)
-                          Padding(padding: const EdgeInsets.only(top: Esp.xs), child: ChipSituacion(linea: l)),
+                          Padding(
+                            padding: const EdgeInsets.only(top: Esp.xs),
+                            child: ChipSituacion(linea: l),
+                          ),
                         if (coinciden.contains(l.codContenido))
-                          const Padding(padding: EdgeInsets.only(top: Esp.xs), child: _coincide),
+                          const Padding(
+                            padding: EdgeInsets.only(top: Esp.xs),
+                            child: _coincide,
+                          ),
                       ],
                     ),
                   ),
@@ -698,25 +828,33 @@ class _TablaLineas extends StatelessWidget {
                     2,
                     Align(
                       alignment: Alignment.centerLeft,
-                      child:
-                          (l.gestion ?? '').trim().isEmpty
-                              ? Text('--', style: context.apagado())
-                              : ChipTono(
-                                texto: l.gestion!.trim(),
-                                semilla: TonosArchivo.gestion,
-                                icono: Icons.event_outlined,
-                                neutro: l.estaDestruida,
-                              ),
+                      child: (l.gestion ?? '').trim().isEmpty
+                          ? Text('--', style: context.apagado())
+                          : ChipTono(
+                              texto: l.gestion!.trim(),
+                              semilla: TonosArchivo.gestion,
+                              icono: Icons.event_outlined,
+                              neutro: l.estaDestruida,
+                            ),
                     ),
                   ),
-                  celda(3, Align(alignment: Alignment.centerLeft, child: _chipEmpresa(l, semillaEmpresa))),
+                  celda(
+                    3,
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: _chipEmpresa(l, semillaEmpresa),
+                    ),
+                  ),
                   SizedBox(
                     width: 104,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         IconButton.filledTonal(
-                          style: estiloIconoTonal(context, TonosArchivo.documentos),
+                          style: estiloIconoTonal(
+                            context,
+                            TonosArchivo.documentos,
+                          ),
                           icon: const Icon(Icons.edit_outlined, size: 18),
                           tooltip: 'Editar el documento',
                           visualDensity: VisualDensity.compact,
@@ -724,14 +862,16 @@ class _TablaLineas extends StatelessWidget {
                         ),
                         const SizedBox(width: Esp.xs),
                         PopupMenuButton<AccionLinea>(
-                          icon: Icon(Icons.more_vert, color: cs.onSurfaceVariant),
+                          icon: Icon(
+                            Icons.more_vert,
+                            color: cs.onSurfaceVariant,
+                          ),
                           tooltip: 'Más acciones del documento',
                           onSelected: (a) => onAccion(l, a),
-                          itemBuilder:
-                              (context) => _menuLinea(context, [
-                                for (final a in accionesDe(l))
-                                  if (a != AccionLinea.editar) a,
-                              ]),
+                          itemBuilder: (context) => _menuLinea(context, [
+                            for (final a in accionesDe(l))
+                              if (a != AccionLinea.editar) a,
+                          ]),
                         ),
                       ],
                     ),
@@ -773,7 +913,9 @@ class _TarjetaLinea extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             IconoTono(
-              destruida ? Icons.delete_sweep_outlined : Icons.description_outlined,
+              destruida
+                  ? Icons.delete_sweep_outlined
+                  : Icons.description_outlined,
               destruida ? TonosArchivo.destruido : TonosArchivo.documentos,
               lado: 36,
             ),
@@ -789,7 +931,9 @@ class _TarjetaLinea extends StatelessWidget {
                   const SizedBox(height: Esp.xs),
                   Text(
                     linea.detalle,
-                    style: tt.bodyMedium?.copyWith(color: destruida ? cs.onSurfaceVariant : null),
+                    style: tt.bodyMedium?.copyWith(
+                      color: destruida ? cs.onSurfaceVariant : null,
+                    ),
                   ),
                   if ((linea.observacion ?? '').isNotEmpty)
                     Text(linea.observacion!, style: context.apagado()),

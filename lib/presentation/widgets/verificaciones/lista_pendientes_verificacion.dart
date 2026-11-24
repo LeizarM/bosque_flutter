@@ -15,7 +15,8 @@ import 'package:bosque_flutter/presentation/widgets/cheques/piezas_visuales_cheq
 import 'package:bosque_flutter/presentation/widgets/verificaciones/piezas_verificacion.dart';
 import 'package:bosque_flutter/presentation/widgets/verificaciones/tabla_verificaciones.dart';
 
-typedef AlSeleccionarPendiente = void Function(ChequePendienteVerificacionEntity cheque);
+typedef AlSeleccionarPendiente = void Function(
+    ChequePendienteVerificacionEntity cheque);
 
 /// Lo que explica por que un cheque cerrado no se puede elegir.
 const String textoChequeCerrado =
@@ -62,14 +63,13 @@ class ListaPendientesVerificacion extends StatelessWidget {
             tituloAcciones: 'Acción',
             cantidad: filas.length,
             pie: pie,
-            filaDe:
-                (plan, i) => _FilaPendiente(
-                  key: ValueKey('pendiente-${filas[i].codCheque}'),
-                  indice: i,
-                  cheque: filas[i],
-                  plan: plan,
-                  onSeleccionar: ocupado ? null : onSeleccionar,
-                ),
+            filaDe: (plan, i) => _FilaPendiente(
+              key: ValueKey('pendiente-${filas[i].codCheque}'),
+              indice: i,
+              cheque: filas[i],
+              plan: plan,
+              onSeleccionar: ocupado ? null : onSeleccionar,
+            ),
           );
         }
         final diseno = disenoDeTarjetas(constraints.maxWidth);
@@ -126,41 +126,41 @@ class _FilaPendiente extends StatelessWidget {
     final c = cheque.cheque;
 
     Widget celda(ColumnaTabla col) => switch (col.id) {
-      'num' => Text(
-        '${cheque.fila}',
-        style: cifras.copyWith(color: cs.onSurfaceVariant),
-        maxLines: 1,
-      ),
-      'nro' => TextoCelda(
-        textoODash(c.nroCheque),
-        estilo: context.cifraCheque(fuerte: true),
-      ),
-      'monto' => ImporteVerificacion(cheque: c),
-      'bancoCheque' => BancoCheque(c.datoBancoCheque),
-      'fcobranza' => Text(
-        textoFecha(c.fechaCobrarCheque),
-        style: cifras,
-        maxLines: 1,
-      ),
-      'estadoCheque' => EtiquetaEstadoCheque(
-        estado: c.chequeCerrado ? 'CER' : 'PEN',
-        texto: c.datoEstadoCheque,
-      ),
-      'verificacion' => const PastillaSinVerificar(),
-      _ => const SizedBox.shrink(),
-    };
+          'num' => Text(
+              '${cheque.fila}',
+              style: cifras.copyWith(color: cs.onSurfaceVariant),
+              maxLines: 1,
+            ),
+          'nro' => TextoCelda(
+              textoODash(c.nroCheque),
+              estilo: context.cifraCheque(fuerte: true),
+            ),
+          'monto' => ImporteVerificacion(cheque: c),
+          'bancoCheque' => BancoCheque(c.datoBancoCheque),
+          'fcobranza' => Text(
+              textoFecha(c.fechaCobrarCheque),
+              style: cifras,
+              maxLines: 1,
+            ),
+          'estadoCheque' => EtiquetaEstadoCheque(
+              estado: c.chequeCerrado ? 'CER' : 'PEN',
+              texto: c.datoEstadoCheque,
+            ),
+          'verificacion' => const PastillaSinVerificar(),
+          _ => const SizedBox.shrink(),
+        };
 
     return FilaTablaVerificacion(
       indice: indice,
       // Lo que falta verificar va en aviso; un cheque cerrado, apagado: no hay
       // nada que hacer con el.
-      franja:
-          cheque.seleccionable
-              ? ChequesColores.pleno(context, SemanticaCheque.aviso)
-              : cs.outlineVariant,
+      franja: cheque.seleccionable
+          ? ChequesColores.pleno(context, SemanticaCheque.aviso)
+          : cs.outlineVariant,
       plan: plan,
       celda: celda,
-      acciones: (_) => AccionSeleccionar(cheque: cheque, onSeleccionar: onSeleccionar),
+      acciones: (_) =>
+          AccionSeleccionar(cheque: cheque, onSeleccionar: onSeleccionar),
     );
   }
 }
@@ -310,10 +310,9 @@ class _TarjetaPendiente extends StatelessWidget {
             bottom: 0,
             width: 4,
             child: FranjaCheque(
-              color:
-                  cheque.seleccionable
-                      ? ChequesColores.pleno(context, SemanticaCheque.aviso)
-                      : cs.outlineVariant,
+              color: cheque.seleccionable
+                  ? ChequesColores.pleno(context, SemanticaCheque.aviso)
+                  : cs.outlineVariant,
             ),
           ),
         ],

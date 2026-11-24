@@ -60,10 +60,9 @@ class _EmpleadosDependientesViewState
   @override
   Widget build(BuildContext context) {
     ref.read(userProvider.notifier).getCodEmpleado();
-    final empleadosAsync =
-        _codEmpleadoUsuario == null
-            ? const AsyncValue.loading()
-            : ref.watch(empleadosDependientesProvider(_codEmpleadoUsuario!));
+    final empleadosAsync = _codEmpleadoUsuario == null
+        ? const AsyncValue.loading()
+        : ref.watch(empleadosDependientesProvider(_codEmpleadoUsuario!));
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = ResponsiveUtilsBosque.isDesktop(context);
     final isTablet = ResponsiveUtilsBosque.isTablet(context);
@@ -108,10 +107,9 @@ class _EmpleadosDependientesViewState
                 color: Theme.of(context).cardColor,
                 boxShadow: [
                   BoxShadow(
-                    color:
-                        isDark
-                            ? Colors.black.withValues(alpha: 0.2)
-                            : Colors.black.withValues(alpha: 0.05),
+                    color: isDark
+                        ? Colors.black.withValues(alpha: 0.2)
+                        : Colors.black.withValues(alpha: 0.05),
                     blurRadius: 5,
                     offset: const Offset(0, 2),
                   ),
@@ -180,29 +178,27 @@ class _EmpleadosDependientesViewState
             // Main content
             Expanded(
               child: empleadosAsync.when(
-                loading:
-                    () => const Center(
-                      child: CircularProgressIndicator(color: Colors.teal),
-                    ),
-                error:
-                    (err, _) => Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.error_outline,
-                            size: 48,
-                            color: Colors.red[300],
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            'Error: $err',
-                            style: TextStyle(color: Colors.red[300]),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
+                loading: () => const Center(
+                  child: CircularProgressIndicator(color: Colors.teal),
+                ),
+                error: (err, _) => Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.error_outline,
+                        size: 48,
+                        color: Colors.red[300],
                       ),
-                    ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Error: $err',
+                        style: TextStyle(color: Colors.red[300]),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
                 data: (empleados) {
                   final filtered = _filterEmpleados(empleados, _searchTerm);
 
@@ -251,8 +247,8 @@ class _EmpleadosDependientesViewState
                                         dataTableTheme: DataTableThemeData(
                                           headingRowColor:
                                               MaterialStateProperty.all(
-                                                Colors.teal.shade50,
-                                              ),
+                                            Colors.teal.shade50,
+                                          ),
                                           headingRowHeight: 50,
                                           dataRowHeight: 60,
                                           dividerThickness: 1,
@@ -327,7 +323,6 @@ class _EmpleadosDependientesViewState
                                                   ),
                                                 ),
                                               ),
-
                                               DataColumn(
                                                 label: Text(
                                                   'Acciones',
@@ -338,222 +333,199 @@ class _EmpleadosDependientesViewState
                                                 ),
                                               ),
                                             ],
-                                            rows:
-                                                (_searchTerm.isEmpty
-                                                        ? filtered
-                                                            .skip(
-                                                              _currentPage *
-                                                                  _itemsPerPage,
-                                                            )
-                                                            .take(_itemsPerPage)
-                                                            .toList()
-                                                        : filtered)
-                                                    .asMap()
-                                                    .entries
-                                                    .map((entry) {
-                                                      final index = entry.key;
-                                                      final empleado =
-                                                          entry.value;
-                                                      final numeroFila =
-                                                          _searchTerm.isEmpty
-                                                              ? (_currentPage *
-                                                                      _itemsPerPage) +
-                                                                  index +
-                                                                  1
-                                                              : index + 1;
-                                                      //comprobar si el empleado es el usuario logueado
-                                                      final esUsuarioLogeado =
-                                                          empleado
-                                                              .codEmpleado ==
-                                                          _codEmpleadoUsuario;
+                                            rows: (_searchTerm.isEmpty
+                                                    ? filtered
+                                                        .skip(
+                                                          _currentPage *
+                                                              _itemsPerPage,
+                                                        )
+                                                        .take(_itemsPerPage)
+                                                        .toList()
+                                                    : filtered)
+                                                .asMap()
+                                                .entries
+                                                .map((entry) {
+                                              final index = entry.key;
+                                              final empleado = entry.value;
+                                              final numeroFila =
+                                                  _searchTerm.isEmpty
+                                                      ? (_currentPage *
+                                                              _itemsPerPage) +
+                                                          index +
+                                                          1
+                                                      : index + 1;
+                                              //comprobar si el empleado es el usuario logueado
+                                              final esUsuarioLogeado =
+                                                  empleado.codEmpleado ==
+                                                      _codEmpleadoUsuario;
 
-                                                      return DataRow(
-                                                        //resaltar fila si es el usuario logueado
-                                                        color:
-                                                            esUsuarioLogeado
-                                                                ? WidgetStateProperty.all(
-                                                                  Colors
-                                                                      .blueAccent
-                                                                      .withAlpha(
-                                                                        25,
-                                                                      ), // Sutil, no llamativo
-                                                                )
-                                                                : null, //fin resaltar fila
-                                                        cells: [
-                                                          DataCell(
-                                                            Text(
-                                                              numeroFila
-                                                                  .toString(),
-                                                              style: TextStyle(
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .bold,
-                                                                color:
-                                                                    Theme.of(
-                                                                          context,
-                                                                        )
-                                                                        .colorScheme
-                                                                        .primary,
-                                                              ),
-                                                            ),
+                                              return DataRow(
+                                                //resaltar fila si es el usuario logueado
+                                                color: esUsuarioLogeado
+                                                    ? WidgetStateProperty.all(
+                                                        Colors.blueAccent
+                                                            .withAlpha(
+                                                          25,
+                                                        ), // Sutil, no llamativo
+                                                      )
+                                                    : null, //fin resaltar fila
+                                                cells: [
+                                                  DataCell(
+                                                    Text(
+                                                      numeroFila.toString(),
+                                                      style: TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        color: Theme.of(
+                                                          context,
+                                                        ).colorScheme.primary,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  DataCell(
+                                                    Container(
+                                                      width: 40,
+                                                      height: 40,
+                                                      decoration: BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                        border: Border.all(
+                                                          color: Colors
+                                                              .teal.shade100,
+                                                          width: 2,
+                                                        ),
+                                                      ),
+                                                      child: ClipRRect(
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(
+                                                          20,
+                                                        ),
+                                                        child:
+                                                            _buildEmpleadoAvatar(
+                                                          empleado.codEmpleado,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  DataCell(
+                                                    Text(
+                                                      empleado.persona
+                                                              .datoPersona ??
+                                                          'N/A',
+                                                      style: const TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  DataCell(
+                                                    Text(
+                                                      empleado
+                                                          .empleadoCargo
+                                                          .cargoSucursal!
+                                                          .cargo!
+                                                          .descripcion,
+                                                    ),
+                                                  ),
+                                                  DataCell(
+                                                    Text(
+                                                      empleado.empresa.nombre,
+                                                    ),
+                                                  ),
+                                                  DataCell(
+                                                    Text(
+                                                      (empleado.sucursal.nombre)
+                                                          .toUpperCase(),
+                                                    ),
+                                                  ),
+                                                  DataCell(
+                                                    Text(
+                                                      (empleado.relEmpEmpr
+                                                                  .esActivo ==
+                                                              1
+                                                          ? 'Activo'
+                                                          : 'Inactivo'),
+                                                      //cambiar a color rojo si es inactivo
+                                                      style: TextStyle(
+                                                        color: empleado
+                                                                    .relEmpEmpr
+                                                                    .esActivo ==
+                                                                1
+                                                            ? Colors.green
+                                                            : Colors.red,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  DataCell(
+                                                    FittedBox(
+                                                      fit: BoxFit.scaleDown,
+                                                      child: Row(
+                                                        mainAxisSize:
+                                                            MainAxisSize.min,
+                                                        children: [
+                                                          _buildReferenciasButton(
+                                                            empleado
+                                                                .codEmpleado,
+                                                            empleado
+                                                                .dependiente!
+                                                                .codEmpleado,
                                                           ),
-                                                          DataCell(
-                                                            Container(
-                                                              width: 40,
-                                                              height: 40,
-                                                              decoration: BoxDecoration(
-                                                                shape:
-                                                                    BoxShape
-                                                                        .circle,
-                                                                border: Border.all(
-                                                                  color:
-                                                                      Colors
-                                                                          .teal
-                                                                          .shade100,
-                                                                  width: 2,
-                                                                ),
+                                                          const SizedBox(
+                                                            width: 8,
+                                                          ),
+                                                          TextButton.icon(
+                                                            onPressed: () =>
+                                                                _navigateToDetails(
+                                                              empleado
+                                                                  .codEmpleado,
+                                                            ),
+                                                            icon: const Icon(
+                                                              Icons
+                                                                  .info_outline,
+                                                              color:
+                                                                  Colors.teal,
+                                                            ),
+                                                            label: const Text(
+                                                              'Ver detalles',
+                                                            ),
+                                                            style: TextButton
+                                                                .styleFrom(
+                                                              foregroundColor:
+                                                                  Colors.teal,
+                                                              backgroundColor:
+                                                                  Colors.teal
+                                                                      .withValues(
+                                                                alpha: 0.08,
                                                               ),
-                                                              child: ClipRRect(
+                                                              padding:
+                                                                  const EdgeInsets
+                                                                      .symmetric(
+                                                                horizontal: 12,
+                                                                vertical: 10,
+                                                              ),
+                                                              shape:
+                                                                  RoundedRectangleBorder(
                                                                 borderRadius:
-                                                                    BorderRadius.circular(
-                                                                      20,
-                                                                    ),
-                                                                child: _buildEmpleadoAvatar(
-                                                                  empleado
-                                                                      .codEmpleado,
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                  10,
                                                                 ),
                                                               ),
-                                                            ),
-                                                          ),
-                                                          DataCell(
-                                                            Text(
-                                                              empleado
-                                                                      .persona
-                                                                      .datoPersona ??
-                                                                  'N/A',
-                                                              style: const TextStyle(
+                                                              textStyle:
+                                                                  const TextStyle(
                                                                 fontWeight:
                                                                     FontWeight
-                                                                        .w500,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          DataCell(
-                                                            Text(
-                                                              empleado
-                                                                  .empleadoCargo
-                                                                  .cargoSucursal!
-                                                                  .cargo!
-                                                                  .descripcion,
-                                                            ),
-                                                          ),
-                                                          DataCell(
-                                                            Text(
-                                                              empleado
-                                                                  .empresa
-                                                                  .nombre,
-                                                            ),
-                                                          ),
-                                                          DataCell(
-                                                            Text(
-                                                              (empleado
-                                                                      .sucursal
-                                                                      .nombre)
-                                                                  .toUpperCase(),
-                                                            ),
-                                                          ),
-                                                          DataCell(
-                                                            Text(
-                                                              (empleado
-                                                                          .relEmpEmpr
-                                                                          .esActivo ==
-                                                                      1
-                                                                  ? 'Activo'
-                                                                  : 'Inactivo'),
-                                                              //cambiar a color rojo si es inactivo
-                                                              style: TextStyle(
-                                                                color:
-                                                                    empleado.relEmpEmpr.esActivo ==
-                                                                            1
-                                                                        ? Colors
-                                                                            .green
-                                                                        : Colors
-                                                                            .red,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          DataCell(
-                                                            FittedBox(
-                                                              fit:
-                                                                  BoxFit
-                                                                      .scaleDown,
-                                                              child: Row(
-                                                                mainAxisSize:
-                                                                    MainAxisSize
-                                                                        .min,
-                                                                children: [
-                                                                  _buildReferenciasButton(
-                                                                    empleado
-                                                                        .codEmpleado,
-                                                                    empleado
-                                                                        .dependiente!
-                                                                        .codEmpleado,
-                                                                  ),
-                                                                  const SizedBox(
-                                                                    width: 8,
-                                                                  ),
-                                                                  TextButton.icon(
-                                                                    onPressed:
-                                                                        () => _navigateToDetails(
-                                                                          empleado
-                                                                              .codEmpleado,
-                                                                        ),
-                                                                    icon: const Icon(
-                                                                      Icons
-                                                                          .info_outline,
-                                                                      color:
-                                                                          Colors
-                                                                              .teal,
-                                                                    ),
-                                                                    label: const Text(
-                                                                      'Ver detalles',
-                                                                    ),
-                                                                    style: TextButton.styleFrom(
-                                                                      foregroundColor:
-                                                                          Colors
-                                                                              .teal,
-                                                                      backgroundColor: Colors
-                                                                          .teal
-                                                                          .withValues(
-                                                                            alpha:
-                                                                                0.08,
-                                                                          ),
-                                                                      padding: const EdgeInsets.symmetric(
-                                                                        horizontal:
-                                                                            12,
-                                                                        vertical:
-                                                                            10,
-                                                                      ),
-                                                                      shape: RoundedRectangleBorder(
-                                                                        borderRadius:
-                                                                            BorderRadius.circular(
-                                                                              10,
-                                                                            ),
-                                                                      ),
-                                                                      textStyle: const TextStyle(
-                                                                        fontWeight:
-                                                                            FontWeight.w600,
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ],
+                                                                        .w600,
                                                               ),
                                                             ),
                                                           ),
                                                         ],
-                                                      );
-                                                    })
-                                                    .toList(),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              );
+                                            }).toList(),
                                           ),
                                         ),
                                       ),
@@ -561,10 +533,9 @@ class _EmpleadosDependientesViewState
                                     Container(
                                       padding: const EdgeInsets.all(16),
                                       decoration: BoxDecoration(
-                                        color:
-                                            Theme.of(
-                                              context,
-                                            ).colorScheme.surface,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.surface,
                                         border: Border(
                                           top: BorderSide(
                                             color:
@@ -578,31 +549,28 @@ class _EmpleadosDependientesViewState
                                         children: [
                                           Text(
                                             'Mostrando ${_currentPage * _itemsPerPage + 1} - ${min((_currentPage + 1) * _itemsPerPage, filtered.length)} de ${filtered.length}',
-                                            style:
-                                                Theme.of(
-                                                  context,
-                                                ).textTheme.bodyMedium,
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.bodyMedium,
                                           ),
                                           Row(
                                             children: [
                                               _buildPageButton(
                                                 icon: Icons.first_page,
-                                                onPressed:
-                                                    _currentPage > 0
-                                                        ? () => setState(
+                                                onPressed: _currentPage > 0
+                                                    ? () => setState(
                                                           () =>
                                                               _currentPage = 0,
                                                         )
-                                                        : null,
+                                                    : null,
                                               ),
                                               _buildPageButton(
                                                 icon: Icons.chevron_left,
-                                                onPressed:
-                                                    _currentPage > 0
-                                                        ? () => setState(
+                                                onPressed: _currentPage > 0
+                                                    ? () => setState(
                                                           () => _currentPage--,
                                                         )
-                                                        : null,
+                                                    : null,
                                               ),
                                               const SizedBox(width: 16),
 
@@ -634,11 +602,9 @@ class _EmpleadosDependientesViewState
                                                     );
                                                   }
                                                 }
-                                                for (
-                                                  int i = start;
-                                                  i <= end;
-                                                  i++
-                                                ) {
+                                                for (int i = start;
+                                                    i <= end;
+                                                    i++) {
                                                   pageButtons.add(
                                                     _buildNumberButton(
                                                       i,
@@ -665,30 +631,27 @@ class _EmpleadosDependientesViewState
                                               const SizedBox(width: 16),
                                               _buildPageButton(
                                                 icon: Icons.chevron_right,
-                                                onPressed:
-                                                    (_currentPage + 1) *
-                                                                _itemsPerPage <
-                                                            filtered.length
-                                                        ? () => setState(
+                                                onPressed: (_currentPage + 1) *
+                                                            _itemsPerPage <
+                                                        filtered.length
+                                                    ? () => setState(
                                                           () => _currentPage++,
                                                         )
-                                                        : null,
+                                                    : null,
                                               ),
                                               _buildPageButton(
                                                 icon: Icons.last_page,
-                                                onPressed:
-                                                    (_currentPage + 1) *
-                                                                _itemsPerPage <
-                                                            filtered.length
-                                                        ? () => setState(
-                                                          () =>
-                                                              _currentPage =
-                                                                  (filtered.length /
+                                                onPressed: (_currentPage + 1) *
+                                                            _itemsPerPage <
+                                                        filtered.length
+                                                    ? () => setState(
+                                                          () => _currentPage =
+                                                              (filtered.length /
                                                                           _itemsPerPage)
                                                                       .ceil() -
                                                                   1,
                                                         )
-                                                        : null,
+                                                    : null,
                                               ),
                                             ],
                                           ),
@@ -752,18 +715,16 @@ class _EmpleadosDependientesViewState
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color:
-                                          isDark
-                                              ? Colors.teal.shade700
-                                              : Colors.teal.shade100,
+                                      color: isDark
+                                          ? Colors.teal.shade700
+                                          : Colors.teal.shade100,
                                     ),
                                   ),
                                   child: CircleAvatar(
                                     radius: 20,
-                                    backgroundColor:
-                                        isDark
-                                            ? Colors.teal.shade900
-                                            : Colors.teal.shade50,
+                                    backgroundColor: isDark
+                                        ? Colors.teal.shade900
+                                        : Colors.teal.shade50,
                                     child: _buildEmpleadoAvatar(
                                       empleado.codEmpleado,
                                     ),
@@ -785,19 +746,15 @@ class _EmpleadosDependientesViewState
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      empleado
-                                          .empleadoCargo
-                                          .cargoSucursal!
-                                          .cargo!
-                                          .descripcion,
-                                      style: theme.textTheme.bodySmall
-                                          ?.copyWith(
-                                            fontSize: 13,
-                                            color:
-                                                isDark
-                                                    ? Colors.grey[300]
-                                                    : Colors.grey[700],
-                                          ),
+                                      empleado.empleadoCargo.cargoSucursal!
+                                          .cargo!.descripcion,
+                                      style:
+                                          theme.textTheme.bodySmall?.copyWith(
+                                        fontSize: 13,
+                                        color: isDark
+                                            ? Colors.grey[300]
+                                            : Colors.grey[700],
+                                      ),
                                       overflow: TextOverflow.visible,
                                       softWrap: true,
                                       maxLines: 2,
@@ -861,9 +818,8 @@ class _EmpleadosDependientesViewState
                                             context,
                                             icon: Icons.location_on_outlined,
                                             label: 'Sucursal',
-                                            value:
-                                                (empleado.sucursal.nombre)
-                                                    .toUpperCase(),
+                                            value: (empleado.sucursal.nombre)
+                                                .toUpperCase(),
                                           ),
                                         ),
                                       ],
@@ -888,10 +844,10 @@ class _EmpleadosDependientesViewState
                                               left: 6,
                                             ),
                                             child: TextButton.icon(
-                                              onPressed:
-                                                  () => _navigateToDetails(
-                                                    empleado.codEmpleado,
-                                                  ),
+                                              onPressed: () =>
+                                                  _navigateToDetails(
+                                                empleado.codEmpleado,
+                                              ),
                                               icon: const Icon(
                                                 Icons.info_outline,
                                                 color: Colors.teal,
@@ -907,9 +863,9 @@ class _EmpleadosDependientesViewState
                                                 ),
                                                 padding:
                                                     const EdgeInsets.symmetric(
-                                                      horizontal: 8,
-                                                      vertical: 12,
-                                                    ),
+                                                  horizontal: 8,
+                                                  vertical: 12,
+                                                ),
                                                 shape: RoundedRectangleBorder(
                                                   borderRadius:
                                                       BorderRadius.circular(12),
@@ -943,16 +899,14 @@ class _EmpleadosDependientesViewState
       icon: Icon(icon),
       onPressed: onPressed,
       style: IconButton.styleFrom(
-        foregroundColor:
-            onPressed != null
-                ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).disabledColor,
-        backgroundColor:
-            onPressed != null
-                ? Theme.of(context).colorScheme.surface
-                : Theme.of(
-                  context,
-                ).colorScheme.surfaceVariant.withValues(alpha: 0.1),
+        foregroundColor: onPressed != null
+            ? Theme.of(context).colorScheme.primary
+            : Theme.of(context).disabledColor,
+        backgroundColor: onPressed != null
+            ? Theme.of(context).colorScheme.surface
+            : Theme.of(
+                context,
+              ).colorScheme.surfaceVariant.withValues(alpha: 0.1),
         padding: const EdgeInsets.all(8),
       ),
     );
@@ -981,10 +935,9 @@ class _EmpleadosDependientesViewState
         child: Text(
           '${index + 1}',
           style: TextStyle(
-            color:
-                isSelected
-                    ? theme.colorScheme.onPrimary
-                    : theme.colorScheme.onSurface,
+            color: isSelected
+                ? theme.colorScheme.onPrimary
+                : theme.colorScheme.onSurface,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
           ),
         ),
@@ -1005,16 +958,14 @@ class _EmpleadosDependientesViewState
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color:
-            isHighlighted
-                ? (isDark ? Colors.teal.shade900 : Colors.teal.shade50)
-                : (isDark ? theme.cardColor : Colors.grey[50]),
+        color: isHighlighted
+            ? (isDark ? Colors.teal.shade900 : Colors.teal.shade50)
+            : (isDark ? theme.cardColor : Colors.grey[50]),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color:
-              isHighlighted
-                  ? (isDark ? Colors.teal.shade700 : Colors.teal.shade200)
-                  : (isDark ? Colors.grey.shade800 : Colors.grey.shade200),
+          color: isHighlighted
+              ? (isDark ? Colors.teal.shade700 : Colors.teal.shade200)
+              : (isDark ? Colors.grey.shade800 : Colors.grey.shade200),
         ),
       ),
       child: Row(
@@ -1022,10 +973,9 @@ class _EmpleadosDependientesViewState
           Icon(
             icon,
             size: 16,
-            color:
-                isHighlighted
-                    ? Colors.teal
-                    : (isDark ? Colors.grey[400] : Colors.grey[600]),
+            color: isHighlighted
+                ? Colors.teal
+                : (isDark ? Colors.grey[400] : Colors.grey[600]),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -1045,10 +995,9 @@ class _EmpleadosDependientesViewState
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
-                    color:
-                        isHighlighted
-                            ? Colors.teal
-                            : theme.textTheme.bodyMedium?.color,
+                    color: isHighlighted
+                        ? Colors.teal
+                        : theme.textTheme.bodyMedium?.color,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -1117,11 +1066,10 @@ class _EmpleadosDependientesViewState
       filtrados = filtrados.where((e) => e.relEmpEmpr.esActivo != 1).toList();
     }
     if (searchTerm.isNotEmpty) {
-      filtrados =
-          filtrados.where((empleado) {
-            final nombre = empleado.persona.datoPersona!.toLowerCase();
-            return nombre.contains(searchTerm.toLowerCase());
-          }).toList();
+      filtrados = filtrados.where((empleado) {
+        final nombre = empleado.persona.datoPersona!.toLowerCase();
+        return nombre.contains(searchTerm.toLowerCase());
+      }).toList();
     }
 
     // Mover el usuario logueado al primer lugar SIN ordenar la lista completa
@@ -1224,11 +1172,10 @@ class _EmpleadosDependientesViewState
                         color: Colors.black54,
                         child: Center(
                           child: CircularProgressIndicator(
-                            value:
-                                loadingProgress.expectedTotalBytes != null
-                                    ? loadingProgress.cumulativeBytesLoaded /
-                                        loadingProgress.expectedTotalBytes!
-                                    : null,
+                            value: loadingProgress.expectedTotalBytes != null
+                                ? loadingProgress.cumulativeBytesLoaded /
+                                    loadingProgress.expectedTotalBytes!
+                                : null,
                             valueColor: const AlwaysStoppedAnimation<Color>(
                               Colors.white,
                             ),
@@ -1354,367 +1301,375 @@ class _EmpleadosDependientesViewState
     return PermissionWidget(
       buttonName: 'btnDocumentosPendientes',
       child: pendientesAsync.when(
-        loading:
-            () => IconButton(
-              icon: const Icon(Icons.notifications, color: Colors.orange),
-              onPressed: null,
-            ),
-        error:
-            (e, _) => IconButton(
-              icon: const Icon(Icons.notifications_off, color: Colors.red),
-              onPressed: null,
-            ),
-        data:
-            (docs) => IconButton(
-              icon: Stack(
-                children: [
-                  const Icon(
-                    Icons.notifications,
-                    color: Colors.orange,
-                    size: 28,
-                  ),
-                  if (docs.isNotEmpty)
-                    Positioned(
-                      right: 0,
-                      top: 0,
-                      child: Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: BoxDecoration(
-                          color: Colors.red,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 1.5),
-                        ),
-                        constraints: const BoxConstraints(
-                          minWidth: 18,
-                          minHeight: 18,
-                        ),
-                        child: Text(
-                          '${docs.length}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                ],
+        loading: () => IconButton(
+          icon: const Icon(Icons.notifications, color: Colors.orange),
+          onPressed: null,
+        ),
+        error: (e, _) => IconButton(
+          icon: const Icon(Icons.notifications_off, color: Colors.red),
+          onPressed: null,
+        ),
+        data: (docs) => IconButton(
+          icon: Stack(
+            children: [
+              const Icon(
+                Icons.notifications,
+                color: Colors.orange,
+                size: 28,
               ),
-              tooltip: 'Documentos pendientes',
-              onPressed:
-                  docs.isEmpty
-                      ? null
-                      : () {
-                        showDialog(
-                          context: context,
-                          barrierDismissible: false,
-                          builder: (ctx) {
-                            return Consumer(
-                              builder: (context, ref, _) {
-                                final docs = ref
-                                    .watch(documentosPendientesProvider)
-                                    .maybeWhen(
-                                      data: (d) => d,
-                                      orElse: () => [],
-                                    );
-                                return AlertDialog(
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16),
+              if (docs.isNotEmpty)
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 1.5),
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 18,
+                      minHeight: 18,
+                    ),
+                    child: Text(
+                      '${docs.length}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          tooltip: 'Documentos pendientes',
+          onPressed: docs.isEmpty
+              ? null
+              : () {
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (ctx) {
+                      return Consumer(
+                        builder: (context, ref, _) {
+                          final docs =
+                              ref.watch(documentosPendientesProvider).maybeWhen(
+                                    data: (d) => d,
+                                    orElse: () => [],
+                                  );
+                          return AlertDialog(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            title: Row(
+                              children: [
+                                const Icon(
+                                  Icons.notifications_active,
+                                  color: Colors.orange,
+                                  size: 22,
+                                ),
+                                const SizedBox(width: 10),
+                                Text(
+                                  'Documentos pendientes',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    color: Colors.orange.shade800,
                                   ),
-                                  title: Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.notifications_active,
-                                        color: Colors.orange,
-                                        size: 22,
+                                ),
+                              ],
+                            ),
+                            content: SizedBox(
+                              width: 380,
+                              height: 420,
+                              child: docs.isEmpty
+                                  ? const Center(
+                                      child: Text(
+                                        'No hay documentos pendientes',
                                       ),
-                                      const SizedBox(width: 10),
-                                      Text(
-                                        'Documentos pendientes',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16,
-                                          color: Colors.orange.shade800,
+                                    )
+                                  : Scrollbar(
+                                      thumbVisibility: true,
+                                      radius: const Radius.circular(8),
+                                      thickness: 6,
+                                      child: ListView.separated(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 10,
+                                          horizontal: 0,
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                  content: SizedBox(
-                                    width: 380,
-                                    height: 420,
-                                    child:
-                                        docs.isEmpty
-                                            ? const Center(
-                                              child: Text(
-                                                'No hay documentos pendientes',
+                                        itemCount: docs.length,
+                                        separatorBuilder: (_, __) => Divider(
+                                          height: 18,
+                                          color: Colors.grey[200],
+                                        ),
+                                        itemBuilder: (context, i) {
+                                          final doc = docs[i];
+                                          return Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 14,
+                                              vertical: 2,
+                                            ),
+                                            child: Material(
+                                              color: Colors.transparent,
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                10,
                                               ),
-                                            )
-                                            : Scrollbar(
-                                              thumbVisibility: true,
-                                              radius: const Radius.circular(8),
-                                              thickness: 6,
-                                              child: ListView.separated(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      vertical: 10,
-                                                      horizontal: 0,
-                                                    ),
-                                                itemCount: docs.length,
-                                                separatorBuilder:
-                                                    (_, __) => Divider(
-                                                      height: 18,
-                                                      color: Colors.grey[200],
-                                                    ),
-                                                itemBuilder: (context, i) {
-                                                  final doc = docs[i];
-                                                  return Padding(
-                                                    padding:
-                                                        const EdgeInsets.symmetric(
-                                                          horizontal: 14,
-                                                          vertical: 2,
-                                                        ),
-                                                    child: Material(
-                                                      color: Colors.transparent,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            10,
+                                              child: InkWell(
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                  10,
+                                                ),
+                                                onTap: () {},
+                                                child: Row(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    GestureDetector(
+                                                      onTap: () {
+                                                        showDialog(
+                                                          context: context,
+                                                          builder: (
+                                                            ctx,
+                                                          ) =>
+                                                              Dialog(
+                                                            backgroundColor:
+                                                                Colors
+                                                                    .transparent,
+                                                            child:
+                                                                InteractiveViewer(
+                                                              child:
+                                                                  Image.network(
+                                                                '${AppConstants.baseUrl}${AppConstants.getDocPendienteImageUrl}${doc['codEmpleado']}/${doc['tipoDocumento']}/${doc['nombreArchivo']}?v=$imageVersion',
+                                                                headers: DioClient
+                                                                    .encabezadosImagen(),
+                                                                fit: BoxFit
+                                                                    .contain,
+                                                              ),
+                                                            ),
                                                           ),
-                                                      child: InkWell(
+                                                        );
+                                                      },
+                                                      child: ClipRRect(
                                                         borderRadius:
-                                                            BorderRadius.circular(
-                                                              10,
-                                                            ),
-                                                        onTap: () {},
-                                                        child: Row(
-                                                          crossAxisAlignment:
-                                                              CrossAxisAlignment
-                                                                  .start,
-                                                          children: [
-                                                            GestureDetector(
-                                                              onTap: () {
-                                                                showDialog(
-                                                                  context:
-                                                                      context,
-                                                                  builder:
-                                                                      (
-                                                                        ctx,
-                                                                      ) => Dialog(
-                                                                        backgroundColor:
-                                                                            Colors.transparent,
-                                                                        child: InteractiveViewer(
-                                                                          child: Image.network(
-                                                                            '${AppConstants.baseUrl}${AppConstants.getDocPendienteImageUrl}${doc['codEmpleado']}/${doc['tipoDocumento']}/${doc['nombreArchivo']}?v=$imageVersion',
-                                                                            headers: DioClient.encabezadosImagen(),
-                                                                            fit:
-                                                                                BoxFit.contain,
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                );
-                                                              },
-                                                              child: ClipRRect(
-                                                                borderRadius:
-                                                                    BorderRadius.circular(
-                                                                      8,
-                                                                    ),
-                                                                child: Image.network(
-                                                                  '${AppConstants.baseUrl}${AppConstants.getDocPendienteImageUrl}${doc['codEmpleado']}/${doc['tipoDocumento']}/${doc['nombreArchivo']}?v=$imageVersion',
-                                                                  headers: DioClient.encabezadosImagen(),
-                                                                  width: 54,
-                                                                  height: 54,
-                                                                  fit:
-                                                                      BoxFit
-                                                                          .cover,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                            const SizedBox(
-                                                              width: 14,
-                                                            ),
-                                                            Expanded(
-                                                              child: Column(
-                                                                crossAxisAlignment:
-                                                                    CrossAxisAlignment
-                                                                        .start,
-                                                                children: [
-                                                                  Text(
-                                                                    doc['nombreCompleto'] ??
-                                                                        'Empleado ${doc['codEmpleado']}',
-                                                                    style: const TextStyle(
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w700,
-                                                                      fontSize:
-                                                                          14,
-                                                                      color:
-                                                                          Colors
-                                                                              .black87,
-                                                                    ),
-                                                                    overflow:
-                                                                        TextOverflow
-                                                                            .ellipsis,
-                                                                  ),
-                                                                  const SizedBox(
-                                                                    height: 2,
-                                                                  ),
-                                                                  Text(
-                                                                    '${doc['tipoDocumento']}',
-                                                                    style: const TextStyle(
-                                                                      fontSize:
-                                                                          12,
-                                                                      color:
-                                                                          Colors
-                                                                              .black54,
-                                                                    ),
-                                                                    overflow:
-                                                                        TextOverflow
-                                                                            .ellipsis,
-                                                                  ),
-                                                                  const SizedBox(
-                                                                    height: 4,
-                                                                  ),
-                                                                  Row(
-                                                                    children: [
-                                                                      Tooltip(
-                                                                        message:
-                                                                            'Aprobar',
-                                                                        child: IconButton(
-                                                                          icon: const Icon(
-                                                                            Icons.check_circle,
-                                                                            color:
-                                                                                Colors.green,
-                                                                            size:
-                                                                                22,
-                                                                          ),
-                                                                          onPressed: () async {
-                                                                            await repo.aprobarDocumentoPendiente(
-                                                                              doc,
-                                                                            );
-                                                                            ref.invalidate(
-                                                                              documentosPendientesProvider,
-                                                                            );
-                                                                            //refresr fotos de perfil
-                                                                            ref
-                                                                                .read(
-                                                                                  imageVersionProvider.notifier,
-                                                                                )
-                                                                                .state++;
-                                                                            ScaffoldMessenger.of(
-                                                                              context,
-                                                                            ).showSnackBar(
-                                                                              const SnackBar(
-                                                                                content: Text(
-                                                                                  'Documento aprobado',
-                                                                                ),
-                                                                              ),
-                                                                            );
-                                                                          },
-                                                                        ),
-                                                                      ),
-                                                                      Tooltip(
-                                                                        message:
-                                                                            'Rechazar',
-                                                                        child: IconButton(
-                                                                          icon: const Icon(
-                                                                            Icons.cancel,
-                                                                            color:
-                                                                                Colors.red,
-                                                                            size:
-                                                                                22,
-                                                                          ),
-                                                                          onPressed: () async {
-                                                                            final confirm = await showDialog<
-                                                                              bool
-                                                                            >(
-                                                                              context:
-                                                                                  context,
-                                                                              builder:
-                                                                                  (
-                                                                                    ctx,
-                                                                                  ) => AlertDialog(
-                                                                                    title: const Text(
-                                                                                      'Rechazar documento',
-                                                                                    ),
-                                                                                    content: const Text(
-                                                                                      '¿Estás seguro de rechazar este documento?',
-                                                                                    ),
-                                                                                    actions: [
-                                                                                      TextButton(
-                                                                                        child: const Text(
-                                                                                          'Cancelar',
-                                                                                        ),
-                                                                                        onPressed:
-                                                                                            () => Navigator.pop(
-                                                                                              ctx,
-                                                                                              false,
-                                                                                            ),
-                                                                                      ),
-                                                                                      ElevatedButton(
-                                                                                        style: ElevatedButton.styleFrom(
-                                                                                          backgroundColor:
-                                                                                              Colors.red,
-                                                                                        ),
-                                                                                        onPressed:
-                                                                                            () => Navigator.pop(
-                                                                                              ctx,
-                                                                                              true,
-                                                                                            ),
-                                                                                        child: const Text(
-                                                                                          'Rechazar',
-                                                                                        ),
-                                                                                      ),
-                                                                                    ],
-                                                                                  ),
-                                                                            );
-                                                                            if (confirm ==
-                                                                                true) {
-                                                                              await repo.rechazarDocumentoPendiente(
-                                                                                doc,
-                                                                              );
-                                                                              ref.invalidate(
-                                                                                documentosPendientesProvider,
-                                                                              );
-                                                                              ScaffoldMessenger.of(
-                                                                                context,
-                                                                              ).showSnackBar(
-                                                                                const SnackBar(
-                                                                                  content: Text(
-                                                                                    'Documento rechazado',
-                                                                                  ),
-                                                                                ),
-                                                                              );
-                                                                            }
-                                                                          },
-                                                                        ),
-                                                                      ),
-                                                                    ],
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                            ),
-                                                          ],
+                                                            BorderRadius
+                                                                .circular(
+                                                          8,
+                                                        ),
+                                                        child: Image.network(
+                                                          '${AppConstants.baseUrl}${AppConstants.getDocPendienteImageUrl}${doc['codEmpleado']}/${doc['tipoDocumento']}/${doc['nombreArchivo']}?v=$imageVersion',
+                                                          headers: DioClient
+                                                              .encabezadosImagen(),
+                                                          width: 54,
+                                                          height: 54,
+                                                          fit: BoxFit.cover,
                                                         ),
                                                       ),
                                                     ),
-                                                  );
-                                                },
+                                                    const SizedBox(
+                                                      width: 14,
+                                                    ),
+                                                    Expanded(
+                                                      child: Column(
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .start,
+                                                        children: [
+                                                          Text(
+                                                            doc['nombreCompleto'] ??
+                                                                'Empleado ${doc['codEmpleado']}',
+                                                            style:
+                                                                const TextStyle(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w700,
+                                                              fontSize: 14,
+                                                              color: Colors
+                                                                  .black87,
+                                                            ),
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                          ),
+                                                          const SizedBox(
+                                                            height: 2,
+                                                          ),
+                                                          Text(
+                                                            '${doc['tipoDocumento']}',
+                                                            style:
+                                                                const TextStyle(
+                                                              fontSize: 12,
+                                                              color: Colors
+                                                                  .black54,
+                                                            ),
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                          ),
+                                                          const SizedBox(
+                                                            height: 4,
+                                                          ),
+                                                          Row(
+                                                            children: [
+                                                              Tooltip(
+                                                                message:
+                                                                    'Aprobar',
+                                                                child:
+                                                                    IconButton(
+                                                                  icon:
+                                                                      const Icon(
+                                                                    Icons
+                                                                        .check_circle,
+                                                                    color: Colors
+                                                                        .green,
+                                                                    size: 22,
+                                                                  ),
+                                                                  onPressed:
+                                                                      () async {
+                                                                    await repo
+                                                                        .aprobarDocumentoPendiente(
+                                                                      doc,
+                                                                    );
+                                                                    ref.invalidate(
+                                                                      documentosPendientesProvider,
+                                                                    );
+                                                                    //refresr fotos de perfil
+                                                                    ref
+                                                                        .read(
+                                                                          imageVersionProvider
+                                                                              .notifier,
+                                                                        )
+                                                                        .state++;
+                                                                    ScaffoldMessenger
+                                                                        .of(
+                                                                      context,
+                                                                    ).showSnackBar(
+                                                                      const SnackBar(
+                                                                        content:
+                                                                            Text(
+                                                                          'Documento aprobado',
+                                                                        ),
+                                                                      ),
+                                                                    );
+                                                                  },
+                                                                ),
+                                                              ),
+                                                              Tooltip(
+                                                                message:
+                                                                    'Rechazar',
+                                                                child:
+                                                                    IconButton(
+                                                                  icon:
+                                                                      const Icon(
+                                                                    Icons
+                                                                        .cancel,
+                                                                    color: Colors
+                                                                        .red,
+                                                                    size: 22,
+                                                                  ),
+                                                                  onPressed:
+                                                                      () async {
+                                                                    final confirm =
+                                                                        await showDialog<
+                                                                            bool>(
+                                                                      context:
+                                                                          context,
+                                                                      builder: (
+                                                                        ctx,
+                                                                      ) =>
+                                                                          AlertDialog(
+                                                                        title:
+                                                                            const Text(
+                                                                          'Rechazar documento',
+                                                                        ),
+                                                                        content:
+                                                                            const Text(
+                                                                          '¿Estás seguro de rechazar este documento?',
+                                                                        ),
+                                                                        actions: [
+                                                                          TextButton(
+                                                                            child:
+                                                                                const Text(
+                                                                              'Cancelar',
+                                                                            ),
+                                                                            onPressed: () =>
+                                                                                Navigator.pop(
+                                                                              ctx,
+                                                                              false,
+                                                                            ),
+                                                                          ),
+                                                                          ElevatedButton(
+                                                                            style:
+                                                                                ElevatedButton.styleFrom(
+                                                                              backgroundColor: Colors.red,
+                                                                            ),
+                                                                            onPressed: () =>
+                                                                                Navigator.pop(
+                                                                              ctx,
+                                                                              true,
+                                                                            ),
+                                                                            child:
+                                                                                const Text(
+                                                                              'Rechazar',
+                                                                            ),
+                                                                          ),
+                                                                        ],
+                                                                      ),
+                                                                    );
+                                                                    if (confirm ==
+                                                                        true) {
+                                                                      await repo
+                                                                          .rechazarDocumentoPendiente(
+                                                                        doc,
+                                                                      );
+                                                                      ref.invalidate(
+                                                                        documentosPendientesProvider,
+                                                                      );
+                                                                      ScaffoldMessenger
+                                                                          .of(
+                                                                        context,
+                                                                      ).showSnackBar(
+                                                                        const SnackBar(
+                                                                          content:
+                                                                              Text(
+                                                                            'Documento rechazado',
+                                                                          ),
+                                                                        ),
+                                                                      );
+                                                                    }
+                                                                  },
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
                                               ),
                                             ),
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      child: const Text('Cerrar'),
-                                      onPressed: () => Navigator.pop(ctx),
+                                          );
+                                        },
+                                      ),
                                     ),
-                                  ],
-                                );
-                              },
-                            );
-                          },
-                        );
-                      },
-            ),
+                            ),
+                            actions: [
+                              TextButton(
+                                child: const Text('Cerrar'),
+                                onPressed: () => Navigator.pop(ctx),
+                              ),
+                            ],
+                          );
+                        },
+                      );
+                    },
+                  );
+                },
+        ),
       ),
     );
   }

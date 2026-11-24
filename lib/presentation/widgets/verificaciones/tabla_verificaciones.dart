@@ -85,10 +85,9 @@ PlanTabla planearTabla(
   double anchoAcciones,
 ) {
   final columnas = [...todas];
-  final orden =
-      todas.where((c) => c.descarte > 0).toList()
-        ..sort((a, b) => b.descarte.compareTo(a.descarte));
-  for (var i = 0; ; i++) {
+  final orden = todas.where((c) => c.descarte > 0).toList()
+    ..sort((a, b) => b.descarte.compareTo(a.descarte));
+  for (var i = 0;; i++) {
     if (_necesario(columnas, anchoAcciones) <= viewport) break;
     if (i == orden.length) break;
     columnas.remove(orden[i]);
@@ -175,10 +174,10 @@ class TablaVerificaciones extends StatelessWidget {
       fondoFila,
     );
     final estiloCabecera = Theme.of(context).textTheme.labelLarge?.copyWith(
-      fontWeight: Peso.dato,
-      color: cs.onSurface,
-      letterSpacing: 0.1,
-    );
+          fontWeight: Peso.dato,
+          color: cs.onSurface,
+          letterSpacing: 0.1,
+        );
 
     return Card(
       elevation: 0,
@@ -226,15 +225,14 @@ class TablaVerificaciones extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        acciones:
-                            plan.anchoAcciones > 0
-                                ? Text(
-                                  tituloAcciones,
-                                  style: estiloCabecera,
-                                  maxLines: 1,
-                                  softWrap: false,
-                                )
-                                : null,
+                        acciones: plan.anchoAcciones > 0
+                            ? Text(
+                                tituloAcciones,
+                                style: estiloCabecera,
+                                maxLines: 1,
+                                softWrap: false,
+                              )
+                            : null,
                       ),
                     ),
                   ),
@@ -310,17 +308,15 @@ class _FilaTablaVerificacionState extends State<FilaTablaVerificacion> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final base =
-        widget.indice.isOdd
-            ? Color.alphaBlend(
-              cs.onSurface.withValues(alpha: 0.03),
-              cs.surfaceContainerLow,
-            )
-            : cs.surfaceContainerLow;
-    final fondo =
-        _sobre
-            ? Color.alphaBlend(cs.primary.withValues(alpha: 0.08), base)
-            : base;
+    final base = widget.indice.isOdd
+        ? Color.alphaBlend(
+            cs.onSurface.withValues(alpha: 0.03),
+            cs.surfaceContainerLow,
+          )
+        : cs.surfaceContainerLow;
+    final fondo = _sobre
+        ? Color.alphaBlend(cs.primary.withValues(alpha: 0.08), base)
+        : base;
 
     return MouseRegion(
       onEnter: (_) => setState(() => _sobre = true),
@@ -330,12 +326,7 @@ class _FilaTablaVerificacionState extends State<FilaTablaVerificacion> {
           Container(
             color: fondo,
             constraints: BoxConstraints(minHeight: widget.alturaMinima),
-            padding: const EdgeInsets.fromLTRB(
-              Esp.l + 4,
-              Esp.s,
-              Esp.l,
-              Esp.s,
-            ),
+            padding: const EdgeInsets.fromLTRB(Esp.l + 4, Esp.s, Esp.l, Esp.s),
             child: filaDeTabla(
               widget.plan,
               widget.celda,
@@ -347,9 +338,7 @@ class _FilaTablaVerificacionState extends State<FilaTablaVerificacion> {
             top: 0,
             bottom: 0,
             width: 4,
-            child: ExcludeSemantics(
-              child: ColoredBox(color: widget.franja),
-            ),
+            child: ExcludeSemantics(child: ColoredBox(color: widget.franja)),
           ),
         ],
       ),
@@ -408,13 +397,14 @@ class InsigniaFila extends StatelessWidget {
 
 /// Cuantas tarjetas caben por fila y que ancho tiene cada una.
 ({int columnas, double ancho}) disenoDeTarjetas(double ancho) {
-  final columnas =
-      ((ancho + Esp.m) / (anchoMinimoTarjetaVerificacion + Esp.m))
-          .floor()
-          .clamp(1, 3);
+  final columnas = ((ancho + Esp.m) / (anchoMinimoTarjetaVerificacion + Esp.m))
+      .floor()
+      .clamp(1, 3);
   // Hacia abajo: la suma nunca pasa del ancho y la ultima tarjeta no salta de
   // linea por un error de redondeo.
-  final anchoTarjeta =
-      math.max(0.0, ((ancho - Esp.m * (columnas - 1)) / columnas).floorToDouble());
+  final anchoTarjeta = math.max(
+    0.0,
+    ((ancho - Esp.m * (columnas - 1)) / columnas).floorToDouble(),
+  );
   return (columnas: columnas, ancho: anchoTarjeta);
 }

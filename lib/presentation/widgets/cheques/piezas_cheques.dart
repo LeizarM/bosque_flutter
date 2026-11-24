@@ -22,17 +22,17 @@ import 'package:bosque_flutter/presentation/widgets/cheques/piezas_visuales_cheq
 
 /// Un dato de texto o un guion si no viene. Un dato vacio no se deja en blanco
 /// en una tabla: parece que no cargo.
-String textoODash(String? t) => (t == null || t.trim().isEmpty) ? '—' : t.trim();
+String textoODash(String? t) =>
+    (t == null || t.trim().isEmpty) ? '—' : t.trim();
 
 /// «Bs 1,500.50». El monto es un `float` en la base y puede traer error de
 /// punto flotante: se redondea al mostrar.
 String textoMontoCheque(ChequeFilaEntity c) {
   final m = c.cheque.monto;
   if (m == null) return '—';
-  final unidad =
-      c.descMoneda.trim().isNotEmpty
-          ? c.descMoneda.trim()
-          : FormatoMoneda.unidad(c.cheque.moneda);
+  final unidad = c.descMoneda.trim().isNotEmpty
+      ? c.descMoneda.trim()
+      : FormatoMoneda.unidad(c.cheque.moneda);
   final cifra = FormatoMoneda.monto.format(m);
   return unidad.isEmpty ? cifra : '$unidad $cifra';
 }
@@ -82,10 +82,9 @@ class EtiquetaEstadoCheque extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: PastillaCheque(
         texto: texto.trim().isEmpty ? textoODash(estado) : texto.trim(),
-        tono:
-            cerrado
-                ? SemanticaCheque.exito
-                : (pendiente ? SemanticaCheque.aviso : SemanticaCheque.neutro),
+        tono: cerrado
+            ? SemanticaCheque.exito
+            : (pendiente ? SemanticaCheque.aviso : SemanticaCheque.neutro),
         punto: pendiente,
         icono: cerrado ? Icons.check_circle_rounded : null,
       ),
@@ -100,9 +99,9 @@ class EtiquetaEstadoCheque extends StatelessWidget {
 /// Las lineas de un mensaje del backend. Un 400 con varios errores los trae
 /// separados por salto de linea y asi se muestran, **completos y tal cual**.
 List<String> lineasDeError(String texto) => [
-  for (final l in texto.split('\n'))
-    if (l.trim().isNotEmpty) l.trim(),
-];
+      for (final l in texto.split('\n'))
+        if (l.trim().isNotEmpty) l.trim(),
+    ];
 
 /// El error de la ultima escritura, pegado al formulario que lo provoco. Se
 /// queda hasta que el usuario vuelve a guardar: un aviso que se va solo dejaria
@@ -321,58 +320,55 @@ class CampoFechaCheque extends StatelessWidget {
         if (obligatorio && v == null) return 'Indica la fecha.';
         return validar?.call(v);
       },
-      builder:
-          (estado) => InkWell(
-            borderRadius: BorderRadius.circular(Esquina.chica),
-            onTap: () async {
-              final hoy = DateTime.now();
-              final desde = primera ?? DateTime(2000);
-              final hasta = ultima ?? DateTime(hoy.year + 15);
-              var inicial = valor ?? hoy;
-              if (inicial.isBefore(desde)) inicial = desde;
-              if (inicial.isAfter(hasta)) inicial = hasta;
-              final elegida = await showDatePicker(
-                context: context,
-                initialDate: inicial,
-                firstDate: desde,
-                lastDate: hasta,
-                helpText: etiqueta,
-              );
-              if (elegida == null) return;
-              estado.didChange(elegida);
-              onCambio(elegida);
-            },
-            child: InputDecorator(
-              isEmpty: valor == null,
-              decoration: InputDecoration(
-                labelText: etiqueta,
-                helperText: ayuda,
-                helperMaxLines: 2,
-                errorText: estado.errorText ?? error,
-                errorMaxLines: 3,
-                isDense: true,
-                border: const OutlineInputBorder(),
-                suffixIconConstraints:
-                    permiteQuitar
-                        ? const BoxConstraints(minWidth: 36, minHeight: 36)
-                        : null,
-                suffixIcon:
-                    (permiteQuitar && valor != null)
-                        ? IconButton(
-                          tooltip: 'Quitar $etiqueta',
-                          padding: EdgeInsets.zero,
-                          visualDensity: VisualDensity.compact,
-                          icon: const Icon(Icons.close, size: 18),
-                          onPressed: () => onCambio(null),
-                        )
-                        : const Icon(Icons.event_outlined, size: 18),
-              ),
-              child: Text(
-                valor == null ? '' : textoFecha(valor),
-                style: const TextStyle(fontFeatures: cifrasTabulares),
-              ),
-            ),
+      builder: (estado) => InkWell(
+        borderRadius: BorderRadius.circular(Esquina.chica),
+        onTap: () async {
+          final hoy = DateTime.now();
+          final desde = primera ?? DateTime(2000);
+          final hasta = ultima ?? DateTime(hoy.year + 15);
+          var inicial = valor ?? hoy;
+          if (inicial.isBefore(desde)) inicial = desde;
+          if (inicial.isAfter(hasta)) inicial = hasta;
+          final elegida = await showDatePicker(
+            context: context,
+            initialDate: inicial,
+            firstDate: desde,
+            lastDate: hasta,
+            helpText: etiqueta,
+          );
+          if (elegida == null) return;
+          estado.didChange(elegida);
+          onCambio(elegida);
+        },
+        child: InputDecorator(
+          isEmpty: valor == null,
+          decoration: InputDecoration(
+            labelText: etiqueta,
+            helperText: ayuda,
+            helperMaxLines: 2,
+            errorText: estado.errorText ?? error,
+            errorMaxLines: 3,
+            isDense: true,
+            border: const OutlineInputBorder(),
+            suffixIconConstraints: permiteQuitar
+                ? const BoxConstraints(minWidth: 36, minHeight: 36)
+                : null,
+            suffixIcon: (permiteQuitar && valor != null)
+                ? IconButton(
+                    tooltip: 'Quitar $etiqueta',
+                    padding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.close, size: 18),
+                    onPressed: () => onCambio(null),
+                  )
+                : const Icon(Icons.event_outlined, size: 18),
           ),
+          child: Text(
+            valor == null ? '' : textoFecha(valor),
+            style: const TextStyle(fontFeatures: cifrasTabulares),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -408,7 +404,9 @@ Future<T?> abrirPanelCheque<T>(
       // pantalla (por encima de su ChequesScope) no hereda la tipografia.
       final panel = KeyedSubtree(
         key: clave,
-        child: temaDelModulo ? ChequesScope(child: contenido(ctx)) : contenido(ctx),
+        child: temaDelModulo
+            ? ChequesScope(child: contenido(ctx))
+            : contenido(ctx),
       );
       if (pantalla.width < 600) return Dialog.fullscreen(child: panel);
       return Dialog(
@@ -491,7 +489,9 @@ class MarcoPanelCheque extends StatelessWidget {
                         children: [
                           Text(
                             titulo,
-                            style: Theme.of(context).textTheme.titleLarge
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
                                 ?.copyWith(fontWeight: Peso.titulo),
                           ),
                           if (subtitulo != null) ...[
@@ -618,15 +618,15 @@ class OpcionMenuCheque {
 
 /// Las opciones de un menu: cada una con el separador que pida.
 List<Widget> _entradasDeMenu(List<OpcionMenuCheque> opciones) => [
-  for (final o in opciones) ...[
-    if (o.separadorAntes) const Divider(height: 1),
-    MenuItemButton(
-      leadingIcon: Icon(o.icono, size: 20),
-      onPressed: o.habilitada ? o.alElegir : null,
-      child: Text(o.etiqueta),
-    ),
-  ],
-];
+      for (final o in opciones) ...[
+        if (o.separadorAntes) const Divider(height: 1),
+        MenuItemButton(
+          leadingIcon: Icon(o.icono, size: 20),
+          onPressed: o.habilitada ? o.alElegir : null,
+          child: Text(o.etiqueta),
+        ),
+      ],
+    ];
 
 /// El boton ⋮ con su menu. **No es un `PopupMenuButton`**: su menu es una ruta
 /// aparte que recalcula la posicion con el contexto del boton, y si la fila se
@@ -668,23 +668,21 @@ class _MenuAccionesChequeState extends State<MenuAccionesCheque> {
     return MenuAnchor(
       childFocusNode: _foco,
       menuChildren: _entradasDeMenu(widget.opciones),
-      builder:
-          (context, menu, _) => IconButton(
-            focusNode: _foco,
-            tooltip: widget.tooltip,
-            icon: Icon(widget.icono),
-            onPressed:
-                widget.habilitado
-                    ? () {
-                      if (menu.isOpen) {
-                        menu.close();
-                      } else {
-                        menu.open();
-                        _foco.requestFocus();
-                      }
-                    }
-                    : null,
-          ),
+      builder: (context, menu, _) => IconButton(
+        focusNode: _foco,
+        tooltip: widget.tooltip,
+        icon: Icon(widget.icono),
+        onPressed: widget.habilitado
+            ? () {
+                if (menu.isOpen) {
+                  menu.close();
+                } else {
+                  menu.open();
+                  _foco.requestFocus();
+                }
+              }
+            : null,
+      ),
     );
   }
 }
@@ -727,34 +725,32 @@ class _BotonMenuChequeState extends State<BotonMenuCheque> {
     return MenuAnchor(
       childFocusNode: _foco,
       menuChildren: _entradasDeMenu(widget.opciones),
-      builder:
-          (context, menu, _) => OutlinedButton(
-            focusNode: _foco,
-            onPressed:
-                widget.habilitado
-                    ? () {
-                      if (menu.isOpen) {
-                        menu.close();
-                      } else {
-                        menu.open();
-                        _foco.requestFocus();
-                      }
-                    }
-                    : null,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(widget.icono, size: 18),
-                const SizedBox(width: Esp.s),
-                Text(widget.etiqueta),
-                const SizedBox(width: Esp.xs),
-                Icon(
-                  menu.isOpen ? Icons.arrow_drop_up : Icons.arrow_drop_down,
-                  size: 20,
-                ),
-              ],
+      builder: (context, menu, _) => OutlinedButton(
+        focusNode: _foco,
+        onPressed: widget.habilitado
+            ? () {
+                if (menu.isOpen) {
+                  menu.close();
+                } else {
+                  menu.open();
+                  _foco.requestFocus();
+                }
+              }
+            : null,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(widget.icono, size: 18),
+            const SizedBox(width: Esp.s),
+            Text(widget.etiqueta),
+            const SizedBox(width: Esp.xs),
+            Icon(
+              menu.isOpen ? Icons.arrow_drop_up : Icons.arrow_drop_down,
+              size: 20,
             ),
-          ),
+          ],
+        ),
+      ),
     );
   }
 }

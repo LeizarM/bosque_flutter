@@ -116,10 +116,10 @@ Future<Uint8List> ttkPdfVales(List<TtkValeImpresionEntity> vales) async {
   const hueco = 3 * PdfPageFormat.mm;
   final ancho =
       (PdfPageFormat.a4.width - 2 * margen - (_valesPorFila - 1) * hueco) /
-      _valesPorFila;
+          _valesPorFila;
   final alto =
       (PdfPageFormat.a4.height - 2 * margen - (_filasPorHoja - 1) * hueco) /
-      _filasPorHoja;
+          _filasPorHoja;
 
   for (var i = 0; i < filas.length; i += _filasPorHoja) {
     final hoja = filas.sublist(i, math.min(i + _filasPorHoja, filas.length));
@@ -127,37 +127,36 @@ Future<Uint8List> ttkPdfVales(List<TtkValeImpresionEntity> vales) async {
       pw.Page(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(margen),
-        build:
-            (_) => pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                for (var r = 0; r < hoja.length; r++)
-                  pw.Padding(
-                    padding: pw.EdgeInsets.only(top: r == 0 ? 0 : hueco),
-                    child: pw.Row(
-                      children: [
-                        for (var c = 0; c < hoja[r].length; c++)
-                          pw.Padding(
-                            padding: pw.EdgeInsets.only(
-                              left: c == 0 ? 0 : hueco,
-                            ),
-                            child: pw.SizedBox(
-                              width: ancho,
-                              height: alto,
-                              child: _vale(
-                                hoja[r][c],
-                                colores[hoja[r][c].codTipoTicket]!,
-                                f,
-                                logo,
-                                llama,
-                              ),
-                            ),
+        build: (_) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            for (var r = 0; r < hoja.length; r++)
+              pw.Padding(
+                padding: pw.EdgeInsets.only(top: r == 0 ? 0 : hueco),
+                child: pw.Row(
+                  children: [
+                    for (var c = 0; c < hoja[r].length; c++)
+                      pw.Padding(
+                        padding: pw.EdgeInsets.only(
+                          left: c == 0 ? 0 : hueco,
+                        ),
+                        child: pw.SizedBox(
+                          width: ancho,
+                          height: alto,
+                          child: _vale(
+                            hoja[r][c],
+                            colores[hoja[r][c].codTipoTicket]!,
+                            f,
+                            logo,
+                            llama,
                           ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -321,10 +320,9 @@ pw.Widget _carton(
     (juegos[c.nroJuego] ??= []).add(c);
   }
   final orden = juegos.keys.toList()..sort();
-  final porFila =
-      orden.length <= 2
-          ? orden.length
-          : (orden.length <= 6 ? 2 : (orden.length <= 12 ? 3 : 4));
+  final porFila = orden.length <= 2
+      ? orden.length
+      : (orden.length <= 6 ? 2 : (orden.length <= 12 ? 3 : 4));
   final dueno = celdas.first.nombreEmpleado;
   final filasJuegos = <List<int>>[
     for (var i = 0; i < orden.length; i += porFila)
@@ -366,19 +364,18 @@ pw.Widget _carton(
             children: [
               for (var k = 0; k < porFila; k++)
                 pw.Expanded(
-                  child:
-                      k < fila.length
-                          ? pw.Padding(
-                            padding: const pw.EdgeInsets.all(4),
-                            child: _juego(
-                              juegos[fila[k]]!,
-                              filas,
-                              columnas,
-                              letras,
-                              f,
-                            ),
-                          )
-                          : pw.SizedBox(),
+                  child: k < fila.length
+                      ? pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child: _juego(
+                            juegos[fila[k]]!,
+                            filas,
+                            columnas,
+                            letras,
+                            f,
+                          ),
+                        )
+                      : pw.SizedBox(),
                 ),
             ],
           ),
@@ -480,11 +477,7 @@ pw.Widget _casillaPdf(
   final fondo = d.enFigura ? PdfColors.grey300 : null;
   if (d.esComodin) {
     return casilla(
-      pw.SizedBox(
-        width: 18,
-        height: 18,
-        child: pw.SvgImage(svg: _estrellaSvg),
-      ),
+      pw.SizedBox(width: 18, height: 18, child: pw.SvgImage(svg: _estrellaSvg)),
       fondo: fondo,
     );
   }

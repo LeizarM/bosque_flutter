@@ -35,12 +35,17 @@ class ChipSituacion extends StatelessWidget {
     if (linea.estaDestruida) {
       return Tooltip(
         message: 'Destruido el ${oGuion(linea.fechaDestruccion)}',
-        child: const ChipTono(texto: 'Destruido', semilla: TonosArchivo.destruido, icono: Icons.delete_sweep_outlined),
+        child: const ChipTono(
+          texto: 'Destruido',
+          semilla: TonosArchivo.destruido,
+          icono: Icons.delete_sweep_outlined,
+        ),
       );
     }
     if (linea.estaPrestada) {
       return Tooltip(
-        message: 'Prestado a ${oGuion(linea.prestadoA)} desde ${oGuion(linea.fechaPrestamo)}',
+        message:
+            'Prestado a ${oGuion(linea.prestadoA)} desde ${oGuion(linea.fechaPrestamo)}',
         child: ChipTono(
           texto: 'Prestado a ${oGuion(linea.prestadoA)}',
           semilla: TonosArchivo.prestamo,
@@ -61,7 +66,8 @@ enum Movimiento { prestar, destruir }
 /// Por qué la caja no se puede mover completa, o null si se puede.
 String? motivoSinCajaCompleta(CajaArchivoEntity c, Movimiento m) {
   if (c.destruida) return 'La caja fue destruida.';
-  if (m == Movimiento.prestar && c.prestadaCompleta) return 'La caja ya está prestada completa.';
+  if (m == Movimiento.prestar && c.prestadaCompleta)
+    return 'La caja ya está prestada completa.';
   if (c.prestados > 0) {
     return 'Hay documentos de la caja afuera: la caja completa se registra cuando vuelvan.';
   }
@@ -96,10 +102,12 @@ class _DialogoMovimientoState extends ConsumerState<DialogoMovimiento> {
   late final TextEditingController _observacion = TextEditingController();
   late final Set<int> _elegidas = {
     for (final l in widget.lineas)
-      if (widget.inicial.contains(l.codContenido) && l.estaEnLaCaja) l.codContenido,
+      if (widget.inicial.contains(l.codContenido) && l.estaEnLaCaja)
+        l.codContenido,
   };
-  late bool _cajaCompleta =
-      _elegidas.isEmpty && _disponibles.isEmpty && motivoSinCajaCompleta(widget.caja, widget.movimiento) == null;
+  late bool _cajaCompleta = _elegidas.isEmpty &&
+      _disponibles.isEmpty &&
+      motivoSinCajaCompleta(widget.caja, widget.movimiento) == null;
   int? _empleado;
   bool _guardando = false;
   bool _intento = false;
@@ -107,9 +115,9 @@ class _DialogoMovimientoState extends ConsumerState<DialogoMovimiento> {
 
   bool get _prestar => widget.movimiento == Movimiento.prestar;
   List<ContenidoCajaEntity> get _disponibles => [
-    for (final l in widget.lineas)
-      if (l.estaEnLaCaja) l,
-  ];
+        for (final l in widget.lineas)
+          if (l.estaEnLaCaja) l,
+      ];
 
   @override
   void dispose() {
@@ -149,7 +157,10 @@ class _DialogoMovimientoState extends ConsumerState<DialogoMovimiento> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final motivoCompleta = motivoSinCajaCompleta(widget.caja, widget.movimiento);
+    final motivoCompleta = motivoSinCajaCompleta(
+      widget.caja,
+      widget.movimiento,
+    );
     final disponibles = _disponibles;
     final caja = tituloCaja(widget.caja).toLowerCase();
     final error = tt.bodySmall?.copyWith(color: cs.error);
@@ -157,17 +168,25 @@ class _DialogoMovimientoState extends ConsumerState<DialogoMovimiento> {
     return PopScope(
       canPop: !_guardando,
       child: Padding(
-        padding: EdgeInsets.only(bottom: widget.mostrarAsa ? MediaQuery.viewInsetsOf(context).bottom : 0),
+        padding: EdgeInsets.only(
+          bottom:
+              widget.mostrarAsa ? MediaQuery.viewInsetsOf(context).bottom : 0,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             CabezaFicha(
-              titulo: _prestar ? 'Prestar de la $caja' : 'Registrar destrucción en la $caja',
+              titulo: _prestar
+                  ? 'Prestar de la $caja'
+                  : 'Registrar destrucción en la $caja',
               mostrarAsa: widget.mostrarAsa,
               ocupado: _guardando,
-              icono: _prestar ? Icons.outbox_outlined : Icons.delete_sweep_outlined,
-              semilla: _prestar ? TonosArchivo.prestamo : TonosArchivo.destruido,
+              icono: _prestar
+                  ? Icons.outbox_outlined
+                  : Icons.delete_sweep_outlined,
+              semilla:
+                  _prestar ? TonosArchivo.prestamo : TonosArchivo.destruido,
             ),
             Flexible(
               child: SingleChildScrollView(
@@ -178,7 +197,10 @@ class _DialogoMovimientoState extends ConsumerState<DialogoMovimiento> {
                     if (_error != null)
                       Padding(
                         padding: const EdgeInsets.only(bottom: Esp.m),
-                        child: NotaDelDato(texto: _error!, tono: TonoNota.error),
+                        child: NotaDelDato(
+                          texto: _error!,
+                          tono: TonoNota.error,
+                        ),
                       ),
                     if (!_prestar)
                       const Padding(
@@ -191,22 +213,36 @@ class _DialogoMovimientoState extends ConsumerState<DialogoMovimiento> {
                         ),
                       ),
                     if (_prestar) ...[
-                      ComboEmpleadoActivo(valor: _empleado, onElegir: (v) => setState(() => _empleado = v)),
+                      ComboEmpleadoActivo(
+                        valor: _empleado,
+                        onElegir: (v) => setState(() => _empleado = v),
+                      ),
                       if (_intento && _empleado == null)
                         Padding(
-                          padding: const EdgeInsets.only(top: Esp.xs, left: Esp.m),
-                          child: Text('Elige a quién se le entrega.', style: error),
+                          padding: const EdgeInsets.only(
+                            top: Esp.xs,
+                            left: Esp.m,
+                          ),
+                          child: Text(
+                            'Elige a quién se le entrega.',
+                            style: error,
+                          ),
                         ),
                       const SizedBox(height: Esp.l),
                     ],
-                    Text(_prestar ? 'Qué se presta' : 'Qué se destruye', style: context.tituloSeccion()),
+                    Text(
+                      _prestar ? 'Qué se presta' : 'Qué se destruye',
+                      style: context.tituloSeccion(),
+                    ),
                     const SizedBox(height: Esp.xs),
                     // Radios y no un SegmentedButton: con letra grande los textos bajan de línea.
                     RadioListTile<bool>(
                       contentPadding: EdgeInsets.zero,
                       value: false,
                       groupValue: _cajaCompleta,
-                      onChanged: _guardando ? null : (_) => setState(() => _cajaCompleta = false),
+                      onChanged: _guardando
+                          ? null
+                          : (_) => setState(() => _cajaCompleta = false),
                       title: const Text('Documentos de la caja'),
                       subtitle: Text(
                         disponibles.isEmpty
@@ -218,8 +254,9 @@ class _DialogoMovimientoState extends ConsumerState<DialogoMovimiento> {
                       contentPadding: EdgeInsets.zero,
                       value: true,
                       groupValue: _cajaCompleta,
-                      onChanged:
-                          _guardando || motivoCompleta != null ? null : (_) => setState(() => _cajaCompleta = true),
+                      onChanged: _guardando || motivoCompleta != null
+                          ? null
+                          : (_) => setState(() => _cajaCompleta = true),
                       title: const Text('La caja completa'),
                       subtitle: Text(
                         motivoCompleta ??
@@ -233,8 +270,14 @@ class _DialogoMovimientoState extends ConsumerState<DialogoMovimiento> {
                       _listaLineas(disponibles),
                       if (_intento && _elegidas.isEmpty)
                         Padding(
-                          padding: const EdgeInsets.only(top: Esp.xs, left: Esp.m),
-                          child: Text('Elige al menos un documento.', style: error),
+                          padding: const EdgeInsets.only(
+                            top: Esp.xs,
+                            left: Esp.m,
+                          ),
+                          child: Text(
+                            'Elige al menos un documento.',
+                            style: error,
+                          ),
                         ),
                     ],
                     const SizedBox(height: Esp.l),
@@ -246,20 +289,27 @@ class _DialogoMovimientoState extends ConsumerState<DialogoMovimiento> {
                       maxLines: 3,
                       textCapitalization: TextCapitalization.sentences,
                       decoration: InputDecoration(
-                        labelText: _prestar ? 'Observación' : 'Motivo u observación',
-                        hintText:
-                            _prestar
-                                ? 'Para qué se lleva, por ejemplo: revisión de auditoría'
-                                : 'Plazo de guarda cumplido · triturado · acta 12/2026',
+                        labelText:
+                            _prestar ? 'Observación' : 'Motivo u observación',
+                        hintText: _prestar
+                            ? 'Para qué se lleva, por ejemplo: revisión de auditoría'
+                            : 'Plazo de guarda cumplido · triturado · acta 12/2026',
                         border: const OutlineInputBorder(),
                       ),
                     ),
                     Row(
                       children: [
-                        Icon(Icons.schedule, size: 16, color: cs.onSurfaceVariant),
+                        Icon(
+                          Icons.schedule,
+                          size: 16,
+                          color: cs.onSurfaceVariant,
+                        ),
                         const SizedBox(width: Esp.xs),
                         Expanded(
-                          child: Text('Se registra con la fecha y hora de este momento.', style: context.apagado()),
+                          child: Text(
+                            'Se registra con la fecha y hora de este momento.',
+                            style: context.apagado(),
+                          ),
                         ),
                       ],
                     ),
@@ -268,7 +318,8 @@ class _DialogoMovimientoState extends ConsumerState<DialogoMovimiento> {
               ),
             ),
             PieFicha(
-              etiqueta: _prestar ? 'Registrar préstamo' : 'Registrar destrucción',
+              etiqueta:
+                  _prestar ? 'Registrar préstamo' : 'Registrar destrucción',
               ocupado: _guardando,
               onGuardar: _guardar,
               semilla: _prestar ? TonosArchivo.prestamo : TonosArchivo.peligro,
@@ -281,7 +332,8 @@ class _DialogoMovimientoState extends ConsumerState<DialogoMovimiento> {
 
   Widget _listaLineas(List<ContenidoCajaEntity> disponibles) {
     final cs = Theme.of(context).colorScheme;
-    final todas = disponibles.isNotEmpty && disponibles.every((l) => _elegidas.contains(l.codContenido));
+    final todas = disponibles.isNotEmpty &&
+        disponibles.every((l) => _elegidas.contains(l.codContenido));
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: cs.outlineVariant),
@@ -303,14 +355,15 @@ class _DialogoMovimientoState extends ConsumerState<DialogoMovimiento> {
                   ),
                 ),
                 TextButton(
-                  onPressed:
-                      _guardando || disponibles.isEmpty
-                          ? null
-                          : () => setState(() {
+                  onPressed: _guardando || disponibles.isEmpty
+                      ? null
+                      : () => setState(() {
                             if (todas) {
                               _elegidas.clear();
                             } else {
-                              _elegidas.addAll(disponibles.map((l) => l.codContenido));
+                              _elegidas.addAll(
+                                disponibles.map((l) => l.codContenido),
+                              );
                             }
                           }),
                   child: Text(todas ? 'Quitar todos' : 'Elegir todos'),
@@ -321,24 +374,36 @@ class _DialogoMovimientoState extends ConsumerState<DialogoMovimiento> {
           if (widget.lineas.isEmpty)
             Padding(
               padding: const EdgeInsets.all(Esp.m),
-              child: Text('La caja no tiene documentos registrados.', style: context.apagado()),
+              child: Text(
+                'La caja no tiene documentos registrados.',
+                style: context.apagado(),
+              ),
             ),
           for (final l in widget.lineas)
             CheckboxListTile(
               dense: true,
               controlAffinity: ListTileControlAffinity.leading,
               value: _elegidas.contains(l.codContenido),
-              onChanged:
-                  _guardando || !l.estaEnLaCaja
-                      ? null
-                      : (v) => setState(() => v == true ? _elegidas.add(l.codContenido) : _elegidas.remove(l.codContenido)),
+              onChanged: _guardando || !l.estaEnLaCaja
+                  ? null
+                  : (v) => setState(
+                        () => v == true
+                            ? _elegidas.add(l.codContenido)
+                            : _elegidas.remove(l.codContenido),
+                      ),
               title: Text(l.detalle),
-              subtitle:
-                  l.estaEnLaCaja
-                      ? Text(
-                        [oGuion(l.nombreTipoDocumento), if ((l.gestion ?? '').trim().isNotEmpty) l.gestion!.trim()].join(' · '),
-                      )
-                      : Align(alignment: Alignment.centerLeft, child: ChipSituacion(linea: l)),
+              subtitle: l.estaEnLaCaja
+                  ? Text(
+                      [
+                        oGuion(l.nombreTipoDocumento),
+                        if ((l.gestion ?? '').trim().isNotEmpty)
+                          l.gestion!.trim(),
+                      ].join(' · '),
+                    )
+                  : Align(
+                      alignment: Alignment.centerLeft,
+                      child: ChipSituacion(linea: l),
+                    ),
             ),
         ],
       ),
@@ -408,7 +473,10 @@ class _DialogoDevolucionState extends State<DialogoDevolucion> {
     return PopScope(
       canPop: !_guardando,
       child: Padding(
-        padding: EdgeInsets.only(bottom: widget.mostrarAsa ? MediaQuery.viewInsetsOf(context).bottom : 0),
+        padding: EdgeInsets.only(
+          bottom:
+              widget.mostrarAsa ? MediaQuery.viewInsetsOf(context).bottom : 0,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -429,7 +497,10 @@ class _DialogoDevolucionState extends State<DialogoDevolucion> {
                     if (_error != null)
                       Padding(
                         padding: const EdgeInsets.only(bottom: Esp.m),
-                        child: NotaDelDato(texto: _error!, tono: TonoNota.error),
+                        child: NotaDelDato(
+                          texto: _error!,
+                          tono: TonoNota.error,
+                        ),
                       ),
                     _Renglon(rotulo: 'Qué vuelve', valor: widget.queVuelve),
                     _Renglon(rotulo: 'Lo tenía', valor: widget.loTenia),
@@ -450,7 +521,11 @@ class _DialogoDevolucionState extends State<DialogoDevolucion> {
                     ),
                     Row(
                       children: [
-                        Icon(Icons.schedule, size: 16, color: cs.onSurfaceVariant),
+                        Icon(
+                          Icons.schedule,
+                          size: 16,
+                          color: cs.onSurfaceVariant,
+                        ),
                         const SizedBox(width: Esp.xs),
                         Expanded(
                           child: Text(
@@ -485,15 +560,20 @@ class _Renglon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: Esp.s),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(rotulo, style: context.apagado()),
-        Text(valor, style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: Peso.titulo)),
-      ],
-    ),
-  );
+        padding: const EdgeInsets.only(bottom: Esp.s),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(rotulo, style: context.apagado()),
+            Text(
+              valor,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyLarge?.copyWith(fontWeight: Peso.titulo),
+            ),
+          ],
+        ),
+      );
 }
 
 /// Qué salió en un renglón: la caja entera o el documento.
@@ -502,9 +582,9 @@ String queSePresto(PrestamoDocumentoEntity p) =>
 
 /// «2 cajas y 3 documentos», «1 caja», «1 documento».
 String cajasYDocumentos(int cajas, int documentos) => [
-  if (cajas > 0) cajas == 1 ? '1 caja' : '$cajas cajas',
-  if (documentos > 0) documentosLegible(documentos),
-].join(' y ');
+      if (cajas > 0) cajas == 1 ? '1 caja' : '$cajas cajas',
+      if (documentos > 0) documentosLegible(documentos),
+    ].join(' y ');
 
 // ═══════════════════════════════════════════════════════════════════════════
 // TARJETAS
@@ -538,28 +618,46 @@ class TarjetaPrestamo extends StatelessWidget {
       'Entrega N.º ${p.codEntrega}',
       if (mostrarCaja) 'Caja ${p.numeroCaja} · ${oGuion(p.nombreArchivo)}',
       if (!p.cajaCompleta) oGuion(p.nombreTipoDocumento),
-      if (!p.cajaCompleta && (p.gestion ?? '').trim().isNotEmpty) p.gestion!.trim(),
+      if (!p.cajaCompleta && (p.gestion ?? '').trim().isNotEmpty)
+        p.gestion!.trim(),
     ].join(' · ');
 
     return _Marco(
-      icono: p.abierto ? Icons.outbox_outlined : Icons.assignment_return_outlined,
+      icono:
+          p.abierto ? Icons.outbox_outlined : Icons.assignment_return_outlined,
       semilla: p.abierto ? TonosArchivo.prestamo : TonosArchivo.ubicacion,
-      titulo: p.cajaCompleta ? 'La caja ${p.numeroCaja} completa' : oGuion(p.detalle),
+      titulo: p.cajaCompleta
+          ? 'La caja ${p.numeroCaja} completa'
+          : oGuion(p.detalle),
       subtitulo: subtitulo,
       chips: [
-        ChipTono(texto: oGuion(p.nombreEmpleado), semilla: TonosArchivo.prestamo, icono: Icons.person_outline),
-        ChipTono(texto: 'Entregado ${oGuion(p.fechaEntrega)}', semilla: TonosArchivo.gestion, icono: Icons.event_outlined),
+        ChipTono(
+          texto: oGuion(p.nombreEmpleado),
+          semilla: TonosArchivo.prestamo,
+          icono: Icons.person_outline,
+        ),
+        ChipTono(
+          texto: 'Entregado ${oGuion(p.fechaEntrega)}',
+          semilla: TonosArchivo.gestion,
+          icono: Icons.event_outlined,
+        ),
         p.abierto
-            ? const ChipTono(texto: 'Todavía afuera', semilla: TonosArchivo.prestamo, icono: Icons.hourglass_top)
+            ? const ChipTono(
+                texto: 'Todavía afuera',
+                semilla: TonosArchivo.prestamo,
+                icono: Icons.hourglass_top,
+              )
             : ChipTono(
-              texto: 'Devuelto ${oGuion(p.fechaDevolucion)}',
-              semilla: TonosArchivo.ubicacion,
-              icono: Icons.check_circle_outline,
-            ),
+                texto: 'Devuelto ${oGuion(p.fechaDevolucion)}',
+                semilla: TonosArchivo.ubicacion,
+                icono: Icons.check_circle_outline,
+              ),
       ],
       observacion: p.observacionEntrega,
       notaDevolucion: p.observacionDevolucion,
-      pie: (p.nombreUsuario ?? '').trim().isEmpty ? null : 'Último registro: ${p.nombreUsuario!.trim()}',
+      pie: (p.nombreUsuario ?? '').trim().isEmpty
+          ? null
+          : 'Último registro: ${p.nombreUsuario!.trim()}',
       acciones: [
         if (p.abierto && onDevolver != null)
           FilledButton.tonalIcon(
@@ -579,7 +677,10 @@ class TarjetaPrestamo extends StatelessWidget {
             style: TextButton.styleFrom(foregroundColor: cs.error),
             onPressed: onAnular,
             icon: const Icon(Icons.undo, size: 18),
-            label: Text('Anular', style: tt.labelLarge?.copyWith(color: cs.error)),
+            label: Text(
+              'Anular',
+              style: tt.labelLarge?.copyWith(color: cs.error),
+            ),
           ),
       ],
     );
@@ -608,13 +709,16 @@ class TarjetaDestruccion extends StatelessWidget {
     final subtitulo = [
       if (mostrarCaja) 'Caja ${d.numeroCaja} · ${oGuion(d.nombreArchivo)}',
       if (!d.cajaCompleta) oGuion(d.nombreTipoDocumento),
-      if (!d.cajaCompleta && (d.gestion ?? '').trim().isNotEmpty) d.gestion!.trim(),
+      if (!d.cajaCompleta && (d.gestion ?? '').trim().isNotEmpty)
+        d.gestion!.trim(),
     ].join(' · ');
 
     return _Marco(
       icono: Icons.delete_sweep_outlined,
       semilla: TonosArchivo.destruido,
-      titulo: d.cajaCompleta ? 'La caja ${d.numeroCaja} completa' : oGuion(d.detalle),
+      titulo: d.cajaCompleta
+          ? 'La caja ${d.numeroCaja} completa'
+          : oGuion(d.detalle),
       subtitulo: subtitulo,
       chips: [
         ChipTono(
@@ -624,7 +728,9 @@ class TarjetaDestruccion extends StatelessWidget {
         ),
       ],
       observacion: d.observacion,
-      pie: (d.nombreUsuario ?? '').trim().isEmpty ? null : 'Registró: ${d.nombreUsuario!.trim()}',
+      pie: (d.nombreUsuario ?? '').trim().isEmpty
+          ? null
+          : 'Registró: ${d.nombreUsuario!.trim()}',
       acciones: [
         if (onIrACaja != null)
           TextButton.icon(
@@ -694,17 +800,27 @@ class _Marco extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(titulo, style: tt.titleSmall?.copyWith(fontWeight: Peso.dato)),
-                if (subtitulo.isNotEmpty) Text(subtitulo, style: context.apagado()),
+                Text(
+                  titulo,
+                  style: tt.titleSmall?.copyWith(fontWeight: Peso.dato),
+                ),
+                if (subtitulo.isNotEmpty)
+                  Text(subtitulo, style: context.apagado()),
                 const SizedBox(height: Esp.s),
                 Wrap(spacing: Esp.s, runSpacing: Esp.xs, children: chips),
                 if (obs.isNotEmpty) ...[
                   const SizedBox(height: Esp.s),
-                  Text('«$obs»', style: tt.bodyMedium?.copyWith(fontStyle: FontStyle.italic)),
+                  Text(
+                    '«$obs»',
+                    style: tt.bodyMedium?.copyWith(fontStyle: FontStyle.italic),
+                  ),
                 ],
                 if (vuelta.isNotEmpty) ...[
                   const SizedBox(height: Esp.xs),
-                  Text('Al volver: «$vuelta»', style: tt.bodyMedium?.copyWith(fontStyle: FontStyle.italic)),
+                  Text(
+                    'Al volver: «$vuelta»',
+                    style: tt.bodyMedium?.copyWith(fontStyle: FontStyle.italic),
+                  ),
                 ],
                 if (pie != null) ...[
                   const SizedBox(height: Esp.xs),
@@ -730,7 +846,11 @@ class _Marco extends StatelessWidget {
 /// «Se le entrega a»: solo empleados activos, con su cargo. Los inactivos
 /// llegan en la lista porque son responsables de algún archivo.
 class ComboEmpleadoActivo extends ConsumerWidget {
-  const ComboEmpleadoActivo({super.key, required this.valor, required this.onElegir});
+  const ComboEmpleadoActivo({
+    super.key,
+    required this.valor,
+    required this.onElegir,
+  });
 
   final int? valor;
   final ValueChanged<int?> onElegir;
@@ -739,16 +859,17 @@ class ComboEmpleadoActivo extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final empleados = ref.watch(empleadosArchivoProvider);
     return empleados.when(
-      loading:
-          () => const InputDecorator(
-            decoration: InputDecoration(labelText: 'Se le entrega a *', border: OutlineInputBorder()),
-            child: Text('Cargando empleados…'),
-          ),
-      error:
-          (e, _) => NotaDelDato(
-            texto: 'No se pudieron traer los empleados: ${textoParaUsuario(e)}',
-            tono: TonoNota.error,
-          ),
+      loading: () => const InputDecorator(
+        decoration: InputDecoration(
+          labelText: 'Se le entrega a *',
+          border: OutlineInputBorder(),
+        ),
+        child: Text('Cargando empleados…'),
+      ),
+      error: (e, _) => NotaDelDato(
+        texto: 'No se pudieron traer los empleados: ${textoParaUsuario(e)}',
+        tono: TonoNota.error,
+      ),
       data: (lista) {
         final activos = [
           for (final e in lista)
@@ -758,7 +879,10 @@ class ComboEmpleadoActivo extends ConsumerWidget {
           etiqueta: 'Se le entrega a *',
           valor: valor,
           ayuda: 'Empleado activo que se lleva los documentos.',
-          opciones: [for (final e in activos) DropdownMenuEntry(value: e.codEmpleado, label: e.rotulo)],
+          opciones: [
+            for (final e in activos)
+              DropdownMenuEntry(value: e.codEmpleado, label: e.rotulo),
+          ],
           onElegir: onElegir,
         );
       },
@@ -800,10 +924,11 @@ class TarjetaEntrega extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final volvioAlgo = renglones.any((p) => !p.abierto);
     final obs = (e.observacion ?? '').trim();
-    final devolver =
-        volvioAlgo
-            ? 'Devolver lo que falta (${e.pendientes})'
-            : (e.pendientes == 1 ? 'Registrar devolución' : 'Devolver todo (${e.pendientes})');
+    final devolver = volvioAlgo
+        ? 'Devolver lo que falta (${e.pendientes})'
+        : (e.pendientes == 1
+            ? 'Registrar devolución'
+            : 'Devolver todo (${e.pendientes})');
 
     return Container(
       margin: const EdgeInsets.only(bottom: Esp.s),
@@ -817,7 +942,9 @@ class TarjetaEntrega extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           IconoTono(
-            e.abierta ? Icons.outbox_outlined : Icons.assignment_turned_in_outlined,
+            e.abierta
+                ? Icons.outbox_outlined
+                : Icons.assignment_turned_in_outlined,
             e.abierta ? TonosArchivo.prestamo : TonosArchivo.ubicacion,
             lado: 36,
           ),
@@ -826,7 +953,10 @@ class TarjetaEntrega extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(oGuion(e.nombreEmpleado), style: tt.titleSmall?.copyWith(fontWeight: Peso.dato)),
+                Text(
+                  oGuion(e.nombreEmpleado),
+                  style: tt.titleSmall?.copyWith(fontWeight: Peso.dato),
+                ),
                 Text(
                   'Entrega N.º ${e.codEntrega} · ${cajasYDocumentos(e.cajas, e.documentos)}',
                   style: context.apagado(),
@@ -843,35 +973,48 @@ class TarjetaEntrega extends StatelessWidget {
                     ),
                     e.abierta
                         ? ChipTono(
-                          texto: e.pendientes == e.renglones ? 'Todo afuera' : '${e.pendientes} de ${e.renglones} afuera',
-                          semilla: TonosArchivo.prestamo,
-                          icono: Icons.hourglass_top,
-                        )
+                            texto: e.pendientes == e.renglones
+                                ? 'Todo afuera'
+                                : '${e.pendientes} de ${e.renglones} afuera',
+                            semilla: TonosArchivo.prestamo,
+                            icono: Icons.hourglass_top,
+                          )
                         : ChipTono(
-                          texto: 'Devuelta ${oGuion(e.fechaDevolucion)}',
-                          semilla: TonosArchivo.ubicacion,
-                          icono: Icons.check_circle_outline,
-                        ),
+                            texto: 'Devuelta ${oGuion(e.fechaDevolucion)}',
+                            semilla: TonosArchivo.ubicacion,
+                            icono: Icons.check_circle_outline,
+                          ),
                   ],
                 ),
                 if (obs.isNotEmpty) ...[
                   const SizedBox(height: Esp.s),
-                  Text('«$obs»', style: tt.bodyMedium?.copyWith(fontStyle: FontStyle.italic)),
+                  Text(
+                    '«$obs»',
+                    style: tt.bodyMedium?.copyWith(fontStyle: FontStyle.italic),
+                  ),
                 ],
                 const SizedBox(height: Esp.s),
                 const Divider(height: 1),
                 for (final p in renglones)
                   _RenglonEntrega(
                     prestamo: p,
-                    onIrACaja: onIrACaja == null ? null : () => onIrACaja!(p.codCaja),
-                    onDevolver: onDevolver == null ? null : () => onDevolver!(p),
-                    onAnular: onAnularRenglon == null ? null : () => onAnularRenglon!(p),
+                    onIrACaja:
+                        onIrACaja == null ? null : () => onIrACaja!(p.codCaja),
+                    onDevolver:
+                        onDevolver == null ? null : () => onDevolver!(p),
+                    onAnular: onAnularRenglon == null
+                        ? null
+                        : () => onAnularRenglon!(p),
                   ),
                 if ((e.nombreUsuario ?? '').trim().isNotEmpty) ...[
                   const SizedBox(height: Esp.s),
-                  Text('Registró: ${e.nombreUsuario!.trim()}', style: context.apagado()),
+                  Text(
+                    'Registró: ${e.nombreUsuario!.trim()}',
+                    style: context.apagado(),
+                  ),
                 ],
-                if (e.abierta && (onDevolverTodo != null || onAnular != null)) ...[
+                if (e.abierta &&
+                    (onDevolverTodo != null || onAnular != null)) ...[
                   const SizedBox(height: Esp.xs),
                   Wrap(
                     spacing: Esp.s,
@@ -881,13 +1024,18 @@ class TarjetaEntrega extends StatelessWidget {
                         FilledButton.tonalIcon(
                           style: estiloTonal(context, TonosArchivo.ubicacion),
                           onPressed: onDevolverTodo,
-                          icon: const Icon(Icons.assignment_return_outlined, size: 18),
+                          icon: const Icon(
+                            Icons.assignment_return_outlined,
+                            size: 18,
+                          ),
                           label: Text(devolver),
                         ),
                       // Con algo devuelto ya es historial: se anula renglón por renglón.
                       if (!volvioAlgo && onAnular != null)
                         TextButton.icon(
-                          style: TextButton.styleFrom(foregroundColor: cs.error),
+                          style: TextButton.styleFrom(
+                            foregroundColor: cs.error,
+                          ),
                           onPressed: onAnular,
                           icon: const Icon(Icons.undo, size: 18),
                           label: const Text('Anular entrega'),
@@ -909,7 +1057,12 @@ enum _AccionRenglon { devolver, verCaja, anular }
 /// Un renglón de la entrega: la caja completa o el documento, de dónde es y si
 /// volvió. Sus acciones van en un menú para que entre en cualquier ancho.
 class _RenglonEntrega extends StatelessWidget {
-  const _RenglonEntrega({required this.prestamo, this.onIrACaja, this.onDevolver, this.onAnular});
+  const _RenglonEntrega({
+    required this.prestamo,
+    this.onIrACaja,
+    this.onDevolver,
+    this.onAnular,
+  });
 
   final PrestamoDocumentoEntity prestamo;
   final VoidCallback? onIrACaja;
@@ -921,12 +1074,14 @@ class _RenglonEntrega extends StatelessWidget {
     final p = prestamo;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final titulo = p.cajaCompleta ? 'Caja ${p.numeroCaja} completa' : oGuion(p.detalle);
+    final titulo =
+        p.cajaCompleta ? 'Caja ${p.numeroCaja} completa' : oGuion(p.detalle);
     final donde = [
       if (!p.cajaCompleta) 'Caja ${p.numeroCaja}',
       oGuion(p.nombreArchivo),
       if (!p.cajaCompleta) oGuion(p.nombreTipoDocumento),
-      if (!p.cajaCompleta && (p.gestion ?? '').trim().isNotEmpty) p.gestion!.trim(),
+      if (!p.cajaCompleta && (p.gestion ?? '').trim().isNotEmpty)
+        p.gestion!.trim(),
     ].join(' · ');
     final vuelta = (p.observacionDevolucion ?? '').trim();
     final acciones = <PopupMenuEntry<_AccionRenglon>>[
@@ -954,7 +1109,10 @@ class _RenglonEntrega extends StatelessWidget {
           child: ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.undo, color: cs.error),
-            title: Text('Anular este renglón', style: TextStyle(color: cs.error)),
+            title: Text(
+              'Anular este renglón',
+              style: TextStyle(color: cs.error),
+            ),
           ),
         ),
     ];
@@ -967,9 +1125,14 @@ class _RenglonEntrega extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Icon(
-              p.cajaCompleta ? Icons.inventory_2_outlined : Icons.description_outlined,
+              p.cajaCompleta
+                  ? Icons.inventory_2_outlined
+                  : Icons.description_outlined,
               size: 18,
-              color: tonoDe(context, p.cajaCompleta ? TonosArchivo.caja : TonosArchivo.documentos).fuerte,
+              color: tonoDe(
+                context,
+                p.cajaCompleta ? TonosArchivo.caja : TonosArchivo.documentos,
+              ).fuerte,
             ),
           ),
           const SizedBox(width: Esp.s),
@@ -977,20 +1140,32 @@ class _RenglonEntrega extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(titulo, style: tt.bodyMedium?.copyWith(fontWeight: Peso.titulo)),
+                Text(
+                  titulo,
+                  style: tt.bodyMedium?.copyWith(fontWeight: Peso.titulo),
+                ),
                 Text(donde, style: context.apagado()),
                 const SizedBox(height: Esp.xs),
                 p.abierto
-                    ? const ChipTono(texto: 'Afuera', semilla: TonosArchivo.prestamo, icono: Icons.hourglass_top)
+                    ? const ChipTono(
+                        texto: 'Afuera',
+                        semilla: TonosArchivo.prestamo,
+                        icono: Icons.hourglass_top,
+                      )
                     : ChipTono(
-                      texto: 'Volvió ${oGuion(p.fechaDevolucion)}',
-                      semilla: TonosArchivo.ubicacion,
-                      icono: Icons.check_circle_outline,
-                    ),
+                        texto: 'Volvió ${oGuion(p.fechaDevolucion)}',
+                        semilla: TonosArchivo.ubicacion,
+                        icono: Icons.check_circle_outline,
+                      ),
                 if (vuelta.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: Esp.xs),
-                    child: Text('Al volver: «$vuelta»', style: tt.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
+                    child: Text(
+                      'Al volver: «$vuelta»',
+                      style: tt.bodySmall?.copyWith(
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -1000,12 +1175,11 @@ class _RenglonEntrega extends StatelessWidget {
               tooltip: 'Acciones de $titulo',
               icon: const Icon(Icons.more_vert),
               itemBuilder: (_) => acciones,
-              onSelected:
-                  (a) => switch (a) {
-                    _AccionRenglon.devolver => onDevolver?.call(),
-                    _AccionRenglon.verCaja => onIrACaja?.call(),
-                    _AccionRenglon.anular => onAnular?.call(),
-                  },
+              onSelected: (a) => switch (a) {
+                _AccionRenglon.devolver => onDevolver?.call(),
+                _AccionRenglon.verCaja => onIrACaja?.call(),
+                _AccionRenglon.anular => onAnular?.call(),
+              },
             ),
         ],
       ),
@@ -1021,7 +1195,11 @@ class _RenglonEntrega extends StatelessWidget {
 /// archivo o ubicación) y documentos (por lo que dicen) de todo el archivo, y
 /// se agregan. Todo sale junto, con la misma fecha y hora.
 class DialogoEntrega extends ConsumerStatefulWidget {
-  const DialogoEntrega({super.key, required this.onGuardar, this.mostrarAsa = true});
+  const DialogoEntrega({
+    super.key,
+    required this.onGuardar,
+    this.mostrarAsa = true,
+  });
 
   final Future<void> Function(PedidoEntrega pedido) onGuardar;
   final bool mostrarAsa;
@@ -1055,23 +1233,30 @@ class _DialogoEntregaState extends ConsumerState<DialogoEntrega> {
   }
 
   List<String> get _palabras => [
-    for (final p in normalizarBusqueda(_texto).split(' '))
-      if (p.isNotEmpty && p != 'caja' && p != 'cajas') p,
-  ];
+        for (final p in normalizarBusqueda(_texto).split(' '))
+          if (p.isNotEmpty && p != 'caja' && p != 'cajas') p,
+      ];
 
   bool _cumple(List<String> palabras, String pajar, int numeroCaja) =>
-      palabras.every((p) => _numeroDeCaja.hasMatch(p) ? '$numeroCaja' == p : pajar.contains(p));
+      palabras.every(
+        (p) =>
+            _numeroDeCaja.hasMatch(p) ? '$numeroCaja' == p : pajar.contains(p),
+      );
 
-  void _alternarCaja(CajaArchivoEntity c, List<ContenidoCajaEntity> suyas) => setState(() {
-    if (_cajas.remove(c.codCaja)) return;
-    _cajas.add(c.codCaja);
-    // La caja completa ya lleva sus documentos: los sueltos de esa caja se quitan.
-    _lineas.removeAll(suyas.map((l) => l.codContenido));
-  });
+  void _alternarCaja(
+    CajaArchivoEntity c,
+    List<ContenidoCajaEntity> suyas,
+  ) =>
+      setState(() {
+        if (_cajas.remove(c.codCaja)) return;
+        _cajas.add(c.codCaja);
+        // La caja completa ya lleva sus documentos: los sueltos de esa caja se quitan.
+        _lineas.removeAll(suyas.map((l) => l.codContenido));
+      });
 
   void _alternarLinea(int codContenido) => setState(() {
-    if (!_lineas.remove(codContenido)) _lineas.add(codContenido);
-  });
+        if (!_lineas.remove(codContenido)) _lineas.add(codContenido);
+      });
 
   String? _motivoLinea(ContenidoCajaEntity l) {
     if (_cajas.contains(l.codCaja)) return 'Va con su caja completa.';
@@ -1114,7 +1299,10 @@ class _DialogoEntregaState extends ConsumerState<DialogoEntrega> {
     return PopScope(
       canPop: !_guardando,
       child: Padding(
-        padding: EdgeInsets.only(bottom: widget.mostrarAsa ? MediaQuery.viewInsetsOf(context).bottom : 0),
+        padding: EdgeInsets.only(
+          bottom:
+              widget.mostrarAsa ? MediaQuery.viewInsetsOf(context).bottom : 0,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1129,7 +1317,11 @@ class _DialogoEntregaState extends ConsumerState<DialogoEntrega> {
             Flexible(
               child: LayoutBuilder(
                 builder: (context, c) {
-                  final datos = [_quien(), const SizedBox(height: Esp.xl), _seleccion(estado)];
+                  final datos = [
+                    _quien(),
+                    const SizedBox(height: Esp.xl),
+                    _seleccion(estado),
+                  ];
                   // Angosto: todo en una columna. Ancho: a la izquierda se busca, a la derecha lo elegido.
                   if (c.maxWidth < 760) {
                     return SingleChildScrollView(
@@ -1155,7 +1347,10 @@ class _DialogoEntregaState extends ConsumerState<DialogoEntrega> {
                       children: [
                         Expanded(
                           flex: 11,
-                          child: SingleChildScrollView(padding: const EdgeInsets.all(Esp.xl), child: _buscador(estado)),
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(Esp.xl),
+                            child: _buscador(estado),
+                          ),
                         ),
                         VerticalDivider(width: 1, color: cs.outlineVariant),
                         Expanded(
@@ -1164,7 +1359,11 @@ class _DialogoEntregaState extends ConsumerState<DialogoEntrega> {
                             padding: const EdgeInsets.all(Esp.xl),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [...datos, const SizedBox(height: Esp.l), _observacionYHora()],
+                              children: [
+                                ...datos,
+                                const SizedBox(height: Esp.l),
+                                _observacionYHora(),
+                              ],
                             ),
                           ),
                         ),
@@ -1196,13 +1395,18 @@ class _DialogoEntregaState extends ConsumerState<DialogoEntrega> {
             padding: const EdgeInsets.only(bottom: Esp.m),
             child: NotaDelDato(texto: _error!, tono: TonoNota.error),
           ),
-        ComboEmpleadoActivo(valor: _empleado, onElegir: (v) => setState(() => _empleado = v)),
+        ComboEmpleadoActivo(
+          valor: _empleado,
+          onElegir: (v) => setState(() => _empleado = v),
+        ),
         if (_intento && _empleado == null)
           Padding(
             padding: const EdgeInsets.only(top: Esp.xs, left: Esp.m),
             child: Text(
               'Elige a quién se le entrega.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.error),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: cs.error),
             ),
           ),
       ],
@@ -1215,16 +1419,23 @@ class _DialogoEntregaState extends ConsumerState<DialogoEntrega> {
     final lineas = <ContenidoCajaEntity>[];
     if (palabras.isNotEmpty) {
       for (final c in estado.cajas) {
-        final pajar = normalizarBusqueda('${c.nombreArchivo ?? ''} ${c.estante ?? ''} ${c.fila ?? ''}');
+        final pajar = normalizarBusqueda(
+          '${c.nombreArchivo ?? ''} ${c.estante ?? ''} ${c.fila ?? ''}',
+        );
         if (_cumple(palabras, pajar, c.numero)) cajas.add(c);
       }
       for (final l in estado.contenido) {
         final c = estado.caja(l.codCaja);
         if (c == null) continue;
         final pajar = normalizarBusqueda(
-          [c.nombreArchivo, l.nombreTipoDocumento, l.detalle, l.gestion, l.nombreEmpresa, l.observacion]
-              .whereType<String>()
-              .join(' '),
+          [
+            c.nombreArchivo,
+            l.nombreTipoDocumento,
+            l.detalle,
+            l.gestion,
+            l.nombreEmpresa,
+            l.observacion,
+          ].whereType<String>().join(' '),
         );
         if (_cumple(palabras, pajar, c.numero)) lineas.add(l);
       }
@@ -1251,20 +1462,20 @@ class _DialogoEntregaState extends ConsumerState<DialogoEntrega> {
             prefixIcon: const Icon(Icons.search),
             labelText: 'Busca una caja o un documento',
             hintText: 'Por ejemplo: achocalla 7 · facturas 2016',
-            helperText: 'Un número es el de la caja; un año o una palabra se buscan en los documentos.',
+            helperText:
+                'Un número es el de la caja; un año o una palabra se buscan en los documentos.',
             helperMaxLines: 2,
             border: const OutlineInputBorder(),
-            suffixIcon:
-                _texto.isEmpty
-                    ? null
-                    : IconButton(
-                      tooltip: 'Borrar la búsqueda',
-                      icon: const Icon(Icons.close),
-                      onPressed: () {
-                        _busqueda.clear();
-                        setState(() => _texto = '');
-                      },
-                    ),
+            suffixIcon: _texto.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: 'Borrar la búsqueda',
+                    icon: const Icon(Icons.close),
+                    onPressed: () {
+                      _busqueda.clear();
+                      setState(() => _texto = '');
+                    },
+                  ),
           ),
         ),
         const SizedBox(height: Esp.s),
@@ -1274,7 +1485,10 @@ class _DialogoEntregaState extends ConsumerState<DialogoEntrega> {
             style: context.apagado(),
           )
         else if (cajas.isEmpty && lineas.isEmpty)
-          Text('Nada coincide con «${_texto.trim()}».', style: context.apagado())
+          Text(
+            'Nada coincide con «${_texto.trim()}».',
+            style: context.apagado(),
+          )
         else ...[
           if (cajas.isNotEmpty) ...[
             _Subtitulo('Cajas completas (${cajas.length})'),
@@ -1283,12 +1497,18 @@ class _DialogoEntregaState extends ConsumerState<DialogoEntrega> {
                 icono: Icons.inventory_2_outlined,
                 semilla: TonosArchivo.caja,
                 titulo: 'Caja ${c.numero} completa',
-                subtitulo: '${oGuion(c.nombreArchivo)} · ${documentosLegible(c.lineas)}',
-                motivo: _cajas.contains(c.codCaja) ? null : motivoSinCajaCompleta(c, Movimiento.prestar),
+                subtitulo:
+                    '${oGuion(c.nombreArchivo)} · ${documentosLegible(c.lineas)}',
+                motivo: _cajas.contains(c.codCaja)
+                    ? null
+                    : motivoSinCajaCompleta(c, Movimiento.prestar),
                 elegido: _cajas.contains(c.codCaja),
-                onAlternar: _guardando ? null : () => _alternarCaja(c, estado.lineasDe(c.codCaja)),
+                onAlternar: _guardando
+                    ? null
+                    : () => _alternarCaja(c, estado.lineasDe(c.codCaja)),
               ),
-            if (cajas.length > _maxCajas) _Mas(cajas.length - _maxCajas, 'cajas'),
+            if (cajas.length > _maxCajas)
+              _Mas(cajas.length - _maxCajas, 'cajas'),
           ],
           if (lineas.isNotEmpty) ...[
             _Subtitulo('Documentos (${lineas.length})'),
@@ -1298,11 +1518,14 @@ class _DialogoEntregaState extends ConsumerState<DialogoEntrega> {
                 semilla: TonosArchivo.documentos,
                 titulo: l.detalle,
                 subtitulo: dondeDe(l),
-                motivo: _lineas.contains(l.codContenido) ? null : _motivoLinea(l),
+                motivo:
+                    _lineas.contains(l.codContenido) ? null : _motivoLinea(l),
                 elegido: _lineas.contains(l.codContenido),
-                onAlternar: _guardando ? null : () => _alternarLinea(l.codContenido),
+                onAlternar:
+                    _guardando ? null : () => _alternarLinea(l.codContenido),
               ),
-            if (lineas.length > _maxDocumentos) _Mas(lineas.length - _maxDocumentos, 'documentos'),
+            if (lineas.length > _maxDocumentos)
+              _Mas(lineas.length - _maxDocumentos, 'documentos'),
           ],
         ],
       ],
@@ -1325,7 +1548,9 @@ class _DialogoEntregaState extends ConsumerState<DialogoEntrega> {
       children: [
         Text('Lo que se entrega', style: context.tituloSeccion()),
         Text(
-          nada ? 'Todavía nada.' : cajasYDocumentos(cajas.length, lineas.length),
+          nada
+              ? 'Todavía nada.'
+              : cajasYDocumentos(cajas.length, lineas.length),
           style: context.numero(fuerte: !nada),
         ),
         const SizedBox(height: Esp.xs),
@@ -1334,23 +1559,31 @@ class _DialogoEntregaState extends ConsumerState<DialogoEntrega> {
             icono: Icons.inventory_2_outlined,
             semilla: TonosArchivo.caja,
             titulo: 'Caja ${c.numero} completa',
-            subtitulo: '${oGuion(c.nombreArchivo)} · ${documentosLegible(c.lineas)}',
-            onQuitar: _guardando ? null : () => setState(() => _cajas.remove(c.codCaja)),
+            subtitulo:
+                '${oGuion(c.nombreArchivo)} · ${documentosLegible(c.lineas)}',
+            onQuitar: _guardando
+                ? null
+                : () => setState(() => _cajas.remove(c.codCaja)),
           ),
         for (final l in lineas)
           _FilaElegida(
             icono: Icons.description_outlined,
             semilla: TonosArchivo.documentos,
             titulo: l.detalle,
-            subtitulo: 'Caja ${estado.caja(l.codCaja)?.numero ?? '-'} · ${oGuion(estado.caja(l.codCaja)?.nombreArchivo)}',
-            onQuitar: _guardando ? null : () => setState(() => _lineas.remove(l.codContenido)),
+            subtitulo:
+                'Caja ${estado.caja(l.codCaja)?.numero ?? '-'} · ${oGuion(estado.caja(l.codCaja)?.nombreArchivo)}',
+            onQuitar: _guardando
+                ? null
+                : () => setState(() => _lineas.remove(l.codContenido)),
           ),
         if (_intento && nada)
           Padding(
             padding: const EdgeInsets.only(top: Esp.xs, left: Esp.m),
             child: Text(
               'Agrega al menos una caja o un documento.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.error),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: cs.error),
             ),
           ),
       ],
@@ -1379,7 +1612,12 @@ class _DialogoEntregaState extends ConsumerState<DialogoEntrega> {
           children: [
             Icon(Icons.schedule, size: 16, color: cs.onSurfaceVariant),
             const SizedBox(width: Esp.xs),
-            Expanded(child: Text('Se registra con la fecha y hora de este momento.', style: context.apagado())),
+            Expanded(
+              child: Text(
+                'Se registra con la fecha y hora de este momento.',
+                style: context.apagado(),
+              ),
+            ),
           ],
         ),
       ],
@@ -1394,9 +1632,9 @@ class _Subtitulo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: Esp.m, bottom: Esp.xs),
-    child: Text(texto, style: context.numero(fuerte: true)),
-  );
+        padding: const EdgeInsets.only(top: Esp.m, bottom: Esp.xs),
+        child: Text(texto, style: context.numero(fuerte: true)),
+      );
 }
 
 class _Mas extends StatelessWidget {
@@ -1407,9 +1645,12 @@ class _Mas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: Esp.xs),
-    child: Text('Y $cuantos $que más: escribe algo más para acotar.', style: context.apagado()),
-  );
+        padding: const EdgeInsets.only(top: Esp.xs),
+        child: Text(
+          'Y $cuantos $que más: escribe algo más para acotar.',
+          style: context.apagado(),
+        ),
+      );
 }
 
 /// Un resultado de la búsqueda: se agrega o se quita tocándolo. Lo que no se
@@ -1440,26 +1681,29 @@ class _FilaElegible extends StatelessWidget {
       dense: true,
       contentPadding: EdgeInsets.zero,
       enabled: puede,
-      leading: IconoTono(icono, puede ? semilla : TonosArchivo.destruido, lado: 32),
+      leading: IconoTono(
+        icono,
+        puede ? semilla : TonosArchivo.destruido,
+        lado: 32,
+      ),
       title: Text(titulo, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text(motivo ?? subtitulo),
       onTap: puede ? onAlternar : null,
-      trailing:
-          !puede
-              ? null
-              : elegido
+      trailing: !puede
+          ? null
+          : elegido
               ? IconButton.filled(
-                tooltip: 'Quitar',
-                style: estiloLleno(context, TonosArchivo.prestamo),
-                onPressed: onAlternar,
-                icon: const Icon(Icons.check),
-              )
+                  tooltip: 'Quitar',
+                  style: estiloLleno(context, TonosArchivo.prestamo),
+                  onPressed: onAlternar,
+                  icon: const Icon(Icons.check),
+                )
               : IconButton.filledTonal(
-                tooltip: 'Agregar',
-                style: estiloIconoTonal(context, TonosArchivo.prestamo),
-                onPressed: onAlternar,
-                icon: const Icon(Icons.add),
-              ),
+                  tooltip: 'Agregar',
+                  style: estiloIconoTonal(context, TonosArchivo.prestamo),
+                  onPressed: onAlternar,
+                  icon: const Icon(Icons.add),
+                ),
     );
   }
 }
@@ -1482,13 +1726,17 @@ class _FilaElegida extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    dense: true,
-    contentPadding: EdgeInsets.zero,
-    leading: Icon(icono, color: tonoDe(context, semilla).fuerte),
-    title: Text(titulo, maxLines: 2, overflow: TextOverflow.ellipsis),
-    subtitle: Text(subtitulo),
-    trailing: IconButton(tooltip: 'Quitar $titulo', onPressed: onQuitar, icon: const Icon(Icons.close)),
-  );
+        dense: true,
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(icono, color: tonoDe(context, semilla).fuerte),
+        title: Text(titulo, maxLines: 2, overflow: TextOverflow.ellipsis),
+        subtitle: Text(subtitulo),
+        trailing: IconButton(
+          tooltip: 'Quitar $titulo',
+          onPressed: onQuitar,
+          icon: const Icon(Icons.close),
+        ),
+      );
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1535,42 +1783,49 @@ class _MovimientosArchivoState extends ConsumerState<MovimientosArchivo> {
   }
 
   bool _cumple(List<String?> campos) {
-    final palabras = normalizarBusqueda(_texto).split(' ').where((p) => p.isNotEmpty);
+    final palabras = normalizarBusqueda(
+      _texto,
+    ).split(' ').where((p) => p.isNotEmpty);
     if (palabras.isEmpty) return true;
     final pajar = normalizarBusqueda(campos.whereType<String>().join(' '));
     return palabras.every(pajar.contains);
   }
 
-  bool _cumpleEntrega(EntregaDocumentoEntity e, List<PrestamoDocumentoEntity> renglones) => _cumple([
-    e.nombreEmpleado,
-    'entrega ${e.codEntrega}',
-    e.observacion,
-    for (final p in renglones) ...[
-      'caja ${p.numeroCaja}',
-      p.nombreArchivo,
-      p.detalle,
-      p.nombreTipoDocumento,
-      p.gestion,
-      p.observacionDevolucion,
-    ],
-  ]);
+  bool _cumpleEntrega(
+    EntregaDocumentoEntity e,
+    List<PrestamoDocumentoEntity> renglones,
+  ) =>
+      _cumple([
+        e.nombreEmpleado,
+        'entrega ${e.codEntrega}',
+        e.observacion,
+        for (final p in renglones) ...[
+          'caja ${p.numeroCaja}',
+          p.nombreArchivo,
+          p.detalle,
+          p.nombreTipoDocumento,
+          p.gestion,
+          p.observacionDevolucion,
+        ],
+      ]);
 
   bool _cumpleDestruccion(DestruccionDocumentoEntity d) => _cumple([
-    'caja ${d.numeroCaja}',
-    d.nombreArchivo,
-    d.detalle,
-    d.nombreTipoDocumento,
-    d.gestion,
-    d.observacion,
-    d.nombreUsuario,
-  ]);
+        'caja ${d.numeroCaja}',
+        d.nombreArchivo,
+        d.detalle,
+        d.nombreTipoDocumento,
+        d.gestion,
+        d.observacion,
+        d.nombreUsuario,
+      ]);
 
   @override
   Widget build(BuildContext context) {
     final estado = ref.watch(archivoDocumentalProvider);
     final alto = MediaQuery.sizeOf(context).height * 0.85;
     final afuera = <(EntregaDocumentoEntity, List<PrestamoDocumentoEntity>)>[];
-    final devueltas = <(EntregaDocumentoEntity, List<PrestamoDocumentoEntity>)>[];
+    final devueltas =
+        <(EntregaDocumentoEntity, List<PrestamoDocumentoEntity>)>[];
     for (final e in estado.entregas) {
       final renglones = estado.renglonesDe(e.codEntrega);
       if (!_cumpleEntrega(e, renglones)) continue;
@@ -1585,21 +1840,26 @@ class _MovimientosArchivoState extends ConsumerState<MovimientosArchivo> {
     Widget lista(List<Widget> tarjetas, String vacio, String comoSeRegistra) =>
         tarjetas.isEmpty
             ? MensajeVacio(
-              icono: Icons.inbox_outlined,
-              titulo: buscando ? 'Nada coincide con «${_texto.trim()}»' : vacio,
-              detalle: buscando ? 'Prueba con otra palabra.' : comoSeRegistra,
-            )
-            : ListView(padding: const EdgeInsets.fromLTRB(Esp.l, Esp.m, Esp.l, Esp.xl), children: tarjetas);
+                icono: Icons.inbox_outlined,
+                titulo:
+                    buscando ? 'Nada coincide con «${_texto.trim()}»' : vacio,
+                detalle: buscando ? 'Prueba con otra palabra.' : comoSeRegistra,
+              )
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(Esp.l, Esp.m, Esp.l, Esp.xl),
+                children: tarjetas,
+              );
 
-    Widget tarjeta((EntregaDocumentoEntity, List<PrestamoDocumentoEntity>) x) => TarjetaEntrega(
-      entrega: x.$1,
-      renglones: x.$2,
-      onIrACaja: widget.onIrACaja,
-      onDevolverTodo: () => widget.onDevolverEntrega(x.$1),
-      onDevolver: widget.onDevolver,
-      onAnular: () => widget.onAnularEntrega(x.$1),
-      onAnularRenglon: widget.onAnularPrestamo,
-    );
+    Widget tarjeta((EntregaDocumentoEntity, List<PrestamoDocumentoEntity>) x) =>
+        TarjetaEntrega(
+          entrega: x.$1,
+          renglones: x.$2,
+          onIrACaja: widget.onIrACaja,
+          onDevolverTodo: () => widget.onDevolverEntrega(x.$1),
+          onDevolver: widget.onDevolver,
+          onAnular: () => widget.onAnularEntrega(x.$1),
+          onAnularRenglon: widget.onAnularPrestamo,
+        );
 
     final buscador = TextField(
       controller: _busqueda,
@@ -1609,17 +1869,16 @@ class _MovimientosArchivoState extends ConsumerState<MovimientosArchivo> {
         hintText: 'Busca por persona, caja o documento',
         border: const OutlineInputBorder(),
         isDense: true,
-        suffixIcon:
-            _texto.isEmpty
-                ? null
-                : IconButton(
-                  tooltip: 'Borrar la búsqueda',
-                  icon: const Icon(Icons.close),
-                  onPressed: () {
-                    _busqueda.clear();
-                    setState(() => _texto = '');
-                  },
-                ),
+        suffixIcon: _texto.isEmpty
+            ? null
+            : IconButton(
+                tooltip: 'Borrar la búsqueda',
+                icon: const Icon(Icons.close),
+                onPressed: () {
+                  _busqueda.clear();
+                  setState(() => _texto = '');
+                },
+              ),
       ),
     );
     final nuevo = FilledButton.icon(
@@ -1645,14 +1904,22 @@ class _MovimientosArchivoState extends ConsumerState<MovimientosArchivo> {
             Padding(
               padding: const EdgeInsets.fromLTRB(Esp.l, Esp.m, Esp.l, 0),
               child: LayoutBuilder(
-                builder:
-                    (context, c) =>
-                        c.maxWidth < 560
-                            ? Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [buscador, const SizedBox(height: Esp.s), nuevo],
-                            )
-                            : Row(children: [Expanded(child: buscador), const SizedBox(width: Esp.m), nuevo]),
+                builder: (context, c) => c.maxWidth < 560
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          buscador,
+                          const SizedBox(height: Esp.s),
+                          nuevo,
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          Expanded(child: buscador),
+                          const SizedBox(width: Esp.m),
+                          nuevo,
+                        ],
+                      ),
               ),
             ),
             TabBar(

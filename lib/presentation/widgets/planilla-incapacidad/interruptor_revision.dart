@@ -25,12 +25,12 @@ class InterruptorRevision extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final fondo =
-        revisado ? TareasColors.realizado(context) : TareasColors.pendiente(context);
-    final tinta =
-        revisado
-            ? TareasColors.realizadoTexto(context)
-            : TareasColors.pendienteTexto(context);
+    final fondo = revisado
+        ? TareasColors.realizado(context)
+        : TareasColors.pendiente(context);
+    final tinta = revisado
+        ? TareasColors.realizadoTexto(context)
+        : TareasColors.pendienteTexto(context);
     final forma = StadiumBorder(
       side: BorderSide(color: tinta.withValues(alpha: 0.35)),
     );
@@ -49,7 +49,12 @@ class InterruptorRevision extends StatelessWidget {
             customBorder: forma,
             onTap: guardando ? null : () => onCambiar(!revisado),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(Esp.s, Esp.xs + 2, Esp.m, Esp.xs + 2),
+              padding: const EdgeInsets.fromLTRB(
+                Esp.s,
+                Esp.xs + 2,
+                Esp.m,
+                Esp.xs + 2,
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -57,24 +62,23 @@ class InterruptorRevision extends StatelessWidget {
                     dimension: 20,
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 160),
-                      child:
-                          guardando
-                              ? Padding(
-                                key: const ValueKey('guardando'),
-                                padding: const EdgeInsets.all(2),
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: tinta,
-                                ),
-                              )
-                              : Icon(
-                                revisado
-                                    ? Icons.check_circle
-                                    : Icons.radio_button_unchecked,
-                                key: ValueKey(revisado),
-                                size: 20,
+                      child: guardando
+                          ? Padding(
+                              key: const ValueKey('guardando'),
+                              padding: const EdgeInsets.all(2),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
                                 color: tinta,
                               ),
+                            )
+                          : Icon(
+                              revisado
+                                  ? Icons.check_circle
+                                  : Icons.radio_button_unchecked,
+                              key: ValueKey(revisado),
+                              size: 20,
+                              color: tinta,
+                            ),
                     ),
                   ),
                   const SizedBox(width: Esp.s),

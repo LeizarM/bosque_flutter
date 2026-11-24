@@ -32,8 +32,7 @@ const int maximoChequesVisibles = 40;
 String _cheques(int n) => n == 1 ? '1 cheque' : '$n cheques';
 
 /// El error de una escritura anterior no debe aparecer en un dialogo nuevo.
-void _limpiarError(BuildContext context) =>
-    ProviderScope.containerOf(
+void _limpiarError(BuildContext context) => ProviderScope.containerOf(
       context,
     ).read(operacionesChequesProvider.notifier).limpiarError();
 
@@ -41,11 +40,10 @@ void _limpiarError(BuildContext context) =>
 /// codigo si no.
 String _subtituloSucursal(WidgetRef ref, int codSucursal) {
   final lista = ref.watch(sucursalesChequeActivasProvider);
-  final nombre =
-      lista
-          .where((s) => s.codSucursal == codSucursal)
-          .map((s) => s.nombre)
-          .firstOrNull;
+  final nombre = lista
+      .where((s) => s.codSucursal == codSucursal)
+      .map((s) => s.nombre)
+      .firstOrNull;
   return 'Sucursal ${nombre ?? codSucursal}';
 }
 
@@ -69,11 +67,10 @@ Future<void> abrirTraspasoCheques(
   return abrirPanelCheque<void>(
     context,
     anchoMaximo: 520,
-    contenido:
-        (_) => _DialogoTraspasoCheques(
-          codSucursal: codSucursal,
-          codEmpresa: codEmpresa,
-        ),
+    contenido: (_) => _DialogoTraspasoCheques(
+      codSucursal: codSucursal,
+      codEmpresa: codEmpresa,
+    ),
   );
 }
 
@@ -109,14 +106,13 @@ class _DialogoTraspasoChequesState
   /// La nomina del ULTIMO traspaso de la sucursal, que es el que se acaba de
   /// hacer.
   Future<void> _imprimirNomina(int codEmpresa) => generarPdf(
-    generar:
-        (repo) => repo.reporteTraspaso(
+        generar: (repo) => repo.reporteTraspaso(
           codEmpresa: codEmpresa,
           codSucursal: widget.codSucursal,
         ),
-    titulo: 'Nómina del traspaso de cheques',
-    nombreArchivo: 'nomina-traspaso-cheques.pdf',
-  );
+        titulo: 'Nómina del traspaso de cheques',
+        nombreArchivo: 'nomina-traspaso-cheques.pdf',
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -140,10 +136,9 @@ class _DialogoTraspasoChequesState
         children: [
           NotaDelDato(
             tono: hecho > 0 ? TonoNota.exito : TonoNota.info,
-            texto:
-                hecho > 0
-                    ? 'Se traspasaron ${_cheques(hecho)}.'
-                    : 'No había cheques pendientes: no se traspasó ninguno.',
+            texto: hecho > 0
+                ? 'Se traspasaron ${_cheques(hecho)}.'
+                : 'No había cheques pendientes: no se traspasó ninguno.',
           ),
           // Un fallo de la nomina no deshace el traspaso: se dice debajo, junto
           // al boton que lo provoco.
@@ -163,52 +158,48 @@ class _DialogoTraspasoChequesState
           ],
           pendientes.when(
             loading: () => const LinearProgressIndicator(minHeight: 2),
-            error:
-                (e, _) => NotaDelDato(
-                  tono: TonoNota.error,
-                  texto:
-                      'No se pudo consultar los traspasos pendientes: '
-                      '${mensajeDeErrorCheque(e)}',
-                  accion: TextButton(
-                    onPressed:
-                        () => ref.invalidate(
-                          traspasosPendientesChequesProvider(
-                            widget.codSucursal,
-                          ),
-                        ),
-                    child: const Text('Reintentar'),
+            error: (e, _) => NotaDelDato(
+              tono: TonoNota.error,
+              texto: 'No se pudo consultar los traspasos pendientes: '
+                  '${mensajeDeErrorCheque(e)}',
+              accion: TextButton(
+                onPressed: () => ref.invalidate(
+                  traspasosPendientesChequesProvider(
+                    widget.codSucursal,
                   ),
                 ),
-            data:
-                (cuantos) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '$cuantos',
-                      key: const ValueKey('traspaso-pendientes'),
-                      style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                child: const Text('Reintentar'),
+              ),
+            ),
+            data: (cuantos) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$cuantos',
+                  key: const ValueKey('traspaso-pendientes'),
+                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
                         fontWeight: Peso.dato,
                         fontFeatures: cifrasTabulares,
                         color: cuantos > 0 ? cs.primary : cs.onSurfaceVariant,
                       ),
-                    ),
-                    Text(
-                      cuantos == 1
-                          ? 'cheque espera el traspaso a cobranza'
-                          : 'cheques esperan el traspaso a cobranza',
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                    const SizedBox(height: Esp.m),
-                    Text(
-                      cuantos > 0
-                          ? 'Registra la salida de caja de todos los cheques '
-                              'de la sucursal que solo tienen la acción de '
-                              'recepción.'
-                          : 'No hay nada que traspasar por ahora.',
-                      style: context.apagado(),
-                    ),
-                  ],
                 ),
+                Text(
+                  cuantos == 1
+                      ? 'cheque espera el traspaso a cobranza'
+                      : 'cheques esperan el traspaso a cobranza',
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+                const SizedBox(height: Esp.m),
+                Text(
+                  cuantos > 0
+                      ? 'Registra la salida de caja de todos los cheques '
+                          'de la sucursal que solo tienen la acción de '
+                          'recepción.'
+                      : 'No hay nada que traspasar por ahora.',
+                  style: context.apagado(),
+                ),
+              ],
+            ),
           ),
         ],
       );
@@ -219,47 +210,49 @@ class _DialogoTraspasoChequesState
     return MarcoPanelCheque(
       titulo: 'Traspaso de cheques',
       subtitulo: _subtituloSucursal(ref, widget.codSucursal),
-      onCerrar: (ocupado || generando) ? () {} : () => Navigator.of(context).pop(),
+      onCerrar:
+          (ocupado || generando) ? () {} : () => Navigator.of(context).pop(),
       cuerpo: cuerpo,
-      acciones:
-          hecho != null
-              ? [
-                // Solo despues de traspasar y solo si hubo algo que nominar.
-                if (hecho > 0 && codEmpresa != null)
-                  FilledButton.tonalIcon(
-                    onPressed:
-                        generando ? null : () => _imprimirNomina(codEmpresa),
-                    icon:
-                        generando
-                            ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                            : const Icon(Icons.picture_as_pdf_outlined, size: 18),
-                    label: Text(
-                      generando ? 'Generando…' : 'Imprimir nómina (PDF)',
-                    ),
+      acciones: hecho != null
+          ? [
+              // Solo despues de traspasar y solo si hubo algo que nominar.
+              if (hecho > 0 && codEmpresa != null)
+                FilledButton.tonalIcon(
+                  onPressed:
+                      generando ? null : () => _imprimirNomina(codEmpresa),
+                  icon: generando
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(
+                          Icons.picture_as_pdf_outlined,
+                          size: 18,
+                        ),
+                  label: Text(
+                    generando ? 'Generando…' : 'Imprimir nómina (PDF)',
                   ),
-                FilledButton(
-                  onPressed: generando ? null : () => Navigator.of(context).pop(),
-                  child: const Text('Listo'),
                 ),
-              ]
-              : [
-                TextButton(
-                  onPressed: ocupado ? null : () => Navigator.of(context).pop(),
-                  child: const Text('Cancelar'),
-                ),
-                BotonGuardarCheque(
-                  etiqueta: 'Generar',
-                  etiquetaOcupado: 'Generando…',
-                  icono: Icons.move_to_inbox_outlined,
-                  ocupado: ocupado,
-                  // El legacy lo apaga con cero pendientes.
-                  onPressed: n > 0 ? _generar : null,
-                ),
-              ],
+              FilledButton(
+                onPressed: generando ? null : () => Navigator.of(context).pop(),
+                child: const Text('Listo'),
+              ),
+            ]
+          : [
+              TextButton(
+                onPressed: ocupado ? null : () => Navigator.of(context).pop(),
+                child: const Text('Cancelar'),
+              ),
+              BotonGuardarCheque(
+                etiqueta: 'Generar',
+                etiquetaOcupado: 'Generando…',
+                icono: Icons.move_to_inbox_outlined,
+                ocupado: ocupado,
+                // El legacy lo apaga con cero pendientes.
+                onPressed: n > 0 ? _generar : null,
+              ),
+            ],
     );
   }
 }
@@ -299,15 +292,14 @@ class _DialogoCustodiaChequesState
   final Set<BigInt> _marcados = {};
 
   Future<void> _guardar(int codEmpleado, List<BigInt> codCheques) async {
-    final n = await ref
-        .read(operacionesChequesProvider.notifier)
-        .entregarEnCustodia(
-          CustodiaChequeRequestEntity(
-            codSucursal: widget.codSucursal,
-            codEmpleado: codEmpleado,
-            codCheques: codCheques,
-          ),
-        );
+    final n =
+        await ref.read(operacionesChequesProvider.notifier).entregarEnCustodia(
+              CustodiaChequeRequestEntity(
+                codSucursal: widget.codSucursal,
+                codEmpleado: codEmpleado,
+                codCheques: codCheques,
+              ),
+            );
     // El error, si lo hubo, queda en el estado y se dibuja en el dialogo; los
     // cheques siguen marcados.
     if (n == null || !mounted) return;
@@ -349,10 +341,9 @@ class _DialogoCustodiaChequesState
 
     // Solo cuenta lo que sigue en la lista: tras una recarga puede haber
     // cheques que ya no estan.
-    final responsable =
-        responsables.any((p) => p.codEmpleado == _codEmpleado)
-            ? _codEmpleado
-            : null;
+    final responsable = responsables.any((p) => p.codEmpleado == _codEmpleado)
+        ? _codEmpleado
+        : null;
     final seleccion = [
       for (final c in cheques)
         if (_marcados.contains(c.codCheque)) c.codCheque,
@@ -385,10 +376,9 @@ class _DialogoCustodiaChequesState
                 child: Text(p.nombreCompleto, overflow: TextOverflow.ellipsis),
               ),
           ],
-          onChanged:
-              ocupado || responsables.isEmpty
-                  ? null
-                  : (v) => setState(() => _codEmpleado = v),
+          onChanged: ocupado || responsables.isEmpty
+              ? null
+              : (v) => setState(() => _codEmpleado = v),
           decoration: const InputDecoration(
             labelText: 'Responsable',
             helperText: 'Jefe de cobranzas o cobrador de la sucursal.',
@@ -400,22 +390,19 @@ class _DialogoCustodiaChequesState
         if (asyncResponsables.hasError && !asyncResponsables.isLoading)
           NotaDelDato(
             tono: TonoNota.error,
-            texto:
-                'No se pudo cargar los responsables: '
+            texto: 'No se pudo cargar los responsables: '
                 '${mensajeDeErrorCheque(asyncResponsables.error!)}',
             accion: TextButton(
-              onPressed:
-                  () => ref.invalidate(
-                    personalCustodiaProvider(widget.codSucursal),
-                  ),
+              onPressed: () => ref.invalidate(
+                personalCustodiaProvider(widget.codSucursal),
+              ),
               child: const Text('Reintentar'),
             ),
           )
         else if (asyncResponsables.hasValue && responsables.isEmpty)
           const NotaDelDato(
             tono: TonoNota.aviso,
-            texto:
-                'No hay responsables de custodia activos en esta sucursal: '
+            texto: 'No hay responsables de custodia activos en esta sucursal: '
                 'no se puede entregar ningún cheque.',
           ),
         const SizedBox(height: Esp.l),
@@ -424,14 +411,12 @@ class _DialogoCustodiaChequesState
         if (asyncCheques.hasError && !asyncCheques.isLoading)
           NotaDelDato(
             tono: TonoNota.error,
-            texto:
-                'No se pudo cargar los cheques: '
+            texto: 'No se pudo cargar los cheques: '
                 '${mensajeDeErrorCheque(asyncCheques.error!)}',
             accion: TextButton(
-              onPressed:
-                  () => ref.invalidate(
-                    chequesParaCustodiaProvider(widget.codSucursal),
-                  ),
+              onPressed: () => ref.invalidate(
+                chequesParaCustodiaProvider(widget.codSucursal),
+              ),
               child: const Text('Reintentar'),
             ),
           )
@@ -589,8 +574,8 @@ class _ListaAcotada extends StatelessWidget {
         shrinkWrap: true,
         padding: EdgeInsets.zero,
         itemCount: itemCount,
-        separatorBuilder:
-            (_, __) => Divider(height: 1, color: cs.outlineVariant),
+        separatorBuilder: (_, __) =>
+            Divider(height: 1, color: cs.outlineVariant),
         itemBuilder: itemBuilder,
       ),
     );
@@ -638,9 +623,9 @@ class _DialogoDarCustodiaState extends ConsumerState<_DialogoDarCustodia> {
   ChequeResumenEntity? _cheque;
 
   ConsultaEntregasCheque get _consulta => (
-    codSucursal: widget.codSucursal,
-    fecha: _fecha,
-  );
+        codSucursal: widget.codSucursal,
+        fecha: _fecha,
+      );
 
   void _volverAlPaso1() {
     ref.read(operacionesChequesProvider.notifier).limpiarError();
@@ -651,9 +636,7 @@ class _DialogoDarCustodiaState extends ConsumerState<_DialogoDarCustodia> {
     final entrega = _entrega;
     final cheque = _cheque;
     if (entrega == null || cheque == null) return;
-    final id = await ref
-        .read(operacionesChequesProvider.notifier)
-        .darCustodia(
+    final id = await ref.read(operacionesChequesProvider.notifier).darCustodia(
           DarCustodiaRequestEntity(
             codSucursal: widget.codSucursal,
             codAccionOrigen: entrega.codAccion,
@@ -691,34 +674,33 @@ class _DialogoDarCustodiaState extends ConsumerState<_DialogoDarCustodia> {
           '${_subtituloSucursal(ref, widget.codSucursal)} · Paso $_paso de 2',
       onCerrar: ocupado ? () {} : () => Navigator.of(context).pop(),
       cuerpo: cuerpo,
-      acciones:
-          _paso == 1
-              ? [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Cancelar'),
-                ),
-                FilledButton.icon(
-                  onPressed:
-                      _entrega == null ? null : () => setState(() => _paso = 2),
-                  icon: const Icon(Icons.arrow_forward, size: 18),
-                  label: const Text('Siguiente'),
-                ),
-              ]
-              : [
-                TextButton(
-                  onPressed: ocupado ? null : _volverAlPaso1,
-                  child: const Text('Atrás'),
-                ),
-                BotonGuardarCheque(
-                  etiqueta: 'Asignar',
-                  etiquetaOcupado: 'Asignando…',
-                  icono: Icons.assignment_ind_outlined,
-                  ocupado: ocupado,
-                  onPressed:
-                      (_entrega != null && _cheque != null) ? _asignar : null,
-                ),
-              ],
+      acciones: _paso == 1
+          ? [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Cancelar'),
+              ),
+              FilledButton.icon(
+                onPressed:
+                    _entrega == null ? null : () => setState(() => _paso = 2),
+                icon: const Icon(Icons.arrow_forward, size: 18),
+                label: const Text('Siguiente'),
+              ),
+            ]
+          : [
+              TextButton(
+                onPressed: ocupado ? null : _volverAlPaso1,
+                child: const Text('Atrás'),
+              ),
+              BotonGuardarCheque(
+                etiqueta: 'Asignar',
+                etiquetaOcupado: 'Asignando…',
+                icono: Icons.assignment_ind_outlined,
+                ocupado: ocupado,
+                onPressed:
+                    (_entrega != null && _cheque != null) ? _asignar : null,
+              ),
+            ],
     );
   }
 
@@ -753,19 +735,16 @@ class _DialogoDarCustodiaState extends ConsumerState<_DialogoDarCustodia> {
         const SizedBox(height: Esp.l),
         entregas.when(
           loading: () => const LinearProgressIndicator(minHeight: 2),
-          error:
-              (e, _) => NotaDelDato(
-                tono: TonoNota.error,
-                texto:
-                    'No se pudo cargar las entregas: ${mensajeDeErrorCheque(e)}',
-                accion: TextButton(
-                  onPressed:
-                      () => ref.invalidate(
-                        entregasDelDiaChequeProvider(_consulta),
-                      ),
-                  child: const Text('Reintentar'),
-                ),
+          error: (e, _) => NotaDelDato(
+            tono: TonoNota.error,
+            texto: 'No se pudo cargar las entregas: ${mensajeDeErrorCheque(e)}',
+            accion: TextButton(
+              onPressed: () => ref.invalidate(
+                entregasDelDiaChequeProvider(_consulta),
               ),
+              child: const Text('Reintentar'),
+            ),
+          ),
           data: (lista) {
             if (lista.isEmpty) {
               return const _SinEntregas();
@@ -816,31 +795,26 @@ class _DialogoDarCustodiaState extends ConsumerState<_DialogoDarCustodia> {
         const SizedBox(height: Esp.l),
         cheques.when(
           loading: () => const LinearProgressIndicator(minHeight: 2),
-          error:
-              (e, _) => NotaDelDato(
-                tono: TonoNota.error,
-                texto:
-                    'No se pudo cargar los cheques: ${mensajeDeErrorCheque(e)}',
-                accion: TextButton(
-                  onPressed:
-                      () => ref.invalidate(
-                        chequesParaDarCustodiaProvider(widget.codSucursal),
-                      ),
-                  child: const Text('Reintentar'),
-                ),
+          error: (e, _) => NotaDelDato(
+            tono: TonoNota.error,
+            texto: 'No se pudo cargar los cheques: ${mensajeDeErrorCheque(e)}',
+            accion: TextButton(
+              onPressed: () => ref.invalidate(
+                chequesParaDarCustodiaProvider(widget.codSucursal),
               ),
-          data:
-              (lista) =>
-                  lista.isEmpty
-                      ? const NotaDelDato(
-                        tono: TonoNota.info,
-                        texto: 'No hay cheques en esta sucursal.',
-                      )
-                      : _BuscadorDeCheques(
-                        lista: lista,
-                        elegido: _cheque?.codCheque,
-                        alElegir: (c) => setState(() => _cheque = c),
-                      ),
+              child: const Text('Reintentar'),
+            ),
+          ),
+          data: (lista) => lista.isEmpty
+              ? const NotaDelDato(
+                  tono: TonoNota.info,
+                  texto: 'No hay cheques en esta sucursal.',
+                )
+              : _BuscadorDeCheques(
+                  lista: lista,
+                  elegido: _cheque?.codCheque,
+                  alElegir: (c) => setState(() => _cheque = c),
+                ),
         ),
       ],
     );
@@ -950,12 +924,11 @@ class _BuscadorDeChequesState extends State<_BuscadorDeCheques> {
   @override
   Widget build(BuildContext context) {
     _preparar(widget.lista);
-    final palabras =
-        _texto
-            .toLowerCase()
-            .split(RegExp(r'\s+'))
-            .where((p) => p.isNotEmpty)
-            .toList();
+    final palabras = _texto
+        .toLowerCase()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
 
     final visibles = <ChequeResumenEntity>[];
     var coincidencias = 0;

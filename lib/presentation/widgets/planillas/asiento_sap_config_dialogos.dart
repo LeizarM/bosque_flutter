@@ -27,7 +27,8 @@ Future<void> editarAsientoSapConfig(
   final mensaje = await showDialog<String>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => _DialogoConfig(actual: actual, yaConfiguradas: yaConfiguradas),
+    builder: (_) =>
+        _DialogoConfig(actual: actual, yaConfiguradas: yaConfiguradas),
   );
   if (mensaje == null || !context.mounted) return;
   avisar(context, mensaje);
@@ -36,7 +37,10 @@ Future<void> editarAsientoSapConfig(
 
 /// Inicia y cierra sesión con la conexión de la empresa, para comprobarla sin enviar un asiento.
 Future<void> probarAsientoSap(BuildContext context, AsientoSapConfigEntity c) =>
-    showDialog<void>(context: context, builder: (_) => _DialogoProbar(config: c));
+    showDialog<void>(
+      context: context,
+      builder: (_) => _DialogoProbar(config: c),
+    );
 
 Future<void> eliminarAsientoSapConfig(
   BuildContext context,
@@ -55,7 +59,8 @@ Future<void> eliminarAsientoSapConfig(
   );
   if (!ok || !context.mounted) return;
   try {
-    final mensaje = await ref.read(asientoSapRepoProvider).eliminarConfig(c.codEmpresa);
+    final mensaje =
+        await ref.read(asientoSapRepoProvider).eliminarConfig(c.codEmpresa);
     if (!context.mounted) return;
     avisar(context, mensaje);
     _releer(ref);
@@ -107,9 +112,22 @@ class _DialogoConfigState extends ConsumerState<_DialogoConfig> {
   );
 
   List<TextEditingController> get _todos => [
-    _esquema, _sp, _paramAnio, _paramMes, _colCodigo, _colNombre, _colCuenta, _colDebito,
-    _colCredito, _prefijos, _dia, _memo, _referencia, _campoRef, _tolerancia,
-  ];
+        _esquema,
+        _sp,
+        _paramAnio,
+        _paramMes,
+        _colCodigo,
+        _colNombre,
+        _colCuenta,
+        _colDebito,
+        _colCredito,
+        _prefijos,
+        _dia,
+        _memo,
+        _referencia,
+        _campoRef,
+        _tolerancia,
+      ];
 
   @override
   void dispose() {
@@ -121,10 +139,10 @@ class _DialogoConfigState extends ConsumerState<_DialogoConfig> {
 
   /// Al cambiar de empresa, la conexión anterior ya no sirve; si la nueva tiene una sola, se elige.
   void _elegirEmpresa(int? codEmpresa) {
-    final propias =
-        (ref.read(asientoSapConexionesProvider).valueOrNull ?? const <SapConexionEntity>[])
-            .where((c) => c.codEmpresa == codEmpresa)
-            .toList();
+    final propias = (ref.read(asientoSapConexionesProvider).valueOrNull ??
+            const <SapConexionEntity>[])
+        .where((c) => c.codEmpresa == codEmpresa)
+        .toList();
     setState(() {
       _codEmpresa = codEmpresa;
       _idConexion = propias.length == 1 ? propias.first.idConexion : null;
@@ -160,14 +178,16 @@ class _DialogoConfigState extends ConsumerState<_DialogoConfig> {
       referencia: _referencia.text.trim(),
       campoReferencia: _campoRef.text.trim(),
       evitarDuplicados: _evitarDuplicados,
-      tolerancia: double.tryParse(_tolerancia.text.trim().replaceAll(',', '.')) ?? 0,
+      tolerancia:
+          double.tryParse(_tolerancia.text.trim().replaceAll(',', '.')) ?? 0,
     );
     setState(() {
       _guardando = true;
       _error = null;
     });
     try {
-      final mensaje = await ref.read(asientoSapRepoProvider).guardarConfig(config);
+      final mensaje =
+          await ref.read(asientoSapRepoProvider).guardarConfig(config);
       if (mounted) Navigator.of(context).pop(mensaje);
     } catch (e) {
       if (mounted) {
@@ -185,10 +205,12 @@ class _DialogoConfigState extends ConsumerState<_DialogoConfig> {
     final esAlta = widget.actual == null;
 
     return Dialog(
-      insetPadding:
-          compacto
-              ? const EdgeInsets.all(Esp.m)
-              : const EdgeInsets.symmetric(horizontal: Esp.xxl, vertical: Esp.xl),
+      insetPadding: compacto
+          ? const EdgeInsets.all(Esp.m)
+          : const EdgeInsets.symmetric(
+              horizontal: Esp.xxl,
+              vertical: Esp.xl,
+            ),
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -205,13 +227,16 @@ class _DialogoConfigState extends ConsumerState<_DialogoConfig> {
                 children: [
                   Expanded(
                     child: Text(
-                      esAlta ? 'Agregar empresa' : 'Configuración de ${widget.actual!.empresa}',
+                      esAlta
+                          ? 'Agregar empresa'
+                          : 'Configuración de ${widget.actual!.empresa}',
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
                   IconButton(
                     tooltip: 'Cerrar',
-                    onPressed: _guardando ? null : () => Navigator.of(context).pop(),
+                    onPressed:
+                        _guardando ? null : () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close),
                   ),
                 ],
@@ -232,19 +257,32 @@ class _DialogoConfigState extends ConsumerState<_DialogoConfig> {
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text('Habilitada'),
-                        subtitle: const Text('Deshabilitada, no aparece al enviar el asiento.'),
+                        subtitle: const Text(
+                          'Deshabilitada, no aparece al enviar el asiento.',
+                        ),
                         value: _habilitado,
-                        onChanged: _guardando ? null : (v) => setState(() => _habilitado = v),
+                        onChanged: _guardando
+                            ? null
+                            : (v) => setState(() => _habilitado = v),
                       ),
                       SeccionCampos(
                         titulo: 'El SP que arma el asiento',
-                        ayuda: 'Corre en la base de SAP de la conexión elegida.',
+                        ayuda:
+                            'Corre en la base de SAP de la conexión elegida.',
                         compacto: compacto,
                         campos: [
                           CampoSeccion(_esquema, 'Esquema'),
                           CampoSeccion(_sp, 'SP'),
-                          CampoSeccion(_paramAnio, 'Parámetro del año', ayuda: 'Sin la @, por ejemplo Añio.'),
-                          CampoSeccion(_paramMes, 'Parámetro del mes', ayuda: 'Sin la @.'),
+                          CampoSeccion(
+                            _paramAnio,
+                            'Parámetro del año',
+                            ayuda: 'Sin la @, por ejemplo Añio.',
+                          ),
+                          CampoSeccion(
+                            _paramMes,
+                            'Parámetro del mes',
+                            ayuda: 'Sin la @.',
+                          ),
                         ],
                       ),
                       SeccionCampos(
@@ -260,7 +298,8 @@ class _DialogoConfigState extends ConsumerState<_DialogoConfig> {
                       ),
                       SeccionCampos(
                         titulo: 'El asiento',
-                        ayuda: 'El memo y la referencia aceptan {anio}, {mes} y {mes2} (mes con dos dígitos).',
+                        ayuda:
+                            'El memo y la referencia aceptan {anio}, {mes} y {mes2} (mes con dos dígitos).',
                         compacto: compacto,
                         campos: [
                           CampoSeccion(_memo, 'Memo'),
@@ -280,14 +319,17 @@ class _DialogoConfigState extends ConsumerState<_DialogoConfig> {
                           CampoSeccion(
                             _dia,
                             'Día del mes',
-                            ayuda: '0 = el día en que se envía. 31 = el último día.',
+                            ayuda:
+                                '0 = el día en que se envía. 31 = el último día.',
                             teclado: TextInputType.number,
                             formatos: [FilteringTextInputFormatter.digitsOnly],
                           ),
                           CampoSeccion(
                             _tolerancia,
                             'Tolerancia del cuadre',
-                            teclado: const TextInputType.numberWithOptions(decimal: true),
+                            teclado: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
                           ),
                         ],
                       ),
@@ -298,10 +340,12 @@ class _DialogoConfigState extends ConsumerState<_DialogoConfig> {
                           'Antes de crear, busca en SAP un asiento con la misma referencia y no envía otro.',
                         ),
                         value: _evitarDuplicados,
-                        onChanged:
-                            _guardando ? null : (v) => setState(() => _evitarDuplicados = v),
+                        onChanged: _guardando
+                            ? null
+                            : (v) => setState(() => _evitarDuplicados = v),
                       ),
-                      if (_error != null) NotaDelDato(tono: TonoNota.error, texto: _error!),
+                      if (_error != null)
+                        NotaDelDato(tono: TonoNota.error, texto: _error!),
                     ],
                   ),
                 ),
@@ -309,12 +353,16 @@ class _DialogoConfigState extends ConsumerState<_DialogoConfig> {
             ),
             const Divider(height: 1),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Esp.xl, vertical: Esp.m),
+              padding: const EdgeInsets.symmetric(
+                horizontal: Esp.xl,
+                vertical: Esp.m,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   TextButton(
-                    onPressed: _guardando ? null : () => Navigator.of(context).pop(),
+                    onPressed:
+                        _guardando ? null : () => Navigator.of(context).pop(),
                     child: const Text('Cancelar'),
                   ),
                   const SizedBox(width: Esp.s),
@@ -350,9 +398,13 @@ class _DialogoConfigState extends ConsumerState<_DialogoConfig> {
       loading: () => const LinearProgressIndicator(),
       error: (e, _) => MensajeError(error: e, compacto: true),
       data: (lista) {
-        final libres = lista.where((e) => !widget.yaConfiguradas.contains(e.codEmpresa)).toList();
+        final libres = lista
+            .where((e) => !widget.yaConfiguradas.contains(e.codEmpresa))
+            .toList();
         if (libres.isEmpty) {
-          return const NotaDelDato(texto: 'Todas las empresas ya están configuradas.');
+          return const NotaDelDato(
+            texto: 'Todas las empresas ya están configuradas.',
+          );
         }
         return DropdownButtonFormField<int>(
           decoration: const InputDecoration(
@@ -364,7 +416,8 @@ class _DialogoConfigState extends ConsumerState<_DialogoConfig> {
           value: _codEmpresa,
           hint: const Text('Elige la empresa'),
           items: [
-            for (final e in libres) DropdownMenuItem(value: e.codEmpresa, child: Text(e.nombre)),
+            for (final e in libres)
+              DropdownMenuItem(value: e.codEmpresa, child: Text(e.nombre)),
           ],
           onChanged: _guardando ? null : _elegirEmpresa,
         );
@@ -381,9 +434,12 @@ class _DialogoConfigState extends ConsumerState<_DialogoConfig> {
       error: (e, _) => MensajeError(error: e, compacto: true),
       data: (lista) {
         if (_codEmpresa == null) {
-          return const NotaDelDato(texto: 'Elige la empresa para ver sus conexiones a SAP.');
+          return const NotaDelDato(
+            texto: 'Elige la empresa para ver sus conexiones a SAP.',
+          );
         }
-        final propias = lista.where((c) => c.codEmpresa == _codEmpresa).toList();
+        final propias =
+            lista.where((c) => c.codEmpresa == _codEmpresa).toList();
         if (propias.isEmpty) {
           return const NotaDelDato(
             tono: TonoNota.aviso,
@@ -395,13 +451,16 @@ class _DialogoConfigState extends ConsumerState<_DialogoConfig> {
         return DropdownButtonFormField<int>(
           decoration: const InputDecoration(
             labelText: 'Conexión a SAP',
-            helperText: 'La base y el usuario del Service Layer: se administran en Administración > Conexiones SAP.',
+            helperText:
+                'La base y el usuario del Service Layer: se administran en Administración > Conexiones SAP.',
             helperMaxLines: 2,
             border: OutlineInputBorder(),
             prefixIcon: Icon(Icons.hub_outlined),
           ),
           isExpanded: true,
-          value: propias.any((c) => c.idConexion == _idConexion) ? _idConexion : null,
+          value: propias.any((c) => c.idConexion == _idConexion)
+              ? _idConexion
+              : null,
           hint: const Text('Elige la conexión'),
           items: [
             for (final c in propias)
@@ -444,7 +503,9 @@ class _DialogoProbarState extends ConsumerState<_DialogoProbar> {
       _resultado = null;
     });
     try {
-      final mensaje = await ref.read(asientoSapRepoProvider).probar(widget.config.codEmpresa);
+      final mensaje = await ref
+          .read(asientoSapRepoProvider)
+          .probar(widget.config.codEmpresa);
       if (mounted) {
         setState(() {
           _probando = false;

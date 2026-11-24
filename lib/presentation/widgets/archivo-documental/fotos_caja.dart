@@ -43,39 +43,52 @@ class _FotosCajaState extends ConsumerState<FotosCaja> {
     final origen = await showModalBottomSheet<OrigenFoto>(
       context: context,
       useSafeArea: true,
-      builder:
-          (ctx) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: Esp.s),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (camara)
-                  ListTile(
-                    leading: const IconoTono(Icons.photo_camera_outlined, TonosArchivo.fotos),
-                    title: const Text('Tomar foto'),
-                    onTap: () => Navigator.pop(ctx, OrigenFoto.camara),
-                  ),
-                ListTile(
-                  leading: const IconoTono(Icons.photo_library_outlined, TonosArchivo.documentos),
-                  title: Text(camara ? 'Elegir de la galería' : 'Elegir una foto'),
-                  subtitle: const Text('JPG, PNG o WEBP'),
-                  onTap: () => Navigator.pop(ctx, OrigenFoto.galeria),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: Esp.s),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (camara)
+              ListTile(
+                leading: const IconoTono(
+                  Icons.photo_camera_outlined,
+                  TonosArchivo.fotos,
                 ),
-                ListTile(
-                  leading: const IconoTono(Icons.picture_as_pdf_outlined, TonosArchivo.peligro),
-                  title: const Text('Elegir un PDF'),
-                  subtitle: const Text('Por ejemplo, el inventario de la caja. Hasta 10 MB.'),
-                  onTap: () => Navigator.pop(ctx, OrigenFoto.pdf),
-                ),
-              ],
+                title: const Text('Tomar foto'),
+                onTap: () => Navigator.pop(ctx, OrigenFoto.camara),
+              ),
+            ListTile(
+              leading: const IconoTono(
+                Icons.photo_library_outlined,
+                TonosArchivo.documentos,
+              ),
+              title: Text(
+                camara ? 'Elegir de la galería' : 'Elegir una foto',
+              ),
+              subtitle: const Text('JPG, PNG o WEBP'),
+              onTap: () => Navigator.pop(ctx, OrigenFoto.galeria),
             ),
-          ),
+            ListTile(
+              leading: const IconoTono(
+                Icons.picture_as_pdf_outlined,
+                TonosArchivo.peligro,
+              ),
+              title: const Text('Elegir un PDF'),
+              subtitle: const Text(
+                'Por ejemplo, el inventario de la caja. Hasta 10 MB.',
+              ),
+              onTap: () => Navigator.pop(ctx, OrigenFoto.pdf),
+            ),
+          ],
+        ),
+      ),
     );
     if (origen == null || !mounted) return null;
     try {
       return await ref.read(elegirFotoProvider)(origen);
     } catch (e) {
-      if (mounted) mostrarAviso(context, textoParaUsuario(e), tono: TonoAviso.error);
+      if (mounted)
+        mostrarAviso(context, textoParaUsuario(e), tono: TonoAviso.error);
       return null;
     }
   }
@@ -99,11 +112,14 @@ class _FotosCajaState extends ConsumerState<FotosCaja> {
       });
       contenedor.invalidate(fotosCajaProvider(_codCaja));
       if (contenedor.exists(archivoDocumentalProvider)) {
-        await contenedor.read(archivoDocumentalProvider.notifier).fotosCambiaron();
+        await contenedor
+            .read(archivoDocumentalProvider.notifier)
+            .fotosCambiaron();
       }
       if (mounted) avisar(context, hecho);
     } catch (e) {
-      if (mounted) mostrarAviso(context, textoParaUsuario(e), tono: TonoAviso.error);
+      if (mounted)
+        mostrarAviso(context, textoParaUsuario(e), tono: TonoAviso.error);
     } finally {
       if (mounted) {
         setState(() {
@@ -120,8 +136,15 @@ class _FotosCajaState extends ConsumerState<FotosCaja> {
     final repo = ref.read(archivoDocumentalRepositoryProvider);
     await _escribir(
       lugar,
-      (progreso) => repo.subirFoto(_codCaja, elegido.bytes, elegido.nombre, alProgreso: progreso),
-      esPdf(elegido.bytes) ? 'PDF agregado a la $_caja.' : 'Foto agregada a la $_caja.',
+      (progreso) => repo.subirFoto(
+        _codCaja,
+        elegido.bytes,
+        elegido.nombre,
+        alProgreso: progreso,
+      ),
+      esPdf(elegido.bytes)
+          ? 'PDF agregado a la $_caja.'
+          : 'Foto agregada a la $_caja.',
     );
   }
 
@@ -131,24 +154,35 @@ class _FotosCajaState extends ConsumerState<FotosCaja> {
     final repo = ref.read(archivoDocumentalRepositoryProvider);
     await _escribir(
       lugar,
-      (progreso) => repo.reemplazarFoto(actual.codFoto, elegido.bytes, elegido.nombre, alProgreso: progreso),
+      (progreso) => repo.reemplazarFoto(
+        actual.codFoto,
+        elegido.bytes,
+        elegido.nombre,
+        alProgreso: progreso,
+      ),
       actual.esPdf ? 'PDF reemplazado.' : 'Foto reemplazada.',
     );
   }
 
   Future<void> _eliminar(FotoCajaEntity actual, int lugar) async {
-    final que = actual.esPdf ? 'el PDF ${actual.orden}' : 'la foto ${actual.orden}';
+    final que =
+        actual.esPdf ? 'el PDF ${actual.orden}' : 'la foto ${actual.orden}';
     // Se confirma: el archivo se borra del servidor para todos los usuarios.
     final ok = await confirmar(
       context,
       titulo: 'Eliminar $que',
-      detalle: 'Se quita de la caja para todos los usuarios. Puedes agregar otro cuando quieras.',
+      detalle:
+          'Se quita de la caja para todos los usuarios. Puedes agregar otro cuando quieras.',
       textoConfirmar: actual.esPdf ? 'Eliminar PDF' : 'Eliminar foto',
       destructiva: true,
     );
     if (!ok || !mounted) return;
     final repo = ref.read(archivoDocumentalRepositoryProvider);
-    await _escribir(lugar, (_) => repo.eliminarFoto(actual.codFoto), actual.esPdf ? 'PDF eliminado.' : 'Foto eliminada.');
+    await _escribir(
+      lugar,
+      (_) => repo.eliminarFoto(actual.codFoto),
+      actual.esPdf ? 'PDF eliminado.' : 'Foto eliminada.',
+    );
   }
 
   /// Un PDF se baja y se abre en el visor de PDF de la app (imprimir o compartir).
@@ -167,12 +201,15 @@ class _FotosCajaState extends ConsumerState<FotosCaja> {
         context,
         bytes: bytes,
         titulo: 'PDF ${pdf.orden} · ${tituloCaja(widget.caja)}',
-        nombreArchivo: 'caja-${widget.caja.numero}-${oGuion(widget.caja.nombreArchivo).toLowerCase()}-${pdf.orden}.pdf',
+        nombreArchivo:
+            'caja-${widget.caja.numero}-${oGuion(widget.caja.nombreArchivo).toLowerCase()}-${pdf.orden}.pdf',
       );
     } catch (e) {
-      if (mounted) mostrarAviso(context, textoParaUsuario(e), tono: TonoAviso.error);
+      if (mounted)
+        mostrarAviso(context, textoParaUsuario(e), tono: TonoAviso.error);
     } finally {
-      if (mounted && _lugarOcupado == lugar) setState(() => _lugarOcupado = null);
+      if (mounted && _lugarOcupado == lugar)
+        setState(() => _lugarOcupado = null);
     }
   }
 
@@ -184,7 +221,12 @@ class _FotosCajaState extends ConsumerState<FotosCaja> {
       for (final f in todas)
         if (!f.esPdf) f,
     ];
-    final r = await verFotosDeCaja(context, caja: widget.caja, fotos: fotos, inicial: fotos.indexOf(elegida));
+    final r = await verFotosDeCaja(
+      context,
+      caja: widget.caja,
+      fotos: fotos,
+      inicial: fotos.indexOf(elegida),
+    );
     if (r == null || !mounted) return;
     final (accion, foto) = r;
     final lugar = todas.indexOf(foto);
@@ -202,21 +244,24 @@ class _FotosCajaState extends ConsumerState<FotosCaja> {
     final cs = Theme.of(context).colorScheme;
 
     return fotos.when(
-      loading: () => const SizedBox(height: 120, child: Center(child: CircularProgressIndicator())),
-      error:
-          (e, _) => Row(
-            children: [
-              Icon(Icons.error_outline, color: cs.error),
-              const SizedBox(width: Esp.s),
-              Expanded(child: Text(textoParaUsuario(e))),
-              TextButton(
-                onPressed: () => ref.invalidate(fotosCajaProvider(_codCaja)),
-                child: const Text('Reintentar'),
-              ),
-            ],
+      loading: () => const SizedBox(
+        height: 120,
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (e, _) => Row(
+        children: [
+          Icon(Icons.error_outline, color: cs.error),
+          const SizedBox(width: Esp.s),
+          Expanded(child: Text(textoParaUsuario(e))),
+          TextButton(
+            onPressed: () => ref.invalidate(fotosCajaProvider(_codCaja)),
+            child: const Text('Reintentar'),
           ),
+        ],
+      ),
       data: (lista) {
-        final ordenadas = [...lista]..sort((a, b) => a.orden.compareTo(b.orden));
+        final ordenadas = [...lista]
+          ..sort((a, b) => a.orden.compareTo(b.orden));
         return LayoutBuilder(
           builder: (context, r) {
             // Tres lugares siempre: las fotos y PDF, un «agregar» y lugares vacíos.
@@ -229,26 +274,25 @@ class _FotosCajaState extends ConsumerState<FotosCaja> {
                   SizedBox(
                     width: lado,
                     height: lado,
-                    child:
-                        i < ordenadas.length
-                            ? _Miniatura(
-                              foto: ordenadas[i],
-                              lado: lado,
-                              rotulo: _rotulo(ordenadas[i]),
-                              ocupado: _lugarOcupado == i,
-                              bloqueado: _lugarOcupado != null,
-                              avance: _avance,
-                              onVer: () => _ver(ordenadas, i),
-                              onReemplazar: () => _reemplazar(ordenadas[i], i),
-                              onEliminar: () => _eliminar(ordenadas[i], i),
-                            )
-                            : _LugarVacio(
-                              agregar: i == ordenadas.length,
-                              ocupado: _lugarOcupado == i,
-                              bloqueado: _lugarOcupado != null,
-                              avance: _avance,
-                              onAgregar: () => _agregar(i),
-                            ),
+                    child: i < ordenadas.length
+                        ? _Miniatura(
+                            foto: ordenadas[i],
+                            lado: lado,
+                            rotulo: _rotulo(ordenadas[i]),
+                            ocupado: _lugarOcupado == i,
+                            bloqueado: _lugarOcupado != null,
+                            avance: _avance,
+                            onVer: () => _ver(ordenadas, i),
+                            onReemplazar: () => _reemplazar(ordenadas[i], i),
+                            onEliminar: () => _eliminar(ordenadas[i], i),
+                          )
+                        : _LugarVacio(
+                            agregar: i == ordenadas.length,
+                            ocupado: _lugarOcupado == i,
+                            bloqueado: _lugarOcupado != null,
+                            avance: _avance,
+                            onAgregar: () => _agregar(i),
+                          ),
                   ),
               ],
             );
@@ -310,13 +354,25 @@ class _HojaPdf extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.picture_as_pdf_outlined, size: lado * 0.34, color: t.fuerte),
+                Icon(
+                  Icons.picture_as_pdf_outlined,
+                  size: lado * 0.34,
+                  color: t.fuerte,
+                ),
                 const SizedBox(height: Esp.xs),
                 Text(
                   'PDF',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(color: t.texto, fontWeight: Peso.dato),
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: t.texto,
+                        fontWeight: Peso.dato,
+                      ),
                 ),
-                Text('Tócalo para abrirlo', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: t.texto)),
+                Text(
+                  'Tócalo para abrirlo',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelSmall?.copyWith(color: t.texto),
+                ),
               ],
             ),
           ),
@@ -352,7 +408,10 @@ class _Miniatura extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final t = tonoDe(context, foto.esPdf ? TonosArchivo.peligro : TonosArchivo.fotos);
+    final t = tonoDe(
+      context,
+      foto.esPdf ? TonosArchivo.peligro : TonosArchivo.fotos,
+    );
 
     return Semantics(
       label: rotulo,
@@ -369,17 +428,23 @@ class _Miniatura extends StatelessWidget {
           children: [
             InkWell(
               onTap: bloqueado ? null : onVer,
-              child:
-                  foto.esPdf
-                      ? _HojaPdf(lado: lado)
-                      : ImagenDeFoto(codFoto: foto.codFoto, ruta: foto.ruta, anchoLogico: lado),
+              child: foto.esPdf
+                  ? _HojaPdf(lado: lado)
+                  : ImagenDeFoto(
+                      codFoto: foto.codFoto,
+                      ruta: foto.ruta,
+                      anchoLogico: lado,
+                    ),
             ),
             Positioned(
               left: Esp.xs,
               bottom: Esp.xs,
               child: IgnorePointer(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: Esp.s, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Esp.s,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: t.fuerte,
                     borderRadius: BorderRadius.circular(Esquina.pastilla),
@@ -397,7 +462,8 @@ class _Miniatura extends StatelessWidget {
               right: Esp.xs,
               child: PopupMenuButton<int>(
                 enabled: !bloqueado,
-                tooltip: 'Acciones de${foto.esPdf ? 'l PDF' : ' la foto'} ${foto.orden}',
+                tooltip:
+                    'Acciones de${foto.esPdf ? 'l PDF' : ' la foto'} ${foto.orden}',
                 icon: CircleAvatar(
                   radius: 16,
                   backgroundColor: cs.surface.withValues(alpha: 0.88),
@@ -408,40 +474,54 @@ class _Miniatura extends StatelessWidget {
                   if (v == 1) onReemplazar();
                   if (v == 2) onEliminar();
                 },
-                itemBuilder:
-                    (_) => [
-                      PopupMenuItem(
-                        value: 0,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: IconoTono(
-                            foto.esPdf ? Icons.picture_as_pdf_outlined : Icons.zoom_out_map,
-                            foto.esPdf ? TonosArchivo.peligro : TonosArchivo.fotos,
-                            lado: 28,
-                          ),
-                          title: Text(foto.esPdf ? 'Abrir PDF' : 'Ver en grande'),
-                        ),
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: 0,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: IconoTono(
+                        foto.esPdf
+                            ? Icons.picture_as_pdf_outlined
+                            : Icons.zoom_out_map,
+                        foto.esPdf ? TonosArchivo.peligro : TonosArchivo.fotos,
+                        lado: 28,
                       ),
-                      const PopupMenuItem(
-                        value: 1,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: IconoTono(Icons.flip_camera_ios_outlined, TonosArchivo.documentos, lado: 28),
-                          title: Text('Reemplazar'),
-                        ),
+                      title: Text(
+                        foto.esPdf ? 'Abrir PDF' : 'Ver en grande',
                       ),
-                      PopupMenuItem(
-                        value: 2,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: const IconoTono(Icons.delete_outline, TonosArchivo.peligro, lado: 28),
-                          title: Text('Eliminar', style: TextStyle(color: cs.error)),
-                        ),
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 1,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: IconoTono(
+                        Icons.flip_camera_ios_outlined,
+                        TonosArchivo.documentos,
+                        lado: 28,
                       ),
-                    ],
+                      title: Text('Reemplazar'),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 2,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: const IconoTono(
+                        Icons.delete_outline,
+                        TonosArchivo.peligro,
+                        lado: 28,
+                      ),
+                      title: Text(
+                        'Eliminar',
+                        style: TextStyle(color: cs.error),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -473,17 +553,27 @@ class _LugarVacio extends StatelessWidget {
     final t = tonoDe(context, TonosArchivo.fotos);
     final borde = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(Esquina.media),
-      side: BorderSide(color: agregar ? t.fuerte.withValues(alpha: 0.5) : cs.outlineVariant),
+      side: BorderSide(
+        color: agregar ? t.fuerte.withValues(alpha: 0.5) : cs.outlineVariant,
+      ),
     );
     if (ocupado) {
-      return Material(shape: borde, clipBehavior: Clip.antiAlias, child: _Avance(avance: avance));
+      return Material(
+        shape: borde,
+        clipBehavior: Clip.antiAlias,
+        child: _Avance(avance: avance),
+      );
     }
     if (!agregar) {
       return Material(
         shape: borde,
         color: cs.surfaceContainerLowest,
         child: Center(
-          child: Icon(Icons.image_outlined, color: cs.outlineVariant, semanticLabel: 'Lugar libre'),
+          child: Icon(
+            Icons.image_outlined,
+            color: cs.outlineVariant,
+            semanticLabel: 'Lugar libre',
+          ),
         ),
       );
     }
@@ -500,15 +590,19 @@ class _LugarVacio extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const IconoTono(Icons.add_a_photo_outlined, TonosArchivo.fotos, lado: 40),
+                const IconoTono(
+                  Icons.add_a_photo_outlined,
+                  TonosArchivo.fotos,
+                  lado: 40,
+                ),
                 const SizedBox(height: Esp.s),
                 Text(
                   'Agregar foto o PDF',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: t.texto,
-                    fontWeight: Peso.titulo,
-                  ),
+                        color: t.texto,
+                        fontWeight: Peso.titulo,
+                      ),
                 ),
               ],
             ),

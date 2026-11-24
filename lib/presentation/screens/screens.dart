@@ -133,3 +133,7 @@ export 'package:bosque_flutter/presentation/screens/horas-extras/hex_anular_plan
 export 'package:bosque_flutter/presentation/screens/horas-extras/hex_parametros_screen.dart';
 export 'package:bosque_flutter/presentation/screens/horas-extras/hex_aprobadores_screen.dart';
 export 'package:bosque_flutter/presentation/screens/horas-extras/hex_asignacion_screen.dart';
+// Modulo Limpieza (tlmp): marcar la limpieza del dia, revision mensual y configuracion.
+export 'package:bosque_flutter/presentation/screens/limpieza/limpieza_screen.dart';
+export 'package:bosque_flutter/presentation/screens/limpieza/limpieza_revision_screen.dart';
+export 'package:bosque_flutter/presentation/screens/limpieza/limpieza_config_screen.dart';

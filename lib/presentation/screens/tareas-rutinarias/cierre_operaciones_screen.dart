@@ -132,18 +132,16 @@ class _CierreOperacionesScreenState
                 ),
                 IconButton(
                   tooltip: 'Cargar el PDF de Cierre de Operaciones',
-                  icon:
-                      state.descargandoPdf
-                          ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                          : const Icon(Icons.picture_as_pdf_outlined),
-                  onPressed:
-                      state.descargandoPdf
-                          ? null
-                          : () => _verPdf(
+                  icon: state.descargandoPdf
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.picture_as_pdf_outlined),
+                  onPressed: state.descargandoPdf
+                      ? null
+                      : () => _verPdf(
                             notifier.pdfCierre,
                             'Cierre de Operaciones',
                             'cierre_de_operaciones_${fechaParaSql(state.fecha)}.pdf',
@@ -162,8 +160,8 @@ class _CierreOperacionesScreenState
                         padding: const EdgeInsets.only(bottom: Esp.m),
                         child: _FranjaOtroDia(
                           fechaTarea: state.fechaOcurrencia,
-                          onVolver:
-                              () => notifier.cambiarFecha(state.fechaOcurrencia),
+                          onVolver: () =>
+                              notifier.cambiarFecha(state.fechaOcurrencia),
                         ),
                       ),
                     // El checkbox "Mostrar otras sucursales" del sistema
@@ -196,7 +194,12 @@ class _CierreOperacionesScreenState
                               for (final panel in state.paneles) ...[
                                 KeyedSubtree(
                                   key: _llaves[panel],
-                                  child: _panel(context, panel, state, notifier),
+                                  child: _panel(
+                                    context,
+                                    panel,
+                                    state,
+                                    notifier,
+                                  ),
                                 ),
                                 if (panel != state.paneles.last)
                                   const SizedBox(height: Esp.l),
@@ -214,23 +217,22 @@ class _CierreOperacionesScreenState
               resumen: _ResumenCierre(state: state, onIrAlPanel: _irAlPanel),
               accion: FilledButton.icon(
                 onPressed: state.puedeCerrar ? notifier.cerrar : null,
-                icon:
-                    state.cerrando
-                        ? SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Theme.of(context).colorScheme.onPrimary,
-                          ),
-                        )
-                        : const Icon(Icons.task_alt),
+                icon: state.cerrando
+                    ? SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        ),
+                      )
+                    : const Icon(Icons.task_alt),
                 label: Text(
                   state.cerrando
                       ? 'Cerrando…'
                       : widget.modo == ModoCierre.cierre
-                      ? 'Cerrar Cierre de Operaciones'
-                      : 'Cerrar la verificación',
+                          ? 'Cerrar Cierre de Operaciones'
+                          : 'Cerrar la verificación',
                 ),
               ),
             ),
@@ -249,13 +251,12 @@ class _CierreOperacionesScreenState
     CierreOperacionesNotifier n,
   ) {
     // Las que no tienen filas que marcar se revisan con el interruptor.
-    final ValueChanged<bool>? confirmar =
-        s.necesitaConfirmacion(cual)
-            ? (valor) {
-              HapticFeedback.selectionClick();
-              n.confirmarSeccion(cual, valor);
-            }
-            : null;
+    final ValueChanged<bool>? confirmar = s.necesitaConfirmacion(cual)
+        ? (valor) {
+            HapticFeedback.selectionClick();
+            n.confirmarSeccion(cual, valor);
+          }
+        : null;
     final revisada = s.seccionRevisada(cual);
 
     switch (cual) {
@@ -273,25 +274,23 @@ class _CierreOperacionesScreenState
           revisada: revisada,
           onRevisada: confirmar,
           contador: contadorArqueos(s.arqueos.filas),
-          contenido:
-              (_) => ContenidoArqueos(
-                filas: s.arqueos.filas,
-                guardando: (id) => s.guardando.contains('arqueo:$id'),
-                onRevisar: (id) {
-                  HapticFeedback.selectionClick();
-                  n.marcarArqueoRevisado(id);
-                },
-                onQuitarRevisado: (id) {
-                  HapticFeedback.selectionClick();
-                  n.marcarArqueoRevisado(id, revisado: false);
-                },
-                onPdf:
-                    (id) => _verPdf(
-                      () => n.pdfArqueo(id),
-                      'Arqueo de caja',
-                      'arqueo_de_caja_$id.pdf',
-                    ),
-              ),
+          contenido: (_) => ContenidoArqueos(
+            filas: s.arqueos.filas,
+            guardando: (id) => s.guardando.contains('arqueo:$id'),
+            onRevisar: (id) {
+              HapticFeedback.selectionClick();
+              n.marcarArqueoRevisado(id);
+            },
+            onQuitarRevisado: (id) {
+              HapticFeedback.selectionClick();
+              n.marcarArqueoRevisado(id, revisado: false);
+            },
+            onPdf: (id) => _verPdf(
+              () => n.pdfArqueo(id),
+              'Arqueo de caja',
+              'arqueo_de_caja_$id.pdf',
+            ),
+          ),
         );
 
       case PanelCierre.traspasos:
@@ -306,14 +305,13 @@ class _CierreOperacionesScreenState
           onReintentar: () => n.recargar(cual),
           revisada: revisada,
           onRevisada: confirmar,
-          contador:
-              s.traspasos.filas.isEmpty
-                  ? null
-                  : ContadorPanel.avance(
-                    s.traspasosRevisados,
-                    s.traspasos.filas.length,
-                    'revisados',
-                  ),
+          contador: s.traspasos.filas.isEmpty
+              ? null
+              : ContadorPanel.avance(
+                  s.traspasosRevisados,
+                  s.traspasos.filas.length,
+                  'revisados',
+                ),
           contenido: (_) => ContenidoTraspasos(filas: s.traspasos.filas),
         );
 
@@ -329,42 +327,39 @@ class _CierreOperacionesScreenState
           onReintentar: () => n.recargar(cual),
           revisada: revisada,
           onRevisada: confirmar,
-          contador:
-              s.cajaFuerte.filas.isEmpty
-                  ? null
-                  : ContadorPanel.avance(
-                    s.llegadasVerificadas,
-                    s.cajaFuerte.filas.length,
-                    'verificadas',
-                  ),
+          contador: s.cajaFuerte.filas.isEmpty
+              ? null
+              : ContadorPanel.avance(
+                  s.llegadasVerificadas,
+                  s.cajaFuerte.filas.length,
+                  'verificadas',
+                ),
           acciones: [
             IconButton(
               tooltip: 'Descargar el PDF de caja fuerte',
               icon: const Icon(Icons.picture_as_pdf_outlined),
               visualDensity: VisualDensity.compact,
-              onPressed:
-                  s.descargandoPdf
-                      ? null
-                      : () => _verPdf(
+              onPressed: s.descargandoPdf
+                  ? null
+                  : () => _verPdf(
                         n.pdfCajaFuerte,
                         'Caja Fuerte',
                         'caja_fuerte_${fechaParaSql(s.fecha)}.pdf',
                       ),
             ),
           ],
-          contenido:
-              (_) => ContenidoCajaFuerte(
-                filas: s.cajaFuerte.filas,
-                guardando: (id) => s.guardando.contains('llegada:$id'),
-                onVerificar: (id) {
-                  HapticFeedback.selectionClick();
-                  n.marcarLlegadaVerificada(id);
-                },
-                onQuitarVerificada: (id) {
-                  HapticFeedback.selectionClick();
-                  n.marcarLlegadaVerificada(id, verificada: false);
-                },
-              ),
+          contenido: (_) => ContenidoCajaFuerte(
+            filas: s.cajaFuerte.filas,
+            guardando: (id) => s.guardando.contains('llegada:$id'),
+            onVerificar: (id) {
+              HapticFeedback.selectionClick();
+              n.marcarLlegadaVerificada(id);
+            },
+            onQuitarVerificada: (id) {
+              HapticFeedback.selectionClick();
+              n.marcarLlegadaVerificada(id, verificada: false);
+            },
+          ),
         );
 
       case PanelCierre.cheques:
@@ -379,26 +374,23 @@ class _CierreOperacionesScreenState
           onReintentar: () => n.recargar(cual),
           revisada: revisada,
           onRevisada: confirmar,
-          contador:
-              s.cheques.filas.isEmpty
-                  ? null
-                  : ContadorPanel(
-                    texto:
-                        s.chequesParaRevisar == 0
-                            ? 'Todos cobrados'
-                            : '${s.chequesParaRevisar} para revisar',
-                    completo: s.chequesParaRevisar == 0,
-                  ),
+          contador: s.cheques.filas.isEmpty
+              ? null
+              : ContadorPanel(
+                  texto: s.chequesParaRevisar == 0
+                      ? 'Todos cobrados'
+                      : '${s.chequesParaRevisar} para revisar',
+                  completo: s.chequesParaRevisar == 0,
+                ),
           contenido: (_) => ContenidoCheques(filas: s.cheques.filas),
         );
 
       case PanelCierre.tareas:
         return PanelCierreCard(
           titulo: 'Tareas rutinarias del día',
-          detalle:
-              s.todasSucursales
-                  ? 'Lo que el Job les generó ese día a los demás, en toda la empresa.'
-                  : 'Lo que el Job les generó ese día a los demás, en la sucursal.',
+          detalle: s.todasSucursales
+              ? 'Lo que el Job les generó ese día a los demás, en toda la empresa.'
+              : 'Lo que el Job les generó ese día a los demás, en la sucursal.',
           icono: Icons.fact_check_outlined,
           color: TareasColors.tipoTareaTexto(context, 1),
           datos: s.tareas,
@@ -407,16 +399,14 @@ class _CierreOperacionesScreenState
           onReintentar: () => n.recargar(cual),
           revisada: revisada,
           onRevisada: confirmar,
-          contador:
-              s.tareas.filas.isEmpty
-                  ? null
-                  : ContadorPanel(
-                    texto:
-                        s.tareasSinHacer == 0
-                            ? 'Todas respondidas'
-                            : '${s.tareasSinHacer} sin hacer',
-                    completo: s.tareasSinHacer == 0,
-                  ),
+          contador: s.tareas.filas.isEmpty
+              ? null
+              : ContadorPanel(
+                  texto: s.tareasSinHacer == 0
+                      ? 'Todas respondidas'
+                      : '${s.tareasSinHacer} sin hacer',
+                  completo: s.tareasSinHacer == 0,
+                ),
           contenido: (_) => ContenidoTareas(filas: s.tareas.filas),
         );
     }
@@ -510,10 +500,7 @@ class _FranjaOtroDia extends StatelessWidget {
         borderRadius: BorderRadius.circular(Esquina.chica),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Esp.m,
-          vertical: Esp.s,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: Esp.m, vertical: Esp.s),
         child: Wrap(
           spacing: Esp.s,
           runSpacing: Esp.xs,
@@ -596,30 +583,25 @@ class _ResumenCierre extends StatelessWidget {
       };
     }
     return switch (panel) {
-      PanelCierre.arqueos =>
-        state.arqueos.filas.isEmpty
-            ? 'Sin arqueos'
-            : '${state.arqueosRevisados}/${state.arqueos.filas.length} arqueos revisados',
-      PanelCierre.traspasos =>
-        state.traspasos.filas.isEmpty
-            ? 'Sin traspasos'
-            : '${state.traspasosRevisados}/${state.traspasos.filas.length} traspasos revisados',
-      PanelCierre.cajaFuerte =>
-        state.cajaFuerte.filas.isEmpty
-            ? 'Sin llegadas'
-            : '${state.llegadasVerificadas}/${state.cajaFuerte.filas.length} llegadas verificadas',
-      PanelCierre.cheques =>
-        state.cheques.filas.isEmpty
-            ? 'Sin cheques'
-            : state.chequesParaRevisar == 0
-            ? '${state.cheques.filas.length} cheques cobrados'
-            : '${state.chequesParaRevisar} de ${state.cheques.filas.length} cheques para revisar',
-      PanelCierre.tareas =>
-        state.tareas.filas.isEmpty
-            ? 'Sin tareas'
-            : state.tareasSinHacer == 0
-            ? '${state.tareas.filas.length} tareas respondidas'
-            : '${state.tareasSinHacer} de ${state.tareas.filas.length} tareas sin hacer',
+      PanelCierre.arqueos => state.arqueos.filas.isEmpty
+          ? 'Sin arqueos'
+          : '${state.arqueosRevisados}/${state.arqueos.filas.length} arqueos revisados',
+      PanelCierre.traspasos => state.traspasos.filas.isEmpty
+          ? 'Sin traspasos'
+          : '${state.traspasosRevisados}/${state.traspasos.filas.length} traspasos revisados',
+      PanelCierre.cajaFuerte => state.cajaFuerte.filas.isEmpty
+          ? 'Sin llegadas'
+          : '${state.llegadasVerificadas}/${state.cajaFuerte.filas.length} llegadas verificadas',
+      PanelCierre.cheques => state.cheques.filas.isEmpty
+          ? 'Sin cheques'
+          : state.chequesParaRevisar == 0
+              ? '${state.cheques.filas.length} cheques cobrados'
+              : '${state.chequesParaRevisar} de ${state.cheques.filas.length} cheques para revisar',
+      PanelCierre.tareas => state.tareas.filas.isEmpty
+          ? 'Sin tareas'
+          : state.tareasSinHacer == 0
+              ? '${state.tareas.filas.length} tareas respondidas'
+              : '${state.tareasSinHacer} de ${state.tareas.filas.length} tareas sin hacer',
     };
   }
 }
@@ -637,14 +619,12 @@ class _ChipSeccion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fondo =
-        revisada
-            ? TareasColors.realizado(context)
-            : TareasColors.pendiente(context);
-    final color =
-        revisada
-            ? TareasColors.realizadoTexto(context)
-            : TareasColors.pendienteTexto(context);
+    final fondo = revisada
+        ? TareasColors.realizado(context)
+        : TareasColors.pendiente(context);
+    final color = revisada
+        ? TareasColors.realizadoTexto(context)
+        : TareasColors.pendienteTexto(context);
     return Material(
       color: fondo,
       borderRadius: BorderRadius.circular(Esquina.pastilla),

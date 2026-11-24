@@ -26,7 +26,12 @@ import 'package:bosque_flutter/presentation/widgets/examenes/resultado_examen.da
 const double _anchoDosPaneles = 900;
 
 class RendicionExamen extends ConsumerStatefulWidget {
-  const RendicionExamen({super.key, required this.clave, this.onSalir, this.onEntregado});
+  const RendicionExamen({
+    super.key,
+    required this.clave,
+    this.onSalir,
+    this.onEntregado,
+  });
 
   final ClaveRendicion clave;
 
@@ -48,8 +53,12 @@ class _RendicionExamenState extends ConsumerState<RendicionExamen> {
   void initState() {
     super.initState();
     _detector = DetectorSalidaPestana(() {
-      if (mounted) ref.read(rendicionExamenProvider(widget.clave).notifier).salioDePestana();
-    })..iniciar();
+      if (mounted)
+        ref
+            .read(rendicionExamenProvider(widget.clave).notifier)
+            .salioDePestana();
+    })
+      ..iniciar();
   }
 
   TextEditingController _controlador(BigInt cod, String inicial) =>
@@ -66,14 +75,19 @@ class _RendicionExamenState extends ConsumerState<RendicionExamen> {
   }
 
   String get _avisoSalida =>
-      (ref.read(configExamenesProvider(widget.clave.origen)).valueOrNull ?? TcpeConfiguracion.respaldo)
+      (ref.read(configExamenesProvider(widget.clave.origen)).valueOrNull ??
+              TcpeConfiguracion.respaldo)
           .avisoSalidaExamen;
 
   @override
   Widget build(BuildContext context) {
     final proveedor = rendicionExamenProvider(widget.clave);
-    final cfg = ref.watch(configExamenesProvider(widget.clave.origen)).valueOrNull;
-    if (cfg != null) ref.read(proveedor.notifier).ajustarLatido(Duration(seconds: cfg.segundosLatido));
+    final cfg =
+        ref.watch(configExamenesProvider(widget.clave.origen)).valueOrNull;
+    if (cfg != null)
+      ref
+          .read(proveedor.notifier)
+          .ajustarLatido(Duration(seconds: cfg.segundosLatido));
     ref.listen<RendicionExamenState>(proveedor, (antes, ahora) {
       // En curso no se sale; se libera antes de avisar la entrega (que navega).
       if (ahora.estadoExamen == EstadoExamenTcpe.enCurso) {
@@ -118,7 +132,9 @@ class _RendicionExamenState extends ConsumerState<RendicionExamen> {
         icono: Icons.edit_note_outlined,
         titulo: 'Este examen es escrito',
         // mensajeEstado de SQL (msgEscrito o la nota); el texto fijo solo si no vino.
-        detalle: msg.isNotEmpty ? msg : 'Se rinde en papel, en el lugar y la hora que indicó el evaluador.',
+        detalle: msg.isNotEmpty
+            ? msg
+            : 'Se rinde en papel, en el lugar y la hora que indicó el evaluador.',
         onSalir: widget.onSalir,
       );
     }
@@ -126,27 +142,39 @@ class _RendicionExamenState extends ConsumerState<RendicionExamen> {
     return PopScope(
       canPop: !enCurso,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && enCurso) GuardiaSalidaExamen.mostrarAviso(context, _avisoSalida);
+        if (!didPop && enCurso)
+          GuardiaSalidaExamen.mostrarAviso(context, _avisoSalida);
       },
       child: switch (s.estadoExamen) {
         EstadoExamenTcpe.sinIniciar => _Portada(
-          estado: estado,
-          iniciando: s.iniciando,
-          onComenzar: n.iniciar,
-          onSalir: widget.onSalir,
-        ),
+            estado: estado,
+            iniciando: s.iniciando,
+            onComenzar: n.iniciar,
+            onSalir: widget.onSalir,
+          ),
         EstadoExamenTcpe.enCurso => _enCurso(context, s, n),
-        _ => ResultadoExamen(clave: widget.clave, estado: estado, onSalir: widget.onSalir),
+        _ => ResultadoExamen(
+            clave: widget.clave,
+            estado: estado,
+            onSalir: widget.onSalir,
+          ),
       },
     );
   }
 
-  Widget _enCurso(BuildContext context, RendicionExamenState s, RendicionExamenNotifier n) {
+  Widget _enCurso(
+    BuildContext context,
+    RendicionExamenState s,
+    RendicionExamenNotifier n,
+  ) {
     if (s.cargando && s.preguntas.isEmpty) {
       return const EsqueletoLista(filas: 4, altoFila: 64);
     }
     if (s.preguntas.isEmpty) {
-      return MensajeError(error: s.error ?? 'El examen no tiene preguntas.', onReintentar: n.cargar);
+      return MensajeError(
+        error: s.error ?? 'El examen no tiene preguntas.',
+        onReintentar: n.cargar,
+      );
     }
     return LayoutBuilder(
       builder: (context, r) {
@@ -165,7 +193,13 @@ class _RendicionExamenState extends ConsumerState<RendicionExamen> {
           onHoja: amplio ? null : () => _hojaEnHoja(context, s, n),
         );
         if (!amplio) {
-          return Column(children: [barra, const Divider(height: 1), Expanded(child: pregunta)]);
+          return Column(
+            children: [
+              barra,
+              const Divider(height: 1),
+              Expanded(child: pregunta),
+            ],
+          );
         }
         return Column(
           children: [
@@ -195,36 +229,46 @@ class _RendicionExamenState extends ConsumerState<RendicionExamen> {
 
   /// En el teléfono la hoja abre abajo, con su propio «Revisar y entregar»:
   /// el de la barra no entra y el del pie solo aparece en la última pregunta.
-  Future<void> _hojaEnHoja(BuildContext context, RendicionExamenState s, RendicionExamenNotifier n) async {
+  Future<void> _hojaEnHoja(
+    BuildContext context,
+    RendicionExamenState s,
+    RendicionExamenNotifier n,
+  ) async {
     final entregar = await showModalBottomSheet<bool>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder:
-          (ctx) => Consumer(
-            builder: (ctx, ref, _) {
-              final s = ref.watch(rendicionExamenProvider(widget.clave));
-              return SafeArea(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(Esp.l, 0, Esp.l, Esp.l),
-                  child: _HojaRespuestas(
-                    estado: s,
-                    onIr: (i) {
-                      n.irA(i);
-                      Navigator.pop(ctx);
-                    },
-                    onEntregar: () => Navigator.pop(ctx, true),
-                  ),
-                ),
-              );
-            },
-          ),
+      builder: (ctx) => Consumer(
+        builder: (ctx, ref, _) {
+          final s = ref.watch(rendicionExamenProvider(widget.clave));
+          return SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(Esp.l, 0, Esp.l, Esp.l),
+              child: _HojaRespuestas(
+                estado: s,
+                onIr: (i) {
+                  n.irA(i);
+                  Navigator.pop(ctx);
+                },
+                onEntregar: () => Navigator.pop(ctx, true),
+              ),
+            ),
+          );
+        },
+      ),
     );
     if (entregar == true && context.mounted) await _entregar(context, s, n);
   }
 
-  Future<void> _entregar(BuildContext context, RendicionExamenState s, RendicionExamenNotifier n) async {
-    final irA = await showDialog<int>(context: context, builder: (ctx) => _DialogoEntrega(clave: widget.clave));
+  Future<void> _entregar(
+    BuildContext context,
+    RendicionExamenState s,
+    RendicionExamenNotifier n,
+  ) async {
+    final irA = await showDialog<int>(
+      context: context,
+      builder: (ctx) => _DialogoEntrega(clave: widget.clave),
+    );
     if (irA != null && irA >= 0) n.irA(irA);
   }
 }
@@ -243,10 +287,9 @@ class RelojExamen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final (fondo, letra) =
-        CronometroExamen.critico(segundos)
-            ? (cs.errorContainer, cs.onErrorContainer)
-            : CronometroExamen.enAviso(segundos)
+    final (fondo, letra) = CronometroExamen.critico(segundos)
+        ? (cs.errorContainer, cs.onErrorContainer)
+        : CronometroExamen.enAviso(segundos)
             ? (cs.tertiaryContainer, cs.onTertiaryContainer)
             : (cs.surfaceContainerHighest, cs.onSurface);
     final texto = CronometroExamen.formato(segundos);
@@ -255,8 +298,14 @@ class RelojExamen extends StatelessWidget {
       liveRegion: CronometroExamen.critico(segundos),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
-        padding: EdgeInsets.symmetric(horizontal: grande ? Esp.m : Esp.s + 2, vertical: Esp.xs + 2),
-        decoration: BoxDecoration(color: fondo, borderRadius: BorderRadius.circular(Esquina.chica)),
+        padding: EdgeInsets.symmetric(
+          horizontal: grande ? Esp.m : Esp.s + 2,
+          vertical: Esp.xs + 2,
+        ),
+        decoration: BoxDecoration(
+          color: fondo,
+          borderRadius: BorderRadius.circular(Esquina.chica),
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -284,7 +333,12 @@ class RelojExamen extends StatelessWidget {
 // ═══════════════════════════════════════════════════════════════════════════
 
 class _BarraRendicion extends StatelessWidget {
-  const _BarraRendicion({required this.estado, required this.compacto, required this.onEntregar, this.onHoja});
+  const _BarraRendicion({
+    required this.estado,
+    required this.compacto,
+    required this.onEntregar,
+    this.onHoja,
+  });
 
   final RendicionExamenState estado;
   final bool compacto;
@@ -304,7 +358,9 @@ class _BarraRendicion extends StatelessWidget {
           e.titulo ?? 'Examen',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: Peso.titulo),
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: Peso.titulo),
         ),
         Text.rich(
           TextSpan(
@@ -335,7 +391,12 @@ class _BarraRendicion extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(compacto ? Esp.m : Esp.l, Esp.m, compacto ? Esp.m : Esp.l, Esp.m),
+            padding: EdgeInsets.fromLTRB(
+              compacto ? Esp.m : Esp.l,
+              Esp.m,
+              compacto ? Esp.m : Esp.l,
+              Esp.m,
+            ),
             child: Row(
               children: [
                 Expanded(child: titulo),
@@ -353,9 +414,16 @@ class _BarraRendicion extends StatelessWidget {
           ),
           // La tira de la hoja: una casilla por pregunta, llena si ya se respondió.
           Padding(
-            padding: EdgeInsets.fromLTRB(compacto ? Esp.m : Esp.l, 0, compacto ? Esp.m : Esp.l, Esp.s),
+            padding: EdgeInsets.fromLTRB(
+              compacto ? Esp.m : Esp.l,
+              0,
+              compacto ? Esp.m : Esp.l,
+              Esp.s,
+            ),
             child: TiraRespuestas(
-              respondidas: [for (final p in estado.preguntas) estado.respondida(p)],
+              respondidas: [
+                for (final p in estado.preguntas) estado.respondida(p),
+              ],
               actual: estado.actual,
             ),
           ),
@@ -366,7 +434,11 @@ class _BarraRendicion extends StatelessWidget {
 }
 
 class _HojaRespuestas extends StatelessWidget {
-  const _HojaRespuestas({required this.estado, required this.onIr, this.onEntregar});
+  const _HojaRespuestas({
+    required this.estado,
+    required this.onIr,
+    this.onEntregar,
+  });
 
   final RendicionExamenState estado;
   final ValueChanged<int> onIr;
@@ -383,7 +455,9 @@ class _HojaRespuestas extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text('Hoja de respuestas', style: context.tituloSeccion())),
+            Expanded(
+              child: Text('Hoja de respuestas', style: context.tituloSeccion()),
+            ),
             Text(
               '${estado.respondidas}/${estado.preguntas.length}',
               style: TextStyle(
@@ -396,7 +470,10 @@ class _HojaRespuestas extends StatelessWidget {
           ],
         ),
         const SizedBox(height: Esp.xs),
-        Text('Toca un número para ir a esa pregunta.', style: context.apagado()),
+        Text(
+          'Toca un número para ir a esa pregunta.',
+          style: context.apagado(),
+        ),
         const SizedBox(height: Esp.m),
         Wrap(
           spacing: Esp.xs,
@@ -407,7 +484,9 @@ class _HojaRespuestas extends StatelessWidget {
                 numero: i + 1,
                 respondida: estado.respondida(estado.preguntas[i]),
                 actual: i == estado.actual,
-                guardando: estado.guardando.contains(estado.preguntas[i].codPreguntaH),
+                guardando: estado.guardando.contains(
+                  estado.preguntas[i].codPreguntaH,
+                ),
                 onTap: () => onIr(i),
               ),
           ],
@@ -468,10 +547,9 @@ class _Casilla extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final marca =
-        respondida
-            ? MarcaBurbuja.marcada
-            : actual
+    final marca = respondida
+        ? MarcaBurbuja.marcada
+        : actual
             ? MarcaBurbuja.actual
             : MarcaBurbuja.vacia;
     return Semantics(
@@ -490,7 +568,9 @@ class _Casilla extends StatelessWidget {
                 // La actual respondida conserva el relleno y suma el anillo exterior.
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: actual && respondida ? Border.all(color: cs.onSurface, width: 2) : null,
+                  border: actual && respondida
+                      ? Border.all(color: cs.onSurface, width: 2)
+                      : null,
                 ),
                 child: Padding(
                   padding: EdgeInsets.all(actual && respondida ? 2 : 0),
@@ -498,17 +578,16 @@ class _Casilla extends StatelessWidget {
                     texto: '$numero',
                     tamanio: actual && respondida ? 36 : 40,
                     marca: marca,
-                    hijo:
-                        guardando
-                            ? SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: respondida ? cs.onPrimary : cs.primary,
-                              ),
-                            )
-                            : null,
+                    hijo: guardando
+                        ? SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: respondida ? cs.onPrimary : cs.primary,
+                            ),
+                          )
+                        : null,
                   ),
                 ),
               ),
@@ -560,11 +639,13 @@ class _PanelPregunta extends StatelessWidget {
                       children: [
                         Text(
                           'PREGUNTA ${i + 1} DE $total',
-                          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            fontFamily: fuenteFija,
-                            letterSpacing: 0.8,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.labelMedium?.copyWith(
+                                fontFamily: fuenteFija,
+                                letterSpacing: 0.8,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
                         ),
                         const Spacer(),
                         _EstadoGuardado(
@@ -576,7 +657,9 @@ class _PanelPregunta extends StatelessWidget {
                     const SizedBox(height: Esp.m),
                     SelectableText(
                       p.pregunta ?? '',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(height: 1.35),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleLarge?.copyWith(height: 1.35),
                     ),
                     const SizedBox(height: Esp.s),
                     Text(
@@ -586,7 +669,10 @@ class _PanelPregunta extends StatelessWidget {
                       style: context.apagado(),
                     ),
                     const SizedBox(height: Esp.l),
-                    if (p.esCerrada) ..._opciones(context, p) else _abierta(context, p),
+                    if (p.esCerrada)
+                      ..._opciones(context, p)
+                    else
+                      _abierta(context, p),
                   ],
                 ),
               ),
@@ -597,7 +683,10 @@ class _PanelPregunta extends StatelessWidget {
         SafeArea(
           top: false,
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: compacto ? Esp.m : margen, vertical: Esp.s),
+            padding: EdgeInsets.symmetric(
+              horizontal: compacto ? Esp.m : margen,
+              vertical: Esp.s,
+            ),
             child: Row(
               children: [
                 OutlinedButton.icon(
@@ -632,7 +721,12 @@ class _PanelPregunta extends StatelessWidget {
     final opciones = estado.opciones[p.codPreguntaH] ?? const [];
     final marcadas = estado.marcadas[p.codPreguntaH] ?? const <BigInt>{};
     if (opciones.isEmpty) {
-      return [const NotaDelDato(texto: 'Esta pregunta no tiene opciones cargadas.', tono: TonoNota.aviso)];
+      return [
+        const NotaDelDato(
+          texto: 'Esta pregunta no tiene opciones cargadas.',
+          tono: TonoNota.aviso,
+        ),
+      ];
     }
     return [
       for (var k = 0; k < opciones.length; k++)
@@ -652,7 +746,10 @@ class _PanelPregunta extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: si ? cs.primaryContainer : cs.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(Esquina.media),
-                  border: Border.all(color: si ? cs.primary : cs.outlineVariant, width: si ? 1.5 : 1),
+                  border: Border.all(
+                    color: si ? cs.primary : cs.outlineVariant,
+                    width: si ? 1.5 : 1,
+                  ),
                 ),
                 child: Material(
                   type: MaterialType.transparency,
@@ -660,7 +757,10 @@ class _PanelPregunta extends StatelessWidget {
                     borderRadius: BorderRadius.circular(Esquina.media),
                     onTap: alternar,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: Esp.m, vertical: Esp.s),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Esp.m,
+                        vertical: Esp.s,
+                      ),
                       child: Row(
                         children: [
                           Checkbox(value: si, onChanged: (_) => alternar()),
@@ -669,7 +769,9 @@ class _PanelPregunta extends StatelessWidget {
                             style: TextStyle(
                               fontFamily: fuenteFija,
                               fontWeight: FontWeight.w600,
-                              color: si ? cs.onPrimaryContainer : cs.onSurfaceVariant,
+                              color: si
+                                  ? cs.onPrimaryContainer
+                                  : cs.onSurfaceVariant,
                             ),
                           ),
                           const SizedBox(width: Esp.s),
@@ -678,7 +780,9 @@ class _PanelPregunta extends StatelessWidget {
                               o.opcionRspta ?? '',
                               style: Theme.of(
                                 context,
-                              ).textTheme.bodyLarge?.copyWith(color: si ? cs.onPrimaryContainer : null),
+                              ).textTheme.bodyLarge?.copyWith(
+                                    color: si ? cs.onPrimaryContainer : null,
+                                  ),
                             ),
                           ),
                         ],
@@ -724,7 +828,11 @@ class _EstadoGuardado extends StatelessWidget {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2)),
+          const SizedBox(
+            width: 12,
+            height: 12,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
           const SizedBox(width: Esp.xs + 2),
           Text('Guardando…', style: context.apagado()),
         ],
@@ -734,7 +842,11 @@ class _EstadoGuardado extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.check_circle_outline, size: 16, color: Theme.of(context).colorScheme.primary),
+        Icon(
+          Icons.check_circle_outline,
+          size: 16,
+          color: Theme.of(context).colorScheme.primary,
+        ),
         const SizedBox(width: Esp.xs),
         Text('Guardada', style: context.apagado()),
       ],
@@ -768,7 +880,9 @@ class _DialogoEntrega extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Respondiste ${total - pendientes.length} de $total preguntas.'),
+              Text(
+                'Respondiste ${total - pendientes.length} de $total preguntas.',
+              ),
               const SizedBox(height: Esp.s),
               if (pendientes.isEmpty)
                 Text('No te falta ninguna.', style: context.apagado())
@@ -786,7 +900,10 @@ class _DialogoEntrega extends ConsumerWidget {
                   children: [
                     for (final i in pendientes)
                       ActionChip(
-                        label: Text('${i + 1}', style: const TextStyle(fontFamily: fuenteFija)),
+                        label: Text(
+                          '${i + 1}',
+                          style: const TextStyle(fontFamily: fuenteFija),
+                        ),
                         onPressed: () => Navigator.pop(context, i),
                       ),
                   ],
@@ -794,7 +911,8 @@ class _DialogoEntrega extends ConsumerWidget {
               ],
               const SizedBox(height: Esp.m),
               const NotaDelDato(
-                texto: 'Una vez entregado ya no se pueden cambiar las respuestas.',
+                texto:
+                    'Una vez entregado ya no se pueden cambiar las respuestas.',
                 tono: TonoNota.aviso,
               ),
             ],
@@ -826,7 +944,12 @@ class _DialogoEntrega extends ConsumerWidget {
 // ═══════════════════════════════════════════════════════════════════════════
 
 class _Portada extends StatelessWidget {
-  const _Portada({required this.estado, required this.iniciando, required this.onComenzar, this.onSalir});
+  const _Portada({
+    required this.estado,
+    required this.iniciando,
+    required this.onComenzar,
+    this.onSalir,
+  });
 
   final TcpeEstadoRendicionEntity estado;
   final bool iniciando;
@@ -841,16 +964,18 @@ class _Portada extends StatelessWidget {
         Text(
           (estado.nombreClasificacion ?? 'Examen').toUpperCase(),
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            fontFamily: fuenteFija,
-            color: cs.primary,
-            letterSpacing: 1.4,
-            fontWeight: Peso.titulo,
-          ),
+                fontFamily: fuenteFija,
+                color: cs.primary,
+                letterSpacing: 1.4,
+                fontWeight: Peso.titulo,
+              ),
         ),
         const SizedBox(height: Esp.xs),
         Text(
           estado.titulo ?? 'Examen',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: Peso.titulo),
+          style: Theme.of(
+            context,
+          ).textTheme.headlineSmall?.copyWith(fontWeight: Peso.titulo),
         ),
         const SizedBox(height: Esp.l),
         Wrap(
@@ -858,12 +983,17 @@ class _Portada extends StatelessWidget {
           runSpacing: Esp.m,
           children: [
             CifraExamen(valor: '${estado.totalPreguntas}', rotulo: 'preguntas'),
-            CifraExamen(valor: duracionTexto(estado.duracionMinutos), rotulo: 'de tiempo'),
-            if (ventanaHorario(estado.inicioVentana, estado.finVentana) case final horario?)
+            CifraExamen(
+              valor: duracionTexto(estado.duracionMinutos),
+              rotulo: 'de tiempo',
+            ),
+            if (ventanaHorario(estado.inicioVentana, estado.finVentana)
+                case final horario?)
               CifraExamen(valor: horario, rotulo: 'horario para empezar'),
           ],
         ),
-        if ((estado.mensajeEstado ?? '').trim().isNotEmpty) NotaDelDato(texto: estado.mensajeEstado!.trim()),
+        if ((estado.mensajeEstado ?? '').trim().isNotEmpty)
+          NotaDelDato(texto: estado.mensajeEstado!.trim()),
         const SizedBox(height: Esp.l),
         for (final t in const [
           'El tiempo empieza a correr cuando tocas «Comenzar» y no se detiene, aunque cierres la ventana.',
@@ -876,7 +1006,10 @@ class _Portada extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(padding: const EdgeInsets.only(top: 2), child: Icon(Icons.check, size: 16, color: cs.primary)),
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Icon(Icons.check, size: 16, color: cs.primary),
+                ),
                 const SizedBox(width: Esp.s),
                 Expanded(child: Text(t)),
               ],
@@ -888,7 +1021,8 @@ class _Portada extends StatelessWidget {
           spacing: Esp.s,
           runSpacing: Esp.s,
           children: [
-            if (onSalir != null) TextButton(onPressed: onSalir, child: const Text('Volver')),
+            if (onSalir != null)
+              TextButton(onPressed: onSalir, child: const Text('Volver')),
             BotonAccion(
               etiqueta: 'Comenzar examen',
               etiquetaOcupado: 'Preparando…',
@@ -914,7 +1048,13 @@ class _Portada extends StatelessWidget {
 }
 
 class _Cierre extends StatelessWidget {
-  const _Cierre({required this.estado, required this.icono, required this.titulo, required this.detalle, this.onSalir});
+  const _Cierre({
+    required this.estado,
+    required this.icono,
+    required this.titulo,
+    required this.detalle,
+    this.onSalir,
+  });
 
   final TcpeEstadoRendicionEntity estado;
   final IconData icono;
@@ -931,16 +1071,27 @@ class _Cierre extends StatelessWidget {
         const SizedBox(height: Esp.m),
         Text(estado.titulo ?? 'Examen', style: context.apagado()),
         const SizedBox(height: Esp.xs),
-        Text(titulo, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: Peso.titulo)),
+        Text(
+          titulo,
+          style: Theme.of(
+            context,
+          ).textTheme.headlineSmall?.copyWith(fontWeight: Peso.titulo),
+        ),
         const SizedBox(height: Esp.s),
         Text(detalle),
         const SizedBox(height: Esp.l),
-        Text('${estado.respondidas} de ${estado.totalPreguntas} preguntas respondidas', style: context.apagado()),
+        Text(
+          '${estado.respondidas} de ${estado.totalPreguntas} preguntas respondidas',
+          style: context.apagado(),
+        ),
         if (onSalir != null) ...[
           const SizedBox(height: Esp.l),
           Align(
             alignment: Alignment.centerRight,
-            child: FilledButton.tonal(onPressed: onSalir, child: const Text('Volver a mis exámenes')),
+            child: FilledButton.tonal(
+              onPressed: onSalir,
+              child: const Text('Volver a mis exámenes'),
+            ),
           ),
         ],
       ],

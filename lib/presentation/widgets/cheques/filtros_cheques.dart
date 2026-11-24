@@ -77,17 +77,15 @@ class _FiltrosChequesState extends ConsumerState<FiltrosCheques> {
     super.dispose();
   }
 
-  GrillaChequesNotifier get _grilla =>
-      ref.read(grillaChequesProvider.notifier);
+  GrillaChequesNotifier get _grilla => ref.read(grillaChequesProvider.notifier);
 
   /// El motivo por el que el rango escrito no sirve, o null. El servidor tambien
   /// lo rechazaria (400): se dice aqui para no esperar la respuesta.
-  String? get _errorRango =>
-      (_recibidoDesde != null &&
-              _recibidoHasta != null &&
-              _recibidoHasta!.isBefore(_recibidoDesde!))
-          ? 'No puede ser anterior a «Recibido desde».'
-          : null;
+  String? get _errorRango => (_recibidoDesde != null &&
+          _recibidoHasta != null &&
+          _recibidoHasta!.isBefore(_recibidoDesde!))
+      ? 'No puede ser anterior a «Recibido desde».'
+      : null;
 
   void _buscar() {
     if (_errorRango != null) return;
@@ -153,8 +151,7 @@ class _FiltrosChequesState extends ConsumerState<FiltrosCheques> {
   /// no son el rango por defecto: ese ya viene puesto y no lo eligio el usuario.
   int _aplicados(ChequeFiltroEntity f) {
     final r = _grilla.rangoPorDefecto;
-    final rangoPropio =
-        f.tieneRangoRecepcion &&
+    final rangoPropio = f.tieneRangoRecepcion &&
         !(f.fechaRecepcionDesde == r.desde && f.fechaRecepcionHasta == r.hasta);
     return [
           f.nroCheque,
@@ -188,10 +185,10 @@ class _FiltrosChequesState extends ConsumerState<FiltrosCheques> {
     final grilla = ref.watch(grillaChequesProvider);
     final permisos = ref.watch(permisosChequeProvider);
     final catalogos = ref.watch(catalogosChequeProvider).valueOrNull;
-    final bancos = ref.watch(obtenerBancos).valueOrNull ?? const <BancoEntity>[];
+    final bancos =
+        ref.watch(obtenerBancos).valueOrNull ?? const <BancoEntity>[];
     final asyncEmpresas = ref.watch(empresasChequeProvider);
-    final empresas =
-        asyncEmpresas.valueOrNull ?? const <EmpresaChequeEntity>[];
+    final empresas = asyncEmpresas.valueOrNull ?? const <EmpresaChequeEntity>[];
     final empresaActiva = ref.watch(empresaChequeActivaProvider);
     final sucursales = ref.watch(sucursalesChequeActivasProvider);
 
@@ -210,20 +207,18 @@ class _FiltrosChequesState extends ConsumerState<FiltrosCheques> {
 
     // El fallo de la lista de empresas se dice aparte: el combo solo no explica
     // por que esta vacio.
-    final errorEmpresas =
-        asyncEmpresas.hasError && !asyncEmpresas.isLoading
-            ? NotaDelDato(
-              key: const ValueKey('error-empresas'),
-              tono: TonoNota.error,
-              texto:
-                  'No se pudo cargar la lista de empresas: '
-                  '${mensajeDeErrorCheque(asyncEmpresas.error!)}',
-              accion: TextButton(
-                onPressed: _reintentarEmpresas,
-                child: const Text('Reintentar'),
-              ),
-            )
-            : null;
+    final errorEmpresas = asyncEmpresas.hasError && !asyncEmpresas.isLoading
+        ? NotaDelDato(
+            key: const ValueKey('error-empresas'),
+            tono: TonoNota.error,
+            texto: 'No se pudo cargar la lista de empresas: '
+                '${mensajeDeErrorCheque(asyncEmpresas.error!)}',
+            accion: TextButton(
+              onPressed: _reintentarEmpresas,
+              child: const Text('Reintentar'),
+            ),
+          )
+        : null;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -295,17 +290,18 @@ class _FiltrosChequesState extends ConsumerState<FiltrosCheques> {
 
   /// Buscar y Limpiar. Sin sucursal no hay nada que buscar.
   List<Widget> _botones(EstadoGrillaCheques grilla) => [
-    FilledButton.icon(
-      onPressed: (grilla.haySucursal && _errorRango == null) ? _buscar : null,
-      icon: const Icon(Icons.search, size: 18),
-      label: const Text('Buscar'),
-    ),
-    TextButton.icon(
-      onPressed: _limpiar,
-      icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
-      label: const Text('Limpiar'),
-    ),
-  ];
+        FilledButton.icon(
+          onPressed:
+              (grilla.haySucursal && _errorRango == null) ? _buscar : null,
+          icon: const Icon(Icons.search, size: 18),
+          label: const Text('Buscar'),
+        ),
+        TextButton.icon(
+          onPressed: _limpiar,
+          icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
+          label: const Text('Limpiar'),
+        ),
+      ];
 
   /// Los campos de busqueda. Con [ancho] null cada uno tiene su ancho propio
   /// (escritorio); con `double.infinity` ocupan todo el renglon (movil).
@@ -317,13 +313,13 @@ class _FiltrosChequesState extends ConsumerState<FiltrosCheques> {
     required List<BancoEntity> bancos,
     required double? ancho,
   }) {
-    Widget caja(double anchoPropio, Widget hijo) => SizedBox(
-      width: ancho ?? anchoPropio,
-      child: hijo,
-    );
+    Widget caja(double anchoPropio, Widget hijo) =>
+        SizedBox(width: ancho ?? anchoPropio, child: hijo);
 
     final bancoValido =
-        _banco != null && bancos.any((b) => b.codBanco == _banco) ? _banco : null;
+        _banco != null && bancos.any((b) => b.codBanco == _banco)
+            ? _banco
+            : null;
 
     return [
       caja(
@@ -441,9 +437,9 @@ class _FiltrosChequesState extends ConsumerState<FiltrosCheques> {
 /// La superficie de los filtros: la de las demas tarjetas con un tinte apenas
 /// perceptible del primario, para que se lea como la zona de busqueda.
 Color _tinteFiltros(ColorScheme cs) => Color.alphaBlend(
-  cs.primary.withValues(alpha: 0.04),
-  cs.surfaceContainerLow,
-);
+      cs.primary.withValues(alpha: 0.04),
+      cs.surfaceContainerLow,
+    );
 
 /// El rotulo «Filtros» y, cuando hay alguno aplicado, cuantos son. **Solo
 /// informa**: no se toca (la pastilla no es un boton) y no cuenta el rango de
@@ -477,7 +473,9 @@ class _CabeceraFiltros extends StatelessWidget {
         if (aplicados > 0)
           PastillaCheque(
             key: const ValueKey('filtros-activos'),
-            texto: aplicados == 1 ? '1 filtro activo' : '$aplicados filtros activos',
+            texto: aplicados == 1
+                ? '1 filtro activo'
+                : '$aplicados filtros activos',
             tono: SemanticaCheque.info,
           ),
       ],
@@ -557,29 +555,32 @@ class _Movil extends StatelessWidget {
             AnimatedSize(
               duration: const Duration(milliseconds: 180),
               alignment: Alignment.topCenter,
-              child:
-                  abierto
-                      ? Padding(
-                        padding: const EdgeInsets.only(top: Esp.m),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (final c in campos) ...[
-                              c,
-                              const SizedBox(height: Esp.m),
-                            ],
-                            _Orden(orden: orden, onCambio: onOrden, ancho: true),
+              child: abierto
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: Esp.m),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final c in campos) ...[
+                            c,
                             const SizedBox(height: Esp.m),
-                            Wrap(
-                              alignment: WrapAlignment.end,
-                              spacing: Esp.s,
-                              runSpacing: Esp.s,
-                              children: botones,
-                            ),
                           ],
-                        ),
-                      )
-                      : const SizedBox(width: double.infinity),
+                          _Orden(
+                            orden: orden,
+                            onCambio: onOrden,
+                            ancho: true,
+                          ),
+                          const SizedBox(height: Esp.m),
+                          Wrap(
+                            alignment: WrapAlignment.end,
+                            spacing: Esp.s,
+                            runSpacing: Esp.s,
+                            children: botones,
+                          ),
+                        ],
+                      ),
+                    )
+                  : const SizedBox(width: double.infinity),
             ),
           ],
         ),
@@ -624,12 +625,11 @@ class _CampoEmpresa extends StatelessWidget {
               child: Text(e.nombre, overflow: TextOverflow.ellipsis),
             ),
         ],
-        onChanged:
-            empresas.isEmpty
-                ? null
-                : (v) {
-                  if (v != null && v != codEmpresa) onElegir(v);
-                },
+        onChanged: empresas.isEmpty
+            ? null
+            : (v) {
+                if (v != null && v != codEmpresa) onElegir(v);
+              },
         hint: Text(cargando ? 'Cargando…' : 'Sin empresas'),
         decoration: const InputDecoration(
           labelText: 'Empresa',
@@ -681,12 +681,11 @@ class _CampoSucursal extends StatelessWidget {
         value: codSucursal > 0 ? codSucursal : null,
         isExpanded: true,
         items: items,
-        onChanged:
-            habilitado && items.isNotEmpty
-                ? (v) {
-                  if (v != null && v != codSucursal) onElegir(v);
-                }
-                : null,
+        onChanged: habilitado && items.isNotEmpty
+            ? (v) {
+                if (v != null && v != codSucursal) onElegir(v);
+              }
+            : null,
         hint: const Text('Elige una sucursal'),
         decoration: InputDecoration(
           labelText: 'Sucursal',
@@ -777,16 +776,15 @@ class _FechaFiltro extends StatelessWidget {
             minWidth: 36,
             minHeight: 36,
           ),
-          suffixIcon:
-              valor == null
-                  ? const Icon(Icons.event_outlined, size: 18)
-                  : IconButton(
-                    tooltip: 'Quitar $etiqueta',
-                    padding: EdgeInsets.zero,
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.close, size: 18),
-                    onPressed: () => onCambio(null),
-                  ),
+          suffixIcon: valor == null
+              ? const Icon(Icons.event_outlined, size: 18)
+              : IconButton(
+                  tooltip: 'Quitar $etiqueta',
+                  padding: EdgeInsets.zero,
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.close, size: 18),
+                  onPressed: () => onCambio(null),
+                ),
         ),
         child: Text(
           valor == null ? '' : textoFecha(valor),
@@ -799,7 +797,11 @@ class _FechaFiltro extends StatelessWidget {
 
 /// «Ordenar por»: recepcion o fecha de cobro.
 class _Orden extends StatelessWidget {
-  const _Orden({required this.orden, required this.onCambio, this.ancho = false});
+  const _Orden({
+    required this.orden,
+    required this.onCambio,
+    this.ancho = false,
+  });
 
   final OrdenCheques orden;
   final ValueChanged<OrdenCheques> onCambio;
@@ -869,7 +871,10 @@ class RangoActivoCheques extends ConsumerWidget {
             color: ChequesColores.fondo(context, tono),
             borderRadius: BorderRadius.circular(Esquina.pastilla),
             border: Border.all(
-              color: ChequesColores.pleno(context, tono).withValues(alpha: 0.30),
+              color: ChequesColores.pleno(
+                context,
+                tono,
+              ).withValues(alpha: 0.30),
             ),
           ),
           child: Padding(
@@ -883,9 +888,9 @@ class RangoActivoCheques extends ConsumerWidget {
                   child: Text(
                     textoRangoRecepcion(desde, hasta),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: texto,
-                      fontWeight: Peso.titulo,
-                    ),
+                          color: texto,
+                          fontWeight: Peso.titulo,
+                        ),
                   ),
                 ),
               ],

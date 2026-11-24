@@ -15,12 +15,19 @@ import 'package:bosque_flutter/presentation/widgets/examenes/comun_examenes.dart
 import 'package:bosque_flutter/presentation/widgets/examenes/identidad_examenes.dart';
 import 'package:bosque_flutter/presentation/widgets/examenes/tabla_examenes.dart';
 
-typedef FiltroRanking = ({BigInt? codClasificacion, DateTime? desde, DateTime? hasta});
+typedef FiltroRanking = ({
+  BigInt? codClasificacion,
+  DateTime? desde,
+  DateTime? hasta
+});
 
-final rankingPreguntasProvider = FutureProvider.autoDispose.family<List<TcpeRankingPreguntaEntity>, FiltroRanking>(
-  (ref, f) => ref
-      .watch(examenesRepositoryProvider)
-      .rankingPreguntas(codClasificacion: f.codClasificacion, fechaDesde: f.desde, fechaHasta: f.hasta),
+final rankingPreguntasProvider = FutureProvider.autoDispose
+    .family<List<TcpeRankingPreguntaEntity>, FiltroRanking>(
+  (ref, f) => ref.watch(examenesRepositoryProvider).rankingPreguntas(
+        codClasificacion: f.codClasificacion,
+        fechaDesde: f.desde,
+        fechaHasta: f.hasta,
+      ),
 );
 
 /// Debajo de este ancho de contenedor el ranking pasa a tarjetas: son siete datos por fila.
@@ -32,10 +39,12 @@ class RankingPreguntasExamen extends ConsumerStatefulWidget {
   final bool compacto;
 
   @override
-  ConsumerState<RankingPreguntasExamen> createState() => _RankingPreguntasExamenState();
+  ConsumerState<RankingPreguntasExamen> createState() =>
+      _RankingPreguntasExamenState();
 }
 
-class _RankingPreguntasExamenState extends ConsumerState<RankingPreguntasExamen> {
+class _RankingPreguntasExamenState
+    extends ConsumerState<RankingPreguntasExamen> {
   BigInt? _codClasificacion;
   DateTime? _desde;
   DateTime? _hasta;
@@ -43,7 +52,10 @@ class _RankingPreguntasExamenState extends ConsumerState<RankingPreguntasExamen>
   /// Se consulta al entrar, con todo el historial; los filtros se aplican con «Consultar».
   FiltroRanking _aplicado = (codClasificacion: null, desde: null, hasta: null);
 
-  bool get _hayFiltro => _aplicado.codClasificacion != null || _aplicado.desde != null || _aplicado.hasta != null;
+  bool get _hayFiltro =>
+      _aplicado.codClasificacion != null ||
+      _aplicado.desde != null ||
+      _aplicado.hasta != null;
 
   Future<void> _fecha(bool desde) async {
     final f = await showDatePicker(
@@ -58,25 +70,32 @@ class _RankingPreguntasExamenState extends ConsumerState<RankingPreguntasExamen>
   void _consultar() {
     var desde = _desde;
     var hasta = _hasta;
-    if (desde != null && hasta != null && desde.isAfter(hasta)) (desde, hasta) = (hasta, desde);
+    if (desde != null && hasta != null && desde.isAfter(hasta))
+      (desde, hasta) = (hasta, desde);
     setState(() {
       _desde = desde;
       _hasta = hasta;
-      _aplicado = (codClasificacion: _codClasificacion, desde: desde, hasta: hasta);
+      _aplicado = (
+        codClasificacion: _codClasificacion,
+        desde: desde,
+        hasta: hasta,
+      );
     });
   }
 
   void _limpiar() => setState(() {
-    _codClasificacion = null;
-    _desde = null;
-    _hasta = null;
-    _aplicado = (codClasificacion: null, desde: null, hasta: null);
-  });
+        _codClasificacion = null;
+        _desde = null;
+        _hasta = null;
+        _aplicado = (codClasificacion: null, desde: null, hasta: null);
+      });
 
   @override
   Widget build(BuildContext context) {
-    final categorias = ref.watch(tcpeCategoriasProvider).valueOrNull ?? const [];
-    final activos = (_codClasificacion != null ? 1 : 0) + (_desde != null || _hasta != null ? 1 : 0);
+    final categorias =
+        ref.watch(tcpeCategoriasProvider).valueOrNull ?? const [];
+    final activos = (_codClasificacion != null ? 1 : 0) +
+        (_desde != null || _hasta != null ? 1 : 0);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -90,11 +109,24 @@ class _RankingPreguntasExamenState extends ConsumerState<RankingPreguntasExamen>
               valor: _codClasificacion,
               textoTodos: 'Todas',
               ancho: 280,
-              opciones: [for (final c in categorias) (c.codClasificacion, c.nombre ?? '')],
+              opciones: [
+                for (final c in categorias)
+                  (c.codClasificacion, c.nombre ?? ''),
+              ],
               onCambio: (v) => setState(() => _codClasificacion = v),
             ),
-            _BotonFecha(etiqueta: 'Desde', fecha: _desde, sinFecha: 'el primero', onTap: () => _fecha(true)),
-            _BotonFecha(etiqueta: 'Hasta', fecha: _hasta, sinFecha: 'hoy', onTap: () => _fecha(false)),
+            _BotonFecha(
+              etiqueta: 'Desde',
+              fecha: _desde,
+              sinFecha: 'el primero',
+              onTap: () => _fecha(true),
+            ),
+            _BotonFecha(
+              etiqueta: 'Hasta',
+              fecha: _hasta,
+              sinFecha: 'hoy',
+              onTap: () => _fecha(false),
+            ),
             FilledButton.icon(
               onPressed: _consultar,
               icon: const Icon(Icons.query_stats, size: 18),
@@ -104,32 +136,32 @@ class _RankingPreguntasExamenState extends ConsumerState<RankingPreguntasExamen>
         ),
         const SizedBox(height: Esp.m),
         Expanded(
-          child: ref
-              .watch(rankingPreguntasProvider(_aplicado))
-              .when(
+          child: ref.watch(rankingPreguntasProvider(_aplicado)).when(
                 skipLoadingOnReload: true,
                 loading: () => const EsqueletoLista(),
-                error: (e, _) => MensajeError(error: e, onReintentar: () => ref.invalidate(rankingPreguntasProvider)),
-                data:
-                    (filas) =>
-                        filas.isEmpty
-                            ? (_hayFiltro
-                                ? VacioExamenes(
-                                  icono: Icons.filter_alt_off_outlined,
-                                  titulo: 'Nadie falló con estos filtros',
-                                  detalle: 'Prueba con otra categoría o con un periodo más amplio.',
-                                  accion: 'Quitar filtros',
-                                  iconoAccion: Icons.filter_alt_off_outlined,
-                                  onAccion: _limpiar,
-                                )
-                                : const VacioExamenes(
-                                  icono: Icons.emoji_events_outlined,
-                                  titulo: 'Todavía no hay preguntas falladas',
-                                  detalle:
-                                      'Cuando se rindan y califiquen exámenes, aquí aparecen las preguntas en que '
-                                      'más se equivocaron, ordenadas por categoría.',
-                                ))
-                            : ListaRankingPreguntas(filas: filas),
+                error: (e, _) => MensajeError(
+                  error: e,
+                  onReintentar: () => ref.invalidate(rankingPreguntasProvider),
+                ),
+                data: (filas) => filas.isEmpty
+                    ? (_hayFiltro
+                        ? VacioExamenes(
+                            icono: Icons.filter_alt_off_outlined,
+                            titulo: 'Nadie falló con estos filtros',
+                            detalle:
+                                'Prueba con otra categoría o con un periodo más amplio.',
+                            accion: 'Quitar filtros',
+                            iconoAccion: Icons.filter_alt_off_outlined,
+                            onAccion: _limpiar,
+                          )
+                        : const VacioExamenes(
+                            icono: Icons.emoji_events_outlined,
+                            titulo: 'Todavía no hay preguntas falladas',
+                            detalle:
+                                'Cuando se rindan y califiquen exámenes, aquí aparecen las preguntas en que '
+                                'más se equivocaron, ordenadas por categoría.',
+                          ))
+                    : ListaRankingPreguntas(filas: filas),
               ),
         ),
       ],
@@ -138,7 +170,12 @@ class _RankingPreguntasExamenState extends ConsumerState<RankingPreguntasExamen>
 }
 
 class _BotonFecha extends StatelessWidget {
-  const _BotonFecha({required this.etiqueta, required this.fecha, required this.sinFecha, required this.onTap});
+  const _BotonFecha({
+    required this.etiqueta,
+    required this.fecha,
+    required this.sinFecha,
+    required this.onTap,
+  });
 
   final String etiqueta;
   final DateTime? fecha;
@@ -147,10 +184,11 @@ class _BotonFecha extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => OutlinedButton.icon(
-    onPressed: onTap,
-    icon: const Icon(Icons.event_outlined, size: 18),
-    label: Text('$etiqueta: ${fecha == null ? sinFecha : fechaCorta(fecha)}'),
-  );
+        onPressed: onTap,
+        icon: const Icon(Icons.event_outlined, size: 18),
+        label:
+            Text('$etiqueta: ${fecha == null ? sinFecha : fechaCorta(fecha)}'),
+      );
 }
 
 /// El ranking ya consultado: cifras arriba y una sección por categoría.
@@ -179,13 +217,16 @@ class ListaRankingPreguntas extends StatelessWidget {
               children: [
                 CifraExamen(
                   valor: '${filas.length}',
-                  rotulo: filas.length == 1 ? 'pregunta con fallos' : 'preguntas con fallos',
+                  rotulo: filas.length == 1
+                      ? 'pregunta con fallos'
+                      : 'preguntas con fallos',
                   icono: Icons.report_gmailerrorred_outlined,
                   tono: TonoExamen.alerta,
                 ),
                 CifraExamen(
                   valor: '$fallos',
-                  rotulo: fallos == 1 ? 'respuesta fallada' : 'respuestas falladas',
+                  rotulo:
+                      fallos == 1 ? 'respuesta fallada' : 'respuestas falladas',
                   icono: Icons.close_rounded,
                   tono: TonoExamen.terciario,
                 ),
@@ -222,35 +263,38 @@ class _EncabezadoCategoria extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    header: true,
-    child: Wrap(
-      spacing: Esp.s,
-      runSpacing: Esp.xs,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text(oGuion(primera.nombreClasificacion), style: context.tituloSeccion()),
-        if ((primera.nombreArea ?? '').trim().isNotEmpty) Text('· ${primera.nombreArea}', style: context.apagado()),
-        PastillaExamen(
-          texto: cantidad == 1 ? '1 pregunta' : '$cantidad preguntas',
-          tono: TonoExamen.neutro,
-          icono: Icons.format_list_numbered,
+        header: true,
+        child: Wrap(
+          spacing: Esp.s,
+          runSpacing: Esp.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              oGuion(primera.nombreClasificacion),
+              style: context.tituloSeccion(),
+            ),
+            if ((primera.nombreArea ?? '').trim().isNotEmpty)
+              Text('· ${primera.nombreArea}', style: context.apagado()),
+            PastillaExamen(
+              texto: cantidad == 1 ? '1 pregunta' : '$cantidad preguntas',
+              tono: TonoExamen.neutro,
+              icono: Icons.format_list_numbered,
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 }
 
 /// Burbuja del puesto: la primera en alerta, las dos siguientes en aviso.
 Widget _burbujaPuesto(int puesto, {double tamanio = 34}) => BurbujaHoja(
-  texto: '$puesto',
-  tamanio: tamanio,
-  marca:
-      puesto == 1
+      texto: '$puesto',
+      tamanio: tamanio,
+      marca: puesto == 1
           ? MarcaBurbuja.error
           : puesto <= 3
-          ? MarcaBurbuja.aviso
-          : MarcaBurbuja.vacia,
-);
+              ? MarcaBurbuja.aviso
+              : MarcaBurbuja.vacia,
+    );
 
 /// En qué se equivocaron, en palabras: el error más común o, si nadie eligió
 /// una incorrecta, que marcaron solo parte de lo correcto.
@@ -268,11 +312,18 @@ class _FilaRotulos extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final estilo = Theme.of(
-      context,
-    ).textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: Peso.titulo);
-    Widget r(String t, int flex, {bool derecha = false}) =>
-        Expanded(flex: flex, child: Text(t, style: estilo, textAlign: derecha ? TextAlign.end : TextAlign.start));
+    final estilo = Theme.of(context).textTheme.labelMedium?.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          fontWeight: Peso.titulo,
+        );
+    Widget r(String t, int flex, {bool derecha = false}) => Expanded(
+          flex: flex,
+          child: Text(
+            t,
+            style: estilo,
+            textAlign: derecha ? TextAlign.end : TextAlign.start,
+          ),
+        );
     return Padding(
       padding: const EdgeInsets.fromLTRB(Esp.m, Esp.xs, Esp.m, Esp.xs),
       child: Row(
@@ -304,10 +355,20 @@ class _FilaRanking extends StatelessWidget {
     final f = fila;
     return Container(
       margin: const EdgeInsets.only(bottom: Esp.xs),
-      padding: const EdgeInsets.symmetric(horizontal: Esp.m, vertical: Esp.s + 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Esp.m,
+        vertical: Esp.s + 2,
+      ),
       decoration: BoxDecoration(
-        color: f.puesto == 1 ? Color.alphaBlend(cs.errorContainer.withValues(alpha: 0.28), cs.surface) : null,
-        border: Border(bottom: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.6))),
+        color: f.puesto == 1
+            ? Color.alphaBlend(
+                cs.errorContainer.withValues(alpha: 0.28),
+                cs.surface,
+              )
+            : null,
+        border: Border(
+          bottom: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.6)),
+        ),
       ),
       child: Row(
         children: [
@@ -323,11 +384,17 @@ class _FilaRanking extends StatelessWidget {
                   oGuion(f.pregunta),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: Peso.titulo),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(fontWeight: Peso.titulo),
                 ),
                 if (!f.esCerrada) ...[
                   const SizedBox(height: Esp.xs),
-                  const PastillaExamen(texto: 'Abierta', tono: TonoExamen.terciario, icono: Icons.edit_note),
+                  const PastillaExamen(
+                    texto: 'Abierta',
+                    tono: TonoExamen.terciario,
+                    icono: Icons.edit_note,
+                  ),
                 ],
               ],
             ),
@@ -339,18 +406,36 @@ class _FilaRanking extends StatelessWidget {
             flex: 2,
             child: Align(
               alignment: Alignment.centerRight,
-              child: CeldaNumero('${f.fallos} de ${f.veces}', fuerte: true, color: cs.error),
+              child: CeldaNumero(
+                '${f.fallos} de ${f.veces}',
+                fuerte: true,
+                color: cs.error,
+              ),
             ),
           ),
-          Expanded(flex: 2, child: Align(alignment: Alignment.centerRight, child: CeldaNumero('${f.sinResponder}'))),
           Expanded(
             flex: 2,
-            child: Align(alignment: Alignment.centerRight, child: CeldaNumero(f.esCerrada ? '${f.incompletas}' : '--')),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: CeldaNumero('${f.sinResponder}'),
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: CeldaNumero(f.esCerrada ? '${f.incompletas}' : '--'),
+            ),
           ),
           const SizedBox(width: Esp.l),
           Expanded(
             flex: 5,
-            child: Text(_queFallo(f) ?? '--', maxLines: 2, overflow: TextOverflow.ellipsis, style: context.apagado()),
+            child: Text(
+              _queFallo(f) ?? '--',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: context.apagado(),
+            ),
           ),
         ],
       ),
@@ -371,7 +456,10 @@ class _TarjetaRanking extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: Esp.s),
       elevation: 0,
-      shape: contornoSuperficie(cs, color: f.puesto == 1 ? cs.error.withValues(alpha: 0.5) : null),
+      shape: contornoSuperficie(
+        cs,
+        color: f.puesto == 1 ? cs.error.withValues(alpha: 0.5) : null,
+      ),
       child: Padding(
         padding: const EdgeInsets.all(Esp.m),
         child: Column(
@@ -382,7 +470,12 @@ class _TarjetaRanking extends StatelessWidget {
               children: [
                 _burbujaPuesto(f.puesto, tamanio: 30),
                 const SizedBox(width: Esp.m),
-                Expanded(child: Text(oGuion(f.pregunta), style: Theme.of(context).textTheme.titleSmall)),
+                Expanded(
+                  child: Text(
+                    oGuion(f.pregunta),
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: Esp.s),
@@ -392,14 +485,18 @@ class _TarjetaRanking extends StatelessWidget {
               [
                 '${f.fallos} de ${f.veces} fallaron',
                 if (f.sinResponder > 0) '${f.sinResponder} sin responder',
-                if (f.esCerrada && f.incompletas > 0) '${f.incompletas} incompletas',
+                if (f.esCerrada && f.incompletas > 0)
+                  '${f.incompletas} incompletas',
                 if (!f.esCerrada) 'abierta',
               ].join(' · '),
               style: context.apagado(),
             ),
             if (que != null) ...[
               const SizedBox(height: Esp.xs),
-              Text('Error más común: $que', style: Theme.of(context).textTheme.bodySmall),
+              Text(
+                'Error más común: $que',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ],
           ],
         ),
@@ -431,7 +528,9 @@ class BarraFallo extends StatelessWidget {
                 height: 8,
                 child: Stack(
                   children: [
-                    Positioned.fill(child: ColoredBox(color: cs.surfaceContainerHighest)),
+                    Positioned.fill(
+                      child: ColoredBox(color: cs.surfaceContainerHighest),
+                    ),
                     FractionallySizedBox(
                       alignment: Alignment.centerLeft,
                       widthFactor: p,
@@ -449,9 +548,11 @@ class BarraFallo extends StatelessWidget {
             child: Text(
               porcentajeTexto(porcentaje),
               textAlign: TextAlign.end,
-              style: Theme.of(
-                context,
-              ).textTheme.labelLarge?.copyWith(fontWeight: Peso.dato, fontFeatures: cifrasTabulares, color: cs.error),
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontWeight: Peso.dato,
+                    fontFeatures: cifrasTabulares,
+                    color: cs.error,
+                  ),
             ),
           ),
         ],

@@ -82,10 +82,10 @@ class _ComboClienteChequeState extends ConsumerState<ComboClienteCheque> {
     if (identical(lista, _origen)) return;
     _origen = lista;
     final copia = [...lista]..sort(
-      (a, b) => etiquetaCliente(a).toLowerCase().compareTo(
-        etiquetaCliente(b).toLowerCase(),
-      ),
-    );
+        (a, b) => etiquetaCliente(
+          a,
+        ).toLowerCase().compareTo(etiquetaCliente(b).toLowerCase()),
+      );
     _ordenados = copia;
     _claves = [
       for (final c in copia)
@@ -93,12 +93,11 @@ class _ComboClienteChequeState extends ConsumerState<ComboClienteCheque> {
     ];
   }
 
-  static List<String> _palabras(String texto) =>
-      texto
-          .toLowerCase()
-          .split(RegExp(r'\s+'))
-          .where((p) => p.isNotEmpty)
-          .toList();
+  static List<String> _palabras(String texto) => texto
+      .toLowerCase()
+      .split(RegExp(r'\s+'))
+      .where((p) => p.isNotEmpty)
+      .toList();
 
   Iterable<SocioNegocioEntity> _opciones(String texto) {
     final palabras = _palabras(texto);
@@ -143,17 +142,16 @@ class _ComboClienteChequeState extends ConsumerState<ComboClienteCheque> {
         helperStyle: alerta ? TextStyle(color: cs.error) : null,
         isDense: true,
         border: const OutlineInputBorder(),
-        suffixIcon:
-            cargando
-                ? const Padding(
-                  padding: EdgeInsets.all(Esp.m),
-                  child: SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                )
-                : null,
+        suffixIcon: cargando
+            ? const Padding(
+                padding: EdgeInsets.all(Esp.m),
+                child: SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              )
+            : null,
       ),
     );
   }
@@ -172,31 +170,29 @@ class _ComboClienteChequeState extends ConsumerState<ComboClienteCheque> {
     final async = ref.watch(clientesChequeProvider(codEmpresa));
 
     return async.when(
-      loading:
-          () => _campoInactivo(
-            clave: 'cliente-cargando',
-            ayuda: 'Cargando clientes…',
-            validar: widget.validar,
-            cargando: true,
+      loading: () => _campoInactivo(
+        clave: 'cliente-cargando',
+        ayuda: 'Cargando clientes…',
+        validar: widget.validar,
+        cargando: true,
+      ),
+      error: (e, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ErrorServidorCheque(
+            'No se pudo cargar la lista de clientes: '
+            '${mensajeDeErrorCheque(e)}',
           ),
-      error:
-          (e, _) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ErrorServidorCheque(
-                'No se pudo cargar la lista de clientes: '
-                '${mensajeDeErrorCheque(e)}',
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed:
-                      () => ref.invalidate(clientesChequeProvider(codEmpresa)),
-                  child: const Text('Reintentar'),
-                ),
-              ),
-            ],
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () =>
+                  ref.invalidate(clientesChequeProvider(codEmpresa)),
+              child: const Text('Reintentar'),
+            ),
           ),
+        ],
+      ),
       data: (lista) {
         // Una empresa sin clientes: no hay a quien elegir. Salvo que el cheque
         // ya tenga el suyo (una edicion) o que elegir sea opcional, el
@@ -214,97 +210,95 @@ class _ComboClienteChequeState extends ConsumerState<ComboClienteCheque> {
         _preparar(lista);
         final cs = Theme.of(context).colorScheme;
         return LayoutBuilder(
-          builder:
-              (context, c) => Autocomplete<SocioNegocioEntity>(
-                initialValue: TextEditingValue(text: widget.textoInicial),
-                displayStringForOption: etiquetaCliente,
-                optionsBuilder: (v) => _opciones(v.text.trim()),
-                onSelected: widget.alElegir,
-                fieldViewBuilder:
-                    (context, ctrl, foco, alEnviar) =>
-                        ValueListenableBuilder<TextEditingValue>(
-                          valueListenable: ctrl,
-                          builder: (context, valor, _) {
-                            // Flutter no abre el desplegable si no hay opciones:
-                            // sin este aviso, escribir algo que no existe no
-                            // dice nada.
-                            final texto = valor.text.trim();
-                            final sinCoincidencias =
-                                !widget.eligio &&
-                                texto.isNotEmpty &&
-                                !_hayCoincidencias(texto);
-                            return TextFormField(
-                              key: const ValueKey('campo-cliente'),
-                              controller: ctrl,
-                              focusNode: foco,
-                              onChanged: (_) => widget.alEscribir(),
-                              validator: widget.validar,
-                              decoration: InputDecoration(
-                                labelText: 'Cliente',
-                                helperText:
-                                    sinCoincidencias
-                                        ? 'Sin coincidencias. Prueba con otra '
-                                            'parte del nombre o del código.'
-                                        : (widget.ayuda ??
-                                            'Escribe parte del nombre o del código.'),
-                                helperMaxLines: 2,
-                                // Un aviso del formulario (o del reporte) se
-                                // lee entero, no cortado con puntos.
-                                errorMaxLines: 3,
-                                helperStyle:
-                                    sinCoincidencias
-                                        ? TextStyle(color: cs.error)
-                                        : null,
-                                isDense: true,
-                                border: const OutlineInputBorder(),
-                                prefixIcon: const Icon(Icons.search, size: 18),
-                              ),
-                            );
-                          },
-                        ),
-                optionsViewBuilder:
-                    (context, alElegir, opciones) => Align(
-                      alignment: Alignment.topLeft,
-                      child: Material(
-                        elevation: 4,
-                        borderRadius: BorderRadius.circular(Esquina.chica),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxHeight: 300,
-                            maxWidth: c.maxWidth,
-                          ),
-                          child: ListView(
-                            padding: EdgeInsets.zero,
-                            shrinkWrap: true,
-                            children: [
-                              // Primero, para que se lea sin recorrer la lista.
-                              if (_coincidencias > opciones.length)
-                                Padding(
-                                  padding: const EdgeInsets.all(Esp.m),
-                                  child: Text(
-                                    'Hay $_coincidencias coincidencias: '
-                                    'escribe más para acotar.',
-                                    style: context.apagado(),
-                                  ),
-                                ),
-                              for (final o in opciones)
-                                ListTile(
-                                  dense: true,
-                                  title: Text(etiquetaCliente(o)),
-                                  subtitle: Text(
-                                    o.codCliente,
-                                    style: const TextStyle(
-                                      fontFeatures: cifrasTabulares,
-                                    ),
-                                  ),
-                                  onTap: () => alElegir(o),
-                                ),
-                            ],
+          builder: (context, c) => Autocomplete<SocioNegocioEntity>(
+            initialValue: TextEditingValue(text: widget.textoInicial),
+            displayStringForOption: etiquetaCliente,
+            optionsBuilder: (v) => _opciones(v.text.trim()),
+            onSelected: widget.alElegir,
+            fieldViewBuilder: (
+              context,
+              ctrl,
+              foco,
+              alEnviar,
+            ) =>
+                ValueListenableBuilder<TextEditingValue>(
+              valueListenable: ctrl,
+              builder: (context, valor, _) {
+                // Flutter no abre el desplegable si no hay opciones:
+                // sin este aviso, escribir algo que no existe no
+                // dice nada.
+                final texto = valor.text.trim();
+                final sinCoincidencias = !widget.eligio &&
+                    texto.isNotEmpty &&
+                    !_hayCoincidencias(texto);
+                return TextFormField(
+                  key: const ValueKey('campo-cliente'),
+                  controller: ctrl,
+                  focusNode: foco,
+                  onChanged: (_) => widget.alEscribir(),
+                  validator: widget.validar,
+                  decoration: InputDecoration(
+                    labelText: 'Cliente',
+                    helperText: sinCoincidencias
+                        ? 'Sin coincidencias. Prueba con otra '
+                            'parte del nombre o del código.'
+                        : (widget.ayuda ??
+                            'Escribe parte del nombre o del código.'),
+                    helperMaxLines: 2,
+                    // Un aviso del formulario (o del reporte) se
+                    // lee entero, no cortado con puntos.
+                    errorMaxLines: 3,
+                    helperStyle:
+                        sinCoincidencias ? TextStyle(color: cs.error) : null,
+                    isDense: true,
+                    border: const OutlineInputBorder(),
+                    prefixIcon: const Icon(Icons.search, size: 18),
+                  ),
+                );
+              },
+            ),
+            optionsViewBuilder: (context, alElegir, opciones) => Align(
+              alignment: Alignment.topLeft,
+              child: Material(
+                elevation: 4,
+                borderRadius: BorderRadius.circular(Esquina.chica),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: 300,
+                    maxWidth: c.maxWidth,
+                  ),
+                  child: ListView(
+                    padding: EdgeInsets.zero,
+                    shrinkWrap: true,
+                    children: [
+                      // Primero, para que se lea sin recorrer la lista.
+                      if (_coincidencias > opciones.length)
+                        Padding(
+                          padding: const EdgeInsets.all(Esp.m),
+                          child: Text(
+                            'Hay $_coincidencias coincidencias: '
+                            'escribe más para acotar.',
+                            style: context.apagado(),
                           ),
                         ),
-                      ),
-                    ),
+                      for (final o in opciones)
+                        ListTile(
+                          dense: true,
+                          title: Text(etiquetaCliente(o)),
+                          subtitle: Text(
+                            o.codCliente,
+                            style: const TextStyle(
+                              fontFeatures: cifrasTabulares,
+                            ),
+                          ),
+                          onTap: () => alElegir(o),
+                        ),
+                    ],
+                  ),
+                ),
               ),
+            ),
+          ),
         );
       },
     );

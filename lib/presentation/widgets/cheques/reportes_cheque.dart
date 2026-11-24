@@ -42,13 +42,12 @@ import 'package:bosque_flutter/presentation/widgets/cheques/piezas_cheques.dart'
 /// Lo que muestra un PDF ya generado. Es `mostrarPdf` de `core/ui`; existe como
 /// provider para que una prueba lo sustituya (el visor real usa plugins que no
 /// hay en las pruebas) y compruebe que bytes, titulo y nombre llegaron.
-typedef VisorPdfCheque =
-    Future<void> Function(
-      BuildContext context, {
-      required Uint8List bytes,
-      required String titulo,
-      required String nombreArchivo,
-    });
+typedef VisorPdfCheque = Future<void> Function(
+  BuildContext context, {
+  required Uint8List bytes,
+  required String titulo,
+  required String nombreArchivo,
+});
 
 final visorPdfChequeProvider = Provider<VisorPdfCheque>((ref) => mostrarPdf);
 
@@ -58,8 +57,7 @@ final visorPdfChequeProvider = Provider<VisorPdfCheque>((ref) => mostrarPdf);
 /// en curso; los botones ademas se apagan con [generando]), guarda el motivo de
 /// un fallo en [errorDelPdf] **tal cual lo redacto el servidor** y, si salio
 /// bien, abre el visor encima del dialogo, que sigue abierto debajo.
-mixin GeneradorPdfCheque<T extends ConsumerStatefulWidget>
-    on ConsumerState<T> {
+mixin GeneradorPdfCheque<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   bool generando = false;
 
   /// El motivo del ultimo fallo, listo para mostrar; null si no hubo o si ya se
@@ -115,12 +113,12 @@ class BotonGenerarPdfCheque extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BotonGuardarCheque(
-    etiqueta: etiqueta,
-    etiquetaOcupado: 'Generando…',
-    icono: Icons.picture_as_pdf_outlined,
-    ocupado: generando,
-    onPressed: onPressed,
-  );
+        etiqueta: etiqueta,
+        etiquetaOcupado: 'Generando…',
+        icono: Icons.picture_as_pdf_outlined,
+        ocupado: generando,
+        onPressed: onPressed,
+      );
 }
 
 DateTime _hoy() {
@@ -133,28 +131,26 @@ DateTime _hoy() {
 /// codigo si no.
 String _subtituloReporte(WidgetRef ref, int codEmpresa, int codSucursal) {
   final empresas = ref.watch(empresasChequeProvider).valueOrNull;
-  final empresa =
-      empresas
-          ?.where((e) => e.codEmpresa == codEmpresa)
-          .map((e) => e.nombre)
-          .firstOrNull;
-  final sucursal =
-      ref
-          .watch(sucursalesChequeActivasProvider)
-          .where((s) => s.codSucursal == codSucursal)
-          .map((s) => s.nombre)
-          .firstOrNull;
+  final empresa = empresas
+      ?.where((e) => e.codEmpresa == codEmpresa)
+      .map((e) => e.nombre)
+      .firstOrNull;
+  final sucursal = ref
+      .watch(sucursalesChequeActivasProvider)
+      .where((s) => s.codSucursal == codSucursal)
+      .map((s) => s.nombre)
+      .firstOrNull;
   return '${(empresa ?? '').trim().isEmpty ? 'Empresa $codEmpresa' : empresa} · '
       'Sucursal ${sucursal ?? codSucursal}';
 }
 
 /// El error del PDF, pegado arriba del dialogo, o nada.
 List<Widget> _errorArriba(String? error) => [
-  if (error != null) ...[
-    ErrorServidorCheque(error),
-    const SizedBox(height: Esp.l),
-  ],
-];
+      if (error != null) ...[
+        ErrorServidorCheque(error),
+        const SizedBox(height: Esp.l),
+      ],
+    ];
 
 /// Dos campos lado a lado y, en un ancho que no los deja respirar, uno sobre
 /// otro.
@@ -166,22 +162,20 @@ class _ParDeCampos extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder:
-        (context, r) =>
-            r.maxWidth < 440
-                ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [a, const SizedBox(height: Esp.l), b],
-                )
-                : Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: a),
-                    const SizedBox(width: Esp.m),
-                    Expanded(child: b),
-                  ],
-                ),
-  );
+        builder: (context, r) => r.maxWidth < 440
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [a, const SizedBox(height: Esp.l), b],
+              )
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: a),
+                  const SizedBox(width: Esp.m),
+                  Expanded(child: b),
+                ],
+              ),
+      );
 }
 
 /// Un desplegable con «Todos» (valor null) adelante.
@@ -246,15 +240,15 @@ Future<void> abrirReporteRecibidos(
   BuildContext context, {
   required int codEmpresa,
   required int codSucursal,
-}) => abrirPanelCheque<void>(
-  context,
-  anchoMaximo: 560,
-  contenido:
-      (_) => _DialogoReporteRecibidos(
+}) =>
+    abrirPanelCheque<void>(
+      context,
+      anchoMaximo: 560,
+      contenido: (_) => _DialogoReporteRecibidos(
         codEmpresa: codEmpresa,
         codSucursal: codSucursal,
       ),
-);
+    );
 
 class _DialogoReporteRecibidos extends ConsumerStatefulWidget {
   const _DialogoReporteRecibidos({
@@ -277,16 +271,15 @@ class _DialogoReporteRecibidosState
   DateTime? _hasta = _hoy();
 
   Future<void> _generar() => generarPdf(
-    generar:
-        (repo) => repo.reporteRecibidos(
+        generar: (repo) => repo.reporteRecibidos(
           codEmpresa: widget.codEmpresa,
           codSucursal: widget.codSucursal,
           fechaDesde: _desde,
           fechaHasta: _hasta,
         ),
-    titulo: 'Cheques recibidos',
-    nombreArchivo: 'reporte-cheques-recibidos.pdf',
-  );
+        titulo: 'Cheques recibidos',
+        nombreArchivo: 'reporte-cheques-recibidos.pdf',
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -350,15 +343,15 @@ Future<void> abrirReporteCobranzas(
   BuildContext context, {
   required int codEmpresa,
   required int codSucursal,
-}) => abrirPanelCheque<void>(
-  context,
-  anchoMaximo: 600,
-  contenido:
-      (_) => _DialogoReporteCobranzas(
+}) =>
+    abrirPanelCheque<void>(
+      context,
+      anchoMaximo: 600,
+      contenido: (_) => _DialogoReporteCobranzas(
         codEmpresa: codEmpresa,
         codSucursal: codSucursal,
       ),
-);
+    );
 
 class _DialogoReporteCobranzas extends ConsumerStatefulWidget {
   const _DialogoReporteCobranzas({
@@ -395,15 +388,14 @@ class _DialogoReporteCobranzasState
     setState(() => _intentado = true);
     if (!(_form.currentState?.validate() ?? false)) return;
     await generarPdf(
-      generar:
-          (repo) => repo.reporteCobranzas(
-            codEmpresa: widget.codEmpresa,
-            codSucursal: widget.codSucursal,
-            fechaDesde: _desde,
-            fechaHasta: _hasta,
-            estado: _estado,
-            codCliente: _codCliente,
-          ),
+      generar: (repo) => repo.reporteCobranzas(
+        codEmpresa: widget.codEmpresa,
+        codSucursal: widget.codSucursal,
+        fechaDesde: _desde,
+        fechaHasta: _hasta,
+        estado: _estado,
+        codCliente: _codCliente,
+      ),
       titulo: 'Cheques de cobranza',
       nombreArchivo: 'reporte-cheques-cobranza.pdf',
     );
@@ -414,7 +406,7 @@ class _DialogoReporteCobranzasState
     final errorRango = _errorDeRango(_desde, _hasta);
     final estados =
         ref.watch(catalogosChequeProvider).valueOrNull?.estadosCheque ??
-        const <OpcionChequeEntity>[];
+            const <OpcionChequeEntity>[];
 
     return Form(
       key: _form,
@@ -469,23 +461,21 @@ class _DialogoReporteCobranzasState
               eligio: _codCliente != null,
               textoInicial: '',
               opcional: true,
-              ayuda:
-                  _codCliente == null
-                      ? 'Todos los clientes. Escribe parte del nombre o del '
-                          'código para elegir uno.'
-                      : 'Solo los cheques de este cliente. Borra el texto para '
-                          'incluir a todos.',
+              ayuda: _codCliente == null
+                  ? 'Todos los clientes. Escribe parte del nombre o del '
+                      'código para elegir uno.'
+                  : 'Solo los cheques de este cliente. Borra el texto para '
+                      'incluir a todos.',
               alElegir: (c) => setState(() => _codCliente = c.codCliente),
               // Escribir de nuevo invalida la eleccion anterior.
               alEscribir: () {
                 if (_codCliente != null) setState(() => _codCliente = null);
               },
-              validar:
-                  (texto) =>
-                      (texto ?? '').trim().isNotEmpty && _codCliente == null
-                          ? 'Elige un cliente de la lista o borra el texto '
-                              'para incluir a todos.'
-                          : null,
+              validar: (texto) =>
+                  (texto ?? '').trim().isNotEmpty && _codCliente == null
+                      ? 'Elige un cliente de la lista o borra el texto '
+                          'para incluir a todos.'
+                      : null,
             ),
           ],
         ),
@@ -514,15 +504,15 @@ Future<void> abrirReporteCustodio(
   BuildContext context, {
   required int codEmpresa,
   required int codSucursal,
-}) => abrirPanelCheque<void>(
-  context,
-  anchoMaximo: 560,
-  contenido:
-      (_) => _DialogoReporteCustodio(
+}) =>
+    abrirPanelCheque<void>(
+      context,
+      anchoMaximo: 560,
+      contenido: (_) => _DialogoReporteCustodio(
         codEmpresa: codEmpresa,
         codSucursal: codSucursal,
       ),
-);
+    );
 
 class _DialogoReporteCustodio extends ConsumerStatefulWidget {
   const _DialogoReporteCustodio({
@@ -545,16 +535,15 @@ class _DialogoReporteCustodioState
   int? _codEmpleado;
 
   Future<void> _generar() => generarPdf(
-    generar:
-        (repo) => repo.reporteCustodio(
+        generar: (repo) => repo.reporteCustodio(
           codEmpresa: widget.codEmpresa,
           codSucursal: widget.codSucursal,
           fecha: _fecha,
           codEmpleado: _codEmpleado,
         ),
-    titulo: 'Cheques en custodia',
-    nombreArchivo: 'reporte-cheques-custodia.pdf',
-  );
+        titulo: 'Cheques en custodia',
+        nombreArchivo: 'reporte-cheques-custodia.pdf',
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -606,15 +595,13 @@ class _DialogoReporteCustodioState
             // La lista no es imprescindible: con «Todos» se puede generar igual.
             NotaDelDato(
               tono: TonoNota.error,
-              texto:
-                  'No se pudo cargar los responsables: '
+              texto: 'No se pudo cargar los responsables: '
                   '${mensajeDeErrorCheque(asyncResponsables.error!)} Puedes '
                   'generar el reporte de «Todos».',
               accion: TextButton(
-                onPressed:
-                    () => ref.invalidate(
-                      personalCustodiaProvider(widget.codSucursal),
-                    ),
+                onPressed: () => ref.invalidate(
+                  personalCustodiaProvider(widget.codSucursal),
+                ),
                 child: const Text('Reintentar'),
               ),
             ),
@@ -642,15 +629,15 @@ Future<void> abrirReciboUltimoCheque(
   BuildContext context, {
   required int codEmpresa,
   required int codSucursal,
-}) => abrirPanelCheque<void>(
-  context,
-  anchoMaximo: 520,
-  contenido:
-      (_) => _DialogoReciboUltimoCheque(
+}) =>
+    abrirPanelCheque<void>(
+      context,
+      anchoMaximo: 520,
+      contenido: (_) => _DialogoReciboUltimoCheque(
         codEmpresa: codEmpresa,
         codSucursal: codSucursal,
       ),
-);
+    );
 
 class _DialogoReciboUltimoCheque extends ConsumerStatefulWidget {
   const _DialogoReciboUltimoCheque({
@@ -670,14 +657,13 @@ class _DialogoReciboUltimoChequeState
     extends ConsumerState<_DialogoReciboUltimoCheque>
     with GeneradorPdfCheque<_DialogoReciboUltimoCheque> {
   Future<void> _generar() => generarPdf(
-    generar:
-        (repo) => repo.reporteUltimoRecibo(
+        generar: (repo) => repo.reporteUltimoRecibo(
           codEmpresa: widget.codEmpresa,
           codSucursal: widget.codSucursal,
         ),
-    titulo: 'Recibo del último cheque',
-    nombreArchivo: 'recibo-ultimo-cheque.pdf',
-  );
+        titulo: 'Recibo del último cheque',
+        nombreArchivo: 'recibo-ultimo-cheque.pdf',
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -723,15 +709,15 @@ Future<void> abrirReimprimirTraspaso(
   BuildContext context, {
   required int codEmpresa,
   required int codSucursal,
-}) => abrirPanelCheque<void>(
-  context,
-  anchoMaximo: 560,
-  contenido:
-      (_) => _DialogoReimprimirTraspaso(
+}) =>
+    abrirPanelCheque<void>(
+      context,
+      anchoMaximo: 560,
+      contenido: (_) => _DialogoReimprimirTraspaso(
         codEmpresa: codEmpresa,
         codSucursal: codSucursal,
       ),
-);
+    );
 
 class _DialogoReimprimirTraspaso extends ConsumerStatefulWidget {
   const _DialogoReimprimirTraspaso({
@@ -755,41 +741,38 @@ class _DialogoReimprimirTraspasoState
   int? _codAccion;
 
   ConsultaHorasTraspasoCheque get _consulta => (
-    codSucursal: widget.codSucursal,
-    fecha: _fecha,
-  );
+        codSucursal: widget.codSucursal,
+        fecha: _fecha,
+      );
 
   Future<void> _generar(int codAccion) => generarPdf(
-    generar:
-        (repo) => repo.reporteReimpresionTraspaso(
+        generar: (repo) => repo.reporteReimpresionTraspaso(
           codEmpresa: widget.codEmpresa,
           codSucursal: widget.codSucursal,
           codAccion: codAccion,
         ),
-    titulo: 'Traspaso de cheques',
-    nombreArchivo: 'reimpresion-traspaso-cheques.pdf',
-  );
+        titulo: 'Traspaso de cheques',
+        nombreArchivo: 'reimpresion-traspaso-cheques.pdf',
+      );
 
   @override
   Widget build(BuildContext context) {
     final asyncHoras = ref.watch(horasDeTraspasoChequeProvider(_consulta));
-    final horas =
-        asyncHoras.valueOrNull ?? const <HoraTraspasoChequeEntity>[];
+    final horas = asyncHoras.valueOrNull ?? const <HoraTraspasoChequeEntity>[];
     // Solo cuenta lo que sigue en la lista del dia: al cambiar la fecha la hora
     // elegida deja de valer.
-    final elegida = horas.any((h) => h.codAccion == _codAccion)
-        ? _codAccion
-        : null;
+    final elegida =
+        horas.any((h) => h.codAccion == _codAccion) ? _codAccion : null;
 
     final Widget lista;
     if (asyncHoras.hasError && !asyncHoras.isLoading) {
       lista = NotaDelDato(
         tono: TonoNota.error,
-        texto:
-            'No se pudo cargar los traspasos: '
+        texto: 'No se pudo cargar los traspasos: '
             '${mensajeDeErrorCheque(asyncHoras.error!)}',
         accion: TextButton(
-          onPressed: () => ref.invalidate(horasDeTraspasoChequeProvider(_consulta)),
+          onPressed: () =>
+              ref.invalidate(horasDeTraspasoChequeProvider(_consulta)),
           child: const Text('Reintentar'),
         ),
       );
@@ -822,10 +805,9 @@ class _DialogoReimprimirTraspasoState
                     style: const TextStyle(fontFeatures: cifrasTabulares),
                   ),
                   selected: elegida == h.codAccion,
-                  onSelected:
-                      generando
-                          ? null
-                          : (_) => setState(() => _codAccion = h.codAccion),
+                  onSelected: generando
+                      ? null
+                      : (_) => setState(() => _codAccion = h.codAccion),
                 ),
             ],
           ),

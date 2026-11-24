@@ -17,7 +17,8 @@ import 'package:bosque_flutter/domain/entities/talonario_entity.dart';
 List<TalonarioEntity> talonariosAMover(
   List<TalonarioEntity> todos,
   BigInt destino,
-) => todos.where((t) => t.codEmpresa != destino).toList();
+) =>
+    todos.where((t) => t.codEmpresa != destino).toList();
 
 /// Cuántos talonarios hay por empresa, en el orden en que aparecen.
 Map<String, int> conteoPorEmpresa(List<TalonarioEntity> talonarios) {
@@ -36,11 +37,12 @@ Map<String, int> conteoPorEmpresa(List<TalonarioEntity> talonarios) {
 Future<int?> mostrarCambioEmpresa(
   BuildContext context, {
   required List<TalonarioEntity> talonarios,
-}) => showDialog<int>(
-  context: context,
-  barrierDismissible: false,
-  builder: (_) => DialogoCambioEmpresa(talonarios: talonarios),
-);
+}) =>
+    showDialog<int>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => DialogoCambioEmpresa(talonarios: talonarios),
+    );
 
 class DialogoCambioEmpresa extends ConsumerStatefulWidget {
   const DialogoCambioEmpresa({super.key, required this.talonarios});
@@ -88,10 +90,9 @@ class _DialogoCambioEmpresaState extends ConsumerState<DialogoCambioEmpresa> {
     final total = widget.talonarios.length;
 
     final destino = _destino;
-    final aMover =
-        destino == null
-            ? const <TalonarioEntity>[]
-            : talonariosAMover(widget.talonarios, BigInt.from(destino));
+    final aMover = destino == null
+        ? const <TalonarioEntity>[]
+        : talonariosAMover(widget.talonarios, BigInt.from(destino));
     final yaEstan = total - aMover.length;
     final circulados = aMover.where((t) => t.entregas > 0).length;
     final nombreDestino = empresas.maybeWhen(
@@ -132,29 +133,26 @@ class _DialogoCambioEmpresaState extends ConsumerState<DialogoCambioEmpresa> {
               const SizedBox(height: Esp.l),
               empresas.when(
                 loading: () => const LinearProgressIndicator(minHeight: 2),
-                error:
-                    (e, _) => MensajeError(
-                      error: e,
-                      compacto: true,
-                      onReintentar:
-                          () => ref.read(empresasProvider.notifier).refresh(),
-                    ),
-                data:
-                    (lista) => ComboBuscable<int>(
-                      etiqueta: 'Empresa destino',
-                      valor: _destino,
-                      opciones:
-                          lista
-                              .map(
-                                (e) => DropdownMenuEntry(
-                                  value: e.codEmpresa,
-                                  label: e.nombre,
-                                ),
-                              )
-                              .toList(),
-                      onElegir:
-                          _ocupado ? (_) {} : (v) => setState(() => _destino = v),
-                    ),
+                error: (e, _) => MensajeError(
+                  error: e,
+                  compacto: true,
+                  onReintentar: () =>
+                      ref.read(empresasProvider.notifier).refresh(),
+                ),
+                data: (lista) => ComboBuscable<int>(
+                  etiqueta: 'Empresa destino',
+                  valor: _destino,
+                  opciones: lista
+                      .map(
+                        (e) => DropdownMenuEntry(
+                          value: e.codEmpresa,
+                          label: e.nombre,
+                        ),
+                      )
+                      .toList(),
+                  onElegir:
+                      _ocupado ? (_) {} : (v) => setState(() => _destino = v),
+                ),
               ),
               if (destino != null) ...[
                 const SizedBox(height: Esp.m),
@@ -163,9 +161,9 @@ class _DialogoCambioEmpresaState extends ConsumerState<DialogoCambioEmpresa> {
                       ? 'Todos ya están en ${nombreDestino ?? 'esa empresa'}: '
                           'no hay nada que cambiar.'
                       : yaEstan == 0
-                      ? 'Se cambian los ${aMover.length}.'
-                      : 'Se cambian ${aMover.length}; $yaEstan ya están en '
-                          '${nombreDestino ?? 'esa empresa'} y se omiten.',
+                          ? 'Se cambian los ${aMover.length}.'
+                          : 'Se cambian ${aMover.length}; $yaEstan ya están en '
+                              '${nombreDestino ?? 'esa empresa'} y se omiten.',
                 ),
               ],
               if (circulados > 0) ...[
@@ -185,15 +183,15 @@ class _DialogoCambioEmpresaState extends ConsumerState<DialogoCambioEmpresa> {
           child: const Text('Cancelar'),
         ),
         BotonAccion(
-          etiqueta:
-              aMover.isEmpty
-                  ? 'Cambiar empresa'
-                  : 'Cambiar ${aMover.length} '
-                      '${aMover.length == 1 ? 'talonario' : 'talonarios'}',
+          etiqueta: aMover.isEmpty
+              ? 'Cambiar empresa'
+              : 'Cambiar ${aMover.length} '
+                  '${aMover.length == 1 ? 'talonario' : 'talonarios'}',
           etiquetaOcupado: 'Cambiando…',
           ocupado: _ocupado,
-          onPressed:
-              (destino == null || aMover.isEmpty) ? null : () => _aplicar(aMover),
+          onPressed: (destino == null || aMover.isEmpty)
+              ? null
+              : () => _aplicar(aMover),
         ),
       ],
     );

@@ -168,15 +168,15 @@ class _AgendaState extends ConsumerState<_Agenda> {
   }
 
   List<AgendaEmpleadoEntity> _filtrar(List<AgendaEmpleadoEntity> todos) => [
-    for (final e in todos)
-      if ((_sucursal == null || e.codSucursal == _sucursal) &&
-          (!_soloConNumero || e.tieneCorporativo) &&
-          (_consulta.isEmpty ||
-              normalizarBusqueda(
-                '${e.nombreCompleto} ${e.cargo} ${e.sucursal} ${e.telefonos.join(' ')}',
-              ).contains(_consulta)))
-        e,
-  ];
+        for (final e in todos)
+          if ((_sucursal == null || e.codSucursal == _sucursal) &&
+              (!_soloConNumero || e.tieneCorporativo) &&
+              (_consulta.isEmpty ||
+                  normalizarBusqueda(
+                    '${e.nombreCompleto} ${e.cargo} ${e.sucursal} ${e.telefonos.join(' ')}',
+                  ).contains(_consulta)))
+            e,
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -213,15 +213,14 @@ class _AgendaState extends ConsumerState<_Agenda> {
                   sucursales: _sucursalesDe(todos),
                   sucursal: _sucursal,
                   soloConNumero: _soloConNumero,
-                  onBuscar:
-                      (t) => setState(() => _consulta = normalizarBusqueda(t.trim())),
+                  onBuscar: (t) => setState(
+                    () => _consulta = normalizarBusqueda(t.trim()),
+                  ),
                   onSucursal: (s) => setState(() => _sucursal = s),
                   onSoloConNumero: (v) => setState(() => _soloConNumero = v),
                 ),
               ),
-              Expanded(
-                child: _cuerpo(lectura, visibles, ancho, puedeVerFicha),
-              ),
+              Expanded(child: _cuerpo(lectura, visibles, ancho, puedeVerFicha)),
             ],
           );
         },
@@ -237,7 +236,9 @@ class _AgendaState extends ConsumerState<_Agenda> {
       final previo = cuenta[e.codSucursal];
       cuenta[e.codSucursal] = (e.sucursal, (previo?.$2 ?? 0) + 1);
     }
-    final lista = [for (final x in cuenta.entries) (x.key, x.value.$1, x.value.$2)];
+    final lista = [
+      for (final x in cuenta.entries) (x.key, x.value.$1, x.value.$2),
+    ];
     lista.sort((a, b) => a.$2.compareTo(b.$2));
     return lista;
   }
@@ -268,14 +269,13 @@ class _AgendaState extends ConsumerState<_Agenda> {
       padding: EdgeInsets.fromLTRB(margen, Esp.s, margen, Esp.xl),
       itemCount: visibles.length,
       separatorBuilder: (_, __) => const SizedBox(height: Esp.s),
-      itemBuilder:
-          (context, i) => _FilaEmpleado(
-            key: ValueKey('agenda-${visibles[i].codEmpleado}'),
-            empleado: visibles[i],
-            ancho: ancho,
-            // Las dos llaves: la pantalla en el menú y el permiso por empleado.
-            puedeVerFicha: puedeVerFicha && visibles[i].puedeVerFicha,
-          ),
+      itemBuilder: (context, i) => _FilaEmpleado(
+        key: ValueKey('agenda-${visibles[i].codEmpleado}'),
+        empleado: visibles[i],
+        ancho: ancho,
+        // Las dos llaves: la pantalla en el menú y el permiso por empleado.
+        puedeVerFicha: puedeVerFicha && visibles[i].puedeVerFicha,
+      ),
     );
   }
 }
@@ -495,82 +495,85 @@ class _FilaEmpleado extends StatelessWidget {
         ),
       ],
     );
-    final numeros =
-        e.tieneCorporativo
-            ? Wrap(
-              spacing: Esp.xs,
-              runSpacing: Esp.xs,
-              children: [
-                for (final n in e.telefonos)
-                  ActionChip(
-                    avatar: const Icon(Icons.phone_outlined, size: 16),
-                    label: Text(
-                      n,
-                      style: const TextStyle(fontFeatures: cifrasTabulares),
-                    ),
-                    tooltip: 'Copiar $n',
-                    onPressed: () => _copiar(context, n),
+    final numeros = e.tieneCorporativo
+        ? Wrap(
+            spacing: Esp.xs,
+            runSpacing: Esp.xs,
+            children: [
+              for (final n in e.telefonos)
+                ActionChip(
+                  avatar: const Icon(Icons.phone_outlined, size: 16),
+                  label: Text(
+                    n,
+                    style: const TextStyle(fontFeatures: cifrasTabulares),
                   ),
-              ],
-            )
-            : Text(
-              'Sin número corporativo',
-              style: context.apagado()?.copyWith(fontStyle: FontStyle.italic),
-            );
-    final ficha =
-        puedeVerFicha
-            ? IconButton.filledTonal(
-              tooltip: 'Ver ficha',
-              onPressed: () => _verFicha(context),
-              icon: const Icon(Icons.badge_outlined),
-            )
-            : null;
-
-    final contenido =
-        ancho
-            ? Row(
-              children: [
-                avatar,
-                const SizedBox(width: Esp.m),
-                Expanded(flex: 4, child: nombre),
-                const SizedBox(width: Esp.m),
-                Expanded(flex: 2, child: Align(alignment: Alignment.centerLeft, child: sucursal)),
-                const SizedBox(width: Esp.m),
-                Expanded(flex: 3, child: numeros),
-                if (ficha != null) ...[const SizedBox(width: Esp.s), ficha],
-              ],
-            )
-            : Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                avatar,
-                const SizedBox(width: Esp.m),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      nombre,
-                      const SizedBox(height: Esp.xs),
-                      sucursal,
-                      const SizedBox(height: Esp.s),
-                      numeros,
-                    ],
-                  ),
+                  tooltip: 'Copiar $n',
+                  onPressed: () => _copiar(context, n),
                 ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
+            ],
+          )
+        : Text(
+            'Sin número corporativo',
+            style: context.apagado()?.copyWith(fontStyle: FontStyle.italic),
+          );
+    final ficha = puedeVerFicha
+        ? IconButton.filledTonal(
+            tooltip: 'Ver ficha',
+            onPressed: () => _verFicha(context),
+            icon: const Icon(Icons.badge_outlined),
+          )
+        : null;
+
+    final contenido = ancho
+        ? Row(
+            children: [
+              avatar,
+              const SizedBox(width: Esp.m),
+              Expanded(flex: 4, child: nombre),
+              const SizedBox(width: Esp.m),
+              Expanded(
+                flex: 2,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: sucursal,
+                ),
+              ),
+              const SizedBox(width: Esp.m),
+              Expanded(flex: 3, child: numeros),
+              if (ficha != null) ...[const SizedBox(width: Esp.s), ficha],
+            ],
+          )
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              avatar,
+              const SizedBox(width: Esp.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (e.tieneCorporativo)
-                      IconButton.filled(
-                        tooltip: 'Llamar',
-                        onPressed: () => _llamar(context, e.telefonos.first),
-                        icon: const Icon(Icons.call),
-                      ),
-                    if (ficha != null) ficha,
+                    nombre,
+                    const SizedBox(height: Esp.xs),
+                    sucursal,
+                    const SizedBox(height: Esp.s),
+                    numeros,
                   ],
                 ),
-              ],
-            );
+              ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (e.tieneCorporativo)
+                    IconButton.filled(
+                      tooltip: 'Llamar',
+                      onPressed: () => _llamar(context, e.telefonos.first),
+                      icon: const Icon(Icons.call),
+                    ),
+                  if (ficha != null) ficha,
+                ],
+              ),
+            ],
+          );
 
     return Card(
       elevation: 0,

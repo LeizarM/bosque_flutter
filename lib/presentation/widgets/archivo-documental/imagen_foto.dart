@@ -113,7 +113,9 @@ class EtiquetaCaja extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = tonoDe(context, semilla);
-    final radio = BorderRadius.circular(lado >= 80 ? Esquina.media : Esquina.chica);
+    final radio = BorderRadius.circular(
+      lado >= 80 ? Esquina.media : Esquina.chica,
+    );
     final liso = _Numero(numero: caja.numero, tono: t, lado: lado);
     final portada = caja.codFotoPortada;
 
@@ -130,43 +132,44 @@ class EtiquetaCaja extends StatelessWidget {
           ),
           child: ClipRRect(
             borderRadius: radio,
-            child:
-                portada == null
-                    ? liso
-                    : Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        ImagenDeFoto(
-                          codFoto: portada,
-                          ruta: caja.rutaPortada,
-                          anchoLogico: lado,
-                          mientras: liso,
-                        ),
-                        Positioned(
-                          left: 3,
-                          bottom: 3,
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: lado >= 80 ? Esp.s : 5,
-                              vertical: 1,
+            child: portada == null
+                ? liso
+                : Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ImagenDeFoto(
+                        codFoto: portada,
+                        ruta: caja.rutaPortada,
+                        anchoLogico: lado,
+                        mientras: liso,
+                      ),
+                      Positioned(
+                        left: 3,
+                        bottom: 3,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: lado >= 80 ? Esp.s : 5,
+                            vertical: 1,
+                          ),
+                          decoration: BoxDecoration(
+                            color: t.fuerte,
+                            borderRadius: BorderRadius.circular(
+                              Esquina.pastilla,
                             ),
-                            decoration: BoxDecoration(
-                              color: t.fuerte,
-                              borderRadius: BorderRadius.circular(Esquina.pastilla),
-                            ),
-                            child: Text(
-                              '${caja.numero}',
-                              style: TextStyle(
-                                color: t.sobreFuerte,
-                                fontSize: lado >= 80 ? 15 : 11,
-                                fontWeight: Peso.dato,
-                                fontFeatures: cifrasTabulares,
-                              ),
+                          ),
+                          child: Text(
+                            '${caja.numero}',
+                            style: TextStyle(
+                              color: t.sobreFuerte,
+                              fontSize: lado >= 80 ? 15 : 11,
+                              fontWeight: Peso.dato,
+                              fontFeatures: cifrasTabulares,
                             ),
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
+                  ),
           ),
         ),
       ),

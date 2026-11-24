@@ -2719,4 +2719,36 @@ class AppConstants {
   // --- Bitácora de configuración (D22) ---
   static const String hexConfiguracionHistorial =
       '$_hex/configuracion/historial';
+
+  // ==================== LIMPIEZA (tlmp) ===================================
+  // Contrato: MODELO_DATOS.md §5 del módulo. Todo POST; las escrituras
+  // devuelven el id en `data`. Direcciones de tb_vista (bajo modTareas).
+  static const String rutaLimpieza = 'tacTareas/Limpieza';
+  static const String rutaLimpiezaRevision = 'tacTareas/RevisionLimpieza';
+  static const String rutaLimpiezaConfig = 'tacTareas/LimpiezaConfig';
+
+  static const String _limpieza = '/limpieza';
+  static const String limpiezaMisPredios = '$_limpieza/mis-predios';
+  static const String limpiezaObtenerMarcacion = '$_limpieza/obtener-marcacion';
+  static const String limpiezaMarcarElemento = '$_limpieza/marcar-elemento';
+  static const String limpiezaObtenerPredios = '$_limpieza/obtener-predios';
+  static const String limpiezaRegistrarPredio = '$_limpieza/registrar-predio';
+  static const String limpiezaEliminarPredio = '$_limpieza/eliminar-predio';
+  static const String limpiezaObtenerElementos = '$_limpieza/obtener-elementos';
+  static const String limpiezaRegistrarElemento =
+      '$_limpieza/registrar-elemento';
+  static const String limpiezaEliminarElemento = '$_limpieza/eliminar-elemento';
+  static const String limpiezaObtenerPredioElementos =
+      '$_limpieza/obtener-predio-elementos';
+  static const String limpiezaRegistrarPredioElemento =
+      '$_limpieza/registrar-predio-elemento';
+  static const String limpiezaEliminarPredioElemento =
+      '$_limpieza/eliminar-predio-elemento';
+  static const String limpiezaResumenRevision = '$_limpieza/resumen-revision';
+  static const String limpiezaRegistrarRevision =
+      '$_limpieza/registrar-revision';
+  static const String limpiezaEliminarRevision = '$_limpieza/eliminar-revision';
+  static const String limpiezaObtenerLimpiezas = '$_limpieza/obtener-limpiezas';
+  static const String limpiezaObtenerDetalleLimpieza =
+      '$_limpieza/obtener-detalle-limpieza';
 }

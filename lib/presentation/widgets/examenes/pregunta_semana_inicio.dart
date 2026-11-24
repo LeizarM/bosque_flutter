@@ -27,56 +27,68 @@ class PreguntasSemanaInicio extends ConsumerWidget {
   const PreguntasSemanaInicio({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ref
-      .watch(tcpePreguntasSemanaVigentesProvider)
-      .when(
-        skipLoadingOnReload: true,
-        // Es contenido secundario del inicio: mientras carga no reserva lugar.
-        loading: () => const SizedBox.shrink(),
-        error:
-            (_, __) => Padding(
+  Widget build(BuildContext context, WidgetRef ref) =>
+      ref.watch(tcpePreguntasSemanaVigentesProvider).when(
+            skipLoadingOnReload: true,
+            // Es contenido secundario del inicio: mientras carga no reserva lugar.
+            loading: () => const SizedBox.shrink(),
+            error: (_, __) => Padding(
               padding: const EdgeInsets.only(bottom: Esp.l),
               child: Row(
                 children: [
-                  Icon(Icons.forum_outlined, size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  Icon(
+                    Icons.forum_outlined,
+                    size: 18,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                   const SizedBox(width: Esp.s),
-                  Flexible(child: Text('No se pudo cargar la pregunta de la semana.', style: context.apagado())),
+                  Flexible(
+                    child: Text(
+                      'No se pudo cargar la pregunta de la semana.',
+                      style: context.apagado(),
+                    ),
+                  ),
                   TextButton(
-                    onPressed: () => ref.invalidate(tcpePreguntasSemanaVigentesProvider),
+                    onPressed: () =>
+                        ref.invalidate(tcpePreguntasSemanaVigentesProvider),
                     child: const Text('Reintentar'),
                   ),
                 ],
               ),
             ),
-        data: (lista) {
-          final ocultas = ref.watch(_ocultasProvider);
-          final visibles = [
-            for (final p in lista)
-              if (!ocultas.contains(p.codPreguntaSemana)) p,
-          ];
-          if (visibles.isEmpty) return const SizedBox.shrink();
-          return Padding(
-            padding: const EdgeInsets.only(bottom: Esp.l),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < visibles.length; i++) ...[
-                  if (i > 0) const SizedBox(height: Esp.m),
-                  TarjetaPreguntaSemana(key: ValueKey(visibles[i].codPreguntaSemana), pregunta: visibles[i]),
-                ],
-              ],
-            ),
+            data: (lista) {
+              final ocultas = ref.watch(_ocultasProvider);
+              final visibles = [
+                for (final p in lista)
+                  if (!ocultas.contains(p.codPreguntaSemana)) p,
+              ];
+              if (visibles.isEmpty) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(bottom: Esp.l),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < visibles.length; i++) ...[
+                      if (i > 0) const SizedBox(height: Esp.m),
+                      TarjetaPreguntaSemana(
+                        key: ValueKey(visibles[i].codPreguntaSemana),
+                        pregunta: visibles[i],
+                      ),
+                    ],
+                  ],
+                ),
+              );
+            },
           );
-        },
-      );
 }
 
 /// Hasta cuándo se puede responder, en palabras.
-String plazoInicioTexto(TcpePreguntaSemanaVigenteEntity p) => switch (p.diasRestantes) {
-  0 => 'Hoy es el último día para responder.',
-  1 => 'Puedes responder hasta mañana.',
-  _ => 'Puedes responder hasta el ${fechaCorta(p.fechaFin)}.',
-};
+String plazoInicioTexto(TcpePreguntaSemanaVigenteEntity p) =>
+    switch (p.diasRestantes) {
+      0 => 'Hoy es el último día para responder.',
+      1 => 'Puedes responder hasta mañana.',
+      _ => 'Puedes responder hasta el ${fechaCorta(p.fechaFin)}.',
+    };
 
 class TarjetaPreguntaSemana extends ConsumerStatefulWidget {
   const TarjetaPreguntaSemana({super.key, required this.pregunta});
@@ -84,7 +96,8 @@ class TarjetaPreguntaSemana extends ConsumerStatefulWidget {
   final TcpePreguntaSemanaVigenteEntity pregunta;
 
   @override
-  ConsumerState<TarjetaPreguntaSemana> createState() => _TarjetaPreguntaSemanaState();
+  ConsumerState<TarjetaPreguntaSemana> createState() =>
+      _TarjetaPreguntaSemanaState();
 }
 
 class _TarjetaPreguntaSemanaState extends ConsumerState<TarjetaPreguntaSemana> {
@@ -95,7 +108,8 @@ class _TarjetaPreguntaSemanaState extends ConsumerState<TarjetaPreguntaSemana> {
   int? _valor;
 
   /// Abierta: hay texto; de escala: hay un número elegido.
-  bool get _listo => widget.pregunta.esEscala ? _valor != null : _texto.text.trim().isNotEmpty;
+  bool get _listo =>
+      widget.pregunta.esEscala ? _valor != null : _texto.text.trim().isNotEmpty;
 
   @override
   void dispose() {
@@ -108,9 +122,7 @@ class _TarjetaPreguntaSemanaState extends ConsumerState<TarjetaPreguntaSemana> {
     final p = widget.pregunta;
     setState(() => _enviando = true);
     try {
-      await ref
-          .read(examenesRepositoryProvider)
-          .responderPreguntaSemana(
+      await ref.read(examenesRepositoryProvider).responderPreguntaSemana(
             p.codPreguntaSemana,
             respuesta: p.esEscala ? null : _texto.text.trim(),
             valor: p.esEscala ? _valor : null,
@@ -129,8 +141,10 @@ class _TarjetaPreguntaSemanaState extends ConsumerState<TarjetaPreguntaSemana> {
     }
   }
 
-  void _ocultar() =>
-      ref.read(_ocultasProvider.notifier).state = {...ref.read(_ocultasProvider), widget.pregunta.codPreguntaSemana};
+  void _ocultar() => ref.read(_ocultasProvider.notifier).state = {
+        ...ref.read(_ocultasProvider),
+        widget.pregunta.codPreguntaSemana,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -140,13 +154,17 @@ class _TarjetaPreguntaSemanaState extends ConsumerState<TarjetaPreguntaSemana> {
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: Color.alphaBlend(cs.primaryContainer.withValues(alpha: 0.18), cs.surface),
+      color: Color.alphaBlend(
+        cs.primaryContainer.withValues(alpha: 0.18),
+        cs.surface,
+      ),
       shape: contornoSuperficie(cs, color: cs.primary.withValues(alpha: 0.3)),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(Esp.l, Esp.m, Esp.s, Esp.l),
         child: LayoutBuilder(
           builder: (context, r) {
-            final anchoGlobo = r.maxWidth * (r.maxWidth >= _anchoAmplio ? 0.7 : 0.92);
+            final anchoGlobo =
+                r.maxWidth * (r.maxWidth >= _anchoAmplio ? 0.7 : 0.92);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -155,7 +173,10 @@ class _TarjetaPreguntaSemanaState extends ConsumerState<TarjetaPreguntaSemana> {
                   children: [
                     const Padding(
                       padding: EdgeInsets.only(top: Esp.xs),
-                      child: SelloExamen(icono: Icons.forum_outlined, tamanio: 40),
+                      child: SelloExamen(
+                        icono: Icons.forum_outlined,
+                        tamanio: 40,
+                      ),
                     ),
                     const SizedBox(width: Esp.m),
                     Expanded(
@@ -166,16 +187,28 @@ class _TarjetaPreguntaSemanaState extends ConsumerState<TarjetaPreguntaSemana> {
                           children: [
                             Text(
                               oGuion(p.titulo),
-                              style: t.titleSmall?.copyWith(color: cs.primary, fontWeight: Peso.titulo),
+                              style: t.titleSmall?.copyWith(
+                                color: cs.primary,
+                                fontWeight: Peso.titulo,
+                              ),
                             ),
-                            Text(p.respondida ? 'Ya respondiste.' : plazoInicioTexto(p), style: context.apagado()),
+                            Text(
+                              p.respondida
+                                  ? 'Ya respondiste.'
+                                  : plazoInicioTexto(p),
+                              style: context.apagado(),
+                            ),
                           ],
                         ),
                       ),
                     ),
                     // Sin responder, «Ahora no» va junto a Enviar; ya respondida, solo queda ocultarla.
                     if (p.respondida)
-                      IconButton(tooltip: 'Ocultar', onPressed: _ocultar, icon: const Icon(Icons.close))
+                      IconButton(
+                        tooltip: 'Ocultar',
+                        onPressed: _ocultar,
+                        icon: const Icon(Icons.close),
+                      )
                     else
                       const SizedBox(width: Esp.s),
                   ],
@@ -186,20 +219,25 @@ class _TarjetaPreguntaSemanaState extends ConsumerState<TarjetaPreguntaSemana> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Semantics(header: true, child: GloboSemana(texto: p.pregunta, ancho: anchoGlobo)),
+                      Semantics(
+                        header: true,
+                        child: GloboSemana(
+                          texto: p.pregunta,
+                          ancho: anchoGlobo,
+                        ),
+                      ),
                       if (p.respondida) ...[
                         const SizedBox(height: Esp.s),
                         GloboSemana(
-                          texto:
-                              p.esEscala
-                                  ? valorEscalaTexto(
-                                    p.valor,
-                                    min: p.escalaMin,
-                                    max: p.escalaMax,
-                                    etiquetaMin: p.etiquetaMin,
-                                    etiquetaMax: p.etiquetaMax,
-                                  )
-                                  : p.respuesta,
+                          texto: p.esEscala
+                              ? valorEscalaTexto(
+                                  p.valor,
+                                  min: p.escalaMin,
+                                  max: p.escalaMax,
+                                  etiquetaMin: p.etiquetaMin,
+                                  etiquetaMax: p.etiquetaMax,
+                                )
+                              : p.respuesta,
                           propio: true,
                           ancho: anchoGlobo,
                           pie: 'Tu respuesta · ${fechaHora(p.fechaRespuesta)}',
@@ -217,7 +255,9 @@ class _TarjetaPreguntaSemanaState extends ConsumerState<TarjetaPreguntaSemana> {
                             etiquetaMin: p.etiquetaMin,
                             etiquetaMax: p.etiquetaMax,
                             valor: _valor,
-                            onElegir: _enviando ? null : (v) => setState(() => _valor = v),
+                            onElegir: _enviando
+                                ? null
+                                : (v) => setState(() => _valor = v),
                           ),
                           if ((p.ayuda ?? '').trim().isNotEmpty) ...[
                             const SizedBox(height: Esp.m),
@@ -225,29 +265,36 @@ class _TarjetaPreguntaSemanaState extends ConsumerState<TarjetaPreguntaSemana> {
                           ],
                         ] else
                           TextField(
-                          controller: _texto,
-                          enabled: !_enviando,
-                          minLines: 2,
-                          maxLines: 5,
-                          maxLength: p.maxRespuesta,
-                          textCapitalization: TextCapitalization.sentences,
-                          onChanged: (_) => setState(() {}),
-                          decoration: InputDecoration(
-                            hintText: 'Escribe tu respuesta…',
-                            helperText: p.ayuda,
-                            helperMaxLines: 3,
-                            filled: true,
-                            fillColor: cs.surface,
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(Esquina.media)),
+                            controller: _texto,
+                            enabled: !_enviando,
+                            minLines: 2,
+                            maxLines: 5,
+                            maxLength: p.maxRespuesta,
+                            textCapitalization: TextCapitalization.sentences,
+                            onChanged: (_) => setState(() {}),
+                            decoration: InputDecoration(
+                              hintText: 'Escribe tu respuesta…',
+                              helperText: p.ayuda,
+                              helperMaxLines: 3,
+                              filled: true,
+                              fillColor: cs.surface,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  Esquina.media,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
                         const SizedBox(height: Esp.s),
                         Wrap(
                           alignment: WrapAlignment.end,
                           spacing: Esp.s,
                           runSpacing: Esp.s,
                           children: [
-                            TextButton(onPressed: _enviando ? null : _ocultar, child: const Text('Ahora no')),
+                            TextButton(
+                              onPressed: _enviando ? null : _ocultar,
+                              child: const Text('Ahora no'),
+                            ),
                             SizedBox(
                               height: 48,
                               child: BotonAccion(
@@ -277,7 +324,13 @@ class _TarjetaPreguntaSemanaState extends ConsumerState<TarjetaPreguntaSemana> {
 /// una respuesta (a la derecha, en el terciario). Lo usan el inicio, el
 /// editor (vista previa) y las respuestas de la gestión.
 class GloboSemana extends StatelessWidget {
-  const GloboSemana({super.key, required this.texto, required this.ancho, this.propio = false, this.pie});
+  const GloboSemana({
+    super.key,
+    required this.texto,
+    required this.ancho,
+    this.propio = false,
+    this.pie,
+  });
 
   final String? texto;
 
@@ -303,11 +356,15 @@ class GloboSemana extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: ancho),
         child: Column(
-          crossAxisAlignment: propio ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          crossAxisAlignment:
+              propio ? CrossAxisAlignment.end : CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: Esp.l, vertical: Esp.m),
+              padding: const EdgeInsets.symmetric(
+                horizontal: Esp.l,
+                vertical: Esp.m,
+              ),
               decoration: BoxDecoration(
                 color: fondo,
                 borderRadius: BorderRadius.only(
@@ -319,14 +376,19 @@ class GloboSemana extends StatelessWidget {
               ),
               child: Text(
                 oGuion(texto),
-                style:
-                    propio
-                        ? t.bodyLarge?.copyWith(color: letra)
-                        : t.titleMedium?.copyWith(color: letra, fontWeight: Peso.titulo),
+                style: propio
+                    ? t.bodyLarge?.copyWith(color: letra)
+                    : t.titleMedium?.copyWith(
+                        color: letra,
+                        fontWeight: Peso.titulo,
+                      ),
               ),
             ),
             if (pie != null)
-              Padding(padding: const EdgeInsets.only(top: Esp.xs), child: Text(pie!, style: context.apagado())),
+              Padding(
+                padding: const EdgeInsets.only(top: Esp.xs),
+                child: Text(pie!, style: context.apagado()),
+              ),
           ],
         ),
       ),
@@ -335,17 +397,28 @@ class GloboSemana extends StatelessWidget {
 }
 
 /// «4 de 5»; si es un extremo con etiqueta, «5 de 5 · Excelente».
-String valorEscalaTexto(int? valor, {int? min, int? max, String? etiquetaMin, String? etiquetaMax}) {
+String valorEscalaTexto(
+  int? valor, {
+  int? min,
+  int? max,
+  String? etiquetaMin,
+  String? etiquetaMax,
+}) {
   if (valor == null) return '--';
-  final etiqueta = ((valor == min ? etiquetaMin : (valor == max ? etiquetaMax : null)) ?? '').trim();
+  final etiqueta =
+      ((valor == min ? etiquetaMin : (valor == max ? etiquetaMax : null)) ?? '')
+          .trim();
   final base = max == null ? '$valor' : '$valor de $max';
   return etiqueta.isEmpty ? base : '$base · $etiqueta';
 }
 
 /// El tinte de un número según su lugar en la escala: de la superficie (el
 /// primero) al contenedor principal (el último). Dice «más», nunca «bien» o «mal».
-Color tinteEscala(ColorScheme cs, double t) =>
-    Color.lerp(cs.surfaceContainerHighest, cs.primaryContainer, t.clamp(0.0, 1.0))!;
+Color tinteEscala(ColorScheme cs, double t) => Color.lerp(
+      cs.surfaceContainerHighest,
+      cs.primaryContainer,
+      t.clamp(0.0, 1.0),
+    )!;
 
 Color _letraEscala(ColorScheme cs, double t) =>
     Color.lerp(cs.onSurfaceVariant, cs.onPrimaryContainer, t.clamp(0.0, 1.0))!;
@@ -396,13 +469,19 @@ class SelectorEscalaSemana extends StatelessWidget {
         final ancho = porFila * lado + _separacion * (porFila - 1);
         final enFila = porFila == n;
         Widget boton(int i) => _BotonEscala(
-          valor: valores[i],
-          tinte: n == 1 ? 1 : i / (n - 1),
-          lado: lado,
-          elegido: valores[i] == valor,
-          semantica: valorEscalaTexto(valores[i], min: min, max: max, etiquetaMin: etqMin, etiquetaMax: etqMax),
-          onTap: onElegir == null ? null : () => onElegir!(valores[i]),
-        );
+              valor: valores[i],
+              tinte: n == 1 ? 1 : i / (n - 1),
+              lado: lado,
+              elegido: valores[i] == valor,
+              semantica: valorEscalaTexto(
+                valores[i],
+                min: min,
+                max: max,
+                etiquetaMin: etqMin,
+                etiquetaMax: etqMax,
+              ),
+              onTap: onElegir == null ? null : () => onElegir!(valores[i]),
+            );
         return Align(
           alignment: Alignment.centerLeft,
           child: SizedBox(
@@ -417,7 +496,9 @@ class SelectorEscalaSemana extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        for (var i = desde; i < math.min(desde + porFila, n); i++) ...[
+                        for (var i = desde;
+                            i < math.min(desde + porFila, n);
+                            i++) ...[
                           if (i > desde) const SizedBox(width: _separacion),
                           boton(i),
                         ],
@@ -429,20 +510,30 @@ class SelectorEscalaSemana extends StatelessWidget {
                 if (etqMin.isNotEmpty || etqMax.isNotEmpty) ...[
                   const SizedBox(height: Esp.xs),
                   ExcludeSemantics(
-                    child:
-                        enFila
-                            ? Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(child: Text(etqMin, style: context.apagado())),
-                                const SizedBox(width: Esp.s),
-                                Expanded(child: Text(etqMax, textAlign: TextAlign.end, style: context.apagado())),
-                              ],
-                            )
-                            : Text(
-                              [if (etqMin.isNotEmpty) '$min: $etqMin', if (etqMax.isNotEmpty) '$max: $etqMax'].join(' · '),
-                              style: context.apagado(),
-                            ),
+                    child: enFila
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Text(etqMin, style: context.apagado()),
+                              ),
+                              const SizedBox(width: Esp.s),
+                              Expanded(
+                                child: Text(
+                                  etqMax,
+                                  textAlign: TextAlign.end,
+                                  style: context.apagado(),
+                                ),
+                              ),
+                            ],
+                          )
+                        : Text(
+                            [
+                              if (etqMin.isNotEmpty) '$min: $etqMin',
+                              if (etqMax.isNotEmpty) '$max: $etqMax',
+                            ].join(' · '),
+                            style: context.apagado(),
+                          ),
                   ),
                 ],
               ],
@@ -489,7 +580,11 @@ class _BotonEscala extends StatelessWidget {
         child: Material(
           color: elegido ? cs.primary : tinteEscala(cs, tinte),
           shape: CircleBorder(
-            side: elegido ? BorderSide.none : BorderSide(color: cs.outlineVariant.withValues(alpha: 0.7)),
+            side: elegido
+                ? BorderSide.none
+                : BorderSide(
+                    color: cs.outlineVariant.withValues(alpha: 0.7),
+                  ),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -501,10 +596,10 @@ class _BotonEscala extends StatelessWidget {
                 child: Text(
                   '$valor',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: elegido ? cs.onPrimary : _letraEscala(cs, tinte),
-                    fontWeight: Peso.dato,
-                    fontFeatures: cifrasTabulares,
-                  ),
+                        color: elegido ? cs.onPrimary : _letraEscala(cs, tinte),
+                        fontWeight: Peso.dato,
+                        fontFeatures: cifrasTabulares,
+                      ),
                 ),
               ),
             ),
@@ -517,7 +612,13 @@ class _BotonEscala extends StatelessWidget {
 
 /// Un número de la escala en su círculo teñido, para las respuestas de la gestión.
 class NumeroEscala extends StatelessWidget {
-  const NumeroEscala({super.key, required this.valor, required this.min, required this.max, this.lado = 32});
+  const NumeroEscala({
+    super.key,
+    required this.valor,
+    required this.min,
+    required this.max,
+    this.lado = 32,
+  });
 
   final int valor;
   final int min;
@@ -532,14 +633,17 @@ class NumeroEscala extends StatelessWidget {
       width: lado,
       height: lado,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: tinteEscala(cs, t), shape: BoxShape.circle),
+      decoration: BoxDecoration(
+        color: tinteEscala(cs, t),
+        shape: BoxShape.circle,
+      ),
       child: Text(
         '$valor',
         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-          color: _letraEscala(cs, t),
-          fontWeight: Peso.dato,
-          fontFeatures: cifrasTabulares,
-        ),
+              color: _letraEscala(cs, t),
+              fontWeight: Peso.dato,
+              fontFeatures: cifrasTabulares,
+            ),
       ),
     );
   }
@@ -553,14 +657,20 @@ class _Gracias extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = coloresDeTono(Theme.of(context).colorScheme, TonoExamen.principal);
+    final c = coloresDeTono(
+      Theme.of(context).colorScheme,
+      TonoExamen.principal,
+    );
     return Semantics(
       liveRegion: true,
       child: EntradaSuave(
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.all(Esp.m),
-          decoration: BoxDecoration(color: c.fondo, borderRadius: BorderRadius.circular(Esquina.media)),
+          decoration: BoxDecoration(
+            color: c.fondo,
+            borderRadius: BorderRadius.circular(Esquina.media),
+          ),
           child: Row(
             children: [
               Icon(Icons.favorite_outline, color: c.letra),
@@ -568,7 +678,10 @@ class _Gracias extends StatelessWidget {
               Expanded(
                 child: Text(
                   mensaje,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: c.letra, fontWeight: Peso.titulo),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: c.letra,
+                        fontWeight: Peso.titulo,
+                      ),
                 ),
               ),
             ],

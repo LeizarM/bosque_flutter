@@ -55,23 +55,22 @@ Future<T?> conEsperaTtk<T>(
       context: context,
       barrierDismissible: false,
       useRootNavigator: true,
-      builder:
-          (_) => PopScope(
-            canPop: false,
-            child: AlertDialog(
-              content: Row(
-                children: [
-                  const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2.5),
-                  ),
-                  const SizedBox(width: Esp.l),
-                  Flexible(child: Text(texto)),
-                ],
+      builder: (_) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          content: Row(
+            children: [
+              const SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2.5),
               ),
-            ),
+              const SizedBox(width: Esp.l),
+              Flexible(child: Text(texto)),
+            ],
           ),
+        ),
+      ),
     ),
   );
   try {
@@ -148,21 +147,16 @@ List<AccionTtk> accionesEventoTtk(
         boton: BotonTtkEvento.editar,
       ),
     if (e.puedeEmitir)
-      AccionTtk(
-        'Emitir vales',
-        Icons.confirmation_number_outlined,
-        () async {
-          final ok = await confirmar(
-            context,
-            titulo: 'Emitir los vales',
-            detalle:
-                'Se numeran los ${e.totalTickets} vales de «${e.nombre}» y la lista queda cerrada para cambios.',
-            textoConfirmar: 'Emitir',
-          );
-          if (ok && context.mounted) await correr(() => repo.emitirEvento(cod));
-        },
-        boton: BotonTtkEvento.emitir,
-      ),
+      AccionTtk('Emitir vales', Icons.confirmation_number_outlined, () async {
+        final ok = await confirmar(
+          context,
+          titulo: 'Emitir los vales',
+          detalle:
+              'Se numeran los ${e.totalTickets} vales de «${e.nombre}» y la lista queda cerrada para cambios.',
+          textoConfirmar: 'Emitir',
+        );
+        if (ok && context.mounted) await correr(() => repo.emitirEvento(cod));
+      }, boton: BotonTtkEvento.emitir),
     if (e.puedeVolverBorrador)
       AccionTtk('Volver a borrador', Icons.undo, () async {
         final ok = await confirmar(
@@ -435,10 +429,11 @@ Future<void> editarTipoTtk(
   WidgetRef ref, {
   required BigInt codEvento,
   TtkTipoTicketEntity? tipo,
-}) => showDialog<void>(
-  context: context,
-  builder: (_) => _DialogoTipo(codEvento: codEvento, tipo: tipo),
-);
+}) =>
+    showDialog<void>(
+      context: context,
+      builder: (_) => _DialogoTipo(codEvento: codEvento, tipo: tipo),
+    );
 
 class _DialogoTipo extends ConsumerStatefulWidget {
   const _DialogoTipo({required this.codEvento, this.tipo});
@@ -475,8 +470,7 @@ class _DialogoTipoState extends ConsumerState<_DialogoTipo> {
 
   Future<void> _guardar() async {
     setState(() => _guardando = true);
-    final base =
-        widget.tipo ??
+    final base = widget.tipo ??
         TtkTipoTicketEntity(nombre: '', codEvento: widget.codEvento);
     final t = base.copyWith(
       codEvento: widget.codEvento,
@@ -501,23 +495,23 @@ class _DialogoTipoState extends ConsumerState<_DialogoTipo> {
   }
 
   Widget _cantidad(TextEditingController c, String rotulo) => Expanded(
-    child: TextField(
-      controller: c,
-      keyboardType: TextInputType.number,
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      textInputAction: TextInputAction.next,
-      textAlign: TextAlign.center,
-      style: const TextStyle(
-        fontFamily: ttkFuenteNumeros,
-        fontFeatures: cifrasTabulares,
-      ),
-      decoration: InputDecoration(
-        labelText: rotulo,
-        border: const OutlineInputBorder(),
-        isDense: true,
-      ),
-    ),
-  );
+        child: TextField(
+          controller: c,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          textInputAction: TextInputAction.next,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontFamily: ttkFuenteNumeros,
+            fontFeatures: cifrasTabulares,
+          ),
+          decoration: InputDecoration(
+            labelText: rotulo,
+            border: const OutlineInputBorder(),
+            isDense: true,
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -606,10 +600,9 @@ class _DialogoTipoState extends ConsumerState<_DialogoTipo> {
                             color: ttkColorHex(hex),
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color:
-                                  _color?.toUpperCase() == hex
-                                      ? cs.onSurface
-                                      : cs.outlineVariant,
+                              color: _color?.toUpperCase() == hex
+                                  ? cs.onSurface
+                                  : cs.outlineVariant,
                               width: _color?.toUpperCase() == hex ? 3 : 1,
                             ),
                           ),
@@ -647,10 +640,11 @@ Future<void> agregarEmpleadoTtk(
   BuildContext context,
   WidgetRef ref,
   BigInt codEvento,
-) => showDialog<void>(
-  context: context,
-  builder: (_) => _DialogoEmpleado(codEvento: codEvento),
-);
+) =>
+    showDialog<void>(
+      context: context,
+      builder: (_) => _DialogoEmpleado(codEvento: codEvento),
+    );
 
 class _DialogoEmpleado extends ConsumerStatefulWidget {
   const _DialogoEmpleado({required this.codEvento});
@@ -744,43 +738,40 @@ class _DialogoEmpleadoState extends ConsumerState<_DialogoEmpleado> {
               child: lista.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, _) => MensajeError(error: e, compacto: true),
-                data:
-                    (empleados) =>
-                        empleados.isEmpty
-                            ? const MensajeVacio(
-                              icono: Icons.person_search,
-                              titulo: 'Nadie por agregar',
-                              detalle:
-                                  'Todos los empleados activos con ese nombre ya están en la lista.',
-                            )
-                            : ListView.builder(
-                              keyboardDismissBehavior:
-                                  ScrollViewKeyboardDismissBehavior.onDrag,
-                              itemCount: empleados.length,
-                              itemBuilder: (_, i) {
-                                final e = empleados[i];
-                                final elegido =
-                                    _elegido?.codEmpleado == e.codEmpleado;
-                                return ListTile(
-                                  selected: elegido,
-                                  leading: Icon(
-                                    elegido
-                                        ? Icons.check_circle
-                                        : Icons.person_outline,
-                                  ),
-                                  title: Text(e.nombreCompleto),
-                                  subtitle: Text(
-                                    '${ttkOGuion(e.cargo)} · ingreso ${fechaCorta(e.fechaIngreso)}',
-                                  ),
-                                  trailing: Etiqueta(texto: e.categoriaTexto),
-                                  onTap:
-                                      () => setState(() {
-                                        _elegido = e;
-                                        _categoria = e.categoria;
-                                      }),
-                                );
-                              },
+                data: (empleados) => empleados.isEmpty
+                    ? const MensajeVacio(
+                        icono: Icons.person_search,
+                        titulo: 'Nadie por agregar',
+                        detalle:
+                            'Todos los empleados activos con ese nombre ya están en la lista.',
+                      )
+                    : ListView.builder(
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        itemCount: empleados.length,
+                        itemBuilder: (_, i) {
+                          final e = empleados[i];
+                          final elegido =
+                              _elegido?.codEmpleado == e.codEmpleado;
+                          return ListTile(
+                            selected: elegido,
+                            leading: Icon(
+                              elegido
+                                  ? Icons.check_circle
+                                  : Icons.person_outline,
                             ),
+                            title: Text(e.nombreCompleto),
+                            subtitle: Text(
+                              '${ttkOGuion(e.cargo)} · ingreso ${fechaCorta(e.fechaIngreso)}',
+                            ),
+                            trailing: Etiqueta(texto: e.categoriaTexto),
+                            onTap: () => setState(() {
+                              _elegido = e;
+                              _categoria = e.categoria;
+                            }),
+                          );
+                        },
+                      ),
               ),
             ),
             if (_elegido != null) ...[
@@ -820,15 +811,15 @@ Future<void> editarInvitadoTtk(
   required BigInt codEvento,
   required List<TtkParticipanteEntity> anfitriones,
   TtkParticipanteEntity? invitado,
-}) => showDialog<void>(
-  context: context,
-  builder:
-      (_) => _DialogoInvitado(
+}) =>
+    showDialog<void>(
+      context: context,
+      builder: (_) => _DialogoInvitado(
         codEvento: codEvento,
         anfitriones: anfitriones,
         invitado: invitado,
       ),
-);
+    );
 
 class _DialogoInvitado extends ConsumerStatefulWidget {
   const _DialogoInvitado({
@@ -868,8 +859,7 @@ class _DialogoInvitadoState extends ConsumerState<_DialogoInvitado> {
 
   Future<void> _guardar() async {
     setState(() => _guardando = true);
-    final base =
-        widget.invitado ??
+    final base = widget.invitado ??
         TtkParticipanteEntity(codEvento: widget.codEvento, categoria: 'I');
     final p = base.copyWith(
       codEvento: widget.codEvento,
@@ -986,40 +976,37 @@ Future<void> cambiarCategoriaTtk(
   var categoria = p.categoria ?? 'E';
   final elegir = await showDialog<String>(
     context: context,
-    builder:
-        (ctx) => StatefulBuilder(
-          builder:
-              (ctx, setLocal) => AlertDialog(
-                title: const Text('Cambiar categoría'),
-                content: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(p.nombreCompleto),
-                    const SizedBox(height: Esp.m),
-                    SegmentedButton<String>(
-                      segments: const [
-                        ButtonSegment(value: 'E', label: Text('Empleado')),
-                        ButtonSegment(value: 'R', label: Text('Reciente')),
-                      ],
-                      selected: {categoria},
-                      onSelectionChanged:
-                          (s) => setLocal(() => categoria = s.first),
-                    ),
-                  ],
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx),
-                    child: const Text('Cancelar'),
-                  ),
-                  FilledButton(
-                    onPressed: () => Navigator.pop(ctx, categoria),
-                    child: const Text('Guardar'),
-                  ),
-                ],
-              ),
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setLocal) => AlertDialog(
+        title: const Text('Cambiar categoría'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(p.nombreCompleto),
+            const SizedBox(height: Esp.m),
+            SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: 'E', label: Text('Empleado')),
+                ButtonSegment(value: 'R', label: Text('Reciente')),
+              ],
+              selected: {categoria},
+              onSelectionChanged: (s) => setLocal(() => categoria = s.first),
+            ),
+          ],
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, categoria),
+            child: const Text('Guardar'),
+          ),
+        ],
+      ),
+    ),
   );
   if (elegir == null || !context.mounted) return;
   final ok = await ejecutarTtk(
@@ -1036,10 +1023,11 @@ Future<void> editarValesTtk(
   BuildContext context,
   WidgetRef ref,
   TtkParticipanteEntity p,
-) => showDialog<void>(
-  context: context,
-  builder: (_) => _DialogoVales(participante: p),
-);
+) =>
+    showDialog<void>(
+      context: context,
+      builder: (_) => _DialogoVales(participante: p),
+    );
 
 class _DialogoVales extends ConsumerStatefulWidget {
   const _DialogoVales({required this.participante});
@@ -1107,91 +1095,78 @@ class _DialogoValesState extends ConsumerState<_DialogoVales> {
       content: SizedBox(
         width: 520,
         child: asincrono.when(
-          loading:
-              () => const SizedBox(
-                height: 160,
-                child: Center(child: CircularProgressIndicator()),
-              ),
+          loading: () => const SizedBox(
+            height: 160,
+            child: Center(child: CircularProgressIndicator()),
+          ),
           error: (e, _) => MensajeError(error: e, compacto: true),
-          data:
-              (lista) =>
-                  lista.isEmpty
-                      ? const MensajeVacio(
-                        icono: Icons.confirmation_number_outlined,
-                        titulo: 'Sin tipos de vale',
-                        detalle:
-                            'Agrega tipos de vale al evento para repartirlos.',
-                      )
-                      : SingleChildScrollView(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (final v in lista)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: Esp.xs,
+          data: (lista) => lista.isEmpty
+              ? const MensajeVacio(
+                  icono: Icons.confirmation_number_outlined,
+                  titulo: 'Sin tipos de vale',
+                  detalle: 'Agrega tipos de vale al evento para repartirlos.',
+                )
+              : SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final v in lista)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: Esp.xs,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 14,
+                                height: 14,
+                                decoration: BoxDecoration(
+                                  color: ttkColorHex(v.colorHex) ??
+                                      cs.surfaceContainerHighest,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: cs.outlineVariant,
+                                  ),
                                 ),
-                                child: Row(
+                              ),
+                              const SizedBox(width: Esp.s),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Container(
-                                      width: 14,
-                                      height: 14,
-                                      decoration: BoxDecoration(
-                                        color:
-                                            ttkColorHex(v.colorHex) ??
-                                            cs.surfaceContainerHighest,
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: cs.outlineVariant,
-                                        ),
-                                      ),
+                                    Text(
+                                      v.nombreTipo,
+                                      style: context.tituloSeccion(),
                                     ),
-                                    const SizedBox(width: Esp.s),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            v.nombreTipo,
-                                            style: context.tituloSeccion(),
-                                          ),
-                                          Text(
-                                            v.cantidadManual
-                                                ? 'Ajustado a mano · por defecto ${v.cantidadDefecto}'
-                                                : '${v.rangoTexto} · por defecto ${v.cantidadDefecto}',
-                                            style: context.apagado(),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    if (editable && v.cantidadManual)
-                                      IconButton(
-                                        tooltip:
-                                            'Volver a la cantidad por defecto',
-                                        onPressed:
-                                            _guardando
-                                                ? null
-                                                : () => _restablecer(v),
-                                        icon: const Icon(Icons.restart_alt),
-                                      ),
-                                    _Contador(
-                                      valor:
-                                          _cambios[v.codTipoTicket] ??
-                                          v.cantidad,
-                                      habilitado: editable && !_guardando,
-                                      alCambiar:
-                                          (n) => setState(
-                                            () =>
-                                                _cambios[v.codTipoTicket!] = n,
-                                          ),
+                                    Text(
+                                      v.cantidadManual
+                                          ? 'Ajustado a mano · por defecto ${v.cantidadDefecto}'
+                                          : '${v.rangoTexto} · por defecto ${v.cantidadDefecto}',
+                                      style: context.apagado(),
                                     ),
                                   ],
                                 ),
                               ),
-                          ],
+                              if (editable && v.cantidadManual)
+                                IconButton(
+                                  tooltip: 'Volver a la cantidad por defecto',
+                                  onPressed:
+                                      _guardando ? null : () => _restablecer(v),
+                                  icon: const Icon(Icons.restart_alt),
+                                ),
+                              _Contador(
+                                valor: _cambios[v.codTipoTicket] ?? v.cantidad,
+                                habilitado: editable && !_guardando,
+                                alCambiar: (n) => setState(
+                                  () => _cambios[v.codTipoTicket!] = n,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
+                    ],
+                  ),
+                ),
         ),
       ),
       actions: [
@@ -1224,31 +1199,32 @@ class _Contador extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      IconButton(
-        tooltip: 'Uno menos',
-        onPressed: habilitado && valor > 0 ? () => alCambiar(valor - 1) : null,
-        icon: const Icon(Icons.remove_circle_outline),
-      ),
-      SizedBox(
-        width: 32,
-        child: Text(
-          '$valor',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontFamily: ttkFuenteNumeros,
-            fontFeatures: cifrasTabulares,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            tooltip: 'Uno menos',
+            onPressed:
+                habilitado && valor > 0 ? () => alCambiar(valor - 1) : null,
+            icon: const Icon(Icons.remove_circle_outline),
           ),
-        ),
-      ),
-      IconButton(
-        tooltip: 'Uno más',
-        onPressed: habilitado ? () => alCambiar(valor + 1) : null,
-        icon: const Icon(Icons.add_circle_outline),
-      ),
-    ],
-  );
+          SizedBox(
+            width: 32,
+            child: Text(
+              '$valor',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontFamily: ttkFuenteNumeros,
+                    fontFeatures: cifrasTabulares,
+                  ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Uno más',
+            onPressed: habilitado ? () => alCambiar(valor + 1) : null,
+            icon: const Icon(Icons.add_circle_outline),
+          ),
+        ],
+      );
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1266,8 +1242,8 @@ Future<bool> valesEnLoteTtk(
 }) async {
   final r = await showDialog<bool>(
     context: context,
-    builder:
-        (_) => _DialogoLote(codEvento: codEvento, seleccionados: seleccionados),
+    builder: (_) =>
+        _DialogoLote(codEvento: codEvento, seleccionados: seleccionados),
   );
   return r ?? false;
 }
@@ -1297,16 +1273,13 @@ class _DialogoLoteState extends ConsumerState<_DialogoLote> {
     setState(() => _guardando = true);
     final ok = await ejecutarTtk(
       context,
-      () => ref
-          .read(ttkTicketsRepositoryProvider)
-          .cambiarValesLote(
+      () => ref.read(ttkTicketsRepositoryProvider).cambiarValesLote(
             codEvento: widget.codEvento,
             codTipoTicket: tipo,
             cantidad: _porDefecto ? null : _cantidad,
-            participantes:
-                _alcance == _Alcance.seleccionados
-                    ? widget.seleccionados.toList()
-                    : null,
+            participantes: _alcance == _Alcance.seleccionados
+                ? widget.seleccionados.toList()
+                : null,
             categoria: _alcance == _Alcance.categoria ? _categoria : null,
           ),
     );
@@ -1365,8 +1338,8 @@ class _DialogoLoteState extends ConsumerState<_DialogoLote> {
                   ButtonSegment(value: true, label: Text('Según categoría')),
                 ],
                 selected: {_porDefecto},
-                onSelectionChanged:
-                    (s) => setState(() => _porDefecto = s.first),
+                onSelectionChanged: (s) =>
+                    setState(() => _porDefecto = s.first),
               ),
               const SizedBox(height: Esp.s),
               if (_porDefecto)
@@ -1400,24 +1373,23 @@ class _DialogoLoteState extends ConsumerState<_DialogoLote> {
                   ChoiceChip(
                     label: Text('Los seleccionados ($n)'),
                     selected: _alcance == _Alcance.seleccionados,
-                    onSelected:
-                        n == 0
-                            ? null
-                            : (_) => setState(
+                    onSelected: n == 0
+                        ? null
+                        : (_) => setState(
                               () => _alcance = _Alcance.seleccionados,
                             ),
                   ),
                   ChoiceChip(
                     label: const Text('Toda la lista'),
                     selected: _alcance == _Alcance.todos,
-                    onSelected:
-                        (_) => setState(() => _alcance = _Alcance.todos),
+                    onSelected: (_) =>
+                        setState(() => _alcance = _Alcance.todos),
                   ),
                   ChoiceChip(
                     label: const Text('Una categoría'),
                     selected: _alcance == _Alcance.categoria,
-                    onSelected:
-                        (_) => setState(() => _alcance = _Alcance.categoria),
+                    onSelected: (_) =>
+                        setState(() => _alcance = _Alcance.categoria),
                   ),
                 ],
               ),
@@ -1430,8 +1402,8 @@ class _DialogoLoteState extends ConsumerState<_DialogoLote> {
                     ButtonSegment(value: 'I', label: Text('Invitados')),
                   ],
                   selected: {_categoria},
-                  onSelectionChanged:
-                      (s) => setState(() => _categoria = s.first),
+                  onSelectionChanged: (s) =>
+                      setState(() => _categoria = s.first),
                 ),
               ],
             ],

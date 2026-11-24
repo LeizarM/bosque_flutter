@@ -14,7 +14,8 @@ import 'package:bosque_flutter/presentation/widgets/examenes/rendicion_examen.da
 
 /// La ruta de rendición del empleado para un examen.
 String rutaRendirMiExamen(BigInt codExamen) =>
-    AppConstants.rutaTcpeRendirMiExamen.replaceFirst(':codExamen', '$codExamen');
+    AppConstants.rutaTcpeRendirMiExamen
+        .replaceFirst(':codExamen', '$codExamen');
 
 class RendirMiExamenScreen extends StatelessWidget {
   const RendirMiExamenScreen({super.key, required this.codExamen});
@@ -24,14 +25,23 @@ class RendirMiExamenScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void volver() => context.go('/dashboard/${AppConstants.rutaTcpeMisExamenes}');
+    void volver() =>
+        context.go('/dashboard/${AppConstants.rutaTcpeMisExamenes}');
     final cod = BigInt.tryParse(codExamen);
     if (cod == null) {
-      return MarcoPublicoExamen(child: MensajeError(error: 'El enlace del examen no es válido.', onReintentar: volver));
+      return MarcoPublicoExamen(
+        child: MensajeError(
+          error: 'El enlace del examen no es válido.',
+          onReintentar: volver,
+        ),
+      );
     }
     return MarcoPublicoExamen(
       centrado: false,
-      child: RendicionExamen(clave: ClaveRendicion(OrigenRendicion.empleado, cod), onSalir: volver),
+      child: RendicionExamen(
+        clave: ClaveRendicion(OrigenRendicion.empleado, cod),
+        onSalir: volver,
+      ),
     );
   }
 }

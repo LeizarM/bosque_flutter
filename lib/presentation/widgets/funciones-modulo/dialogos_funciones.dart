@@ -33,12 +33,11 @@ Future<void> abrirFormularioFuncion(
   return abrirFormularioParametro<void>(
     context,
     anchoMaximo: 600,
-    contenido:
-        (_) => _FormularioFuncion(
-          modulos: modulos,
-          existente: existente,
-          codModuloInicial: codModuloInicial,
-        ),
+    contenido: (_) => _FormularioFuncion(
+      modulos: modulos,
+      existente: existente,
+      codModuloInicial: codModuloInicial,
+    ),
   );
 }
 
@@ -86,11 +85,10 @@ class _FormularioFuncionState extends ConsumerState<_FormularioFuncion> {
       requerido: _requerido,
       activo: _activo,
     );
-    final r = await ref
-        .read(operacionesFuncionesModuloProvider.notifier)
-        .ejecutar(
-          () => ref.read(funcionesModuloRepositoryProvider).registrar(f),
-        );
+    final r =
+        await ref.read(operacionesFuncionesModuloProvider.notifier).ejecutar(
+              () => ref.read(funcionesModuloRepositoryProvider).registrar(f),
+            );
     if (r == null || !mounted) return;
     avisar(context, r.mensaje);
     Navigator.of(context).pop();
@@ -103,10 +101,9 @@ class _FormularioFuncionState extends ConsumerState<_FormularioFuncion> {
 
     return PanelParametro(
       titulo: _esAlta ? 'Nueva función' : 'Editar función',
-      subtitulo:
-          _esAlta
-              ? 'Un rol que se asigna a empleados dentro del módulo.'
-              : '${e!.modulo} · ${e.asignaciones} asignaciones.',
+      subtitulo: _esAlta
+          ? 'Un rol que se asigna a empleados dentro del módulo.'
+          : '${e!.modulo} · ${e.asignaciones} asignaciones.',
       ocupado: estado.ocupado,
       errorServidor: estado.error,
       etiquetaGuardar: _esAlta ? 'Registrar' : 'Guardar cambios',
@@ -177,18 +174,19 @@ Future<void> eliminarFuncion(
   BuildContext context,
   WidgetRef ref,
   FuncionModuloEntity f,
-) => eliminarDeCatalogo(
-  context,
-  titulo: '¿Eliminar la función ${f.funcion}?',
-  detalle:
-      'Se elimina «${f.funcion}» de ${f.modulo}. Si tiene asignaciones, no se '
-      'podrá eliminar: desactívela en su lugar.',
-  textoConfirmar: 'Eliminar función',
-  operaciones: ref.read(operacionesFuncionesModuloProvider.notifier),
-  errorActual: () => ref.read(operacionesFuncionesModuloProvider).error,
-  eliminar:
-      () => ref.read(funcionesModuloRepositoryProvider).eliminar(f.codFuncMod),
-);
+) =>
+    eliminarDeCatalogo(
+      context,
+      titulo: '¿Eliminar la función ${f.funcion}?',
+      detalle:
+          'Se elimina «${f.funcion}» de ${f.modulo}. Si tiene asignaciones, no se '
+          'podrá eliminar: desactívela en su lugar.',
+      textoConfirmar: 'Eliminar función',
+      operaciones: ref.read(operacionesFuncionesModuloProvider.notifier),
+      errorActual: () => ref.read(operacionesFuncionesModuloProvider).error,
+      eliminar: () =>
+          ref.read(funcionesModuloRepositoryProvider).eliminar(f.codFuncMod),
+    );
 
 // ═══════════════════════════════════════════════════════════════════════════
 // ASIGNACIÓN
@@ -208,16 +206,15 @@ Future<void> abrirFormularioAsignacion(
   return abrirFormularioParametro<void>(
     context,
     anchoMaximo: 600,
-    contenido:
-        (_) => _FormularioAsignacion(
-          funciones: [
-            for (final f in funciones)
-              if (f.activo) f,
-          ],
-          sucursales: sucursales,
-          codFuncModInicial: codFuncModInicial,
-          codSucursalInicial: codSucursalInicial,
-        ),
+    contenido: (_) => _FormularioAsignacion(
+      funciones: [
+        for (final f in funciones)
+          if (f.activo) f,
+      ],
+      sucursales: sucursales,
+      codFuncModInicial: codFuncModInicial,
+      codSucursalInicial: codSucursalInicial,
+    ),
   );
 }
 
@@ -240,10 +237,11 @@ class _FormularioAsignacion extends ConsumerStatefulWidget {
 }
 
 class _FormularioAsignacionState extends ConsumerState<_FormularioAsignacion> {
-  late int? _funcion =
-      widget.funciones.any((f) => f.codFuncMod.toInt() == widget.codFuncModInicial)
-          ? widget.codFuncModInicial
-          : null;
+  late int? _funcion = widget.funciones.any(
+    (f) => f.codFuncMod.toInt() == widget.codFuncModInicial,
+  )
+      ? widget.codFuncModInicial
+      : null;
   late int? _sucursal =
       widget.sucursales.any((s) => s.codigo == widget.codSucursalInicial)
           ? widget.codSucursalInicial
@@ -259,9 +257,7 @@ class _FormularioAsignacionState extends ConsumerState<_FormularioAsignacion> {
       codSucursal: _sucursal ?? 0,
       activo: _activo,
     );
-    final r = await ref
-        .read(operacionesAsignacionProvider.notifier)
-        .ejecutar(
+    final r = await ref.read(operacionesAsignacionProvider.notifier).ejecutar(
           () => ref.read(asignacionFuncionesRepositoryProvider).registrar(a),
         );
     if (r == null || !mounted) return;
@@ -272,10 +268,9 @@ class _FormularioAsignacionState extends ConsumerState<_FormularioAsignacion> {
   @override
   Widget build(BuildContext context) {
     final estado = ref.watch(operacionesAsignacionProvider);
-    final empleados =
-        _sucursal == null
-            ? null
-            : ref.watch(empleadosDeSucursalProvider(_sucursal!));
+    final empleados = _sucursal == null
+        ? null
+        : ref.watch(empleadosDeSucursalProvider(_sucursal!));
 
     return PanelParametro(
       titulo: 'Nueva asignación',
@@ -323,11 +318,10 @@ class _FormularioAsignacionState extends ConsumerState<_FormularioAsignacion> {
                 ),
               ),
           ],
-          onChanged:
-              (v) => setState(() {
-                _sucursal = v;
-                _empleado = null;
-              }),
+          onChanged: (v) => setState(() {
+            _sucursal = v;
+            _empleado = null;
+          }),
         ),
         if (empleados == null)
           const NotaDelDato(
@@ -336,43 +330,39 @@ class _FormularioAsignacionState extends ConsumerState<_FormularioAsignacion> {
         else
           empleados.when(
             loading: () => const LinearProgressIndicator(),
-            error:
-                (e, _) => MensajeError(
-                  error: e,
-                  compacto: true,
-                  onReintentar:
-                      () => ref.invalidate(
-                        empleadosDeSucursalProvider(_sucursal!),
-                      ),
-                ),
-            data:
-                (lista) =>
-                    lista.isEmpty
-                        ? const NotaDelDato(
-                          texto: 'Esa sucursal no tiene empleados vigentes.',
-                          tono: TonoNota.aviso,
-                        )
-                        : DropdownButtonFormField<int>(
-                          key: ValueKey('campo-empleado-$_sucursal'),
-                          value: _empleado,
-                          isExpanded: true,
-                          decoration: InputDecoration(
-                            labelText: 'Empleado',
-                            helperText: '${lista.length} empleados vigentes',
-                            border: const OutlineInputBorder(),
+            error: (e, _) => MensajeError(
+              error: e,
+              compacto: true,
+              onReintentar: () => ref.invalidate(
+                empleadosDeSucursalProvider(_sucursal!),
+              ),
+            ),
+            data: (lista) => lista.isEmpty
+                ? const NotaDelDato(
+                    texto: 'Esa sucursal no tiene empleados vigentes.',
+                    tono: TonoNota.aviso,
+                  )
+                : DropdownButtonFormField<int>(
+                    key: ValueKey('campo-empleado-$_sucursal'),
+                    value: _empleado,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: 'Empleado',
+                      helperText: '${lista.length} empleados vigentes',
+                      border: const OutlineInputBorder(),
+                    ),
+                    items: [
+                      for (final e in lista)
+                        DropdownMenuItem(
+                          value: e.codigo,
+                          child: Text(
+                            e.nombre,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          items: [
-                            for (final e in lista)
-                              DropdownMenuItem(
-                                value: e.codigo,
-                                child: Text(
-                                  e.nombre,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                          ],
-                          onChanged: (v) => setState(() => _empleado = v),
                         ),
+                    ],
+                    onChanged: (v) => setState(() => _empleado = v),
+                  ),
           ),
         SwitchListTile(
           key: const ValueKey('campo-activa'),
@@ -395,9 +385,7 @@ Future<void> cambiarEstadoAsignacion(
   final activar = !a.activo;
   final ops = ref.read(operacionesAsignacionProvider.notifier);
   final r = await ops.ejecutar(
-    () => ref
-        .read(asignacionFuncionesRepositoryProvider)
-        .registrar(
+    () => ref.read(asignacionFuncionesRepositoryProvider).registrar(
           AsignacionFuncionEntity(
             codAsignacion: a.codAsignacion,
             codFuncMod: a.codFuncMod,
@@ -409,8 +397,7 @@ Future<void> cambiarEstadoAsignacion(
   );
   if (!context.mounted) return;
   if (r == null) {
-    final texto =
-        ref.read(operacionesAsignacionProvider).error ??
+    final texto = ref.read(operacionesAsignacionProvider).error ??
         'No se pudo cambiar el estado.';
     ops.limpiarError();
     await mostrarErrorParametro(context, 'No se pudo cambiar', texto);

@@ -48,12 +48,11 @@ class TablaIncapacidad extends StatelessWidget {
           Expanded(
             child: ListView.builder(
               itemCount: filas.length,
-              itemBuilder:
-                  (context, i) => _Fila(
-                    fila: filas[i],
-                    guardando: guardando.contains(filas[i].idPIT),
-                    onMarcar: onMarcar,
-                  ),
+              itemBuilder: (context, i) => _Fila(
+                fila: filas[i],
+                guardando: guardando.contains(filas[i].idPIT),
+                onMarcar: onMarcar,
+              ),
             ),
           ),
           _Totales(filas: filas),
@@ -64,9 +63,9 @@ class TablaIncapacidad extends StatelessWidget {
 }
 
 Border _borde(ColorScheme cs, Color franja) => Border(
-  left: BorderSide(color: franja, width: _franja),
-  bottom: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.6)),
-);
+      left: BorderSide(color: franja, width: _franja),
+      bottom: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.6)),
+    );
 
 class _Encabezado extends StatelessWidget {
   const _Encabezado();
@@ -75,9 +74,9 @@ class _Encabezado extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final estilo = Theme.of(context).textTheme.labelMedium?.copyWith(
-      fontWeight: FontWeight.w700,
-      color: cs.onSurfaceVariant,
-    );
+          fontWeight: FontWeight.w700,
+          color: cs.onSurfaceVariant,
+        );
     Widget t(String texto, {bool derecha = false, String? ayuda}) {
       final w = Text(
         texto,
@@ -99,7 +98,11 @@ class _Encabezado extends StatelessWidget {
         t('Motivo'),
         t('Periodo'),
         t('Días', derecha: true, ayuda: 'Días de baja, del primero al último'),
-        t('Días seguro', derecha: true, ayuda: 'Días a cargo del seguro: desde el 4.º día de baja'),
+        t(
+          'Días seguro',
+          derecha: true,
+          ayuda: 'Días a cargo del seguro: desde el 4.º día de baja',
+        ),
         t('Salario mensual', derecha: true),
         t('Diario', derecha: true, ayuda: 'Salario mensual / 30'),
         t('75 % diario', derecha: true, ayuda: 'Salario diario × 0.75'),
@@ -126,18 +129,20 @@ class _Fila extends StatelessWidget {
     final tema = Theme.of(context);
     final cs = tema.colorScheme;
     Widget n(String texto, {bool fuerte = false}) => Text(
-      texto,
-      textAlign: TextAlign.right,
-      maxLines: 1,
-      style: context.numero(fuerte: fuerte),
-    );
+          texto,
+          textAlign: TextAlign.right,
+          maxLines: 1,
+          style: context.numero(fuerte: fuerte),
+        );
 
     return FilaTabla(
       anchos: _anchos,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       borde: _borde(
         cs,
-        fila.fueRevisado ? Colors.transparent : TareasColors.pendienteTexto(context),
+        fila.fueRevisado
+            ? Colors.transparent
+            : TareasColors.pendienteTexto(context),
       ),
       celdas: [
         Column(
@@ -148,7 +153,9 @@ class _Fila extends StatelessWidget {
               fila.datoEmpleado,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: tema.textTheme.bodyMedium?.copyWith(fontWeight: Peso.titulo),
+              style: tema.textTheme.bodyMedium?.copyWith(
+                fontWeight: Peso.titulo,
+              ),
             ),
             Tooltip(
               message: seguroBaja(fila.seguro, fila.numSeguro),
@@ -215,11 +222,11 @@ class _Totales extends StatelessWidget {
     final diasSeguro = filas.fold(0, (s, f) => s + f.diasAsumidosCordes);
     final descuento = filas.fold(0.0, (s, f) => s + f.totalDescuento);
     Widget n(String texto) => Text(
-      texto,
-      textAlign: TextAlign.right,
-      maxLines: 1,
-      style: context.numero(fuerte: true),
-    );
+          texto,
+          textAlign: TextAlign.right,
+          maxLines: 1,
+          style: context.numero(fuerte: true),
+        );
 
     return FilaTabla(
       anchos: _anchos,
@@ -230,7 +237,9 @@ class _Totales extends StatelessWidget {
       ),
       celdas: [
         Text(
-          filas.length == 1 ? 'Total · 1 baja' : 'Total · ${filas.length} bajas',
+          filas.length == 1
+              ? 'Total · 1 baja'
+              : 'Total · ${filas.length} bajas',
           style: context.tituloSeccion(),
         ),
         const SizedBox.shrink(),

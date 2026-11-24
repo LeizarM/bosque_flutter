@@ -8,7 +8,12 @@ import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
 import 'package:bosque_flutter/presentation/widgets/examenes/comun_examenes.dart';
 
 class MarcoPublicoExamen extends StatelessWidget {
-  const MarcoPublicoExamen({super.key, required this.child, this.acciones = const [], this.centrado = true});
+  const MarcoPublicoExamen({
+    super.key,
+    required this.child,
+    this.acciones = const [],
+    this.centrado = true,
+  });
 
   final Widget child;
   final List<Widget> acciones;
@@ -37,7 +42,9 @@ class MarcoPublicoExamen extends StatelessWidget {
                   const SizedBox(width: Esp.s),
                   Text(
                     'Evaluaciones',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: Peso.titulo),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleMedium?.copyWith(fontWeight: Peso.titulo),
                   ),
                   const Spacer(),
                   ...acciones,
@@ -45,15 +52,17 @@ class MarcoPublicoExamen extends StatelessWidget {
               ),
             ),
             Expanded(
-              child:
-                  centrado
-                      ? Center(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.all(Esp.l),
-                          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 440), child: child),
+              child: centrado
+                  ? Center(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(Esp.l),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 440),
+                          child: child,
                         ),
-                      )
-                      : child,
+                      ),
+                    )
+                  : child,
             ),
           ],
         ),
@@ -92,7 +101,10 @@ class TarjetaPublica extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icono != null) ...[
-                  Align(alignment: Alignment.centerLeft, child: SelloExamen(icono: icono!, tamanio: 48)),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: SelloExamen(icono: icono!, tamanio: 48),
+                  ),
                   const SizedBox(height: Esp.l),
                 ],
                 ...children,

@@ -23,27 +23,31 @@ class EstadoVerificacionTraspaso extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (IconData icono, String texto, Color fondo, Color color) =
-        switch (valor) {
-          1 => (
-            Icons.check_circle,
-            'Cuadra',
-            TareasColors.cuadrado(context),
-            TareasColors.cuadradoTexto(context),
-          ),
-          0 => (
-            Icons.cancel,
-            'No cuadra',
-            TareasColors.descuadrado(context),
-            TareasColors.descuadradoTexto(context),
-          ),
-          _ => (
-            Icons.schedule,
-            'Sin revisar',
-            TareasColors.pendiente(context),
-            TareasColors.pendienteTexto(context),
-          ),
-        };
+    final (
+      IconData icono,
+      String texto,
+      Color fondo,
+      Color color,
+    ) = switch (valor) {
+      1 => (
+          Icons.check_circle,
+          'Cuadra',
+          TareasColors.cuadrado(context),
+          TareasColors.cuadradoTexto(context),
+        ),
+      0 => (
+          Icons.cancel,
+          'No cuadra',
+          TareasColors.descuadrado(context),
+          TareasColors.descuadradoTexto(context),
+        ),
+      _ => (
+          Icons.schedule,
+          'Sin revisar',
+          TareasColors.pendiente(context),
+          TareasColors.pendienteTexto(context),
+        ),
+    };
 
     return Tooltip(
       message: 'Lo marca el cajero en "Verificar traspaso Caja AXA".',
@@ -62,9 +66,9 @@ class EstadoVerificacionTraspaso extends StatelessWidget {
               Text(
                 texto,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: color,
-                  fontWeight: Peso.titulo,
-                ),
+                      color: color,
+                      fontWeight: Peso.titulo,
+                    ),
               ),
             ],
           ),

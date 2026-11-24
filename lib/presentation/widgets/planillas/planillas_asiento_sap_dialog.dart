@@ -39,15 +39,17 @@ class _PlanillasAsientoSapDialogState
   int? _elegida;
   bool _enviando = false;
 
-  ({int anio, int mes, int codEmpresa}) _clave(int codEmpresa) =>
-      (anio: widget.anio, mes: widget.mes, codEmpresa: codEmpresa);
+  ({int anio, int mes, int codEmpresa}) _clave(int codEmpresa) => (
+        anio: widget.anio,
+        mes: widget.mes,
+        codEmpresa: codEmpresa,
+      );
 
   Future<void> _enviar(AsientoSapEntity asiento) async {
     final ok = await confirmar(
       context,
       titulo: 'Enviar asiento a SAP',
-      detalle:
-          'Se creará en ${asiento.baseSap}'
+      detalle: 'Se creará en ${asiento.baseSap}'
           '${asiento.ambiente.isEmpty ? '' : asiento.esPrueba ? ' (base de prueba)' : ' (PRODUCCIÓN)'}'
           ' el asiento «${asiento.memo}», '
           'con ${asiento.lineas.length} líneas por '
@@ -59,9 +61,7 @@ class _PlanillasAsientoSapDialogState
 
     setState(() => _enviando = true);
     try {
-      final mensaje = await ref
-          .read(asientoSapRepoProvider)
-          .enviar(
+      final mensaje = await ref.read(asientoSapRepoProvider).enviar(
             anio: widget.anio,
             mes: widget.mes,
             codEmpresa: asiento.codEmpresa,
@@ -82,19 +82,21 @@ class _PlanillasAsientoSapDialogState
     final empresas = ref.watch(asientoSapEmpresasProvider);
     final lista = empresas.valueOrNull ?? const <AsientoSapEmpresaEntity>[];
     // Con una sola empresa configurada no hay nada que elegir.
-    final codEmpresa = _elegida ?? (lista.length == 1 ? lista.first.codEmpresa : null);
-    final previa =
-        codEmpresa == null
-            ? null
-            : ref.watch(asientoSapVistaPreviaProvider(_clave(codEmpresa)));
+    final codEmpresa =
+        _elegida ?? (lista.length == 1 ? lista.first.codEmpresa : null);
+    final previa = codEmpresa == null
+        ? null
+        : ref.watch(asientoSapVistaPreviaProvider(_clave(codEmpresa)));
     final asiento = previa?.valueOrNull;
     final margen = compacto ? Esp.l : Esp.xl;
 
     return Dialog(
-      insetPadding:
-          compacto
-              ? const EdgeInsets.all(Esp.m)
-              : const EdgeInsets.symmetric(horizontal: Esp.xxl, vertical: Esp.xl),
+      insetPadding: compacto
+          ? const EdgeInsets.all(Esp.m)
+          : const EdgeInsets.symmetric(
+              horizontal: Esp.xxl,
+              vertical: Esp.xl,
+            ),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Esquina.media),
@@ -117,86 +119,90 @@ class _PlanillasAsientoSapDialogState
               padding: EdgeInsets.fromLTRB(margen, Esp.l, margen, Esp.s),
               child: empresas.when(
                 loading: () => const LinearProgressIndicator(),
-                error:
-                    (e, _) => NotaDelDato(
-                      tono: TonoNota.error,
-                      texto: mensajeAsientoSap(e),
-                      accion: TextButton(
-                        onPressed: () => ref.invalidate(asientoSapEmpresasProvider),
-                        child: const Text('Reintentar'),
-                      ),
-                    ),
-                data:
-                    (lista) =>
-                        lista.isEmpty
-                            ? const NotaDelDato(
-                              tono: TonoNota.aviso,
-                              texto:
-                                  'Ninguna empresa tiene el asiento en SAP listo para enviar. '
-                                  'Se configura en Planillas > Asiento SAP: configuración '
-                                  '(habilitada y con la contraseña del Service Layer cargada).',
-                            )
-                            : DropdownButtonFormField<int>(
-                              decoration: const InputDecoration(
-                                labelText: 'Empresa',
-                                border: OutlineInputBorder(),
-                                prefixIcon: Icon(Icons.business_outlined),
-                              ),
-                              isExpanded: true,
-                              value: codEmpresa,
-                              hint: const Text('Elige la empresa'),
-                              items: [
-                                for (final e in lista)
-                                  DropdownMenuItem(
-                                    value: e.codEmpresa,
-                                    child: Text(e.empresa),
-                                  ),
-                              ],
-                              onChanged:
-                                  _enviando ? null : (v) => setState(() => _elegida = v),
+                error: (e, _) => NotaDelDato(
+                  tono: TonoNota.error,
+                  texto: mensajeAsientoSap(e),
+                  accion: TextButton(
+                    onPressed: () => ref.invalidate(asientoSapEmpresasProvider),
+                    child: const Text('Reintentar'),
+                  ),
+                ),
+                data: (lista) => lista.isEmpty
+                    ? const NotaDelDato(
+                        tono: TonoNota.aviso,
+                        texto:
+                            'Ninguna empresa tiene el asiento en SAP listo para enviar. '
+                            'Se configura en Planillas > Asiento SAP: configuración '
+                            '(habilitada y con la contraseña del Service Layer cargada).',
+                      )
+                    : DropdownButtonFormField<int>(
+                        decoration: const InputDecoration(
+                          labelText: 'Empresa',
+                          border: OutlineInputBorder(),
+                          prefixIcon: Icon(Icons.business_outlined),
+                        ),
+                        isExpanded: true,
+                        value: codEmpresa,
+                        hint: const Text('Elige la empresa'),
+                        items: [
+                          for (final e in lista)
+                            DropdownMenuItem(
+                              value: e.codEmpresa,
+                              child: Text(e.empresa),
                             ),
+                        ],
+                        onChanged: _enviando
+                            ? null
+                            : (v) => setState(() => _elegida = v),
+                      ),
               ),
             ),
             if (previa != null)
               Flexible(
                 child: previa.when(
-                  loading:
-                      () => Padding(
-                        padding: const EdgeInsets.all(Esp.xxl),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const CircularProgressIndicator(),
-                            const SizedBox(height: Esp.m),
-                            Text('Armando el asiento…', style: context.apagado()),
-                          ],
+                  loading: () => Padding(
+                    padding: const EdgeInsets.all(Esp.xxl),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const CircularProgressIndicator(),
+                        const SizedBox(height: Esp.m),
+                        Text(
+                          'Armando el asiento…',
+                          style: context.apagado(),
                         ),
-                      ),
-                  error:
-                      (e, _) => Padding(
-                        padding: EdgeInsets.symmetric(horizontal: margen),
-                        child: NotaDelDato(
-                          tono: TonoNota.error,
-                          texto: mensajeAsientoSap(e),
-                          accion: TextButton(
-                            onPressed:
-                                () => ref.invalidate(
-                                  asientoSapVistaPreviaProvider(_clave(codEmpresa!)),
-                                ),
-                            child: const Text('Reintentar'),
+                      ],
+                    ),
+                  ),
+                  error: (e, _) => Padding(
+                    padding: EdgeInsets.symmetric(horizontal: margen),
+                    child: NotaDelDato(
+                      tono: TonoNota.error,
+                      texto: mensajeAsientoSap(e),
+                      accion: TextButton(
+                        onPressed: () => ref.invalidate(
+                          asientoSapVistaPreviaProvider(
+                            _clave(codEmpresa!),
                           ),
                         ),
+                        child: const Text('Reintentar'),
                       ),
-                  data:
-                      (a) =>
-                          a == null
-                              ? Padding(
-                                padding: EdgeInsets.symmetric(horizontal: margen),
-                                child: const NotaDelDato(
-                                  texto: 'El servidor no devolvió el asiento.',
-                                ),
-                              )
-                              : _Asiento(asiento: a, compacto: compacto, margen: margen),
+                    ),
+                  ),
+                  data: (a) => a == null
+                      ? Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: margen,
+                          ),
+                          child: const NotaDelDato(
+                            texto: 'El servidor no devolvió el asiento.',
+                          ),
+                        )
+                      : _Asiento(
+                          asiento: a,
+                          compacto: compacto,
+                          margen: margen,
+                        ),
                 ),
               ),
             const SizedBox(height: Esp.m),
@@ -207,10 +213,9 @@ class _PlanillasAsientoSapDialogState
               compacto: compacto,
               margen: margen,
               onCerrar: _enviando ? null : () => Navigator.pop(context),
-              onEnviar:
-                  asiento != null && asiento.cuadra && !_enviando
-                      ? () => _enviar(asiento)
-                      : null,
+              onEnviar: asiento != null && asiento.cuadra && !_enviando
+                  ? () => _enviar(asiento)
+                  : null,
             ),
           ],
         ),
@@ -318,7 +323,9 @@ class _Asiento extends StatelessWidget {
                   if (asiento.ambiente.isNotEmpty)
                     Etiqueta(
                       texto: asiento.esPrueba ? 'Base de prueba' : 'Producción',
-                      tono: asiento.esPrueba ? TonoEtiqueta.neutro : TonoEtiqueta.aviso,
+                      tono: asiento.esPrueba
+                          ? TonoEtiqueta.neutro
+                          : TonoEtiqueta.aviso,
                     ),
                 ],
               ),
@@ -327,8 +334,16 @@ class _Asiento extends StatelessWidget {
                 spacing: Esp.s,
                 runSpacing: Esp.s,
                 children: [
-                  _Total(etiqueta: 'Débito', monto: asiento.totalDebito, compacto: compacto),
-                  _Total(etiqueta: 'Crédito', monto: asiento.totalCredito, compacto: compacto),
+                  _Total(
+                    etiqueta: 'Débito',
+                    monto: asiento.totalDebito,
+                    compacto: compacto,
+                  ),
+                  _Total(
+                    etiqueta: 'Crédito',
+                    monto: asiento.totalCredito,
+                    compacto: compacto,
+                  ),
                   _Total(
                     etiqueta: 'Diferencia',
                     monto: asiento.diferencia,
@@ -359,7 +374,9 @@ class _Asiento extends StatelessWidget {
                     debito: 'Débito',
                     credito: 'Crédito',
                     compacto: compacto,
-                    estilo: context.apagado()?.copyWith(fontWeight: Peso.titulo),
+                    estilo: context.apagado()?.copyWith(
+                          fontWeight: Peso.titulo,
+                        ),
                   ),
                 ),
                 Flexible(
@@ -369,10 +386,11 @@ class _Asiento extends StatelessWidget {
                       children: [
                         for (var i = 0; i < asiento.lineas.length; i++)
                           Container(
-                            color:
-                                i.isOdd
-                                    ? cs.surfaceContainerLow.withValues(alpha: 0.6)
-                                    : null,
+                            color: i.isOdd
+                                ? cs.surfaceContainerLow.withValues(
+                                    alpha: 0.6,
+                                  )
+                                : null,
                             child: _filaDe(context, asiento.lineas[i]),
                           ),
                       ],
@@ -388,14 +406,16 @@ class _Asiento extends StatelessWidget {
   }
 
   Widget _filaDe(BuildContext context, AsientoSapLineaEntity l) => _Linea(
-    codigo: l.codigo,
-    nombre: l.nombre,
-    detalle: l.socio == null || l.cuenta.isEmpty ? null : 'Socio · cta. ${l.cuenta}',
-    debito: l.debito == 0 ? '' : _fmt.format(l.debito),
-    credito: l.credito == 0 ? '' : _fmt.format(l.credito),
-    compacto: compacto,
-    estilo: context.numero(),
-  );
+        codigo: l.codigo,
+        nombre: l.nombre,
+        detalle: l.socio == null || l.cuenta.isEmpty
+            ? null
+            : 'Socio · cta. ${l.cuenta}',
+        debito: l.debito == 0 ? '' : _fmt.format(l.debito),
+        credito: l.credito == 0 ? '' : _fmt.format(l.credito),
+        compacto: compacto,
+        estilo: context.numero(),
+      );
 }
 
 class _Dato extends StatelessWidget {
@@ -406,13 +426,17 @@ class _Dato extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(icono, size: 14, color: Theme.of(context).colorScheme.onSurfaceVariant),
-      const SizedBox(width: Esp.xs),
-      Text(texto, style: context.apagado()),
-    ],
-  );
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            icono,
+            size: 14,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: Esp.xs),
+          Text(texto, style: context.apagado()),
+        ],
+      );
 }
 
 class _Total extends StatelessWidget {
@@ -438,15 +462,18 @@ class _Total extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(etiqueta.toUpperCase(), style: context.apagado()?.copyWith(letterSpacing: 0.5)),
+          Text(
+            etiqueta.toUpperCase(),
+            style: context.apagado()?.copyWith(letterSpacing: 0.5),
+          ),
           const SizedBox(height: 2),
           Text(
             _fmt.format(monto),
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: Peso.dato,
-              fontFeatures: cifrasTabulares,
-              color: color,
-            ),
+                  fontWeight: Peso.dato,
+                  fontFeatures: cifrasTabulares,
+                  color: color,
+                ),
           ),
         ],
       ),
@@ -486,14 +513,13 @@ class _Linea extends StatelessWidget {
     );
 
     if (compacto) {
-      final monto =
-          debito.isNotEmpty && credito.isNotEmpty
-              ? '$debito\n$credito'
-              : debito.isNotEmpty
+      final monto = debito.isNotEmpty && credito.isNotEmpty
+          ? '$debito\n$credito'
+          : debito.isNotEmpty
               ? 'D $debito'
               : credito.isNotEmpty
-              ? 'C $credito'
-              : '';
+                  ? 'C $credito'
+                  : '';
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: Esp.m, vertical: Esp.s),
         child: Row(
@@ -554,25 +580,24 @@ class _Pie extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = asiento;
-    final estado =
-        a == null
-            ? const SizedBox.shrink()
-            : a.cuadra
+    final estado = a == null
+        ? const SizedBox.shrink()
+        : a.cuadra
             ? const Etiqueta(texto: 'Cuadra', tono: TonoEtiqueta.exito)
             : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Etiqueta(texto: 'No cuadra', tono: TonoEtiqueta.error),
-                const SizedBox(width: Esp.s),
-                Flexible(
-                  child: Text(
-                    'No se puede enviar',
-                    style: context.apagado(),
-                    overflow: TextOverflow.ellipsis,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Etiqueta(texto: 'No cuadra', tono: TonoEtiqueta.error),
+                  const SizedBox(width: Esp.s),
+                  Flexible(
+                    child: Text(
+                      'No se puede enviar',
+                      style: context.apagado(),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
-              ],
-            );
+                ],
+              );
     // OverflowBar: si en un teléfono angosto no entran lado a lado, se apilan en vez de desbordar.
     final botones = OverflowBar(
       alignment: MainAxisAlignment.end,
@@ -593,22 +618,26 @@ class _Pie extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.fromLTRB(margen, Esp.m, margen, Esp.m),
-      child:
-          compacto
-              ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Align(alignment: Alignment.centerLeft, child: estado),
-                  const SizedBox(height: Esp.s),
-                  Align(alignment: Alignment.centerRight, child: botones),
-                ],
-              )
-              : Row(
-                children: [
-                  Expanded(child: Align(alignment: Alignment.centerLeft, child: estado)),
-                  Flexible(child: botones),
-                ],
-              ),
+      child: compacto
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(alignment: Alignment.centerLeft, child: estado),
+                const SizedBox(height: Esp.s),
+                Align(alignment: Alignment.centerRight, child: botones),
+              ],
+            )
+          : Row(
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: estado,
+                  ),
+                ),
+                Flexible(child: botones),
+              ],
+            ),
     );
   }
 }

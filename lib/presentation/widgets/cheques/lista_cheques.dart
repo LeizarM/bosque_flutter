@@ -87,8 +87,8 @@ List<AccionFilaCheque> accionesDeFila(
   ];
 }
 
-typedef AlElegirAccionCheque =
-    void Function(AccionFilaCheque accion, ChequeFilaEntity cheque);
+typedef AlElegirAccionCheque = void Function(
+    AccionFilaCheque accion, ChequeFilaEntity cheque);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // ELEGIR TABLA O TARJETAS
@@ -266,19 +266,17 @@ double _necesario(List<_Col> cols, double anchoAcciones) {
 /// un menu (ocupa menos que los iconos); si ni asi entra, la tabla se desplaza
 /// de lado y las acciones quedan pegadas al borde.
 _PlanTabla _planear(double viewport, int maxAcciones) {
-  final iconos =
-      maxAcciones == 0
-          ? 0.0
-          : math.max(
-            _anchoMinimoAcciones,
-            maxAcciones * _anchoIconoAccion + Esp.l,
-          );
+  final iconos = maxAcciones == 0
+      ? 0.0
+      : math.max(
+          _anchoMinimoAcciones,
+          maxAcciones * _anchoIconoAccion + Esp.l,
+        );
   final menu = maxAcciones == 0 ? 0.0 : _anchoBotonMenu + Esp.m;
 
   final columnas = [..._todas];
-  final orden =
-      _todas.where((c) => c.descarte > 0).toList()
-        ..sort((a, b) => b.descarte.compareTo(a.descarte));
+  final orden = _todas.where((c) => c.descarte > 0).toList()
+    ..sort((a, b) => b.descarte.compareTo(a.descarte));
 
   _PlanTabla plan(double acciones, bool conMenu, double necesario) =>
       _PlanTabla(
@@ -293,7 +291,7 @@ _PlanTabla _planear(double viewport, int maxAcciones) {
         hayScroll: necesario > viewport,
       );
 
-  for (var i = 0; ; i++) {
+  for (var i = 0;; i++) {
     final n = _necesario(columnas, iconos);
     if (n <= viewport) return plan(iconos, false, n);
     if (i == orden.length) break;
@@ -370,10 +368,9 @@ class _AccionesPegadas extends StatelessWidget {
       listenable: c,
       builder: (context, _) {
         final offset = c.hasClients ? c.offset : 0.0;
-        final maximo =
-            c.hasClients && c.position.hasContentDimensions
-                ? c.position.maxScrollExtent
-                : 0.0;
+        final maximo = c.hasClients && c.position.hasContentDimensions
+            ? c.position.maxScrollExtent
+            : 0.0;
         // Una linea a la izquierda cuando hay columnas escondidas debajo.
         final hayOculto = pegado.hayScroll && offset < maximo - 1;
         return Positioned(
@@ -384,10 +381,9 @@ class _AccionesPegadas extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: fondo,
-              border:
-                  hayOculto
-                      ? Border(left: BorderSide(color: cs.outlineVariant))
-                      : null,
+              border: hayOculto
+                  ? Border(left: BorderSide(color: cs.outlineVariant))
+                  : null,
             ),
             child: Align(alignment: Alignment.centerRight, child: hijo),
           ),
@@ -439,10 +435,10 @@ class _TablaChequesState extends State<_TablaCheques> {
       fondoFila,
     );
     final estiloCabecera = Theme.of(context).textTheme.labelLarge?.copyWith(
-      fontWeight: Peso.dato,
-      color: cs.onSurface,
-      letterSpacing: 0.1,
-    );
+          fontWeight: Peso.dato,
+          color: cs.onSurface,
+          letterSpacing: 0.1,
+        );
 
     // Las acciones miden lo que la fila con mas: sin esto un administrador
     // (cuatro iconos) apretaria a quien solo ve dos.
@@ -505,18 +501,17 @@ class _TablaChequesState extends State<_TablaCheques> {
                           _AccionesPegadas(
                             pegado: pegado,
                             fondo: fondoCabecera,
-                            hijo:
-                                plan.menu
-                                    ? const SizedBox.shrink()
-                                    : Padding(
-                                      padding: const EdgeInsets.only(
-                                        right: Esp.l,
-                                      ),
-                                      child: Text(
-                                        'Acciones',
-                                        style: estiloCabecera,
-                                      ),
+                            hijo: plan.menu
+                                ? const SizedBox.shrink()
+                                : Padding(
+                                    padding: const EdgeInsets.only(
+                                      right: Esp.l,
                                     ),
+                                    child: Text(
+                                      'Acciones',
+                                      style: estiloCabecera,
+                                    ),
+                                  ),
                           ),
                       ],
                     ),
@@ -539,41 +534,40 @@ class _TablaChequesState extends State<_TablaCheques> {
                 ],
               );
 
-              final tabla =
-                  !plan.hayScroll
-                      ? cuerpo
-                      // La barra va a la vista, no escondida: sin ella no se
-                      // sabe que hay mas columnas a la derecha.
-                      : ScrollbarTheme(
-                        data: ScrollbarThemeData(
-                          thickness: const WidgetStatePropertyAll(10),
-                          radius: const Radius.circular(5),
-                          thumbColor: WidgetStatePropertyAll(
-                            cs.primary.withValues(alpha: 0.6),
-                          ),
-                          trackColor: WidgetStatePropertyAll(
-                            cs.outlineVariant.withValues(alpha: 0.5),
-                          ),
-                          trackVisibility: const WidgetStatePropertyAll(true),
+              final tabla = !plan.hayScroll
+                  ? cuerpo
+                  // La barra va a la vista, no escondida: sin ella no se
+                  // sabe que hay mas columnas a la derecha.
+                  : ScrollbarTheme(
+                      data: ScrollbarThemeData(
+                        thickness: const WidgetStatePropertyAll(10),
+                        radius: const Radius.circular(5),
+                        thumbColor: WidgetStatePropertyAll(
+                          cs.primary.withValues(alpha: 0.6),
                         ),
-                        child: Scrollbar(
+                        trackColor: WidgetStatePropertyAll(
+                          cs.outlineVariant.withValues(alpha: 0.5),
+                        ),
+                        trackVisibility: const WidgetStatePropertyAll(true),
+                      ),
+                      child: Scrollbar(
+                        controller: _horizontal,
+                        thumbVisibility: true,
+                        child: SingleChildScrollView(
                           controller: _horizontal,
-                          thumbVisibility: true,
-                          child: SingleChildScrollView(
-                            controller: _horizontal,
-                            scrollDirection: Axis.horizontal,
-                            child: Padding(
-                              // La barra queda en su propia franja y no se
-                              // encima al texto de la ultima fila.
-                              padding: const EdgeInsets.only(bottom: Esp.l),
-                              child: SizedBox(
-                                width: plan.anchoCuerpo,
-                                child: cuerpo,
-                              ),
+                          scrollDirection: Axis.horizontal,
+                          child: Padding(
+                            // La barra queda en su propia franja y no se
+                            // encima al texto de la ultima fila.
+                            padding: const EdgeInsets.only(bottom: Esp.l),
+                            child: SizedBox(
+                              width: plan.anchoCuerpo,
+                              child: cuerpo,
                             ),
                           ),
                         ),
-                      );
+                      ),
+                    );
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -666,61 +660,64 @@ class _FilaChequeState extends State<_FilaCheque> {
     // Cebrado muy tenue en las filas impares y, bajo el mouse, un tinte del
     // primario. La celda de acciones pegada pinta el mismo fondo: si no, taparia
     // la fila con otro color.
-    final base =
-        widget.indice.isOdd
-            ? Color.alphaBlend(
-              cs.onSurface.withValues(alpha: 0.03),
-              widget.fondo,
-            )
-            : widget.fondo;
-    final fondo =
-        _sobre
-            ? Color.alphaBlend(cs.primary.withValues(alpha: 0.08), base)
-            : base;
+    final base = widget.indice.isOdd
+        ? Color.alphaBlend(
+            cs.onSurface.withValues(alpha: 0.03),
+            widget.fondo,
+          )
+        : widget.fondo;
+    final fondo = _sobre
+        ? Color.alphaBlend(cs.primary.withValues(alpha: 0.08), base)
+        : base;
 
     Widget celda(_Col col) => switch (col.id) {
-      'num' => Text(
-        '${widget.numero}',
-        style: cifras.copyWith(color: cs.onSurfaceVariant),
-        maxLines: 1,
-      ),
-      'recepcion' => Text(
-        textoFecha(c.fechaRecepcion),
-        style: cifras,
-        maxLines: 1,
-      ),
-      'cliente' => _Texto(
-        c.datoCliente,
-        estilo: t.bodyMedium?.copyWith(fontWeight: Peso.dato),
-        lineas: 3,
-      ),
-      'nro' => _Texto(c.cheque.nrocheque, estilo: context.cifraCheque(fuerte: true)),
-      'banco' => BancoCheque(c.nombreBanco),
-      'orden' => _Texto(textoODash(c.cheque.aOrdenDe), lineas: 3),
-      'monto' => ImporteCheque(cheque: c),
-      'fcheque' => Text(
-        textoFecha(c.cheque.fechaCheque),
-        style: cifras,
-        maxLines: 1,
-      ),
-      // La fecha y, debajo, cuanto falta o cuanto se paso, en el color de la
-      // situacion. Los cerrados no llevan nada: el estado ya lo dice.
-      'fcobro' => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(textoFecha(c.cheque.fechaCobrar), style: cifras, maxLines: 1),
-          TextoSituacionCheque(situacion: situacion),
-        ],
-      ),
-      'tipo' => TipoCheque(c),
-      'estado' => EtiquetaEstadoCheque(
-        estado: c.cheque.estado,
-        texto: c.descEstado,
-      ),
-      'entrega' => EntregadoPorCheque(cheque: c, texto: textoEntregadoPor(c)),
-      _ => const SizedBox.shrink(),
-    };
+          'num' => Text(
+              '${widget.numero}',
+              style: cifras.copyWith(color: cs.onSurfaceVariant),
+              maxLines: 1,
+            ),
+          'recepcion' => Text(
+              textoFecha(c.fechaRecepcion),
+              style: cifras,
+              maxLines: 1,
+            ),
+          'cliente' => _Texto(
+              c.datoCliente,
+              estilo: t.bodyMedium?.copyWith(fontWeight: Peso.dato),
+              lineas: 3,
+            ),
+          'nro' => _Texto(
+              c.cheque.nrocheque,
+              estilo: context.cifraCheque(fuerte: true),
+            ),
+          'banco' => BancoCheque(c.nombreBanco),
+          'orden' => _Texto(textoODash(c.cheque.aOrdenDe), lineas: 3),
+          'monto' => ImporteCheque(cheque: c),
+          'fcheque' => Text(
+              textoFecha(c.cheque.fechaCheque),
+              style: cifras,
+              maxLines: 1,
+            ),
+          // La fecha y, debajo, cuanto falta o cuanto se paso, en el color de la
+          // situacion. Los cerrados no llevan nada: el estado ya lo dice.
+          'fcobro' => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(textoFecha(c.cheque.fechaCobrar),
+                    style: cifras, maxLines: 1),
+                TextoSituacionCheque(situacion: situacion),
+              ],
+            ),
+          'tipo' => TipoCheque(c),
+          'estado' => EtiquetaEstadoCheque(
+              estado: c.cheque.estado,
+              texto: c.descEstado,
+            ),
+          'entrega' =>
+            EntregadoPorCheque(cheque: c, texto: textoEntregadoPor(c)),
+          _ => const SizedBox.shrink(),
+        };
 
     return MouseRegion(
       onEnter: (_) => setState(() => _sobre = true),
@@ -742,7 +739,9 @@ class _FilaChequeState extends State<_FilaCheque> {
             top: 0,
             bottom: 0,
             width: 4,
-            child: FranjaCheque(color: colorFranjaCheque(context, situacion.situacion)),
+            child: FranjaCheque(
+              color: colorFranjaCheque(context, situacion.situacion),
+            ),
           ),
           // Con acciones o sin ellas (otro estado, otros permisos) la celda
           // pegada tapa lo que quede debajo, sin dejar un hueco.
@@ -750,54 +749,52 @@ class _FilaChequeState extends State<_FilaCheque> {
             _AccionesPegadas(
               pegado: pegado,
               fondo: fondo,
-              hijo:
-                  plan.menu
-                      ? (acciones.isEmpty
-                          ? const SizedBox.shrink()
-                          : Padding(
-                            padding: const EdgeInsets.only(right: Esp.xs),
-                            child: MenuAccionesCheque(
-                              opciones: [
-                                for (final a in acciones)
-                                  OpcionMenuCheque(
-                                    a.etiqueta,
-                                    a.icono,
-                                    () => widget.onAccion(a, c),
-                                  ),
-                              ],
-                            ),
-                          ))
+              hijo: plan.menu
+                  ? (acciones.isEmpty
+                      ? const SizedBox.shrink()
                       : Padding(
-                        padding: const EdgeInsets.only(right: Esp.m),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (final a in acciones)
-                              IconButton(
-                                tooltip: a.etiqueta,
-                                onPressed: () => widget.onAccion(a, c),
-                                icon: Icon(a.icono, size: 20),
-                                // El tamano de un IconButton de Material 3 (40)
-                                // no se acota con `constraints`: se fija en su
-                                // estilo. Neutros, y del primario con el mouse
-                                // sobre la fila.
-                                style: IconButton.styleFrom(
-                                  foregroundColor:
-                                      _sobre ? cs.primary : cs.onSurfaceVariant,
-                                  minimumSize: const Size.square(
-                                    _anchoIconoAccion,
-                                  ),
-                                  maximumSize: const Size.square(
-                                    _anchoIconoAccion,
-                                  ),
-                                  padding: EdgeInsets.zero,
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
+                          padding: const EdgeInsets.only(right: Esp.xs),
+                          child: MenuAccionesCheque(
+                            opciones: [
+                              for (final a in acciones)
+                                OpcionMenuCheque(
+                                  a.etiqueta,
+                                  a.icono,
+                                  () => widget.onAccion(a, c),
                                 ),
+                            ],
+                          ),
+                        ))
+                  : Padding(
+                      padding: const EdgeInsets.only(right: Esp.m),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final a in acciones)
+                            IconButton(
+                              tooltip: a.etiqueta,
+                              onPressed: () => widget.onAccion(a, c),
+                              icon: Icon(a.icono, size: 20),
+                              // El tamano de un IconButton de Material 3 (40)
+                              // no se acota con `constraints`: se fija en su
+                              // estilo. Neutros, y del primario con el mouse
+                              // sobre la fila.
+                              style: IconButton.styleFrom(
+                                foregroundColor:
+                                    _sobre ? cs.primary : cs.onSurfaceVariant,
+                                minimumSize: const Size.square(
+                                  _anchoIconoAccion,
+                                ),
+                                maximumSize: const Size.square(
+                                  _anchoIconoAccion,
+                                ),
+                                padding: EdgeInsets.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
-                          ],
-                        ),
+                            ),
+                        ],
                       ),
+                    ),
             ),
         ],
       ),
@@ -922,12 +919,7 @@ class _TarjetaCheque extends StatelessWidget {
       child: Stack(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Esp.l + 4,
-              Esp.m,
-              Esp.xs,
-              Esp.m,
-            ),
+            padding: const EdgeInsets.fromLTRB(Esp.l + 4, Esp.m, Esp.xs, Esp.m),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1110,30 +1102,29 @@ class _Campo extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
-      child:
-          apilado
-              ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(etiqueta, style: context.apagado()),
-                  hijo ?? valorTexto,
-                ],
-              )
-              : Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 104,
-                    child: Text(etiqueta, style: context.apagado()),
+      child: apilado
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(etiqueta, style: context.apagado()),
+                hijo ?? valorTexto,
+              ],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 104,
+                  child: Text(etiqueta, style: context.apagado()),
+                ),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: hijo ?? valorTexto,
                   ),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: hijo ?? valorTexto,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
+            ),
     );
   }
 }
@@ -1204,9 +1195,9 @@ class PaginadorCheques extends StatelessWidget {
           child: Text(
             'Página $pagina de $totalPaginas · $total ${total == 1 ? 'cheque' : 'cheques'}',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: cs.onSurfaceVariant,
-              fontFeatures: cifrasTabulares,
-            ),
+                  color: cs.onSurfaceVariant,
+                  fontFeatures: cifrasTabulares,
+                ),
           ),
         ),
         Row(

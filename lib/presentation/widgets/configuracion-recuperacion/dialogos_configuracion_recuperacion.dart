@@ -63,11 +63,13 @@ class _DialogoParametroState extends ConsumerState<_DialogoParametro> {
 
   /// Lo obvio se avisa aquí; el resto lo valida el SP y su mensaje se muestra tal cual.
   String? _problema(String valor) {
-    if (valor.isEmpty) return _p.tipo == 'opcion' ? 'Elige una opción.' : 'Escribe un valor.';
+    if (valor.isEmpty)
+      return _p.tipo == 'opcion' ? 'Elige una opción.' : 'Escribe un valor.';
     if (_p.tipo == 'numero') {
       final n = int.tryParse(valor);
       if (n == null) return 'Escribe un número entero.';
-      if ((_p.minimo != null && n < _p.minimo!) || (_p.maximo != null && n > _p.maximo!)) {
+      if ((_p.minimo != null && n < _p.minimo!) ||
+          (_p.maximo != null && n > _p.maximo!)) {
         return 'El valor tiene que estar entre ${_p.minimo} y ${_p.maximo}.';
       }
     }
@@ -76,7 +78,9 @@ class _DialogoParametroState extends ConsumerState<_DialogoParametro> {
 
   Future<void> _guardar() async {
     // Una contraseña puede tener espacios: es el único valor que no se recorta.
-    final valor = _p.tipo == 'opcion' ? (_opcion ?? '') : (_p.esSecreto ? _texto.text : _texto.text.trim());
+    final valor = _p.tipo == 'opcion'
+        ? (_opcion ?? '')
+        : (_p.esSecreto ? _texto.text : _texto.text.trim());
     final problema = _problema(valor);
     if (problema != null) {
       setState(() => _error = problema);
@@ -90,7 +94,8 @@ class _DialogoParametroState extends ConsumerState<_DialogoParametro> {
       final mensaje = await ref
           .read(configuracionRecuperacionRepositoryProvider)
           .guardar(clave: _p.clave, valor: valor);
-      if (mounted) Navigator.of(context).pop(mensaje.isEmpty ? 'Guardado.' : mensaje);
+      if (mounted)
+        Navigator.of(context).pop(mensaje.isEmpty ? 'Guardado.' : mensaje);
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -102,60 +107,72 @@ class _DialogoParametroState extends ConsumerState<_DialogoParametro> {
   }
 
   String? get _ayuda => switch (_p.tipo) {
-    'numero' when _p.minimo != null && _p.maximo != null => 'Entre ${_p.minimo} y ${_p.maximo}.',
-    'dominios' => 'Separados por coma, por ejemplo esppapel.com,impexpap.com.',
-    'secreto' => 'La contraseña actual no se muestra: escribe la nueva.',
-    _ => null,
-  };
+        'numero' when _p.minimo != null && _p.maximo != null =>
+          'Entre ${_p.minimo} y ${_p.maximo}.',
+        'dominios' =>
+          'Separados por coma, por ejemplo esppapel.com,impexpap.com.',
+        'secreto' => 'La contraseña actual no se muestra: escribe la nueva.',
+        _ => null,
+      };
 
   @override
   Widget build(BuildContext context) {
-    final campo =
-        _p.tipo == 'opcion'
-            ? DropdownButtonFormField<String>(
-              value: _opcion,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: _p.nombre, errorText: _error),
-              items: [
-                for (final o in _p.opciones) DropdownMenuItem(value: o, child: Text(o)),
-              ],
-              onChanged: _guardando ? null : (o) => setState(() => _opcion = o),
-            )
-            : TextField(
-              controller: _texto,
-              autofocus: true,
-              readOnly: _guardando,
-              obscureText: _p.esSecreto && _oculto,
-              keyboardType: switch (_p.tipo) {
-                'numero' => TextInputType.number,
-                'correo' => TextInputType.emailAddress,
-                'secreto' => TextInputType.visiblePassword,
-                _ => TextInputType.text,
-              },
-              inputFormatters:
-                  _p.tipo == 'numero' ? [FilteringTextInputFormatter.digitsOnly] : null,
-              // El rango se avisa mientras se escribe, no al guardar.
-              onChanged:
-                  _p.tipo == 'numero'
-                      ? (v) => setState(() => _error = v.trim().isEmpty ? null : _problema(v.trim()))
-                      : null,
-              onSubmitted: (_) => _guardar(),
-              decoration: InputDecoration(
-                labelText: _p.nombre,
-                helperText: _ayuda,
-                helperMaxLines: 2,
-                errorText: _error,
-                errorMaxLines: 3,
-                suffixIcon:
-                    _p.esSecreto
-                        ? IconButton(
-                          tooltip: _oculto ? 'Mostrar contraseña' : 'Ocultar contraseña',
-                          onPressed: () => setState(() => _oculto = !_oculto),
-                          icon: Icon(_oculto ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                        )
-                        : null,
-              ),
-            );
+    final campo = _p.tipo == 'opcion'
+        ? DropdownButtonFormField<String>(
+            value: _opcion,
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: _p.nombre,
+              errorText: _error,
+            ),
+            items: [
+              for (final o in _p.opciones)
+                DropdownMenuItem(value: o, child: Text(o)),
+            ],
+            onChanged: _guardando ? null : (o) => setState(() => _opcion = o),
+          )
+        : TextField(
+            controller: _texto,
+            autofocus: true,
+            readOnly: _guardando,
+            obscureText: _p.esSecreto && _oculto,
+            keyboardType: switch (_p.tipo) {
+              'numero' => TextInputType.number,
+              'correo' => TextInputType.emailAddress,
+              'secreto' => TextInputType.visiblePassword,
+              _ => TextInputType.text,
+            },
+            inputFormatters: _p.tipo == 'numero'
+                ? [FilteringTextInputFormatter.digitsOnly]
+                : null,
+            // El rango se avisa mientras se escribe, no al guardar.
+            onChanged: _p.tipo == 'numero'
+                ? (v) => setState(
+                      () => _error =
+                          v.trim().isEmpty ? null : _problema(v.trim()),
+                    )
+                : null,
+            onSubmitted: (_) => _guardar(),
+            decoration: InputDecoration(
+              labelText: _p.nombre,
+              helperText: _ayuda,
+              helperMaxLines: 2,
+              errorText: _error,
+              errorMaxLines: 3,
+              suffixIcon: _p.esSecreto
+                  ? IconButton(
+                      tooltip:
+                          _oculto ? 'Mostrar contraseña' : 'Ocultar contraseña',
+                      onPressed: () => setState(() => _oculto = !_oculto),
+                      icon: Icon(
+                        _oculto
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
+                    )
+                  : null,
+            ),
+          );
 
     return AlertDialog(
       title: Text(_p.nombre),
@@ -197,7 +214,9 @@ class _DialogoPrueba extends ConsumerStatefulWidget {
 }
 
 class _DialogoPruebaState extends ConsumerState<_DialogoPrueba> {
-  late final TextEditingController _correo = TextEditingController(text: widget.sugerido);
+  late final TextEditingController _correo = TextEditingController(
+    text: widget.sugerido,
+  );
   bool _enviando = false;
   String? _error;
 
@@ -218,7 +237,9 @@ class _DialogoPruebaState extends ConsumerState<_DialogoPrueba> {
       _error = null;
     });
     try {
-      final mensaje = await ref.read(configuracionRecuperacionRepositoryProvider).probar(correo);
+      final mensaje = await ref
+          .read(configuracionRecuperacionRepositoryProvider)
+          .probar(correo);
       if (mounted) Navigator.of(context).pop(mensaje);
     } catch (e) {
       if (mounted) {

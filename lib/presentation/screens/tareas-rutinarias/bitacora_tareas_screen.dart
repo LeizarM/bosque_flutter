@@ -56,26 +56,30 @@ class BitacoraTareasScreen extends ConsumerWidget {
 
     return TareasScope(
       child: DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: AppBarTareas(
-          titulo: 'Bitácora de tareas',
-          subtitulo: 'Qué se hizo y qué no, y por qué el Job generó cada tarea',
-          insignia: InsigniaTarea.modulo(context, Icons.fact_check_outlined),
-          bottom: const TabBar(
-            tabs: [
-              Tab(icon: Icon(Icons.fact_check_outlined), text: 'Cumplimiento'),
-              Tab(icon: Icon(Icons.manage_search), text: 'Generación'),
-            ],
+        length: 2,
+        child: Scaffold(
+          appBar: AppBarTareas(
+            titulo: 'Bitácora de tareas',
+            subtitulo:
+                'Qué se hizo y qué no, y por qué el Job generó cada tarea',
+            insignia: InsigniaTarea.modulo(context, Icons.fact_check_outlined),
+            bottom: const TabBar(
+              tabs: [
+                Tab(
+                  icon: Icon(Icons.fact_check_outlined),
+                  text: 'Cumplimiento',
+                ),
+                Tab(icon: Icon(Icons.manage_search), text: 'Generación'),
+              ],
+            ),
           ),
-        ),
-        body: const SafeArea(
-          child: TabBarView(
-            children: [_PestanaCumplimiento(), _PestanaGeneracion()],
+          body: const SafeArea(
+            child: TabBarView(
+              children: [_PestanaCumplimiento(), _PestanaGeneracion()],
+            ),
           ),
         ),
       ),
-    ),
     );
   }
 }
@@ -89,11 +93,10 @@ DateTime _soloDia(DateTime f) => DateTime(f.year, f.month, f.day);
 String _fecha(DateTime? f) =>
     f == null ? '—' : FormatearFecha.formatearFecha(f);
 
-String _textoRango(DateTime desde, DateTime hasta) =>
-    desde == hasta
-        ? FormatearFecha.formatearFecha(desde)
-        : '${FormatearFecha.formatearFecha(desde)} – '
-            '${FormatearFecha.formatearFecha(hasta)}';
+String _textoRango(DateTime desde, DateTime hasta) => desde == hasta
+    ? FormatearFecha.formatearFecha(desde)
+    : '${FormatearFecha.formatearFecha(desde)} – '
+        '${FormatearFecha.formatearFecha(hasta)}';
 
 // El mismo tono que usa el panel de tareas del día de la revisión de Cierre
 // de Operaciones: una "No realizada" no puede verse de dos maneras según la
@@ -133,11 +136,11 @@ class _Vacio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => EstadoTareas(
-    icono: icono,
-    titulo: titulo,
-    detalle: detalle,
-    accion: accion,
-  );
+        icono: icono,
+        titulo: titulo,
+        detalle: detalle,
+        accion: accion,
+      );
 }
 
 class _Reintentar extends StatelessWidget {
@@ -227,40 +230,41 @@ List<Widget> _selectores(
   BitacoraCumplimientoState s,
   BitacoraCumplimientoNotifier n, {
   required bool anchoFijo,
-}) => [
-  _Selector(
-    etiqueta: 'Sucursal',
-    todas: 'Todas',
-    valor: s.codSucursal,
-    opciones: s.sucursales,
-    onCambio: n.filtrarSucursal,
-    ancho: anchoFijo ? 200 : null,
-  ),
-  _Selector(
-    etiqueta: 'Cargo',
-    todas: 'Todos',
-    valor: s.codCargo,
-    opciones: s.cargos,
-    onCambio: n.filtrarCargo,
-    ancho: anchoFijo ? 220 : null,
-  ),
-  _Selector(
-    etiqueta: 'Persona',
-    todas: 'Todas',
-    valor: s.codEmpleado,
-    opciones: s.personas,
-    onCambio: n.filtrarPersona,
-    ancho: anchoFijo ? 240 : null,
-  ),
-  _Selector(
-    etiqueta: 'Tarea',
-    todas: 'Todas',
-    valor: s.idTarRuti,
-    opciones: s.tareas,
-    onCambio: n.filtrarTarea,
-    ancho: anchoFijo ? 300 : null,
-  ),
-];
+}) =>
+    [
+      _Selector(
+        etiqueta: 'Sucursal',
+        todas: 'Todas',
+        valor: s.codSucursal,
+        opciones: s.sucursales,
+        onCambio: n.filtrarSucursal,
+        ancho: anchoFijo ? 200 : null,
+      ),
+      _Selector(
+        etiqueta: 'Cargo',
+        todas: 'Todos',
+        valor: s.codCargo,
+        opciones: s.cargos,
+        onCambio: n.filtrarCargo,
+        ancho: anchoFijo ? 220 : null,
+      ),
+      _Selector(
+        etiqueta: 'Persona',
+        todas: 'Todas',
+        valor: s.codEmpleado,
+        opciones: s.personas,
+        onCambio: n.filtrarPersona,
+        ancho: anchoFijo ? 240 : null,
+      ),
+      _Selector(
+        etiqueta: 'Tarea',
+        todas: 'Todas',
+        valor: s.idTarRuti,
+        opciones: s.tareas,
+        onCambio: n.filtrarTarea,
+        ancho: anchoFijo ? 300 : null,
+      ),
+    ];
 
 class _BarraCumplimiento extends ConsumerWidget {
   final BitacoraCumplimientoState state;
@@ -285,14 +289,13 @@ class _BarraCumplimiento extends ConsumerWidget {
           !state.cargado || state.visibles.isEmpty || state.descargandoPdf
               ? null
               : () => _abrirPdf(context, ref),
-      icon:
-          state.descargandoPdf
-              ? const SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-              : const Icon(Icons.picture_as_pdf_outlined, size: 18),
+      icon: state.descargandoPdf
+          ? const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.picture_as_pdf_outlined, size: 18),
       label: const Text('PDF'),
     );
 
@@ -326,10 +329,9 @@ class _BarraCumplimiento extends ConsumerWidget {
           ChoiceChip(
             label: Text(atajo.nombre),
             selected: state.desde == atajo.desde && state.hasta == atajo.hasta,
-            onSelected:
-                state.cargando
-                    ? null
-                    : (_) => notifier.cambiarRango(atajo.desde, atajo.hasta),
+            onSelected: state.cargando
+                ? null
+                : (_) => notifier.cambiarRango(atajo.desde, atajo.hasta),
           ),
         if (state.cargado) ..._selectores(state, notifier, anchoFijo: true),
         if (state.cantidadFiltros > 0)
@@ -388,48 +390,51 @@ class _BarraCumplimiento extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder:
-          (_) => Consumer(
-            builder: (context, ref, _) {
-              final s = ref.watch(bitacoraCumplimientoProvider);
-              final n = ref.read(bitacoraCumplimientoProvider.notifier);
-              return SafeArea(
-                child: MargenTeclado(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+      builder: (_) => Consumer(
+        builder: (context, ref, _) {
+          final s = ref.watch(bitacoraCumplimientoProvider);
+          final n = ref.read(bitacoraCumplimientoProvider.notifier);
+          return SafeArea(
+            child: MargenTeclado(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Filtros',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  for (final selector in _selectores(
+                    s,
+                    n,
+                    anchoFijo: false,
+                  ))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: selector,
+                    ),
+                  Row(
                     children: [
-                      Text(
-                        'Filtros',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 12),
-                      for (final selector in _selectores(s, n, anchoFijo: false))
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: selector,
+                      if (s.cantidadFiltros > 0)
+                        TextButton(
+                          onPressed: n.limpiarFiltros,
+                          child: const Text('Quitar filtros'),
                         ),
-                      Row(
-                        children: [
-                          if (s.cantidadFiltros > 0)
-                            TextButton(
-                              onPressed: n.limpiarFiltros,
-                              child: const Text('Quitar filtros'),
-                            ),
-                          const Spacer(),
-                          FilledButton(
-                            onPressed: () => cerrarRuta(context),
-                            child: const Text('Listo'),
-                          ),
-                        ],
+                      const Spacer(),
+                      FilledButton(
+                        onPressed: () => cerrarRuta(context),
+                        child: const Text('Listo'),
                       ),
                     ],
                   ),
-                ),
-              );
-            },
-          ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -559,8 +564,7 @@ class _TarjetaPorcentaje extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: Tooltip(
-        message:
-            'Realizadas sobre realizadas más no realizadas. '
+        message: 'Realizadas sobre realizadas más no realizadas. '
             '"No aplica" y "En plazo" no cuentan.',
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
@@ -687,9 +691,9 @@ class _CuerpoCumplimiento extends ConsumerWidget {
       return state.cargando
           ? const Center(child: CircularProgressIndicator())
           : _Reintentar(
-            texto: 'No se pudo leer la bitácora.',
-            onReintentar: notifier.cargar,
-          );
+              texto: 'No se pudo leer la bitácora.',
+              onReintentar: notifier.cargar,
+            );
     }
     if (state.filas.isEmpty) {
       return const _Vacio(
@@ -757,12 +761,11 @@ class _TablaCumplimiento extends StatelessWidget {
           Expanded(
             child: ListView.builder(
               itemCount: filas.length,
-              itemBuilder:
-                  (_, i) => _FilaCumplimiento(
-                    fila: filas[i],
-                    par: i.isEven,
-                    onTap: onTap,
-                  ),
+              itemBuilder: (_, i) => _FilaCumplimiento(
+                fila: filas[i],
+                par: i.isEven,
+                onTap: onTap,
+              ),
             ),
           ),
         ],
@@ -791,8 +794,9 @@ class _FilaCumplimiento extends StatelessWidget {
     final obs = (fila.obs ?? '').trim();
 
     return Material(
-      color:
-          par ? tema.colorScheme.surface : tema.colorScheme.surfaceContainerLowest,
+      color: par
+          ? tema.colorScheme.surface
+          : tema.colorScheme.surfaceContainerLowest,
       child: InkWell(
         onTap: () => onTap(fila),
         child: FilaTabla(
@@ -853,7 +857,9 @@ class _FilaCumplimiento extends StatelessWidget {
                 Text(
                   fila.fechaCompletado == null
                       ? '—'
-                      : FormatearFecha.formatearFechaHora(fila.fechaCompletado!),
+                      : FormatearFecha.formatearFechaHora(
+                          fila.fechaCompletado!,
+                        ),
                   style: tema.textTheme.bodySmall,
                 ),
                 if (fila.nombreRespondio != null)
@@ -1035,9 +1041,7 @@ void _mostrarDetalle(
                   label: const Text('Ver por qué le llegó esta tarea'),
                   onPressed: () {
                     cerrarRuta(ctx);
-                    ref
-                        .read(bitacoraPorQueProvider.notifier)
-                        .consultarPara(
+                    ref.read(bitacoraPorQueProvider.notifier).consultarPara(
                           PersonaBuscada(
                             codEmpleado: f.codEmpleado!,
                             nombre: f.nombreEmpleado,
@@ -1074,7 +1078,8 @@ class _PestanaGeneracionState extends State<_PestanaGeneracion> {
 
   @override
   Widget build(BuildContext context) {
-    final amplia = MediaQuery.sizeOf(context).width >= TareasBreakpoints.wideMax;
+    final amplia =
+        MediaQuery.sizeOf(context).width >= TareasBreakpoints.wideMax;
 
     if (amplia) {
       return const Padding(
@@ -1305,24 +1310,23 @@ class _ResultadoPorQue extends StatelessWidget {
               _Contador(
                 icono: Icons.check_circle_outline,
                 color: TareasColors.realizadoTexto(context),
-                texto:
-                    r.generadas == 1
-                        ? '1 se generó'
-                        : '${r.generadas} se generaron',
+                texto: r.generadas == 1
+                    ? '1 se generó'
+                    : '${r.generadas} se generaron',
               ),
               _Contador(
                 icono: Icons.block,
                 color: TareasColors.vencidoTexto(context),
-                texto:
-                    r.fuera == 1 ? '1 quedó afuera' : '${r.fuera} quedaron afuera',
+                texto: r.fuera == 1
+                    ? '1 quedó afuera'
+                    : '${r.fuera} quedaron afuera',
               ),
               _Contador(
                 icono: Icons.schedule,
                 color: TareasColors.pendienteTexto(context),
-                texto:
-                    r.sinGenerar == 1
-                        ? '1 pasó los filtros sin generarse'
-                        : '${r.sinGenerar} pasaron los filtros sin generarse',
+                texto: r.sinGenerar == 1
+                    ? '1 pasó los filtros sin generarse'
+                    : '${r.sinGenerar} pasaron los filtros sin generarse',
               ),
             ],
           ),
@@ -1372,14 +1376,13 @@ class _FilaDiagnostico extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final (IconData icono, Color color) =
-        fila.existeOcurrencia
-            ? (Icons.check_circle, TareasColors.realizadoTexto(context))
-            : fila.filtro == 0
+    final (IconData icono, Color color) = fila.existeOcurrencia
+        ? (Icons.check_circle, TareasColors.realizadoTexto(context))
+        : fila.filtro == 0
             ? (Icons.schedule, TareasColors.pendienteTexto(context))
             : fila.filtro < 0
-            ? (Icons.info_outline, tema.colorScheme.onSurfaceVariant)
-            : (Icons.block, TareasColors.vencidoTexto(context));
+                ? (Icons.info_outline, tema.colorScheme.onSurfaceVariant)
+                : (Icons.block, TareasColors.vencidoTexto(context));
     final detalle = [
       fila.cargo,
       fila.sucursal,
@@ -1456,13 +1459,12 @@ class _PanelCorridas extends ConsumerWidget {
 
     final Widget cuerpo;
     if (!state.cargado) {
-      cuerpo =
-          state.cargando
-              ? const Center(child: CircularProgressIndicator())
-              : _Reintentar(
-                texto: 'No se pudo leer las corridas.',
-                onReintentar: notifier.cargar,
-              );
+      cuerpo = state.cargando
+          ? const Center(child: CircularProgressIndicator())
+          : _Reintentar(
+              texto: 'No se pudo leer las corridas.',
+              onReintentar: notifier.cargar,
+            );
     } else if (state.corridas.isEmpty) {
       cuerpo = const _Vacio(
         icono: Icons.history_toggle_off,
@@ -1515,24 +1517,23 @@ class _PanelCorridas extends ConsumerWidget {
                   avatar: const Icon(Icons.date_range, size: 18),
                   label: Text(_textoRango(state.desde, state.hasta)),
                   tooltip: 'Cambiar el rango',
-                  onPressed:
-                      state.cargando
-                          ? null
-                          : () async {
-                            final r = await pedirRangoDeFechas(
-                              context,
-                              titulo: 'Corridas del generador',
-                              explicacion:
-                                  'Las corridas del Job registradas en este rango.',
-                              desde: state.desde,
-                              hasta: state.hasta,
-                              textoAceptar: 'Aplicar',
-                              iconoAceptar: Icons.check,
-                            );
-                            if (r != null) {
-                              notifier.cambiarRango(r.desde, r.hasta);
-                            }
-                          },
+                  onPressed: state.cargando
+                      ? null
+                      : () async {
+                          final r = await pedirRangoDeFechas(
+                            context,
+                            titulo: 'Corridas del generador',
+                            explicacion:
+                                'Las corridas del Job registradas en este rango.',
+                            desde: state.desde,
+                            hasta: state.hasta,
+                            textoAceptar: 'Aplicar',
+                            iconoAceptar: Icons.check,
+                          );
+                          if (r != null) {
+                            notifier.cambiarRango(r.desde, r.hasta);
+                          }
+                        },
                 ),
               ],
             ),
@@ -1580,10 +1581,9 @@ class _TarjetaCorrida extends StatelessWidget {
                   ),
                 ),
                 PildoraTareas(
-                  texto:
-                      corrida.generadas == 1
-                          ? '1 generada'
-                          : '${corrida.generadas} generadas',
+                  texto: corrida.generadas == 1
+                      ? '1 generada'
+                      : '${corrida.generadas} generadas',
                   fondo: TareasColors.realizado(context),
                   color: TareasColors.realizadoTexto(context),
                   tooltip: explicacionDelMotivo(motivoGeneradas),

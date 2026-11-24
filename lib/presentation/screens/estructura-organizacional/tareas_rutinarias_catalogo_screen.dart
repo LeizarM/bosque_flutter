@@ -104,14 +104,13 @@ class _TareasRutinariasCatalogoScreenState
     List<int>? codCargosElegidos;
     await showDialog<void>(
       context: context,
-      builder:
-          (context) => CopiarACargosDialog(
-            codEmpresa: widget.codEmpresa,
-            onCopiado: (codCargos) async {
-              codCargosElegidos = codCargos;
-              return true;
-            },
-          ),
+      builder: (context) => CopiarACargosDialog(
+        codEmpresa: widget.codEmpresa,
+        onCopiado: (codCargos) async {
+          codCargosElegidos = codCargos;
+          return true;
+        },
+      ),
     );
     if (!mounted) return;
     final elegidos = codCargosElegidos;
@@ -143,18 +142,15 @@ class _TareasRutinariasCatalogoScreenState
     // cosas alcanza para empezar a mostrar resultados, y se combinan si
     // están las dos.
     final hayFiltro = _idFrecSeleccionado != null || busqueda.isNotEmpty;
-    final filtradas =
-        !hayFiltro
-            ? const <TareaRutinariaEntity>[]
-            : state.items.where((t) {
-              final coincideFrecuencia =
-                  _idFrecSeleccionado == null ||
-                  t.idFrec == _idFrecSeleccionado;
-              final coincideTexto =
-                  busqueda.isEmpty ||
-                  t.descripcion.toLowerCase().contains(busqueda);
-              return coincideFrecuencia && coincideTexto;
-            }).toList();
+    final filtradas = !hayFiltro
+        ? const <TareaRutinariaEntity>[]
+        : state.items.where((t) {
+            final coincideFrecuencia =
+                _idFrecSeleccionado == null || t.idFrec == _idFrecSeleccionado;
+            final coincideTexto = busqueda.isEmpty ||
+                t.descripcion.toLowerCase().contains(busqueda);
+            return coincideFrecuencia && coincideTexto;
+          }).toList();
 
     final anchoDisponible = MediaQuery.sizeOf(context).width;
     final esAncho = anchoDisponible >= TareasBreakpoints.mediumMax;
@@ -166,10 +162,9 @@ class _TareasRutinariasCatalogoScreenState
       child: Scaffold(
         appBar: AppBarTareas(
           titulo: 'Catálogo de tareas rutinarias',
-          subtitulo:
-              state.items.isEmpty
-                  ? null
-                  : '${state.items.length} tareas en el catálogo',
+          subtitulo: state.items.isEmpty
+              ? null
+              : '${state.items.length} tareas en el catálogo',
           insignia: InsigniaTarea.modulo(context, Icons.library_books_outlined),
           acciones: [
             // Entra desde aquí y no desde un ítem de menú propio: quien
@@ -191,8 +186,8 @@ class _TareasRutinariasCatalogoScreenState
             IconButton(
               tooltip: 'Actualizar',
               icon: const Icon(Icons.refresh),
-              onPressed:
-                  () => ref.read(tareaRutinariaProvider.notifier).cargar(),
+              onPressed: () =>
+                  ref.read(tareaRutinariaProvider.notifier).cargar(),
             ),
           ],
         ),
@@ -220,14 +215,12 @@ class _TareasRutinariasCatalogoScreenState
                   prefixIcon: const Icon(Icons.search),
                   isDense: true,
                   border: const OutlineInputBorder(),
-                  suffixIcon:
-                      _buscarCtrl.text.isEmpty
-                          ? null
-                          : IconButton(
-                            icon: const Icon(Icons.clear),
-                            onPressed:
-                                () => setState(() => _buscarCtrl.clear()),
-                          ),
+                  suffixIcon: _buscarCtrl.text.isEmpty
+                      ? null
+                      : IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () => setState(() => _buscarCtrl.clear()),
+                        ),
                 ),
                 onChanged: (_) => setState(() {}),
               ),
@@ -244,8 +237,8 @@ class _TareasRutinariasCatalogoScreenState
                 child: Text(
                   'O elige un tipo de frecuencia',
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                 ),
               ),
             ),
@@ -256,45 +249,38 @@ class _TareasRutinariasCatalogoScreenState
                 paddingHorizontal,
                 8,
               ),
-              child:
-                  frecuenciaState.cargando && frecuenciaState.items.isEmpty
-                      ? const LinearProgressIndicator()
-                      : Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children:
-                            frecuenciaState.items.map((f) {
-                              final elegido = _idFrecSeleccionado == f.idFrec;
-                              return ChoiceChip(
-                                selected: elegido,
-                                onSelected:
-                                    (sel) => setState(
-                                      () =>
-                                          _idFrecSeleccionado =
-                                              sel ? f.idFrec : null,
-                                    ),
-                                label: Text(f.descripcion ?? 'Sin nombre'),
-                                backgroundColor: TareasColors.frecuencia(
-                                  context,
-                                  f.idFrec,
-                                ),
-                                selectedColor: TareasColors.frecuencia(
-                                  context,
-                                  f.idFrec,
-                                ),
-                                labelStyle: TextStyle(
-                                  color: TareasColors.frecuenciaTexto(
-                                    context,
-                                    f.idFrec,
-                                  ),
-                                  fontWeight:
-                                      elegido
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
-                                ),
-                              );
-                            }).toList(),
-                      ),
+              child: frecuenciaState.cargando && frecuenciaState.items.isEmpty
+                  ? const LinearProgressIndicator()
+                  : Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: frecuenciaState.items.map((f) {
+                        final elegido = _idFrecSeleccionado == f.idFrec;
+                        return ChoiceChip(
+                          selected: elegido,
+                          onSelected: (sel) => setState(
+                            () => _idFrecSeleccionado = sel ? f.idFrec : null,
+                          ),
+                          label: Text(f.descripcion ?? 'Sin nombre'),
+                          backgroundColor: TareasColors.frecuencia(
+                            context,
+                            f.idFrec,
+                          ),
+                          selectedColor: TareasColors.frecuencia(
+                            context,
+                            f.idFrec,
+                          ),
+                          labelStyle: TextStyle(
+                            color: TareasColors.frecuenciaTexto(
+                              context,
+                              f.idFrec,
+                            ),
+                            fontWeight:
+                                elegido ? FontWeight.w700 : FontWeight.w500,
+                          ),
+                        );
+                      }).toList(),
+                    ),
             ),
             const Divider(height: 1),
             Expanded(
@@ -345,7 +331,8 @@ class _TareasRutinariasCatalogoScreenState
         key: ValueKey('sinFiltro'),
         icono: Icons.filter_alt_outlined,
         titulo: 'Elige una frecuencia o escribe un nombre',
-        detalle: 'Así se ven solo las tareas que buscas, y no el catálogo entero.',
+        detalle:
+            'Así se ven solo las tareas que buscas, y no el catálogo entero.',
       );
     }
     if (filtradas.isEmpty) {
@@ -385,10 +372,9 @@ class _TareasRutinariasCatalogoScreenState
         // ahora la fila entera se identifica de un vistazo (mismo patrón que
         // TareaPendienteTile.franja de estado). Sin idFrec, se deja el borde
         // neutro de siempre.
-        final colorFrecuencia =
-            t.idFrec != null
-                ? TareasColors.frecuenciaTexto(context, t.idFrec!)
-                : null;
+        final colorFrecuencia = t.idFrec != null
+            ? TareasColors.frecuenciaTexto(context, t.idFrec!)
+            : null;
         return Card(
           margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           elevation: 0,
@@ -408,34 +394,31 @@ class _TareasRutinariasCatalogoScreenState
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              subtitle:
-                  nombreFrecuencia != null
-                      ? Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: PildoraTareas.frecuencia(
-                            context,
-                            t.idFrec!,
-                            nombreFrecuencia,
-                          ),
+              subtitle: nombreFrecuencia != null
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: PildoraTareas.frecuencia(
+                          context,
+                          t.idFrec!,
+                          nombreFrecuencia,
                         ),
-                      )
-                      : null,
+                      ),
+                    )
+                  : null,
               trailing: FilledButton.tonalIcon(
                 onPressed: () {
                   HapticFeedback.selectionClick();
                   showDialog(
                     context: context,
-                    builder:
-                        (context) => CopiarACargosDialog(
-                          idTarRuti: t.idTarRuti,
-                          nombreTarea: t.descripcion,
-                          codEmpresa: widget.codEmpresa,
-                          onCopiado:
-                              (destinos) =>
-                                  _copiarACargos(t.idTarRuti, destinos),
-                        ),
+                    builder: (context) => CopiarACargosDialog(
+                      idTarRuti: t.idTarRuti,
+                      nombreTarea: t.descripcion,
+                      codEmpresa: widget.codEmpresa,
+                      onCopiado: (destinos) =>
+                          _copiarACargos(t.idTarRuti, destinos),
+                    ),
                   );
                 },
                 icon: const Icon(Icons.copy_all_outlined, size: 18),

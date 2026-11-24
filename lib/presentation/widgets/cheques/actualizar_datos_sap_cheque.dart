@@ -85,8 +85,7 @@ class _DialogoActualizarDatosSap extends ConsumerWidget {
             const SizedBox(height: Esp.l),
             const LinearProgressIndicator(minHeight: 2),
             const NotaDelDato(
-              texto:
-                  'Consultando SAP y actualizando los clientes. No cierres '
+              texto: 'Consultando SAP y actualizando los clientes. No cierres '
                   'esta ventana.',
             ),
           ],
@@ -103,22 +102,21 @@ class _DialogoActualizarDatosSap extends ConsumerWidget {
         subtitulo: 'Clientes de SAP',
         onCerrar: ocupado ? () {} : cerrar,
         cuerpo: cuerpo,
-        acciones:
-            resultado != null
-                ? [FilledButton(onPressed: cerrar, child: const Text('Listo'))]
-                : [
-                  TextButton(
-                    onPressed: ocupado ? null : cerrar,
-                    child: const Text('Cancelar'),
-                  ),
-                  BotonGuardarCheque(
-                    etiqueta: estado.error == null ? 'Actualizar' : 'Reintentar',
-                    etiquetaOcupado: 'Actualizando…',
-                    icono: Icons.cloud_download_outlined,
-                    ocupado: ocupado,
-                    onPressed: actualizar,
-                  ),
-                ],
+        acciones: resultado != null
+            ? [FilledButton(onPressed: cerrar, child: const Text('Listo'))]
+            : [
+                TextButton(
+                  onPressed: ocupado ? null : cerrar,
+                  child: const Text('Cancelar'),
+                ),
+                BotonGuardarCheque(
+                  etiqueta: estado.error == null ? 'Actualizar' : 'Reintentar',
+                  etiquetaOcupado: 'Actualizando…',
+                  icono: Icons.cloud_download_outlined,
+                  ocupado: ocupado,
+                  onPressed: actualizar,
+                ),
+              ],
       ),
     );
   }

@@ -64,7 +64,8 @@ class DetalleCheque extends ConsumerWidget {
         return const MensajeVacio(
           icono: Icons.search_off,
           titulo: 'No se encontró el cheque',
-          detalle: 'Puede haber sido eliminado. Vuelve al listado y busca de nuevo.',
+          detalle:
+              'Puede haber sido eliminado. Vuelve al listado y busca de nuevo.',
         );
       }
       return _Contenido(detalle: d);
@@ -88,13 +89,12 @@ class DetalleCheque extends ConsumerWidget {
           child: async.when(
             skipLoadingOnRefresh: true,
             loading: () => const EsqueletoLista(filas: 4, altoFila: 88),
-            error:
-                (e, _) => ErrorCheques(
-                  titulo: 'No se pudo cargar el cheque',
-                  texto: mensajeDeErrorCheque(e),
-                  onReintentar:
-                      () => ref.invalidate(detalleChequeProvider(codCheque)),
-                ),
+            error: (e, _) => ErrorCheques(
+              titulo: 'No se pudo cargar el cheque',
+              texto: mensajeDeErrorCheque(e),
+              onReintentar: () =>
+                  ref.invalidate(detalleChequeProvider(codCheque)),
+            ),
             data: cuerpo,
           ),
         ),
@@ -361,18 +361,19 @@ class _Ficha extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Esp.l),
-          Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
+          Divider(
+            height: 1,
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
           const SizedBox(height: Esp.l),
           LayoutBuilder(
             builder: (context, box) {
               // Dos columnas como minimo: en el telefono las fechas y las
               // cifras van de a dos.
-              final columnas = ((box.maxWidth + Esp.l) / (170 + Esp.l))
-                  .floor()
-                  .clamp(2, 4);
-              final ancho =
-                  ((box.maxWidth - Esp.l * (columnas - 1)) / columnas)
-                      .floorToDouble();
+              final columnas =
+                  ((box.maxWidth + Esp.l) / (170 + Esp.l)).floor().clamp(2, 4);
+              final ancho = ((box.maxWidth - Esp.l * (columnas - 1)) / columnas)
+                  .floorToDouble();
               return Wrap(
                 spacing: Esp.l,
                 runSpacing: Esp.m,
@@ -380,23 +381,22 @@ class _Ficha extends StatelessWidget {
                   for (final d in datos)
                     SizedBox(
                       width: d.largo && columnas == 2 ? box.maxWidth : ancho,
-                      child:
-                          d.hijo != null
-                              ? Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(d.etiqueta, style: context.apagado()),
-                                  const SizedBox(height: 2),
-                                  d.hijo!,
-                                ],
-                              )
-                              : DatoCheque(
-                                etiqueta: d.etiqueta,
-                                valor: d.valor,
-                                cifra: d.cifra,
-                                extra: d.extra,
-                              ),
+                      child: d.hijo != null
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(d.etiqueta, style: context.apagado()),
+                                const SizedBox(height: 2),
+                                d.hijo!,
+                              ],
+                            )
+                          : DatoCheque(
+                              etiqueta: d.etiqueta,
+                              valor: d.valor,
+                              cifra: d.cifra,
+                              extra: d.extra,
+                            ),
                     ),
                 ],
               );
@@ -417,12 +417,13 @@ class _Ficha extends StatelessWidget {
 // ═══════════════════════════════════════════════════════════════════════════
 
 /// Si [tipo] esta habilitada: el flag que corresponde de la rama K.
-bool _habilitada(BotonesChequeEntity b, TipoAccionCheque tipo) => switch (tipo) {
-  TipoAccionCheque.fechaCobro => b.fechaCobro,
-  TipoAccionCheque.devolver => b.devolver,
-  TipoAccionCheque.cerrarConVerificacion => b.cerrarConVerificacion,
-  TipoAccionCheque.cerrarSinVerificacion => b.cerrarSinVerificacion,
-};
+bool _habilitada(BotonesChequeEntity b, TipoAccionCheque tipo) =>
+    switch (tipo) {
+      TipoAccionCheque.fechaCobro => b.fechaCobro,
+      TipoAccionCheque.devolver => b.devolver,
+      TipoAccionCheque.cerrarConVerificacion => b.cerrarConVerificacion,
+      TipoAccionCheque.cerrarSinVerificacion => b.cerrarSinVerificacion,
+    };
 
 class _Acciones extends StatelessWidget {
   const _Acciones({required this.detalle});
@@ -449,22 +450,20 @@ class _Acciones extends StatelessWidget {
                   // Solo lo que dice el servidor. Quien llega al detalle tiene
                   // `btnDetalleCH`, que ya basta para las cuatro.
                   habilitada: _habilitada(b, tipo),
-                  onPressed:
-                      () => abrirAccionCheque(
-                        context,
-                        cheque: detalle.cheque,
-                        tipo: tipo,
-                      ),
+                  onPressed: () => abrirAccionCheque(
+                    context,
+                    cheque: detalle.cheque,
+                    tipo: tipo,
+                  ),
                 ),
             ],
           ),
           if (!b.hayAlguno)
             NotaDelDato(
-              texto:
-                  detalle.cheque.estaCerrado
-                      ? 'El cheque está cerrado: no admite más acciones.'
-                      : 'Por ahora no hay acciones disponibles para este '
-                          'cheque. Aparecen cuando el historial lo permite.',
+              texto: detalle.cheque.estaCerrado
+                  ? 'El cheque está cerrado: no admite más acciones.'
+                  : 'Por ahora no hay acciones disponibles para este '
+                      'cheque. Aparecen cuando el historial lo permite.',
             ),
         ],
       ),
@@ -494,9 +493,9 @@ class _BotonAccion extends StatelessWidget {
     return habilitada
         ? boton
         : Tooltip(
-          message: 'No disponible para este cheque en su estado actual.',
-          child: boton,
-        );
+            message: 'No disponible para este cheque en su estado actual.',
+            child: boton,
+          );
   }
 }
 
@@ -591,42 +590,53 @@ class _Historial extends ConsumerWidget {
     final puedeEliminar = ref.watch(permisosChequeProvider).puedeEliminarAccion;
     final acciones = detalle.acciones;
 
-    String nombre(AccionChequeEntity a) =>
-        a.descripcion.trim().isNotEmpty
-            ? a.descripcion.trim()
-            : (catalogos?.nombreEstadoAccion(a.estado) ?? a.estado);
+    String nombre(AccionChequeEntity a) => a.descripcion.trim().isNotEmpty
+        ? a.descripcion.trim()
+        : (catalogos?.nombreEstadoAccion(a.estado) ?? a.estado);
 
     return _Seccion(
       titulo: 'Historial (${acciones.length})',
       icono: Icons.history,
-      hijo:
-          acciones.isEmpty
-              ? Text('Este cheque todavía no tiene acciones.', style: context.apagado())
-              : LayoutBuilder(
-                builder: (context, c) {
-                  final tabla = c.maxWidth >= _anchoTablaHistorial;
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (tabla) const _CabeceraHistorial(),
-                      for (final a in acciones)
-                        tabla
-                            ? _FilaHistorial(
+      hijo: acciones.isEmpty
+          ? Text(
+              'Este cheque todavía no tiene acciones.',
+              style: context.apagado(),
+            )
+          : LayoutBuilder(
+              builder: (context, c) {
+                final tabla = c.maxWidth >= _anchoTablaHistorial;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (tabla) const _CabeceraHistorial(),
+                    for (final a in acciones)
+                      tabla
+                          ? _FilaHistorial(
                               accion: a,
                               nombre: nombre(a),
                               puedeEliminar: puedeEliminar,
-                              onEliminar: () => eliminarAccionCheque(context, ref, a, nombre(a)),
+                              onEliminar: () => eliminarAccionCheque(
+                                context,
+                                ref,
+                                a,
+                                nombre(a),
+                              ),
                             )
-                            : _TarjetaHistorial(
+                          : _TarjetaHistorial(
                               accion: a,
                               nombre: nombre(a),
                               puedeEliminar: puedeEliminar,
-                              onEliminar: () => eliminarAccionCheque(context, ref, a, nombre(a)),
+                              onEliminar: () => eliminarAccionCheque(
+                                context,
+                                ref,
+                                a,
+                                nombre(a),
+                              ),
                             ),
-                    ],
-                  );
-                },
-              ),
+                  ],
+                );
+              },
+            ),
     );
   }
 }
@@ -643,9 +653,9 @@ class _CabeceraHistorial extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final estilo = Theme.of(context).textTheme.labelLarge?.copyWith(
-      fontWeight: Peso.dato,
-      color: cs.onSurface,
-    );
+          fontWeight: Peso.dato,
+          color: cs.onSurface,
+        );
     return Container(
       decoration: BoxDecoration(
         color: Color.alphaBlend(
@@ -737,14 +747,13 @@ class _FilaHistorial extends StatelessWidget {
                 ),
                 SizedBox(
                   width: _anchoEliminar,
-                  child:
-                      puedeEliminar
-                          ? IconButton(
-                            tooltip: 'Eliminar acción',
-                            onPressed: onEliminar,
-                            icon: Icon(Icons.delete_outline, color: cs.error),
-                          )
-                          : null,
+                  child: puedeEliminar
+                      ? IconButton(
+                          tooltip: 'Eliminar acción',
+                          onPressed: onEliminar,
+                          icon: Icon(Icons.delete_outline, color: cs.error),
+                        )
+                      : null,
                 ),
               ],
             ),
@@ -882,7 +891,8 @@ Future<void> eliminarAccionCheque(
     AccionChequeEntity.recibido =>
       ' Es la recepción: si la eliminas, el cheque deja de aparecer en el '
           'listado.',
-    AccionChequeEntity.traspaso || AccionChequeEntity.custodia =>
+    AccionChequeEntity.traspaso ||
+    AccionChequeEntity.custodia =>
       ' Es una acción del circuito: eliminarla cambia las acciones que se '
           'pueden hacer con el cheque.',
     _ => '',

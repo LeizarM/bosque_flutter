@@ -35,12 +35,16 @@ class ResultadoExamen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cfg = ref.watch(configExamenesProvider(clave.origen)).valueOrNull ?? TcpeConfiguracion.respaldo;
+    final cfg = ref.watch(configExamenesProvider(clave.origen)).valueOrNull ??
+        TcpeConfiguracion.respaldo;
     // Rendir F no devuelve filas en POR_REVISAR (espera la revisión) ni en AUSENTE (no rindió): ni se pide.
     final s = EstadoExamenTcpe.desde(estado.estado);
-    final espera = s == EstadoExamenTcpe.porRevisar || s == EstadoExamenTcpe.ausente;
+    final espera =
+        s == EstadoExamenTcpe.porRevisar || s == EstadoExamenTcpe.ausente;
     final proveedor = devolucionExamenProvider(clave);
-    final devolucion = espera ? const AsyncData(<TcpeDevolucionPreguntaEntity>[]) : ref.watch(proveedor);
+    final devolucion = espera
+        ? const AsyncData(<TcpeDevolucionPreguntaEntity>[])
+        : ref.watch(proveedor);
     return LayoutBuilder(
       builder: (context, r) {
         final compacto = r.maxWidth < anchoTablaExamenes;
@@ -64,17 +68,24 @@ class ResultadoExamen extends ConsumerWidget {
                   if (!espera) ...[
                     const SizedBox(height: Esp.xl),
                     devolucion.when(
-                    loading:
-                        () => const SizedBox(height: 320, child: EsqueletoLista(filas: 4, altoFila: 64)),
-                    error:
-                        (e, _) => MensajeError(error: e, compacto: true, onReintentar: () => ref.invalidate(proveedor)),
-                    data:
-                        (preguntas) =>
-                            preguntas.isEmpty
-                                ? const NotaDelDato(
-                                  texto: 'La devolución pregunta por pregunta aparece cuando el examen queda entregado.',
-                                )
-                                : DevolucionExamen(preguntas: preguntas, compacto: compacto),
+                      loading: () => const SizedBox(
+                        height: 320,
+                        child: EsqueletoLista(filas: 4, altoFila: 64),
+                      ),
+                      error: (e, _) => MensajeError(
+                        error: e,
+                        compacto: true,
+                        onReintentar: () => ref.invalidate(proveedor),
+                      ),
+                      data: (preguntas) => preguntas.isEmpty
+                          ? const NotaDelDato(
+                              texto:
+                                  'La devolución pregunta por pregunta aparece cuando el examen queda entregado.',
+                            )
+                          : DevolucionExamen(
+                              preguntas: preguntas,
+                              compacto: compacto,
+                            ),
                     ),
                   ],
                 ],
@@ -118,25 +129,31 @@ class CabeceraResultado extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final s = EstadoExamenTcpe.desde(estado.estado);
     final (icono, titulo, respaldo) = switch (s) {
-      EstadoExamenTcpe.calificado => (Icons.verified_outlined, 'Examen calificado', 'Esta es tu nota sobre 100.'),
+      EstadoExamenTcpe.calificado => (
+          Icons.verified_outlined,
+          'Examen calificado',
+          'Esta es tu nota sobre 100.',
+        ),
       EstadoExamenTcpe.porRevisar => (
-        Icons.hourglass_top_outlined,
-        'Examen entregado',
-        textoEspera ?? TcpeConfiguracion.respaldo.msgPendienteRevision,
-      ),
+          Icons.hourglass_top_outlined,
+          'Examen entregado',
+          textoEspera ?? TcpeConfiguracion.respaldo.msgPendienteRevision,
+        ),
       EstadoExamenTcpe.ausente => (
-        Icons.event_busy_outlined,
-        'Ausente',
-        'No empezaste el examen dentro de su horario.',
-      ),
+          Icons.event_busy_outlined,
+          'Ausente',
+          'No empezaste el examen dentro de su horario.',
+        ),
       _ => (
-        Icons.timer_off_outlined,
-        'Se terminó el tiempo',
-        'El examen ya no admite respuestas. Lo que alcanzaste a guardar queda registrado.',
-      ),
+          Icons.timer_off_outlined,
+          'Se terminó el tiempo',
+          'El examen ya no admite respuestas. Lo que alcanzaste a guardar queda registrado.',
+        ),
     };
     // El texto de cada estado sale de SQL; el de arriba es solo el respaldo.
-    final detalle = (estado.mensajeEstado ?? '').trim().isNotEmpty ? estado.mensajeEstado!.trim() : respaldo;
+    final detalle = (estado.mensajeEstado ?? '').trim().isNotEmpty
+        ? estado.mensajeEstado!.trim()
+        : respaldo;
     final textos = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -151,11 +168,11 @@ class CabeceraResultado extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  fontFamily: fuenteFija,
-                  color: cs.primary,
-                  letterSpacing: 1.4,
-                  fontWeight: Peso.titulo,
-                ),
+                      fontFamily: fuenteFija,
+                      color: cs.primary,
+                      letterSpacing: 1.4,
+                      fontWeight: Peso.titulo,
+                    ),
               ),
             ),
           ],
@@ -163,7 +180,9 @@ class CabeceraResultado extends StatelessWidget {
         const SizedBox(height: Esp.xs),
         Text(
           estado.titulo ?? 'Examen',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: Peso.titulo),
+          style: Theme.of(
+            context,
+          ).textTheme.headlineSmall?.copyWith(fontWeight: Peso.titulo),
         ),
         const SizedBox(height: Esp.s),
         Text(titulo, style: Theme.of(context).textTheme.titleMedium),
@@ -173,7 +192,8 @@ class CabeceraResultado extends StatelessWidget {
         Text(
           [
             '${estado.respondidas} de ${estado.totalPreguntas} preguntas respondidas',
-            if (estado.fechaFin != null) 'Entregado el ${fechaHora(estado.fechaFin)}',
+            if (estado.fechaFin != null)
+              'Entregado el ${fechaHora(estado.fechaFin)}',
           ].join(' · '),
           style: context.apagado(),
         ),
@@ -183,8 +203,13 @@ class CabeceraResultado extends StatelessWidget {
         ],
       ],
     );
-    final notaBloque = s != EstadoExamenTcpe.porRevisar && estado.notaVisible != null ? _Nota(estado: estado) : null;
-    final ocultas = preguntas != null && preguntas!.any((p) => p.esCerrada) && !preguntas!.any((p) => p.muestraCorrectas);
+    final notaBloque =
+        s != EstadoExamenTcpe.porRevisar && estado.notaVisible != null
+            ? _Nota(estado: estado)
+            : null;
+    final ocultas = preguntas != null &&
+        preguntas!.any((p) => p.esCerrada) &&
+        !preguntas!.any((p) => p.muestraCorrectas);
 
     return Card(
       elevation: 0,
@@ -198,25 +223,35 @@ class CabeceraResultado extends StatelessWidget {
           children: [
             if (compacto || notaBloque == null) ...[
               textos,
-              if (notaBloque != null) ...[const SizedBox(height: Esp.l), notaBloque],
+              if (notaBloque != null) ...[
+                const SizedBox(height: Esp.l),
+                notaBloque,
+              ],
             ] else
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: textos),
                   const SizedBox(width: Esp.xl),
-                  ConstrainedBox(constraints: const BoxConstraints(maxWidth: 300), child: notaBloque),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 300),
+                    child: notaBloque,
+                  ),
                 ],
               ),
             if (ocultas)
               const NotaDelDato(
-                texto: 'Este examen no muestra cuáles eran las respuestas correctas: solo ves si acertaste o fallaste.',
+                texto:
+                    'Este examen no muestra cuáles eran las respuestas correctas: solo ves si acertaste o fallaste.',
               ),
             if (onSalir != null) ...[
               const SizedBox(height: Esp.l),
               Align(
                 alignment: Alignment.centerRight,
-                child: FilledButton.tonal(onPressed: onSalir, child: Text(textoSalir)),
+                child: FilledButton.tonal(
+                  onPressed: onSalir,
+                  child: Text(textoSalir),
+                ),
               ),
             ],
           ],
@@ -246,11 +281,20 @@ class _Nota extends StatelessWidget {
             children: [
               TextSpan(
                 text: nota(estado.notaVisible),
-                style: TextStyle(fontFamily: fuenteFija, fontSize: 44, fontWeight: FontWeight.w700, color: color),
+                style: TextStyle(
+                  fontFamily: fuenteFija,
+                  fontSize: 44,
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
               ),
               TextSpan(
                 text: ' / 100',
-                style: TextStyle(fontFamily: fuenteFija, fontSize: 18, color: cs.onSurfaceVariant),
+                style: TextStyle(
+                  fontFamily: fuenteFija,
+                  fontSize: 18,
+                  color: cs.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -262,9 +306,15 @@ class _Nota extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             if (aprobado != null)
-              Etiqueta(texto: aprobado ? 'Aprobado' : 'Reprobado', tono: aprobado ? TonoEtiqueta.exito : TonoEtiqueta.error),
+              Etiqueta(
+                texto: aprobado ? 'Aprobado' : 'Reprobado',
+                tono: aprobado ? TonoEtiqueta.exito : TonoEtiqueta.error,
+              ),
             if (estado.notaAprobacion != null)
-              Text('Nota mínima ${nota(estado.notaAprobacion)}', style: context.apagado()),
+              Text(
+                'Nota mínima ${nota(estado.notaAprobacion)}',
+                style: context.apagado(),
+              ),
           ],
         ),
       ],
@@ -287,9 +337,16 @@ class _Resumen extends StatelessWidget {
       spacing: Esp.l,
       runSpacing: Esp.s,
       children: [
-        _Marca(resultado: true, texto: '$bien ${bien == 1 ? 'acertada' : 'acertadas'}'),
-        _Marca(resultado: false, texto: '$mal ${mal == 1 ? 'fallada' : 'falladas'}'),
-        if (pendientes > 0) _Marca(resultado: null, texto: '$pendientes pendientes de revisión'),
+        _Marca(
+          resultado: true,
+          texto: '$bien ${bien == 1 ? 'acertada' : 'acertadas'}',
+        ),
+        _Marca(
+          resultado: false,
+          texto: '$mal ${mal == 1 ? 'fallada' : 'falladas'}',
+        ),
+        if (pendientes > 0)
+          _Marca(resultado: null, texto: '$pendientes pendientes de revisión'),
       ],
     );
   }
@@ -303,7 +360,11 @@ class _Resumen extends StatelessWidget {
 /// correctas se resaltan solo si el lote las muestra (`esValido` informado).
 /// Escritorio: lista amplia con columnas; teléfono: tarjetas.
 class DevolucionExamen extends StatelessWidget {
-  const DevolucionExamen({super.key, required this.preguntas, required this.compacto});
+  const DevolucionExamen({
+    super.key,
+    required this.preguntas,
+    required this.compacto,
+  });
 
   final List<TcpeDevolucionPreguntaEntity> preguntas;
   final bool compacto;
@@ -311,7 +372,12 @@ class DevolucionExamen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final titulo = Text('Tus respuestas', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: Peso.titulo));
+    final titulo = Text(
+      'Tus respuestas',
+      style: Theme.of(
+        context,
+      ).textTheme.titleMedium?.copyWith(fontWeight: Peso.titulo),
+    );
     if (compacto) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -336,14 +402,22 @@ class DevolucionExamen extends StatelessWidget {
                           Expanded(
                             child: Text(
                               'PREGUNTA ${i + 1}',
-                              style: Theme.of(context).textTheme.labelMedium?.copyWith(fontFamily: fuenteFija, letterSpacing: 0.8),
+                              style: Theme.of(
+                                context,
+                              ).textTheme.labelMedium?.copyWith(
+                                    fontFamily: fuenteFija,
+                                    letterSpacing: 0.8,
+                                  ),
                             ),
                           ),
                           _Marca(resultado: preguntas[i].esCorrecta),
                         ],
                       ),
                       const SizedBox(height: Esp.s),
-                      CuerpoPreguntaDevuelta(pregunta: preguntas[i], columnas: 1),
+                      CuerpoPreguntaDevuelta(
+                        pregunta: preguntas[i],
+                        columnas: 1,
+                      ),
                     ],
                   ),
                 ),
@@ -353,10 +427,10 @@ class DevolucionExamen extends StatelessWidget {
       );
     }
     final rotulo = Theme.of(context).textTheme.labelSmall?.copyWith(
-      color: cs.onPrimaryContainer,
-      fontWeight: Peso.titulo,
-      letterSpacing: 0.6,
-    );
+          color: cs.onPrimaryContainer,
+          fontWeight: Peso.titulo,
+          letterSpacing: 0.6,
+        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -372,33 +446,61 @@ class DevolucionExamen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                color: Color.alphaBlend(cs.primaryContainer.withValues(alpha: 0.7), cs.surface),
-                padding: const EdgeInsets.symmetric(horizontal: Esp.l, vertical: Esp.s + 2),
+                color: Color.alphaBlend(
+                  cs.primaryContainer.withValues(alpha: 0.7),
+                  cs.surface,
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Esp.l,
+                  vertical: Esp.s + 2,
+                ),
                 child: Row(
                   children: [
                     SizedBox(width: 48, child: Text('N°', style: rotulo)),
-                    Expanded(child: Text('PREGUNTA Y TU RESPUESTA', style: rotulo)),
-                    SizedBox(width: 200, child: Text('RESULTADO', style: rotulo)),
+                    Expanded(
+                      child: Text('PREGUNTA Y TU RESPUESTA', style: rotulo),
+                    ),
+                    SizedBox(
+                      width: 200,
+                      child: Text('RESULTADO', style: rotulo),
+                    ),
                   ],
                 ),
               ),
               for (var i = 0; i < preguntas.length; i++) ...[
                 Divider(height: 1, color: cs.outlineVariant),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Esp.l, vertical: Esp.m + 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Esp.l,
+                    vertical: Esp.m + 2,
+                  ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(
                         width: 48,
-                        child: Text('${i + 1}', style: const TextStyle(fontFamily: fuenteFija, fontWeight: FontWeight.w700)),
+                        child: Text(
+                          '${i + 1}',
+                          style: const TextStyle(
+                            fontFamily: fuenteFija,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
-                      Expanded(child: CuerpoPreguntaDevuelta(pregunta: preguntas[i], columnas: 2)),
+                      Expanded(
+                        child: CuerpoPreguntaDevuelta(
+                          pregunta: preguntas[i],
+                          columnas: 2,
+                        ),
+                      ),
                       SizedBox(
                         width: 200,
                         child: Padding(
                           padding: const EdgeInsets.only(left: Esp.l),
-                          child: Align(alignment: Alignment.topLeft, child: _Marca(resultado: preguntas[i].esCorrecta)),
+                          child: Align(
+                            alignment: Alignment.topLeft,
+                            child: _Marca(resultado: preguntas[i].esCorrecta),
+                          ),
                         ),
                       ),
                     ],
@@ -412,18 +514,24 @@ class DevolucionExamen extends StatelessWidget {
     );
   }
 
-  static Color _borde(ColorScheme cs, TcpeDevolucionPreguntaEntity p) => switch (p.esCorrecta) {
-    true => cs.primary.withValues(alpha: 0.5),
-    false => cs.error.withValues(alpha: 0.5),
-    null => cs.tertiary.withValues(alpha: 0.6),
-  };
+  static Color _borde(ColorScheme cs, TcpeDevolucionPreguntaEntity p) =>
+      switch (p.esCorrecta) {
+        true => cs.primary.withValues(alpha: 0.5),
+        false => cs.error.withValues(alpha: 0.5),
+        null => cs.tertiary.withValues(alpha: 0.6),
+      };
 }
 
 /// Una pregunta en solo lectura: el enunciado y, debajo, las opciones con lo
 /// marcado (y las válidas, si vienen) o la respuesta escrita. Lo reutiliza el
 /// espejo del panel "En vivo".
 class CuerpoPreguntaDevuelta extends StatelessWidget {
-  const CuerpoPreguntaDevuelta({super.key, required this.pregunta, this.columnas = 1, this.paraEvaluador = false});
+  const CuerpoPreguntaDevuelta({
+    super.key,
+    required this.pregunta,
+    this.columnas = 1,
+    this.paraEvaluador = false,
+  });
 
   final TcpeDevolucionPreguntaEntity pregunta;
 
@@ -439,7 +547,10 @@ class CuerpoPreguntaDevuelta extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SelectableText(p.pregunta ?? '', style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.35)),
+        SelectableText(
+          p.pregunta ?? '',
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.35),
+        ),
         const SizedBox(height: Esp.s),
         if (p.esCerrada) ...[
           if (p.opciones.isEmpty)
@@ -447,7 +558,8 @@ class CuerpoPreguntaDevuelta extends StatelessWidget {
           else
             LayoutBuilder(
               builder: (context, r) {
-                final porFila = columnas > 1 && r.maxWidth >= 560 ? columnas : 1;
+                final porFila =
+                    columnas > 1 && r.maxWidth >= 560 ? columnas : 1;
                 final ancho = (r.maxWidth - Esp.s * (porFila - 1)) / porFila;
                 return Wrap(
                   spacing: Esp.s,
@@ -456,7 +568,11 @@ class CuerpoPreguntaDevuelta extends StatelessWidget {
                     for (var k = 0; k < p.opciones.length; k++)
                       SizedBox(
                         width: ancho,
-                        child: _OpcionDevuelta(opcion: p.opciones[k], letra: k, muestraCorrectas: p.muestraCorrectas),
+                        child: _OpcionDevuelta(
+                          opcion: p.opciones[k],
+                          letra: k,
+                          muestraCorrectas: p.muestraCorrectas,
+                        ),
                       ),
                   ],
                 );
@@ -464,17 +580,29 @@ class CuerpoPreguntaDevuelta extends StatelessWidget {
             ),
           if (!p.respondida) ...[
             const SizedBox(height: Esp.xs),
-            Text(paraEvaluador ? 'No marcó ninguna opción.' : 'No marcaste ninguna opción.', style: context.apagado()),
+            Text(
+              paraEvaluador
+                  ? 'No marcó ninguna opción.'
+                  : 'No marcaste ninguna opción.',
+              style: context.apagado(),
+            ),
           ],
         ] else
-          _RespuestaEscrita(texto: p.respuestaU, rotulo: paraEvaluador ? 'Respuesta escrita' : 'Tu respuesta'),
+          _RespuestaEscrita(
+            texto: p.respuestaU,
+            rotulo: paraEvaluador ? 'Respuesta escrita' : 'Tu respuesta',
+          ),
       ],
     );
   }
 }
 
 class _OpcionDevuelta extends StatelessWidget {
-  const _OpcionDevuelta({required this.opcion, required this.letra, required this.muestraCorrectas});
+  const _OpcionDevuelta({
+    required this.opcion,
+    required this.letra,
+    required this.muestraCorrectas,
+  });
 
   final TcpeDevolucionItemEntity opcion;
   final int letra;
@@ -486,18 +614,16 @@ class _OpcionDevuelta extends StatelessWidget {
     final marcada = opcion.marcada;
     final valida = muestraCorrectas && opcion.esValido == true;
     final errada = muestraCorrectas && marcada && opcion.esValido == false;
-    final (fondo, borde) =
-        valida
-            ? (cs.primaryContainer.withValues(alpha: 0.55), cs.primary)
-            : errada
+    final (fondo, borde) = valida
+        ? (cs.primaryContainer.withValues(alpha: 0.55), cs.primary)
+        : errada
             ? (cs.errorContainer.withValues(alpha: 0.55), cs.error)
             : marcada
-            ? (cs.surfaceContainerHighest, cs.outline)
-            : (cs.surface, cs.outlineVariant);
-    final etiqueta =
-        valida
-            ? const Etiqueta(texto: 'Correcta', tono: TonoEtiqueta.exito)
-            : errada
+                ? (cs.surfaceContainerHighest, cs.outline)
+                : (cs.surface, cs.outlineVariant);
+    final etiqueta = valida
+        ? const Etiqueta(texto: 'Correcta', tono: TonoEtiqueta.exito)
+        : errada
             ? const Etiqueta(texto: 'No era correcta', tono: TonoEtiqueta.error)
             : null;
     return Semantics(
@@ -524,7 +650,11 @@ class _OpcionDevuelta extends StatelessWidget {
             const SizedBox(width: Esp.s),
             Text(
               '${String.fromCharCode(97 + letra % 26)})',
-              style: TextStyle(fontFamily: fuenteFija, fontWeight: FontWeight.w600, color: cs.onSurfaceVariant),
+              style: TextStyle(
+                fontFamily: fuenteFija,
+                fontWeight: FontWeight.w600,
+                color: cs.onSurfaceVariant,
+              ),
             ),
             const SizedBox(width: Esp.s),
             Expanded(child: Text(opcion.opcionRspta ?? '')),
@@ -558,7 +688,9 @@ class _RespuestaEscrita extends StatelessWidget {
         children: [
           Text(rotulo, style: context.apagado()),
           const SizedBox(height: Esp.xs),
-          vacia ? Text('Sin respuesta', style: context.apagado()) : SelectableText(texto!),
+          vacia
+              ? Text('Sin respuesta', style: context.apagado())
+              : SelectableText(texto!),
         ],
       ),
     );
@@ -578,7 +710,11 @@ class _Marca extends StatelessWidget {
     final (icono, color, rotulo) = switch (resultado) {
       true => (Icons.check_circle, cs.primary, 'Acertaste'),
       false => (Icons.cancel, cs.error, 'Fallaste'),
-      null => (Icons.hourglass_top_rounded, cs.tertiary, 'Pendiente de revisión'),
+      null => (
+          Icons.hourglass_top_rounded,
+          cs.tertiary,
+          'Pendiente de revisión',
+        ),
     };
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -588,7 +724,10 @@ class _Marca extends StatelessWidget {
         Flexible(
           child: Text(
             texto ?? rotulo,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(color: color, fontWeight: Peso.titulo),
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: color,
+                  fontWeight: Peso.titulo,
+                ),
           ),
         ),
       ],

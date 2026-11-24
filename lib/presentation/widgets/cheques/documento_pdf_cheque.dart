@@ -135,15 +135,14 @@ class EstadoPdfCheque extends ConsumerWidget {
 
     return async.when(
       skipLoadingOnRefresh: true,
-      loading:
-          () => MarcoEstadoPdfCheque(
-            tarjeta: tarjeta,
-            icono: const SizedBox.square(
-              dimension: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-            titulo: 'Consultando el PDF del cheque…',
-          ),
+      loading: () => MarcoEstadoPdfCheque(
+        tarjeta: tarjeta,
+        icono: const SizedBox.square(
+          dimension: 20,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+        titulo: 'Consultando el PDF del cheque…',
+      ),
       error: (e, _) {
         final motivo = mensajeDeErrorCheque(e);
         if (tarjeta) {
@@ -179,8 +178,9 @@ class EstadoPdfCheque extends ConsumerWidget {
       },
       data: (e) {
         final tono = e.existe ? SemanticaCheque.exito : SemanticaCheque.neutro;
-        final colorIcono =
-            e.existe ? ChequesColores.texto(context, tono) : cs.onSurfaceVariant;
+        final colorIcono = e.existe
+            ? ChequesColores.texto(context, tono)
+            : cs.onSurfaceVariant;
         final icono = Icon(
           e.existe ? Icons.picture_as_pdf : Icons.picture_as_pdf_outlined,
           size: tarjeta ? 28 : 20,
@@ -201,16 +201,15 @@ class EstadoPdfCheque extends ConsumerWidget {
           titulo: e.existe ? textoConPdfCheque : textoSinPdfCheque,
           tituloColor: e.existe ? ChequesColores.texto(context, tono) : null,
           detalle: e.existe && detalle.isNotEmpty ? detalle : null,
-          extra:
-              e.existe && e.nombreArchivo.isNotEmpty
-                  ? Text(
-                    e.nombreArchivo,
-                    style: context.cifraCheque(
-                      color: cs.onSurfaceVariant,
-                      tam: 11.5,
-                    ),
-                  )
-                  : null,
+          extra: e.existe && e.nombreArchivo.isNotEmpty
+              ? Text(
+                  e.nombreArchivo,
+                  style: context.cifraCheque(
+                    color: cs.onSurfaceVariant,
+                    tam: 11.5,
+                  ),
+                )
+              : null,
         );
       },
     );
@@ -276,16 +275,14 @@ class MarcoEstadoPdfCheque extends StatelessWidget {
     final suave = tono != SemanticaCheque.neutro;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color:
-            suave
-                ? ChequesColores.fondo(context, tono)
-                : cs.surfaceContainerLow,
+        color: suave
+            ? ChequesColores.fondo(context, tono)
+            : cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(Esquina.media),
         border: Border.all(
-          color:
-              suave
-                  ? ChequesColores.pleno(context, tono).withValues(alpha: 0.35)
-                  : cs.outlineVariant,
+          color: suave
+              ? ChequesColores.pleno(context, tono).withValues(alpha: 0.35)
+              : cs.outlineVariant,
         ),
       ),
       child: Padding(padding: const EdgeInsets.all(Esp.l), child: fila),
@@ -302,11 +299,12 @@ class MarcoEstadoPdfCheque extends StatelessWidget {
 Future<void> abrirDocumentoPdfCheque(
   BuildContext context, {
   required ChequeFilaEntity cheque,
-}) => abrirPanelCheque<void>(
-  context,
-  anchoMaximo: 620,
-  contenido: (_) => _DialogoDocumentoPdf(cheque: cheque),
-);
+}) =>
+    abrirPanelCheque<void>(
+      context,
+      anchoMaximo: 620,
+      contenido: (_) => _DialogoDocumentoPdf(cheque: cheque),
+    );
 
 class _DialogoDocumentoPdf extends ConsumerStatefulWidget {
   const _DialogoDocumentoPdf({required this.cheque});
@@ -369,9 +367,8 @@ class _DialogoDocumentoPdfState extends ConsumerState<_DialogoDocumentoPdf>
     } catch (_) {
       if (!mounted) return;
       setState(
-        () =>
-            _errorCarga =
-                'No se pudo abrir el selector de archivos. Inténtalo de nuevo.',
+        () => _errorCarga =
+            'No se pudo abrir el selector de archivos. Inténtalo de nuevo.',
       );
       return;
     }
@@ -379,14 +376,13 @@ class _DialogoDocumentoPdfState extends ConsumerState<_DialogoDocumentoPdf>
     if (archivo == null || !mounted) return;
 
     final bytes = archivo.bytes;
-    final motivo =
-        bytes == null
-            ? 'No se pudo leer el archivo «${archivo.nombre}». '
-                'Inténtalo de nuevo o elige otro PDF.'
-            : errorDeArchivoPdfCheque(
-              nombre: archivo.nombre,
-              tamanoBytes: bytes.length,
-            );
+    final motivo = bytes == null
+        ? 'No se pudo leer el archivo «${archivo.nombre}». '
+            'Inténtalo de nuevo o elige otro PDF.'
+        : errorDeArchivoPdfCheque(
+            nombre: archivo.nombre,
+            tamanoBytes: bytes.length,
+          );
     if (motivo != null || bytes == null) {
       setState(() => _errorCarga = motivo);
       return;
@@ -397,8 +393,7 @@ class _DialogoDocumentoPdfState extends ConsumerState<_DialogoDocumentoPdf>
       final seguro = await confirmar(
         context,
         titulo: '¿Reemplazar el PDF del cheque?',
-        detalle:
-            'Este cheque ya tiene un PDF'
+        detalle: 'Este cheque ya tiene un PDF'
             '${detalle.isEmpty ? '' : ' ($detalle)'}. '
             'Si cargas «${archivo.nombre}» (${textoTamanoPdf(bytes.length)}), '
             'el anterior se borra y no se puede recuperar.',
@@ -421,21 +416,18 @@ class _DialogoDocumentoPdfState extends ConsumerState<_DialogoDocumentoPdf>
 
     final bool reemplazo;
     try {
-      final r = await ref
-          .read(chequesRepositoryProvider)
-          .subirPdf(
-            _cod,
-            bytes,
-            nombre,
-            alProgreso: (enviados, total) {
-              if (!mounted) return;
-              setState(
-                () =>
-                    _progreso =
-                        total > 0 ? (enviados / total).clamp(0.0, 1.0) : null,
-              );
-            },
+      final r = await ref.read(chequesRepositoryProvider).subirPdf(
+        _cod,
+        bytes,
+        nombre,
+        alProgreso: (enviados, total) {
+          if (!mounted) return;
+          setState(
+            () => _progreso =
+                total > 0 ? (enviados / total).clamp(0.0, 1.0) : null,
           );
+        },
+      );
       reemplazo = r.reemplazo;
     } catch (e) {
       if (!mounted) return;
@@ -600,30 +592,31 @@ class _CabeceraChequePdf extends StatelessWidget {
                 MonogramaBanco(c.nombreBanco, tam: 40),
                 const SizedBox(width: Esp.m),
                 Expanded(
-                  child:
-                      ancho
-                          ? Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(child: datos),
-                              const SizedBox(width: Esp.m),
-                              // Sin flex: lo que sobra es del texto, y el monto
-                              // queda en el borde derecho. Un importe enorme se
-                              // achica en vez de desbordar.
-                              ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 220),
-                                child: importe,
+                  child: ancho
+                      ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: datos),
+                            const SizedBox(width: Esp.m),
+                            // Sin flex: lo que sobra es del texto, y el monto
+                            // queda en el borde derecho. Un importe enorme se
+                            // achica en vez de desbordar.
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxWidth: 220,
                               ),
-                            ],
-                          )
-                          : Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              datos,
-                              const SizedBox(height: Esp.s),
-                              importe,
-                            ],
-                          ),
+                              child: importe,
+                            ),
+                          ],
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            datos,
+                            const SizedBox(height: Esp.s),
+                            importe,
+                          ],
+                        ),
                 ),
               ],
             );
@@ -723,8 +716,8 @@ class BotonPdfCheque extends StatelessWidget {
     return destacado
         ? FilledButton(onPressed: ocupado ? null : onPressed, child: contenido)
         : OutlinedButton(
-          onPressed: ocupado ? null : onPressed,
-          child: contenido,
-        );
+            onPressed: ocupado ? null : onPressed,
+            child: contenido,
+          );
   }
 }

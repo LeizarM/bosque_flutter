@@ -76,8 +76,7 @@ class _PanelPendientesState extends ConsumerState<_PanelPendientes> {
       // El motivo se dibuja arriba del listado, que ya se esta refrescando.
       setState(
         () =>
-            _errorAlElegir =
-                ref.read(operacionesVerificacionesProvider).error,
+            _errorAlElegir = ref.read(operacionesVerificacionesProvider).error,
       );
       return;
     }
@@ -267,10 +266,9 @@ class _Resultado extends ConsumerWidget {
         child: MensajeVacio(
           icono: Icons.task_alt_outlined,
           titulo: 'No hay cheques pendientes de verificar con esos criterios',
-          detalle:
-              f.soloCobranzaHoy
-                  ? 'No hay cheques con fecha de cobranza de hoy. Prueba con «Todos (anteriores y con fecha de cobranza hasta hoy)» o cambia el estado.'
-                  : 'Todos los cheques con ese estado y cobranza hasta hoy ya tienen una verificación válida.',
+          detalle: f.soloCobranzaHoy
+              ? 'No hay cheques con fecha de cobranza de hoy. Prueba con «Todos (anteriores y con fecha de cobranza hasta hoy)» o cambia el estado.'
+              : 'Todos los cheques con ese estado y cobranza hasta hoy ya tienen una verificación válida.',
         ),
       );
     }
@@ -281,7 +279,9 @@ class _Resultado extends ConsumerWidget {
         // La barra de carga no mueve la lista: ocupa su sitio siempre.
         SizedBox(
           height: 2,
-          child: estado.cargando ? const LinearProgressIndicator(minHeight: 2) : null,
+          child: estado.cargando
+              ? const LinearProgressIndicator(minHeight: 2)
+              : null,
         ),
         const SizedBox(height: Esp.s),
         ListaPendientesVerificacion(

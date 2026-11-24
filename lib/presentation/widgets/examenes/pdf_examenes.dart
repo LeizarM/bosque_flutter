@@ -37,7 +37,8 @@ Future<_Fuentes> _fuentes() async {
   );
 }
 
-pw.ThemeData _tema(_Fuentes f) => pw.ThemeData.withFont(base: f.normal, bold: f.negrita);
+pw.ThemeData _tema(_Fuentes f) =>
+    pw.ThemeData.withFont(base: f.normal, bold: f.negrita);
 
 /// Dónde entra el postulante: en web, la misma dirección de esta app.
 String? _direccionIngreso() =>
@@ -58,37 +59,47 @@ Future<Uint8List> pdfCredenciales({
   const gris = pw.TextStyle(fontSize: 8, color: PdfColors.grey700);
 
   pw.Widget dato(String rotulo, String valor, {bool fija = false}) => pw.Row(
-    crossAxisAlignment: pw.CrossAxisAlignment.start,
-    children: [
-      pw.SizedBox(width: 44, child: pw.Text(rotulo, style: const pw.TextStyle(fontSize: 9))),
-      pw.Expanded(
-        child: pw.Text(
-          valor,
-          style: fija ? pw.TextStyle(font: f.fija, fontSize: 13) : const pw.TextStyle(fontSize: 10),
-          maxLines: 2,
-        ),
-      ),
-    ],
-  );
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.SizedBox(
+            width: 44,
+            child: pw.Text(rotulo, style: const pw.TextStyle(fontSize: 9)),
+          ),
+          pw.Expanded(
+            child: pw.Text(
+              valor,
+              style: fija
+                  ? pw.TextStyle(font: f.fija, fontSize: 13)
+                  : const pw.TextStyle(fontSize: 10),
+              maxLines: 2,
+            ),
+          ),
+        ],
+      );
 
-  pw.Widget celda(String texto, {bool encabezado = false, bool fija = false, String? nota}) => pw.Padding(
-    padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-    child: pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.Text(
-          texto,
-          style:
-              encabezado
+  pw.Widget celda(
+    String texto, {
+    bool encabezado = false,
+    bool fija = false,
+    String? nota,
+  }) =>
+      pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        child: pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text(
+              texto,
+              style: encabezado
                   ? pw.TextStyle(font: f.negrita, fontSize: 9)
                   : fija
-                  ? pw.TextStyle(font: f.fija, fontSize: 10)
-                  : const pw.TextStyle(fontSize: 9),
+                      ? pw.TextStyle(font: f.fija, fontSize: 10)
+                      : const pw.TextStyle(fontSize: 9),
+            ),
+            if (nota != null) pw.Text(nota, style: gris),
+          ],
         ),
-        if (nota != null) pw.Text(nota, style: gris),
-      ],
-    ),
-  );
+      );
 
   final control = pw.Table(
     border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
@@ -121,58 +132,82 @@ Future<Uint8List> pdfCredenciales({
   );
 
   pw.Widget tarjeta(TcpeCredencialEntity c) => pw.Container(
-    padding: const pw.EdgeInsets.all(12),
-    decoration: pw.BoxDecoration(
-      border: pw.Border.all(color: PdfColors.grey600, width: 0.8, style: pw.BorderStyle.dashed),
-    ),
-    child: pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.Text(tituloLote, style: pw.TextStyle(font: f.negrita, fontSize: 10), maxLines: 2),
-        if (fecha != null)
-          pw.Text('Fecha: ${fechaCorta(fecha)}', style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700)),
-        pw.SizedBox(height: 8),
-        if ((c.nombreCompleto ?? '').isNotEmpty) ...[dato('Nombre', c.nombreCompleto!), pw.SizedBox(height: 2)],
-        if ((c.ci ?? '').isNotEmpty) ...[dato('CI', c.ci!), pw.SizedBox(height: 4)],
-        dato('Usuario', c.login ?? '', fija: true),
-        pw.SizedBox(height: 4),
-        dato('Clave', c.password ?? '', fija: true),
-        pw.Padding(
-          padding: const pw.EdgeInsets.only(left: 44),
-          child: pw.Text('Clave temporal: deja de funcionar al entregar el examen.', style: gris),
+        padding: const pw.EdgeInsets.all(12),
+        decoration: pw.BoxDecoration(
+          border: pw.Border.all(
+            color: PdfColors.grey600,
+            width: 0.8,
+            style: pw.BorderStyle.dashed,
+          ),
         ),
-        if (direccion != null) ...[
-          pw.SizedBox(height: 8),
-          pw.Text('Ingresa en $direccion', style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700)),
-        ],
-      ],
-    ),
-  );
+        child: pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text(
+              tituloLote,
+              style: pw.TextStyle(font: f.negrita, fontSize: 10),
+              maxLines: 2,
+            ),
+            if (fecha != null)
+              pw.Text(
+                'Fecha: ${fechaCorta(fecha)}',
+                style:
+                    const pw.TextStyle(fontSize: 8, color: PdfColors.grey700),
+              ),
+            pw.SizedBox(height: 8),
+            if ((c.nombreCompleto ?? '').isNotEmpty) ...[
+              dato('Nombre', c.nombreCompleto!),
+              pw.SizedBox(height: 2),
+            ],
+            if ((c.ci ?? '').isNotEmpty) ...[
+              dato('CI', c.ci!),
+              pw.SizedBox(height: 4),
+            ],
+            dato('Usuario', c.login ?? '', fija: true),
+            pw.SizedBox(height: 4),
+            dato('Clave', c.password ?? '', fija: true),
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(left: 44),
+              child: pw.Text(
+                'Clave temporal: deja de funcionar al entregar el examen.',
+                style: gris,
+              ),
+            ),
+            if (direccion != null) ...[
+              pw.SizedBox(height: 8),
+              pw.Text(
+                'Ingresa en $direccion',
+                style:
+                    const pw.TextStyle(fontSize: 8, color: PdfColors.grey700),
+              ),
+            ],
+          ],
+        ),
+      );
 
   doc.addPage(
     pw.MultiPage(
       pageFormat: PdfPageFormat.letter,
       margin: const pw.EdgeInsets.all(32),
-      header:
-          (_) => pw.Padding(
-            padding: const pw.EdgeInsets.only(bottom: 12),
-            child: pw.Text(
-              'Credenciales de examen · ${conClave.length} postulantes',
-              style: pw.TextStyle(font: f.negrita, fontSize: 12),
-            ),
-          ),
-      build:
-          (_) => [
-            control,
-            pw.NewPage(),
-            pw.Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                for (final c in conClave) pw.SizedBox(width: 262, child: tarjeta(c)),
-              ],
-            ),
+      header: (_) => pw.Padding(
+        padding: const pw.EdgeInsets.only(bottom: 12),
+        child: pw.Text(
+          'Credenciales de examen · ${conClave.length} postulantes',
+          style: pw.TextStyle(font: f.negrita, fontSize: 12),
+        ),
+      ),
+      build: (_) => [
+        control,
+        pw.NewPage(),
+        pw.Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            for (final c in conClave)
+              pw.SizedBox(width: 262, child: tarjeta(c)),
           ],
+        ),
+      ],
     ),
   );
   return doc.save();

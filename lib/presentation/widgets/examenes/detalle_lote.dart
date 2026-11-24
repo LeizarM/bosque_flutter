@@ -61,18 +61,28 @@ class _DetalleLoteState extends ConsumerState<DetalleLote> {
         final compacto = r.maxWidth < anchoTablaExamenes;
         final margen = compacto ? Esp.l : Esp.xl;
         return Padding(
-          padding: EdgeInsets.fromLTRB(margen, Esp.m, margen, compacto ? 0 : Esp.l),
+          padding: EdgeInsets.fromLTRB(
+            margen,
+            Esp.m,
+            margen,
+            compacto ? 0 : Esp.l,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  IconButton(tooltip: 'Volver a los lotes', icon: const Icon(Icons.arrow_back), onPressed: widget.onVolver),
+                  IconButton(
+                    tooltip: 'Volver a los lotes',
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: widget.onVolver,
+                  ),
                   const SizedBox(width: Esp.xs),
                   if (!compacto) ...[
                     SelloExamen(
-                      icono: _l.esOnline ? Icons.wifi : Icons.description_outlined,
+                      icono:
+                          _l.esOnline ? Icons.wifi : Icons.description_outlined,
                       tono: _tonoModalidad,
                       tamanio: 52,
                     ),
@@ -84,19 +94,27 @@ class _DetalleLoteState extends ConsumerState<DetalleLote> {
                       children: [
                         Text(
                           'LOTE N° ${_l.codRolExamen} · ${modalidadTexto(_l.modalidad).toUpperCase()}',
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            fontFamily: fuenteFija,
-                            letterSpacing: 1.4,
-                            fontWeight: Peso.titulo,
-                            color: coloresDeTono(Theme.of(context).colorScheme, _tonoModalidad).acento,
-                          ),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.labelSmall?.copyWith(
+                                fontFamily: fuenteFija,
+                                letterSpacing: 1.4,
+                                fontWeight: Peso.titulo,
+                                color: coloresDeTono(
+                                  Theme.of(context).colorScheme,
+                                  _tonoModalidad,
+                                ).acento,
+                              ),
                         ),
                         const SizedBox(height: Esp.xs),
                         Semantics(
                           header: true,
                           child: Text(
                             _l.titulo ?? 'Lote',
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: Peso.titulo),
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(fontWeight: Peso.titulo),
                           ),
                         ),
                         const SizedBox(height: Esp.s),
@@ -105,7 +123,10 @@ class _DetalleLoteState extends ConsumerState<DetalleLote> {
                           runSpacing: Esp.xs,
                           children: [
                             if ((_l.nombreClasificacion ?? '').isNotEmpty)
-                              PastillaExamen(texto: _l.nombreClasificacion!, icono: Icons.label_outline),
+                              PastillaExamen(
+                                texto: _l.nombreClasificacion!,
+                                icono: Icons.label_outline,
+                              ),
                             PastillaExamen(
                               texto: duracionTexto(_l.duracionMinutos),
                               tono: TonoExamen.secundario,
@@ -122,18 +143,22 @@ class _DetalleLoteState extends ConsumerState<DetalleLote> {
                               icono: Icons.event_outlined,
                             ),
                             if ((_l.ubicacion ?? '').isNotEmpty)
-                              PastillaExamen(texto: _l.ubicacion!, icono: Icons.place_outlined),
+                              PastillaExamen(
+                                texto: _l.ubicacion!,
+                                icono: Icons.place_outlined,
+                              ),
                             if (_l.esOnline && _l.mostrarRespuestas != null)
                               _l.mostrarRespuestas!
                                   ? const PastillaExamen(
-                                    texto: 'Muestra las correctas al terminar',
-                                    tono: TonoExamen.principal,
-                                    icono: Icons.visibility_outlined,
-                                  )
+                                      texto:
+                                          'Muestra las correctas al terminar',
+                                      tono: TonoExamen.principal,
+                                      icono: Icons.visibility_outlined,
+                                    )
                                   : const PastillaExamen(
-                                    texto: 'No muestra las correctas',
-                                    icono: Icons.visibility_off_outlined,
-                                  ),
+                                      texto: 'No muestra las correctas',
+                                      icono: Icons.visibility_off_outlined,
+                                    ),
                           ],
                         ),
                       ],
@@ -144,7 +169,11 @@ class _DetalleLoteState extends ConsumerState<DetalleLote> {
                 ],
               ),
               const SizedBox(height: Esp.m),
-              Wrap(spacing: Esp.s, runSpacing: Esp.s, children: _acciones(context, compacto, examenes.valueOrNull)),
+              Wrap(
+                spacing: Esp.s,
+                runSpacing: Esp.s,
+                children: _acciones(context, compacto, examenes.valueOrNull),
+              ),
               const SizedBox(height: Esp.l),
               _Panel(lote: _l, compacto: compacto),
               const SizedBox(height: Esp.l),
@@ -152,7 +181,10 @@ class _DetalleLoteState extends ConsumerState<DetalleLote> {
                 child: examenes.when(
                   skipLoadingOnReload: true,
                   loading: () => const EsqueletoLista(),
-                  error: (e, _) => MensajeError(error: e, onReintentar: () => ref.invalidate(tcpeResultadosProvider)),
+                  error: (e, _) => MensajeError(
+                    error: e,
+                    onReintentar: () => ref.invalidate(tcpeResultadosProvider),
+                  ),
                   data: (lista) => _tabla(lista),
                 ),
               ),
@@ -163,20 +195,33 @@ class _DetalleLoteState extends ConsumerState<DetalleLote> {
     );
   }
 
-  TonoExamen get _tonoModalidad => _l.esOnline ? TonoExamen.principal : TonoExamen.terciario;
+  TonoExamen get _tonoModalidad =>
+      _l.esOnline ? TonoExamen.principal : TonoExamen.terciario;
 
   /// Un botón tonal en el color de su grupo de acciones.
-  Widget _botonTonal(TonoExamen tono, {required VoidCallback? onPressed, required Widget icon, required String texto}) {
+  Widget _botonTonal(
+    TonoExamen tono, {
+    required VoidCallback? onPressed,
+    required Widget icon,
+    required String texto,
+  }) {
     final c = coloresDeTono(Theme.of(context).colorScheme, tono);
     return FilledButton.tonalIcon(
-      style: FilledButton.styleFrom(backgroundColor: c.fondo, foregroundColor: c.letra),
+      style: FilledButton.styleFrom(
+        backgroundColor: c.fondo,
+        foregroundColor: c.letra,
+      ),
       onPressed: onPressed,
       icon: icon,
       label: Text(texto),
     );
   }
 
-  List<Widget> _acciones(BuildContext context, bool compacto, List<TcpeResultadoExamenEntity>? examenes) {
+  List<Widget> _acciones(
+    BuildContext context,
+    bool compacto,
+    List<TcpeResultadoExamenEntity>? examenes,
+  ) {
     final ocupado = _generando != null;
     if (compacto) return _accionesCompactas(context);
     final cs = Theme.of(context).colorScheme;
@@ -190,7 +235,8 @@ class _DetalleLoteState extends ConsumerState<DetalleLote> {
       if (_l.esOnline)
         _botonTonal(
           TonoExamen.secundario,
-          onPressed: examenes == null ? null : () => _credenciales(context, examenes),
+          onPressed:
+              examenes == null ? null : () => _credenciales(context, examenes),
           icon: const Icon(Icons.key_outlined, size: 18),
           texto: 'Credenciales',
         ),
@@ -225,46 +271,54 @@ class _DetalleLoteState extends ConsumerState<DetalleLote> {
         tooltip: 'Más acciones del lote',
         icon: const Icon(Icons.more_horiz),
         onSelected: (i) => i == 0 ? _editar(context) : _eliminar(context),
-        itemBuilder:
-            (ctx) => [
-              PopupMenuItem(
-                value: 0,
-                child: ListTile(
-                  dense: true,
-                  leading: Icon(Icons.edit_outlined, color: cs.primary),
-                  title: const Text('Editar lote'),
-                ),
+        itemBuilder: (ctx) => [
+          PopupMenuItem(
+            value: 0,
+            child: ListTile(
+              dense: true,
+              leading: Icon(Icons.edit_outlined, color: cs.primary),
+              title: const Text('Editar lote'),
+            ),
+          ),
+          PopupMenuItem(
+            value: 1,
+            child: ListTile(
+              dense: true,
+              leading: Icon(
+                Icons.delete_outline,
+                color: Theme.of(ctx).colorScheme.error,
               ),
-              PopupMenuItem(
-                value: 1,
-                child: ListTile(
-                  dense: true,
-                  leading: Icon(Icons.delete_outline, color: Theme.of(ctx).colorScheme.error),
-                  title: Text('Eliminar lote', style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
-                ),
+              title: Text(
+                'Eliminar lote',
+                style: TextStyle(color: Theme.of(ctx).colorScheme.error),
               ),
-            ],
+            ),
+          ),
+        ],
       ),
     ];
   }
 
   /// En el teléfono: lo de todos los días a la vista; el resto, en [_menuCompacto].
   List<Widget> _accionesCompactas(BuildContext context) => [
-    FilledButton.icon(
-      onPressed: () => _agregar(context),
-      icon: const Icon(Icons.group_add_outlined, size: 18),
-      label: const Text('Agregar exámenes'),
-    ),
-    if (widget.onCalificar != null)
-      _botonTonal(
-        TonoExamen.terciario,
-        onPressed: widget.onCalificar,
-        icon: const Icon(Icons.grading_outlined, size: 18),
-        texto: 'Calificar',
-      ),
-  ];
+        FilledButton.icon(
+          onPressed: () => _agregar(context),
+          icon: const Icon(Icons.group_add_outlined, size: 18),
+          label: const Text('Agregar exámenes'),
+        ),
+        if (widget.onCalificar != null)
+          _botonTonal(
+            TonoExamen.terciario,
+            onPressed: widget.onCalificar,
+            icon: const Icon(Icons.grading_outlined, size: 18),
+            texto: 'Calificar',
+          ),
+      ];
 
-  Widget _menuCompacto(BuildContext context, List<TcpeResultadoExamenEntity>? examenes) {
+  Widget _menuCompacto(
+    BuildContext context,
+    List<TcpeResultadoExamenEntity>? examenes,
+  ) {
     final ocupado = _generando != null;
     final menu = <(String, IconData, VoidCallback?, TonoExamen)>[
       if (_l.esOnline)
@@ -274,97 +328,169 @@ class _DetalleLoteState extends ConsumerState<DetalleLote> {
           examenes == null ? null : () => _credenciales(context, examenes),
           TonoExamen.secundario,
         ),
-      ('Examen escrito', Icons.description_outlined, ocupado ? null : () => _pdf(context, conSolucion: false), TonoExamen.secundario),
-      ('Solucionario', Icons.fact_check_outlined, ocupado ? null : () => _pdf(context, conSolucion: true), TonoExamen.secundario),
-      if (_l.esOnline && widget.onEnVivo != null) ('En vivo', Icons.sensors_outlined, widget.onEnVivo, TonoExamen.terciario),
-      ('Editar lote', Icons.edit_outlined, () => _editar(context), TonoExamen.principal),
-      ('Eliminar lote', Icons.delete_outline, () => _eliminar(context), TonoExamen.alerta),
+      (
+        'Examen escrito',
+        Icons.description_outlined,
+        ocupado ? null : () => _pdf(context, conSolucion: false),
+        TonoExamen.secundario,
+      ),
+      (
+        'Solucionario',
+        Icons.fact_check_outlined,
+        ocupado ? null : () => _pdf(context, conSolucion: true),
+        TonoExamen.secundario,
+      ),
+      if (_l.esOnline && widget.onEnVivo != null)
+        (
+          'En vivo',
+          Icons.sensors_outlined,
+          widget.onEnVivo,
+          TonoExamen.terciario,
+        ),
+      (
+        'Editar lote',
+        Icons.edit_outlined,
+        () => _editar(context),
+        TonoExamen.principal,
+      ),
+      (
+        'Eliminar lote',
+        Icons.delete_outline,
+        () => _eliminar(context),
+        TonoExamen.alerta,
+      ),
     ];
     final cs = Theme.of(context).colorScheme;
     return PopupMenuButton<int>(
-        tooltip: 'Más acciones del lote',
-        icon: _generando == null ? const Icon(Icons.more_vert) : const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
-        onSelected: (i) => menu[i].$3?.call(),
-        itemBuilder:
-            (_) => [
-              for (final (i, (t, ic, f, tono)) in menu.indexed)
-                PopupMenuItem(
-                  value: i,
-                  enabled: f != null,
-                  child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(ic, color: coloresDeTono(cs, tono).acento),
-                    title: Text(t, style: tono == TonoExamen.alerta ? TextStyle(color: cs.error) : null),
-                  ),
-                ),
-            ],
+      tooltip: 'Más acciones del lote',
+      icon: _generando == null
+          ? const Icon(Icons.more_vert)
+          : const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+      onSelected: (i) => menu[i].$3?.call(),
+      itemBuilder: (_) => [
+        for (final (i, (t, ic, f, tono)) in menu.indexed)
+          PopupMenuItem(
+            value: i,
+            enabled: f != null,
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(ic, color: coloresDeTono(cs, tono).acento),
+              title: Text(
+                t,
+                style: tono == TonoExamen.alerta
+                    ? TextStyle(color: cs.error)
+                    : null,
+              ),
+            ),
+          ),
+      ],
     );
   }
 
-  Widget _iconoPdf(String clave, IconData icono) =>
-      _generando == clave
-          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-          : Icon(icono, size: 18);
-
-  Widget _tabla(List<TcpeResultadoExamenEntity> lista) => TablaExamenes<TcpeResultadoExamenEntity>(
-    filas: lista,
-    claveFila: (e) => e.codExamen,
-    tonoFila: (e) => aspectoDeEstado(EstadoExamenTcpe.desde(e.estado)).$1,
-    vacio: VacioExamenes(
-      icono: Icons.inbox_outlined,
-      titulo: 'Este lote no tiene exámenes',
-      detalle: 'Cada persona recibe un examen distinto, sorteado del banco de la categoría.',
-      accion: 'Agregar exámenes',
-      iconoAccion: Icons.add,
-      onAccion: () => _agregar(context),
-    ),
-    columnas: [
-      ColumnaExamen(
-        _l.esOnline ? 'Usuario' : 'Examen',
-        (e) => Text(e.login ?? 'N° ${e.codExamen}', style: const TextStyle(fontFamily: fuenteFija)),
-        flex: 2,
-      ),
-      ColumnaExamen('Nombre', (e) => CeldaTexto(e.nombreCompleto), flex: 4),
-      ColumnaExamen('CI', (e) => CeldaTexto(e.ci), flex: 2),
-      ColumnaExamen('Estado', (e) => EtiquetaEstadoExamen(EstadoExamenTcpe.desde(e.estado)), flex: 2),
-      if (_l.esOnline) ColumnaExamen('Inicio', (e) => CeldaTexto(fechaHora(e.fechaInicio), apagado: true), flex: 3),
-      if (_l.esOnline)
-        ColumnaExamen('Avance', (e) => CeldaNumero('${e.respondidas}/${e.totalPreguntas}'), flex: 2, alinear: Alignment.centerRight),
-      if (_l.esOnline)
-        ColumnaExamen(
-          'Nota',
-          (e) => CeldaNota(e.resultado, minima: e.notaAprobacion ?? _l.notaAprobacion),
-          flex: 1,
-          alinear: Alignment.centerRight,
+  Widget _iconoPdf(String clave, IconData icono) => _generando == clave
+      ? const SizedBox(
+          width: 16,
+          height: 16,
+          child: CircularProgressIndicator(strokeWidth: 2),
         )
-      else
-        ColumnaExamen('Nota', (e) => _NotaEnLinea(examen: e, onGuardada: _alGuardarNota), flex: 3),
-      ColumnaExamen('Resultado', (e) => EtiquetaAprobacion(e.aprobacion, enCelda: true), flex: 2),
-    ],
-    acciones: [
-      AccionExamen(
-        'Imprimir este examen',
-        Icons.print_outlined,
-        (e) => _pdf(context, conSolucion: false, codExamen: e.codExamen),
-        tono: TonoExamen.secundario,
-      ),
-      AccionExamen(
-        'Solucionario de este examen',
-        Icons.fact_check_outlined,
-        (e) => _pdf(context, conSolucion: true, codExamen: e.codExamen),
-        tono: TonoExamen.terciario,
-      ),
-    ],
-    accionesEnLinea: 2,
-    tarjeta:
-        (e) => Column(
+      : Icon(icono, size: 18);
+
+  Widget _tabla(
+    List<TcpeResultadoExamenEntity> lista,
+  ) =>
+      TablaExamenes<TcpeResultadoExamenEntity>(
+        filas: lista,
+        claveFila: (e) => e.codExamen,
+        tonoFila: (e) => aspectoDeEstado(EstadoExamenTcpe.desde(e.estado)).$1,
+        vacio: VacioExamenes(
+          icono: Icons.inbox_outlined,
+          titulo: 'Este lote no tiene exámenes',
+          detalle:
+              'Cada persona recibe un examen distinto, sorteado del banco de la categoría.',
+          accion: 'Agregar exámenes',
+          iconoAccion: Icons.add,
+          onAccion: () => _agregar(context),
+        ),
+        columnas: [
+          ColumnaExamen(
+            _l.esOnline ? 'Usuario' : 'Examen',
+            (e) => Text(
+              e.login ?? 'N° ${e.codExamen}',
+              style: const TextStyle(fontFamily: fuenteFija),
+            ),
+            flex: 2,
+          ),
+          ColumnaExamen('Nombre', (e) => CeldaTexto(e.nombreCompleto), flex: 4),
+          ColumnaExamen('CI', (e) => CeldaTexto(e.ci), flex: 2),
+          ColumnaExamen(
+            'Estado',
+            (e) => EtiquetaEstadoExamen(EstadoExamenTcpe.desde(e.estado)),
+            flex: 2,
+          ),
+          if (_l.esOnline)
+            ColumnaExamen(
+              'Inicio',
+              (e) => CeldaTexto(fechaHora(e.fechaInicio), apagado: true),
+              flex: 3,
+            ),
+          if (_l.esOnline)
+            ColumnaExamen(
+              'Avance',
+              (e) => CeldaNumero('${e.respondidas}/${e.totalPreguntas}'),
+              flex: 2,
+              alinear: Alignment.centerRight,
+            ),
+          if (_l.esOnline)
+            ColumnaExamen(
+              'Nota',
+              (e) => CeldaNota(
+                e.resultado,
+                minima: e.notaAprobacion ?? _l.notaAprobacion,
+              ),
+              flex: 1,
+              alinear: Alignment.centerRight,
+            )
+          else
+            ColumnaExamen(
+              'Nota',
+              (e) => _NotaEnLinea(examen: e, onGuardada: _alGuardarNota),
+              flex: 3,
+            ),
+          ColumnaExamen(
+            'Resultado',
+            (e) => EtiquetaAprobacion(e.aprobacion, enCelda: true),
+            flex: 2,
+          ),
+        ],
+        acciones: [
+          AccionExamen(
+            'Imprimir este examen',
+            Icons.print_outlined,
+            (e) => _pdf(context, conSolucion: false, codExamen: e.codExamen),
+            tono: TonoExamen.secundario,
+          ),
+          AccionExamen(
+            'Solucionario de este examen',
+            Icons.fact_check_outlined,
+            (e) => _pdf(context, conSolucion: true, codExamen: e.codExamen),
+            tono: TonoExamen.terciario,
+          ),
+        ],
+        accionesEnLinea: 2,
+        tarjeta: (e) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Expanded(
                   child: Text(
-                    e.nombreCompleto?.trim().isNotEmpty == true ? e.nombreCompleto! : (e.login ?? 'Examen N° ${e.codExamen}'),
+                    e.nombreCompleto?.trim().isNotEmpty == true
+                        ? e.nombreCompleto!
+                        : (e.login ?? 'Examen N° ${e.codExamen}'),
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                 ),
@@ -375,17 +501,23 @@ class _DetalleLoteState extends ConsumerState<DetalleLote> {
             Text(
               _l.esOnline
                   ? '${e.login ?? ''} · ${e.respondidas}/${e.totalPreguntas} respondidas · Nota ${nota(e.resultado)}'
-                  : [if ((e.ci ?? '').isNotEmpty) 'CI ${e.ci}', 'Escrito'].join(' · '),
+                  : [
+                      if ((e.ci ?? '').isNotEmpty) 'CI ${e.ci}',
+                      'Escrito',
+                    ].join(' · '),
               style: context.apagado(),
             ),
-            if (e.aprobacion != null) ...[const SizedBox(height: Esp.xs), EtiquetaAprobacion(e.aprobacion)],
+            if (e.aprobacion != null) ...[
+              const SizedBox(height: Esp.xs),
+              EtiquetaAprobacion(e.aprobacion),
+            ],
             if (!_l.esOnline) ...[
               const SizedBox(height: Esp.s),
               _NotaEnLinea(examen: e, onGuardada: _alGuardarNota),
             ],
           ],
         ),
-  );
+      );
 
   void _alGuardarNota() {
     ref.invalidate(tcpeResultadosProvider(_l.codRolExamen));
@@ -429,18 +561,33 @@ class _DetalleLoteState extends ConsumerState<DetalleLote> {
 
   /// Las de esta sesión si las hay; si no, ofrece regenerar las claves de los
   /// externos del lote (las anteriores dejan de servir).
-  Future<void> _credenciales(BuildContext context, List<TcpeResultadoExamenEntity> examenes) async {
+  Future<void> _credenciales(
+    BuildContext context,
+    List<TcpeResultadoExamenEntity> examenes,
+  ) async {
     final sesion = ref.read(tcpeCredencialesSesionProvider)[_l.codRolExamen];
     if (sesion != null && sesion.isNotEmpty) {
-      await mostrarCredenciales(context, tituloLote: _l.titulo ?? '', credenciales: sesion, fecha: _l.fecha, titulo: 'Credenciales del lote');
+      await mostrarCredenciales(
+        context,
+        tituloLote: _l.titulo ?? '',
+        credenciales: sesion,
+        fecha: _l.fecha,
+        titulo: 'Credenciales del lote',
+      );
       return;
     }
     final externos = [
       for (final e in examenes)
-        if (!e.esEmpleado && e.codUsuario != null && !EstadoExamenTcpe.desde(e.estado).cerrado) e,
+        if (!e.esEmpleado &&
+            e.codUsuario != null &&
+            !EstadoExamenTcpe.desde(e.estado).cerrado)
+          e,
     ];
     if (externos.isEmpty) {
-      avisar(context, 'No hay postulantes externos con exámenes pendientes en este lote.');
+      avisar(
+        context,
+        'No hay postulantes externos con exámenes pendientes en este lote.',
+      );
       return;
     }
     final ok = await confirmar(
@@ -458,21 +605,21 @@ class _DetalleLoteState extends ConsumerState<DetalleLote> {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder:
-          (_) => AlertDialog(
-            content: ValueListenableBuilder<int>(
-              valueListenable: progreso,
-              builder:
-                  (_, n, __) => Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      LinearProgressIndicator(value: externos.isEmpty ? null : n / externos.length),
-                      const SizedBox(height: Esp.m),
-                      Text('Regenerando claves: $n de ${externos.length}'),
-                    ],
-                  ),
-            ),
+      builder: (_) => AlertDialog(
+        content: ValueListenableBuilder<int>(
+          valueListenable: progreso,
+          builder: (_, n, __) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              LinearProgressIndicator(
+                value: externos.isEmpty ? null : n / externos.length,
+              ),
+              const SizedBox(height: Esp.m),
+              Text('Regenerando claves: $n de ${externos.length}'),
+            ],
           ),
+        ),
+      ),
     );
     Object? fallo;
     for (final e in externos) {
@@ -503,17 +650,29 @@ class _DetalleLoteState extends ConsumerState<DetalleLote> {
     }
     if (fallo != null) avisar(context, textoParaUsuario(fallo), esError: true);
     if (nuevas.isNotEmpty) {
-      await mostrarCredenciales(context, tituloLote: _l.titulo ?? '', credenciales: nuevas, fecha: _l.fecha, titulo: 'Claves nuevas');
+      await mostrarCredenciales(
+        context,
+        tituloLote: _l.titulo ?? '',
+        credenciales: nuevas,
+        fecha: _l.fecha,
+        titulo: 'Claves nuevas',
+      );
     }
   }
 
   /// El PDF lo arma el backend (Jasper): de todo el lote o de un examen.
-  Future<void> _pdf(BuildContext context, {required bool conSolucion, BigInt? codExamen}) async {
+  Future<void> _pdf(
+    BuildContext context, {
+    required bool conSolucion,
+    BigInt? codExamen,
+  }) async {
     setState(() => _generando = conSolucion ? 'solucion' : 'examen');
     try {
-      final bytes = await ref
-          .read(examenesRepositoryProvider)
-          .pdfEscrito(codRolExamen: _l.codRolExamen, codExamen: codExamen, solucionario: conSolucion);
+      final bytes = await ref.read(examenesRepositoryProvider).pdfEscrito(
+            codRolExamen: _l.codRolExamen,
+            codExamen: codExamen,
+            solucionario: conSolucion,
+          );
       if (!context.mounted) return;
       if (bytes == null) {
         // 204: el backend no armó páginas (el lote o el examen no tiene preguntas).
@@ -525,7 +684,9 @@ class _DetalleLoteState extends ConsumerState<DetalleLote> {
         context,
         bytes: bytes,
         titulo: conSolucion ? 'Solucionario' : 'Examen escrito',
-        nombreArchivo: codExamen == null ? '${nombre}_lote_${_l.codRolExamen}.pdf' : '${nombre}_$codExamen.pdf',
+        nombreArchivo: codExamen == null
+            ? '${nombre}_lote_${_l.codRolExamen}.pdf'
+            : '${nombre}_$codExamen.pdf',
       );
     } catch (e) {
       if (context.mounted) avisar(context, textoParaUsuario(e), esError: true);
@@ -564,10 +725,11 @@ class _Panel extends StatelessWidget {
         rotulo: 'promedio',
         icono: Icons.insights_outlined,
         // El promedio se lee contra la mínima: alcanza o no alcanza.
-        tono:
-            lote.promedio == null || lote.notaAprobacion == null
-                ? TonoExamen.neutro
-                : (lote.promedio! >= lote.notaAprobacion! ? TonoExamen.principal : TonoExamen.alerta),
+        tono: lote.promedio == null || lote.notaAprobacion == null
+            ? TonoExamen.neutro
+            : (lote.promedio! >= lote.notaAprobacion!
+                ? TonoExamen.principal
+                : TonoExamen.alerta),
       ),
       CifraExamen(
         valor: nota(lote.notaAprobacion),
@@ -583,7 +745,10 @@ class _Panel extends StatelessWidget {
         return Wrap(
           spacing: Esp.m,
           runSpacing: Esp.m,
-          children: [for (final f in fichas) ancho == null ? f : SizedBox(width: ancho, child: f)],
+          children: [
+            for (final f in fichas)
+              ancho == null ? f : SizedBox(width: ancho, child: f),
+          ],
         );
       },
     );
@@ -596,7 +761,10 @@ class _Panel extends StatelessWidget {
         borderRadius: BorderRadius.circular(Esquina.media),
       ),
       // Las cifras arriba, en fichas de color; la tira del avance debajo, a todo el ancho.
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cifras, const SizedBox(height: Esp.l), tira]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [cifras, const SizedBox(height: Esp.l), tira],
+      ),
     );
   }
 }
@@ -614,7 +782,9 @@ class _NotaEnLinea extends ConsumerStatefulWidget {
 }
 
 class _NotaEnLineaState extends ConsumerState<_NotaEnLinea> {
-  late final _nota = TextEditingController(text: widget.examen.resultado == null ? '' : nota(widget.examen.resultado));
+  late final _nota = TextEditingController(
+    text: widget.examen.resultado == null ? '' : nota(widget.examen.resultado),
+  );
   bool _guardando = false;
   String? _error;
 
@@ -622,7 +792,8 @@ class _NotaEnLineaState extends ConsumerState<_NotaEnLinea> {
   void didUpdateWidget(_NotaEnLinea anterior) {
     super.didUpdateWidget(anterior);
     if (anterior.examen.resultado != widget.examen.resultado && !_guardando) {
-      _nota.text = widget.examen.resultado == null ? '' : nota(widget.examen.resultado);
+      _nota.text =
+          widget.examen.resultado == null ? '' : nota(widget.examen.resultado);
     }
   }
 
@@ -645,7 +816,9 @@ class _NotaEnLineaState extends ConsumerState<_NotaEnLinea> {
       _error = null;
     });
     try {
-      final msg = await ref.read(examenesRepositoryProvider).notaManual(widget.examen.codExamen, n);
+      final msg = await ref
+          .read(examenesRepositoryProvider)
+          .notaManual(widget.examen.codExamen, n);
       if (!mounted) return;
       setState(() => _guardando = false);
       avisar(context, msg ?? 'Nota guardada.');
@@ -659,39 +832,47 @@ class _NotaEnLineaState extends ConsumerState<_NotaEnLinea> {
 
   @override
   Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Flexible(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 96),
-          child: TextField(
-            controller: _nota,
-            enabled: !_guardando,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')), LengthLimitingTextInputFormatter(6)],
-            textInputAction: TextInputAction.done,
-            style: const TextStyle(fontFamily: fuenteFija),
-            decoration: InputDecoration(
-              isDense: true,
-              hintText: '0-100',
-              errorText: _error,
-              border: const OutlineInputBorder(),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 96),
+              child: TextField(
+                controller: _nota,
+                enabled: !_guardando,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  LengthLimitingTextInputFormatter(6),
+                ],
+                textInputAction: TextInputAction.done,
+                style: const TextStyle(fontFamily: fuenteFija),
+                decoration: InputDecoration(
+                  isDense: true,
+                  hintText: '0-100',
+                  errorText: _error,
+                  border: const OutlineInputBorder(),
+                ),
+                onSubmitted: (_) => _guardar(),
+              ),
             ),
-            onSubmitted: (_) => _guardar(),
           ),
-        ),
-      ),
-      const SizedBox(width: Esp.xs),
-      _guardando
-          ? const Padding(
-            padding: EdgeInsets.all(Esp.s),
-            child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-          )
-          : IconButton(
-            tooltip: 'Guardar nota',
-            onPressed: _guardar,
-            icon: const Icon(Icons.save_outlined, size: 20),
-          ),
-    ],
-  );
+          const SizedBox(width: Esp.xs),
+          _guardando
+              ? const Padding(
+                  padding: EdgeInsets.all(Esp.s),
+                  child: SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                )
+              : IconButton(
+                  tooltip: 'Guardar nota',
+                  onPressed: _guardar,
+                  icon: const Icon(Icons.save_outlined, size: 20),
+                ),
+        ],
+      );
 }

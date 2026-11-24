@@ -65,10 +65,9 @@ class TarjetaCoche extends StatelessWidget {
                         const SizedBox(width: Esp.s),
                         Etiqueta(
                           texto: coche.esActivo ? 'Activo' : 'Inactivo',
-                          tono:
-                              coche.esActivo
-                                  ? TonoEtiqueta.exito
-                                  : TonoEtiqueta.neutro,
+                          tono: coche.esActivo
+                              ? TonoEtiqueta.exito
+                              : TonoEtiqueta.neutro,
                         ),
                       ],
                     ),
@@ -87,7 +86,10 @@ class TarjetaCoche extends StatelessWidget {
                       spacing: Esp.m,
                       runSpacing: Esp.xs,
                       children: [
-                        _Dato(rotulo: 'Sucursal', valor: sucursalLegible(coche)),
+                        _Dato(
+                          rotulo: 'Sucursal',
+                          valor: sucursalLegible(coche),
+                        ),
                         _Dato(
                           rotulo: 'Año',
                           valor: coche.anio?.toString() ?? '--',
@@ -104,43 +106,42 @@ class TarjetaCoche extends StatelessWidget {
                 icon: Icon(Icons.more_vert, color: cs.onSurfaceVariant),
                 tooltip: 'Acciones del vehículo $placa',
                 onSelected: onAccion,
-                itemBuilder:
-                    (context) => [
-                      const PopupMenuItem(
-                        value: AccionCoche.editar,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(Icons.edit_outlined),
-                          title: Text('Editar'),
-                        ),
+                itemBuilder: (context) => [
+                  const PopupMenuItem(
+                    value: AccionCoche.editar,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.edit_outlined),
+                      title: Text('Editar'),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: AccionCoche.cambiarEstado,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        coche.esActivo
+                            ? Icons.block_outlined
+                            : Icons.restore_outlined,
                       ),
-                      PopupMenuItem(
-                        value: AccionCoche.cambiarEstado,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(
-                            coche.esActivo
-                                ? Icons.block_outlined
-                                : Icons.restore_outlined,
-                          ),
-                          title: Text(rotuloCambiarEstado(coche)),
-                        ),
+                      title: Text(rotuloCambiarEstado(coche)),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: AccionCoche.eliminar,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.delete_outline, color: cs.error),
+                      title: Text(
+                        'Eliminar',
+                        style: TextStyle(color: cs.error),
                       ),
-                      PopupMenuItem(
-                        value: AccionCoche.eliminar,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(Icons.delete_outline, color: cs.error),
-                          title: Text(
-                            'Eliminar',
-                            style: TextStyle(color: cs.error),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -165,7 +166,10 @@ class _Dato extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('$rotulo: ', style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+        Text(
+          '$rotulo: ',
+          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+        ),
         Flexible(
           child: Text(
             valor,

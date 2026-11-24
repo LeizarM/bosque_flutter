@@ -81,20 +81,25 @@ enum TonoDato { principal, terciario, neutro, error }
 (Color fondo, Color texto, Color trazo) coloresDeTono(
   ColorScheme cs,
   TonoDato tono,
-) => switch (tono) {
-  TonoDato.principal => (cs.primaryContainer, cs.onPrimaryContainer, cs.primary),
-  TonoDato.terciario => (
-    cs.tertiaryContainer,
-    cs.onTertiaryContainer,
-    cs.tertiary,
-  ),
-  TonoDato.neutro => (
-    cs.surfaceContainerHighest,
-    cs.onSurfaceVariant,
-    cs.outline,
-  ),
-  TonoDato.error => (cs.errorContainer, cs.onErrorContainer, cs.error),
-};
+) =>
+    switch (tono) {
+      TonoDato.principal => (
+          cs.primaryContainer,
+          cs.onPrimaryContainer,
+          cs.primary,
+        ),
+      TonoDato.terciario => (
+          cs.tertiaryContainer,
+          cs.onTertiaryContainer,
+          cs.tertiary,
+        ),
+      TonoDato.neutro => (
+          cs.surfaceContainerHighest,
+          cs.onSurfaceVariant,
+          cs.outline,
+        ),
+      TonoDato.error => (cs.errorContainer, cs.onErrorContainer, cs.error),
+    };
 
 /// Una pastilla con ícono para un dato categórico (módulo, estado, uso).
 class PildoraDato extends StatelessWidget {
@@ -111,7 +116,10 @@ class PildoraDato extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (fondo, letra, _) = coloresDeTono(Theme.of(context).colorScheme, tono);
+    final (fondo, letra, _) = coloresDeTono(
+      Theme.of(context).colorScheme,
+      tono,
+    );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: Esp.s, vertical: 3),
       decoration: BoxDecoration(
@@ -131,10 +139,10 @@ class PildoraDato extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: letra,
-                fontWeight: Peso.titulo,
-                fontFeatures: cifrasTabulares,
-              ),
+                    color: letra,
+                    fontWeight: Peso.titulo,
+                    fontFeatures: cifrasTabulares,
+                  ),
             ),
           ),
         ],
@@ -260,10 +268,9 @@ class PantallaCatalogo<T> extends StatelessWidget {
               ),
               SizedBox(
                 height: 2,
-                child:
-                    (cargandoConDatos || ocupado)
-                        ? const LinearProgressIndicator(minHeight: 2)
-                        : null,
+                child: (cargandoConDatos || ocupado)
+                    ? const LinearProgressIndicator(minHeight: 2)
+                    : null,
               ),
               Expanded(
                 child: SingleChildScrollView(
@@ -272,9 +279,7 @@ class PantallaCatalogo<T> extends StatelessWidget {
                     alignment: Alignment.topLeft,
                     child: ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: anchoMaximo),
-                      child: _distribucion(
-                        restricciones.maxWidth - 2 * margen,
-                      ),
+                      child: _distribucion(restricciones.maxWidth - 2 * margen),
                     ),
                   ),
                 ),
@@ -357,25 +362,23 @@ class _CabeceraCatalogo extends StatelessWidget {
     // tiene la pantalla, como en el legacy.
     Widget? nuevo;
     if (onNuevo != null) {
-      final boton =
-            chico
-                ? IconButton.filled(
-                  onPressed: onNuevo,
-                  icon: const Icon(Icons.add),
-                  tooltip: etiquetaNuevo,
-                )
-                : Padding(
-                  padding: const EdgeInsets.only(left: Esp.s),
-                  child: FilledButton.icon(
-                    onPressed: onNuevo,
-                    icon: const Icon(Icons.add, size: 18),
-                    label: Text(etiquetaNuevo),
-                  ),
-                );
-      nuevo =
-          botonNuevo == null
-              ? boton
-              : PermissionWidget(buttonName: botonNuevo!, child: boton);
+      final boton = chico
+          ? IconButton.filled(
+              onPressed: onNuevo,
+              icon: const Icon(Icons.add),
+              tooltip: etiquetaNuevo,
+            )
+          : Padding(
+              padding: const EdgeInsets.only(left: Esp.s),
+              child: FilledButton.icon(
+                onPressed: onNuevo,
+                icon: const Icon(Icons.add, size: 18),
+                label: Text(etiquetaNuevo),
+              ),
+            );
+      nuevo = botonNuevo == null
+          ? boton
+          : PermissionWidget(buttonName: botonNuevo!, child: boton);
     }
 
     return Container(
@@ -429,19 +432,19 @@ const double anchoConPanelResumen = 1180;
 
 /// El fondo de la cabecera de un módulo: un degradado tenue del color principal.
 BoxDecoration decoracionCabeceraModulo(ColorScheme cs) => BoxDecoration(
-  gradient: LinearGradient(
-    colors: [
-      Color.alphaBlend(
-        cs.primaryContainer.withValues(alpha: 0.35),
-        cs.surfaceContainerLow,
+      gradient: LinearGradient(
+        colors: [
+          Color.alphaBlend(
+            cs.primaryContainer.withValues(alpha: 0.35),
+            cs.surfaceContainerLow,
+          ),
+          cs.surfaceContainerLow,
+        ],
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
       ),
-      cs.surfaceContainerLow,
-    ],
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
-  ),
-  border: Border(bottom: BorderSide(color: cs.outlineVariant)),
-);
+      border: Border(bottom: BorderSide(color: cs.outlineVariant)),
+    );
 
 /// El ícono del módulo en su mosaico de color, al lado del título.
 class MosaicoModulo extends StatelessWidget {
@@ -551,10 +554,10 @@ class _TileResumen extends StatelessWidget {
                 Text(
                   dato.valor,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: Peso.dato,
-                    fontFeatures: cifrasTabulares,
-                    height: 1.1,
-                  ),
+                        fontWeight: Peso.dato,
+                        fontFeatures: cifrasTabulares,
+                        height: 1.1,
+                      ),
                 ),
                 Text(
                   dato.etiqueta,
@@ -588,7 +591,8 @@ class _TilesResumen extends StatelessWidget {
           spacing: Esp.m,
           runSpacing: Esp.m,
           children: [
-            for (final d in datos) SizedBox(width: ancho, child: _TileResumen(d)),
+            for (final d in datos)
+              SizedBox(width: ancho, child: _TileResumen(d)),
           ],
         );
       },
@@ -617,16 +621,18 @@ class _PanelResumen extends StatelessWidget {
     final ordenadas = [...barras.where((b) => b.valor > 0)]
       ..sort((a, b) => b.valor.compareTo(a.valor));
     final visibles = ordenadas.take(8).toList();
-    final maximo =
-        visibles.isEmpty
-            ? 1
-            : visibles.map((b) => b.valor).reduce((a, b) => a > b ? a : b);
+    final maximo = visibles.isEmpty
+        ? 1
+        : visibles.map((b) => b.valor).reduce((a, b) => a > b ? a : b);
 
     return Column(
       key: const ValueKey('panel-resumen'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final d in datos) ...[_TileResumen(d), const SizedBox(height: Esp.s)],
+        for (final d in datos) ...[
+          _TileResumen(d),
+          const SizedBox(height: Esp.s),
+        ],
         if (visibles.isNotEmpty && tituloRanking != null) ...[
           const SizedBox(height: Esp.s),
           Container(
@@ -663,10 +669,7 @@ class _PanelResumen extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      Text(
-                        '${b.valor}',
-                        style: context.numero(fuerte: true),
-                      ),
+                      Text('${b.valor}', style: context.numero(fuerte: true)),
                     ],
                   ),
                   const SizedBox(height: Esp.xs),
@@ -792,8 +795,7 @@ class _ListaCatalogoState<T> extends State<ListaCatalogo<T>> {
                 child: MensajeVacio(
                   icono: Icons.search_off,
                   titulo: 'Sin resultados',
-                  detalle:
-                      'Nada coincide con «${_buscar.text.trim()}». '
+                  detalle: 'Nada coincide con «${_buscar.text.trim()}». '
                       'Prueba con otra palabra o borra la búsqueda.',
                 ),
               )
@@ -819,8 +821,8 @@ class _ListaCatalogoState<T> extends State<ListaCatalogo<T>> {
                         ? _cantidad(widget.items.length)
                         : '${_cantidad(filtrados.length)} de ${widget.items.length}',
                     style: context.apagado()?.copyWith(
-                      fontFeatures: cifrasTabulares,
-                    ),
+                          fontFeatures: cifrasTabulares,
+                        ),
                   ),
                 ),
                 if (filtrados.length > widget.tamPagina)
@@ -833,13 +835,12 @@ class _ListaCatalogoState<T> extends State<ListaCatalogo<T>> {
                       lastRow: hasta,
                       onPageChanged: (p) => setState(() => _pagina = p),
                       currentPageSize: tabla ? _tamPagina : null,
-                      onPageSizeChanged:
-                          tabla
-                              ? (t) => setState(() {
+                      onPageSizeChanged: tabla
+                          ? (t) => setState(() {
                                 _tamPagina = t;
                                 _pagina = 1;
                               })
-                              : null,
+                          : null,
                     ),
                   ),
               ],
@@ -853,27 +854,24 @@ class _ListaCatalogoState<T> extends State<ListaCatalogo<T>> {
   Widget _barraBusqueda(bool ancha) {
     final buscador = TextField(
       controller: _buscar,
-      onChanged:
-          (t) => setState(() {
-            _consulta = normalizarBusqueda(t.trim());
-            _pagina = 1;
-          }),
+      onChanged: (t) => setState(() {
+        _consulta = normalizarBusqueda(t.trim());
+        _pagina = 1;
+      }),
       decoration: InputDecoration(
         hintText: widget.pistaBusqueda,
         prefixIcon: const Icon(Icons.search, size: 20),
-        suffixIcon:
-            _buscar.text.isEmpty
-                ? null
-                : IconButton(
-                  tooltip: 'Borrar búsqueda',
-                  icon: const Icon(Icons.close, size: 18),
-                  onPressed:
-                      () => setState(() {
-                        _buscar.clear();
-                        _consulta = '';
-                        _pagina = 1;
-                      }),
-                ),
+        suffixIcon: _buscar.text.isEmpty
+            ? null
+            : IconButton(
+                tooltip: 'Borrar búsqueda',
+                icon: const Icon(Icons.close, size: 18),
+                onPressed: () => setState(() {
+                  _buscar.clear();
+                  _consulta = '';
+                  _pagina = 1;
+                }),
+              ),
         isDense: true,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(Esquina.chica),
@@ -951,17 +949,17 @@ class _TablaCatalogo<T> extends StatelessWidget {
     }
 
     Widget fila(List<Widget> celdas, Widget acciones) => Row(
-      children: [
-        for (var i = 0; i < celdas.length; i++) ...[
-          if (i > 0) const SizedBox(width: Esp.m),
-          celdas[i],
-        ],
-        if (lista.acciones.isNotEmpty) ...[
-          const SizedBox(width: Esp.s),
-          SizedBox(width: anchoAcciones, child: acciones),
-        ],
-      ],
-    );
+          children: [
+            for (var i = 0; i < celdas.length; i++) ...[
+              if (i > 0) const SizedBox(width: Esp.m),
+              celdas[i],
+            ],
+            if (lista.acciones.isNotEmpty) ...[
+              const SizedBox(width: Esp.s),
+              SizedBox(width: anchoAcciones, child: acciones),
+            ],
+          ],
+        );
 
     return Card(
       elevation: 0,
@@ -1012,10 +1010,9 @@ class _TablaCatalogo<T> extends StatelessWidget {
                   border: Border(
                     left: BorderSide(
                       width: 4,
-                      color:
-                          lista.acento == null
-                              ? Colors.transparent
-                              : coloresDeTono(cs, lista.acento!(item)).$3,
+                      color: lista.acento == null
+                          ? Colors.transparent
+                          : coloresDeTono(cs, lista.acento!(item)).$3,
                     ),
                   ),
                 ),
@@ -1033,17 +1030,17 @@ class _TablaCatalogo<T> extends StatelessWidget {
                     children: [
                       for (final a in lista.acciones)
                         if (a.aplicaA(item))
-                        IconButton(
-                          tooltip: a.etiqueta,
-                          onPressed: () => a.alElegir(item),
-                          icon: Icon(a.icono, size: 20),
-                          style: IconButton.styleFrom(
-                            minimumSize: const Size.square(_anchoIconoAccion),
-                            maximumSize: const Size.square(_anchoIconoAccion),
-                            padding: EdgeInsets.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          IconButton(
+                            tooltip: a.etiqueta,
+                            onPressed: () => a.alElegir(item),
+                            icon: Icon(a.icono, size: 20),
+                            style: IconButton.styleFrom(
+                              minimumSize: const Size.square(_anchoIconoAccion),
+                              maximumSize: const Size.square(_anchoIconoAccion),
+                              padding: EdgeInsets.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
                           ),
-                        ),
                     ],
                   ),
                 ),
@@ -1069,9 +1066,8 @@ class _TarjetasCatalogo<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final columnas = ((ancho + Esp.m) / (_anchoMinimoTarjeta + Esp.m))
-        .floor()
-        .clamp(1, 3);
+    final columnas =
+        ((ancho + Esp.m) / (_anchoMinimoTarjeta + Esp.m)).floor().clamp(1, 3);
     // Hacia abajo: la suma nunca pasa del ancho por un redondeo.
     final anchoTarjeta =
         ((ancho - Esp.m * (columnas - 1)) / columnas).floorToDouble();
@@ -1120,10 +1116,9 @@ class _TarjetaCatalogo<T> extends StatelessWidget {
             border: Border(
               left: BorderSide(
                 width: 4,
-                color:
-                    lista.acento == null
-                        ? Colors.transparent
-                        : coloresDeTono(cs, lista.acento!(item)).$3,
+                color: lista.acento == null
+                    ? Colors.transparent
+                    : coloresDeTono(cs, lista.acento!(item)).$3,
               ),
             ),
           ),
@@ -1151,8 +1146,8 @@ class _TarjetaCatalogo<T> extends StatelessWidget {
                       Text(
                         detalle,
                         style: context.apagado()?.copyWith(
-                          fontFeatures: cifrasTabulares,
-                        ),
+                              fontFeatures: cifrasTabulares,
+                            ),
                       ),
                     ],
                     if (pie != null) ...[const SizedBox(height: Esp.s), pie],
@@ -1188,12 +1183,13 @@ Future<R?> abrirFormularioParametro<R>(
   BuildContext context, {
   required WidgetBuilder contenido,
   double anchoMaximo = 520,
-}) => abrirPanelCheque<R>(
-  context,
-  anchoMaximo: anchoMaximo,
-  temaDelModulo: false,
-  contenido: contenido,
-);
+}) =>
+    abrirPanelCheque<R>(
+      context,
+      anchoMaximo: anchoMaximo,
+      temaDelModulo: false,
+      contenido: contenido,
+    );
 
 /// El marco de un formulario: título, error del servidor arriba de los campos
 /// y los botones Cancelar / Guardar con su estado de «en curso».
@@ -1291,35 +1287,34 @@ Future<void> mostrarErrorParametro(
 ) {
   return showDialog<void>(
     context: context,
-    builder:
-        (ctx) => AlertDialog(
-          icon: Icon(
-            Icons.error_outline,
-            color: Theme.of(ctx).colorScheme.error,
+    builder: (ctx) => AlertDialog(
+      icon: Icon(
+        Icons.error_outline,
+        color: Theme.of(ctx).colorScheme.error,
+      ),
+      title: Text(titulo),
+      content: SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final l in lineasDeError(texto))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Esp.xs),
+                  child: Text(l),
+                ),
+            ],
           ),
-          title: Text(titulo),
-          content: SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final l in lineasDeError(texto))
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: Esp.xs),
-                      child: Text(l),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            FilledButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Entendido'),
-            ),
-          ],
         ),
+      ),
+      actions: [
+        FilledButton(
+          onPressed: () => Navigator.of(ctx).pop(),
+          child: const Text('Entendido'),
+        ),
+      ],
+    ),
   );
 }

@@ -43,9 +43,13 @@ class CatalogoCategorias extends ConsumerWidget {
       );
     }
     if (!areas.hasValue || !categorias.hasValue) {
-      return const SizedBox(height: 280, child: EsqueletoLista(filas: 5, altoFila: 40));
+      return const SizedBox(
+        height: 280,
+        child: EsqueletoLista(filas: 5, altoFila: 40),
+      );
     }
-    final listaAreas = [...areas.value!]..sort((a, b) => (a.nombreArea ?? '').compareTo(b.nombreArea ?? ''));
+    final listaAreas = [...areas.value!]
+      ..sort((a, b) => (a.nombreArea ?? '').compareTo(b.nombreArea ?? ''));
     final listaCat = categorias.value!;
 
     return Column(
@@ -55,7 +59,9 @@ class CatalogoCategorias extends ConsumerWidget {
           children: [
             Icon(Icons.account_tree_outlined, size: 20, color: cs.primary),
             const SizedBox(width: Esp.s),
-            Expanded(child: Text('Áreas y categorías', style: context.tituloSeccion())),
+            Expanded(
+              child: Text('Áreas y categorías', style: context.tituloSeccion()),
+            ),
             IconButton.filledTonal(
               tooltip: 'Nueva área',
               icon: const Icon(Icons.create_new_folder_outlined, size: 20),
@@ -70,13 +76,18 @@ class CatalogoCategorias extends ConsumerWidget {
           selectedTileColor: cs.primaryContainer,
           selectedColor: cs.onPrimaryContainer,
           iconColor: cs.primary,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Esquina.chica)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Esquina.chica),
+          ),
           leading: const Icon(Icons.all_inclusive, size: 20),
           title: const Text('Todas las categorías'),
           onTap: () => onElegir(null),
         ),
         if (listaAreas.isEmpty)
-          const NotaDelDato(texto: 'Todavía no hay áreas. Crea la primera con el botón de arriba.'),
+          const NotaDelDato(
+            texto:
+                'Todavía no hay áreas. Crea la primera con el botón de arriba.',
+          ),
         for (final a in listaAreas)
           _BloqueArea(
             area: a,
@@ -87,17 +98,27 @@ class CatalogoCategorias extends ConsumerWidget {
             elegida: elegida,
             onElegir: onElegir,
             onEditarArea: () => _fichaArea(context, ref, a),
-            onNuevaCategoria: () => _fichaCategoria(context, ref, null, codArea: a.codArea),
+            onNuevaCategoria: () =>
+                _fichaCategoria(context, ref, null, codArea: a.codArea),
             onEditarCategoria: (c) => _fichaCategoria(context, ref, c),
-            onAlternarCategoria: (c) => _guardarCategoria(context, ref, c.copyWith(activo: !c.activo)),
-            onAlternarArea: () => _guardarArea(context, ref, a.copyWith(activo: !a.activo)),
+            onAlternarCategoria: (c) => _guardarCategoria(
+              context,
+              ref,
+              c.copyWith(activo: !c.activo),
+            ),
+            onAlternarArea: () =>
+                _guardarArea(context, ref, a.copyWith(activo: !a.activo)),
             onEliminarCategoria: (c) => _eliminarCategoria(context, ref, c),
           ),
       ],
     );
   }
 
-  Future<void> _fichaArea(BuildContext context, WidgetRef ref, TcpeAreaEntity? area) async {
+  Future<void> _fichaArea(
+    BuildContext context,
+    WidgetRef ref,
+    TcpeAreaEntity? area,
+  ) async {
     final r = await mostrarFormulario<TcpeAreaEntity>(
       context,
       (completa) => _FormArea(area: area, completa: completa),
@@ -105,9 +126,15 @@ class CatalogoCategorias extends ConsumerWidget {
     if (r != null && context.mounted) await _guardarArea(context, ref, r);
   }
 
-  Future<void> _guardarArea(BuildContext context, WidgetRef ref, TcpeAreaEntity a) async {
+  Future<void> _guardarArea(
+    BuildContext context,
+    WidgetRef ref,
+    TcpeAreaEntity a,
+  ) async {
     try {
-      await ref.read(examenesRepositoryProvider).guardarCatalogo(TcpeCatalogo.area, a);
+      await ref
+          .read(examenesRepositoryProvider)
+          .guardarCatalogo(TcpeCatalogo.area, a);
       ref.invalidate(tcpeAreasProvider);
       if (context.mounted) avisar(context, 'Área guardada.');
     } catch (e) {
@@ -124,14 +151,25 @@ class CatalogoCategorias extends ConsumerWidget {
     final areas = ref.read(tcpeAreasProvider).valueOrNull ?? const [];
     final r = await mostrarFormulario<TcpeClasificacionEntity>(
       context,
-      (completa) => _FormCategoria(categoria: cat, codArea: codArea, areas: areas, completa: completa),
+      (completa) => _FormCategoria(
+        categoria: cat,
+        codArea: codArea,
+        areas: areas,
+        completa: completa,
+      ),
     );
     if (r != null && context.mounted) await _guardarCategoria(context, ref, r);
   }
 
-  Future<void> _guardarCategoria(BuildContext context, WidgetRef ref, TcpeClasificacionEntity c) async {
+  Future<void> _guardarCategoria(
+    BuildContext context,
+    WidgetRef ref,
+    TcpeClasificacionEntity c,
+  ) async {
     try {
-      await ref.read(examenesRepositoryProvider).guardarCatalogo(TcpeCatalogo.clasificacion, c);
+      await ref
+          .read(examenesRepositoryProvider)
+          .guardarCatalogo(TcpeCatalogo.clasificacion, c);
       ref.invalidate(tcpeCategoriasProvider);
       if (context.mounted) avisar(context, 'Categoría guardada.');
     } catch (e) {
@@ -139,17 +177,24 @@ class CatalogoCategorias extends ConsumerWidget {
     }
   }
 
-  Future<void> _eliminarCategoria(BuildContext context, WidgetRef ref, TcpeClasificacionEntity c) async {
+  Future<void> _eliminarCategoria(
+    BuildContext context,
+    WidgetRef ref,
+    TcpeClasificacionEntity c,
+  ) async {
     final ok = await confirmar(
       context,
       titulo: 'Eliminar categoría',
-      detalle: 'Se elimina «${c.nombre ?? ''}». Si ya tiene preguntas no se puede: desactívala.',
+      detalle:
+          'Se elimina «${c.nombre ?? ''}». Si ya tiene preguntas no se puede: desactívala.',
       textoConfirmar: 'Eliminar',
       destructiva: true,
     );
     if (!ok || !context.mounted) return;
     try {
-      await ref.read(examenesRepositoryProvider).eliminarCatalogo(TcpeCatalogo.clasificacion, c.codClasificacion);
+      await ref
+          .read(examenesRepositoryProvider)
+          .eliminarCatalogo(TcpeCatalogo.clasificacion, c.codClasificacion);
       ref.invalidate(tcpeCategoriasProvider);
       if (elegida == c.codClasificacion) onElegir(null);
       if (context.mounted) avisar(context, 'Categoría eliminada.');
@@ -195,7 +240,11 @@ class _BloqueArea extends StatelessWidget {
           Row(
             children: [
               // El área va en terciario: se separa de un vistazo de sus categorías.
-              Icon(Icons.folder_outlined, size: 18, color: area.activo ? cs.tertiary : cs.outline),
+              Icon(
+                Icons.folder_outlined,
+                size: 18,
+                color: area.activo ? cs.tertiary : cs.outline,
+              ),
               const SizedBox(width: Esp.s),
               Expanded(
                 child: Text(
@@ -203,36 +252,52 @@ class _BloqueArea extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    letterSpacing: 0.6,
-                    fontWeight: Peso.titulo,
-                    color: area.activo ? cs.tertiary : cs.outline,
-                    decoration: area.activo ? null : TextDecoration.lineThrough,
-                  ),
+                        letterSpacing: 0.6,
+                        fontWeight: Peso.titulo,
+                        color: area.activo ? cs.tertiary : cs.outline,
+                        decoration:
+                            area.activo ? null : TextDecoration.lineThrough,
+                      ),
                 ),
               ),
               if (categorias.isNotEmpty)
-                PastillaExamen(texto: '${categorias.length}', tono: TonoExamen.terciario),
+                PastillaExamen(
+                  texto: '${categorias.length}',
+                  tono: TonoExamen.terciario,
+                ),
               PopupMenuButton<int>(
                 tooltip: 'Acciones del área',
                 icon: const Icon(Icons.more_horiz, size: 20),
-                onSelected:
-                    (i) => switch (i) {
-                      0 => onNuevaCategoria(),
-                      1 => onEditarArea(),
-                      _ => onAlternarArea(),
-                    },
-                itemBuilder:
-                    (_) => [
-                      _itemMenu(cs, 0, Icons.new_label_outlined, 'Nueva categoría', TonoExamen.principal),
-                      _itemMenu(cs, 1, Icons.edit_outlined, 'Editar área', TonoExamen.principal),
-                      _itemMenu(
-                        cs,
-                        2,
-                        area.activo ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                        area.activo ? 'Desactivar área' : 'Activar área',
-                        area.activo ? TonoExamen.terciario : TonoExamen.principal,
-                      ),
-                    ],
+                onSelected: (i) => switch (i) {
+                  0 => onNuevaCategoria(),
+                  1 => onEditarArea(),
+                  _ => onAlternarArea(),
+                },
+                itemBuilder: (_) => [
+                  _itemMenu(
+                    cs,
+                    0,
+                    Icons.new_label_outlined,
+                    'Nueva categoría',
+                    TonoExamen.principal,
+                  ),
+                  _itemMenu(
+                    cs,
+                    1,
+                    Icons.edit_outlined,
+                    'Editar área',
+                    TonoExamen.principal,
+                  ),
+                  _itemMenu(
+                    cs,
+                    2,
+                    area.activo
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    area.activo ? 'Desactivar área' : 'Activar área',
+                    area.activo ? TonoExamen.terciario : TonoExamen.principal,
+                  ),
+                ],
               ),
             ],
           ),
@@ -247,12 +312,16 @@ class _BloqueArea extends StatelessWidget {
               selected: elegida == c.codClasificacion,
               selectedTileColor: cs.primaryContainer,
               selectedColor: cs.onPrimaryContainer,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Esquina.chica)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Esquina.chica),
+              ),
               contentPadding: const EdgeInsets.only(left: Esp.s),
               horizontalTitleGap: Esp.s,
               minLeadingWidth: 18,
               leading: Icon(
-                elegida == c.codClasificacion ? Icons.label : Icons.label_outline,
+                elegida == c.codClasificacion
+                    ? Icons.label
+                    : Icons.label_outline,
                 size: 18,
                 color: c.activo ? cs.primary : cs.outline,
               ),
@@ -269,24 +338,36 @@ class _BloqueArea extends StatelessWidget {
               trailing: PopupMenuButton<int>(
                 tooltip: 'Acciones de la categoría',
                 icon: const Icon(Icons.more_vert, size: 18),
-                onSelected:
-                    (i) => switch (i) {
-                      0 => onEditarCategoria(c),
-                      1 => onAlternarCategoria(c),
-                      _ => onEliminarCategoria(c),
-                    },
-                itemBuilder:
-                    (_) => [
-                      _itemMenu(cs, 0, Icons.edit_outlined, 'Editar', TonoExamen.principal),
-                      _itemMenu(
-                        cs,
-                        1,
-                        c.activo ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                        c.activo ? 'Desactivar' : 'Activar',
-                        c.activo ? TonoExamen.terciario : TonoExamen.principal,
-                      ),
-                      _itemMenu(cs, 2, Icons.delete_outline, 'Eliminar', TonoExamen.alerta),
-                    ],
+                onSelected: (i) => switch (i) {
+                  0 => onEditarCategoria(c),
+                  1 => onAlternarCategoria(c),
+                  _ => onEliminarCategoria(c),
+                },
+                itemBuilder: (_) => [
+                  _itemMenu(
+                    cs,
+                    0,
+                    Icons.edit_outlined,
+                    'Editar',
+                    TonoExamen.principal,
+                  ),
+                  _itemMenu(
+                    cs,
+                    1,
+                    c.activo
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    c.activo ? 'Desactivar' : 'Activar',
+                    c.activo ? TonoExamen.terciario : TonoExamen.principal,
+                  ),
+                  _itemMenu(
+                    cs,
+                    2,
+                    Icons.delete_outline,
+                    'Eliminar',
+                    TonoExamen.alerta,
+                  ),
+                ],
               ),
             ),
         ],
@@ -296,16 +377,23 @@ class _BloqueArea extends StatelessWidget {
 }
 
 /// Una opción de menú con su icono en el color de lo que hace.
-PopupMenuItem<int> _itemMenu(ColorScheme cs, int valor, IconData icono, String texto, TonoExamen tono) => PopupMenuItem(
-  value: valor,
-  child: Row(
-    children: [
-      Icon(icono, size: 20, color: coloresDeTono(cs, tono).acento),
-      const SizedBox(width: Esp.m),
-      Text(texto),
-    ],
-  ),
-);
+PopupMenuItem<int> _itemMenu(
+  ColorScheme cs,
+  int valor,
+  IconData icono,
+  String texto,
+  TonoExamen tono,
+) =>
+    PopupMenuItem(
+      value: valor,
+      child: Row(
+        children: [
+          Icon(icono, size: 20, color: coloresDeTono(cs, tono).acento),
+          const SizedBox(width: Esp.m),
+          Text(texto),
+        ],
+      ),
+    );
 
 class _FormArea extends StatefulWidget {
   const _FormArea({required this.area, required this.completa});
@@ -319,8 +407,12 @@ class _FormArea extends StatefulWidget {
 
 class _FormAreaState extends State<_FormArea> {
   final _form = GlobalKey<FormState>();
-  late final _nombre = TextEditingController(text: widget.area?.nombreArea ?? '');
-  late final _descripcion = TextEditingController(text: widget.area?.descripArea ?? '');
+  late final _nombre = TextEditingController(
+    text: widget.area?.nombreArea ?? '',
+  );
+  late final _descripcion = TextEditingController(
+    text: widget.area?.descripArea ?? '',
+  );
   late bool _activo = widget.area?.activo ?? true;
 
   @override
@@ -332,56 +424,67 @@ class _FormAreaState extends State<_FormArea> {
 
   @override
   Widget build(BuildContext context) => MarcoFormulario(
-    titulo: widget.area == null ? 'Nueva área' : 'Editar área',
-    icono: Icons.folder_outlined,
-    completa: widget.completa,
-    cuerpo: Form(
-      key: _form,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextFormField(
-            controller: _nombre,
-            autofocus: true,
-            decoration: const InputDecoration(labelText: 'Nombre', border: OutlineInputBorder()),
-            inputFormatters: [LengthLimitingTextInputFormatter(50)],
-            validator: (v) => (v ?? '').trim().isEmpty ? 'Escribe el nombre del área' : null,
+        titulo: widget.area == null ? 'Nueva área' : 'Editar área',
+        icono: Icons.folder_outlined,
+        completa: widget.completa,
+        cuerpo: Form(
+          key: _form,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: _nombre,
+                autofocus: true,
+                decoration: const InputDecoration(
+                  labelText: 'Nombre',
+                  border: OutlineInputBorder(),
+                ),
+                inputFormatters: [LengthLimitingTextInputFormatter(50)],
+                validator: (v) => (v ?? '').trim().isEmpty
+                    ? 'Escribe el nombre del área'
+                    : null,
+              ),
+              const SizedBox(height: Esp.m),
+              TextFormField(
+                controller: _descripcion,
+                maxLines: 2,
+                decoration: const InputDecoration(
+                  labelText: 'Descripción (opcional)',
+                  border: OutlineInputBorder(),
+                ),
+                inputFormatters: [LengthLimitingTextInputFormatter(150)],
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Activa'),
+                value: _activo,
+                onChanged: (v) => setState(() => _activo = v),
+              ),
+            ],
           ),
-          const SizedBox(height: Esp.m),
-          TextFormField(
-            controller: _descripcion,
-            maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Descripción (opcional)', border: OutlineInputBorder()),
-            inputFormatters: [LengthLimitingTextInputFormatter(150)],
+        ),
+        acciones: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar'),
           ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Activa'),
-            value: _activo,
-            onChanged: (v) => setState(() => _activo = v),
+          FilledButton(
+            onPressed: () {
+              if (!_form.currentState!.validate()) return;
+              final base = widget.area ?? TcpeAreaEntity(codArea: BigInt.zero);
+              Navigator.pop(
+                context,
+                base.copyWith(
+                  nombreArea: _nombre.text.trim(),
+                  descripArea: _descripcion.text.trim(),
+                  activo: _activo,
+                ),
+              );
+            },
+            child: const Text('Guardar área'),
           ),
         ],
-      ),
-    ),
-    acciones: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
-      FilledButton(
-        onPressed: () {
-          if (!_form.currentState!.validate()) return;
-          final base = widget.area ?? TcpeAreaEntity(codArea: BigInt.zero);
-          Navigator.pop(
-            context,
-            base.copyWith(
-              nombreArea: _nombre.text.trim(),
-              descripArea: _descripcion.text.trim(),
-              activo: _activo,
-            ),
-          );
-        },
-        child: const Text('Guardar área'),
-      ),
-    ],
-  );
+      );
 }
 
 class _FormCategoria extends StatefulWidget {
@@ -403,7 +506,9 @@ class _FormCategoria extends StatefulWidget {
 
 class _FormCategoriaState extends State<_FormCategoria> {
   final _form = GlobalKey<FormState>();
-  late final _nombre = TextEditingController(text: widget.categoria?.nombre ?? '');
+  late final _nombre = TextEditingController(
+    text: widget.categoria?.nombre ?? '',
+  );
   late BigInt? _codArea = widget.categoria?.codArea ?? widget.codArea;
   late String? _modalidad = widget.categoria?.modalidad;
   late bool _activo = widget.categoria?.activo ?? true;
@@ -416,73 +521,98 @@ class _FormCategoriaState extends State<_FormCategoria> {
 
   @override
   Widget build(BuildContext context) => MarcoFormulario(
-    titulo: widget.categoria == null ? 'Nueva categoría' : 'Editar categoría',
-    icono: Icons.label_outline,
-    completa: widget.completa,
-    cuerpo: Form(
-      key: _form,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          DropdownButtonFormField<BigInt>(
-            value: widget.areas.any((a) => a.codArea == _codArea) ? _codArea : null,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Área', border: OutlineInputBorder()),
-            items: [
-              for (final a in widget.areas)
-                DropdownMenuItem(value: a.codArea, child: Text(a.nombreArea ?? '', overflow: TextOverflow.ellipsis)),
+        titulo:
+            widget.categoria == null ? 'Nueva categoría' : 'Editar categoría',
+        icono: Icons.label_outline,
+        completa: widget.completa,
+        cuerpo: Form(
+          key: _form,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<BigInt>(
+                value: widget.areas.any((a) => a.codArea == _codArea)
+                    ? _codArea
+                    : null,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'Área',
+                  border: OutlineInputBorder(),
+                ),
+                items: [
+                  for (final a in widget.areas)
+                    DropdownMenuItem(
+                      value: a.codArea,
+                      child: Text(
+                        a.nombreArea ?? '',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                ],
+                onChanged: (v) => setState(() => _codArea = v),
+                validator: (v) => v == null ? 'Elige el área' : null,
+              ),
+              const SizedBox(height: Esp.m),
+              TextFormField(
+                controller: _nombre,
+                decoration: const InputDecoration(
+                  labelText: 'Nombre',
+                  border: OutlineInputBorder(),
+                ),
+                inputFormatters: [LengthLimitingTextInputFormatter(150)],
+                validator: (v) => (v ?? '').trim().isEmpty
+                    ? 'Escribe el nombre de la categoría'
+                    : null,
+              ),
+              const SizedBox(height: Esp.m),
+              DropdownButtonFormField<String?>(
+                value: _modalidad,
+                decoration: const InputDecoration(
+                  labelText: 'Modalidad habitual',
+                  border: OutlineInputBorder(),
+                ),
+                items: const [
+                  DropdownMenuItem(value: null, child: Text('Sin definir')),
+                  DropdownMenuItem(value: 'O', child: Text('En línea')),
+                  DropdownMenuItem(value: 'E', child: Text('Escrito')),
+                ],
+                onChanged: (v) => setState(() => _modalidad = v),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Activa'),
+                subtitle:
+                    const Text('Solo las activas sirven para generar lotes.'),
+                value: _activo,
+                onChanged: (v) => setState(() => _activo = v),
+              ),
             ],
-            onChanged: (v) => setState(() => _codArea = v),
-            validator: (v) => v == null ? 'Elige el área' : null,
           ),
-          const SizedBox(height: Esp.m),
-          TextFormField(
-            controller: _nombre,
-            decoration: const InputDecoration(labelText: 'Nombre', border: OutlineInputBorder()),
-            inputFormatters: [LengthLimitingTextInputFormatter(150)],
-            validator: (v) => (v ?? '').trim().isEmpty ? 'Escribe el nombre de la categoría' : null,
+        ),
+        acciones: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar'),
           ),
-          const SizedBox(height: Esp.m),
-          DropdownButtonFormField<String?>(
-            value: _modalidad,
-            decoration: const InputDecoration(labelText: 'Modalidad habitual', border: OutlineInputBorder()),
-            items: const [
-              DropdownMenuItem(value: null, child: Text('Sin definir')),
-              DropdownMenuItem(value: 'O', child: Text('En línea')),
-              DropdownMenuItem(value: 'E', child: Text('Escrito')),
-            ],
-            onChanged: (v) => setState(() => _modalidad = v),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Activa'),
-            subtitle: const Text('Solo las activas sirven para generar lotes.'),
-            value: _activo,
-            onChanged: (v) => setState(() => _activo = v),
+          FilledButton(
+            onPressed: () {
+              if (!_form.currentState!.validate()) return;
+              final base = widget.categoria ??
+                  TcpeClasificacionEntity(codClasificacion: BigInt.zero);
+              Navigator.pop(
+                context,
+                TcpeClasificacionEntity(
+                  codClasificacion: base.codClasificacion,
+                  codArea: _codArea,
+                  codCurso: base.codCurso,
+                  nombre: _nombre.text.trim(),
+                  modalidad: _modalidad,
+                  activo: _activo,
+                ),
+              );
+            },
+            child: const Text('Guardar categoría'),
           ),
         ],
-      ),
-    ),
-    acciones: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
-      FilledButton(
-        onPressed: () {
-          if (!_form.currentState!.validate()) return;
-          final base = widget.categoria ?? TcpeClasificacionEntity(codClasificacion: BigInt.zero);
-          Navigator.pop(
-            context,
-            TcpeClasificacionEntity(
-              codClasificacion: base.codClasificacion,
-              codArea: _codArea,
-              codCurso: base.codCurso,
-              nombre: _nombre.text.trim(),
-              modalidad: _modalidad,
-              activo: _activo,
-            ),
-          );
-        },
-        child: const Text('Guardar categoría'),
-      ),
-    ],
-  );
+      );
 }

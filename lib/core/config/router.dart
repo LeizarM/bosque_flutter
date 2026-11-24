@@ -147,9 +147,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: '/dashboard/tgas_ControlCombustibleMaqMont/Registro',
               name: 'tgas_ControlCombustibleMaqMont',
-              builder:
-                  (context, state) =>
-                      const ControlContenedoresCombustibleScreen(),
+              builder: (context, state) =>
+                  const ControlContenedoresCombustibleScreen(),
             ),
             //Para ver el historial de bidones
             GoRoute(
@@ -162,8 +161,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: '/dashboard/tgas_RegistroGarrafa/Registro',
               name: 'tgas_RegistroGarrafa',
-              builder:
-                  (context, state) => const ControlGarrafasRegistroScreen(),
+              builder: (context, state) =>
+                  const ControlGarrafasRegistroScreen(),
             ),
 
             //Para registrar los depositos
@@ -182,16 +181,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: '/dashboard/tdep_DepositoIde/Registro',
               name: 'tdep_DepositoIdeReg',
-              builder:
-                  (context, state) => const DepositoChequeIdentificarScreen(),
+              builder: (context, state) =>
+                  const DepositoChequeIdentificarScreen(),
             ),
             //para ver depositos sin identificar
             GoRoute(
               path: '/dashboard/tdep_DepositoIde/View',
               name: 'tdep_DepositoIdeView',
-              builder:
-                  (context, state) =>
-                      const DepositoChequeIdentificarViewScreen(),
+              builder: (context, state) =>
+                  const DepositoChequeIdentificarViewScreen(),
             ),
             //Para el prestamo de vehiculos
             GoRoute(
@@ -220,9 +218,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               path:
                   '/dashboard/trhEstructuraOrganizacional/estructuraOrganizacional',
               name: 'trh_EstructuraOrganizacional',
-              builder:
-                  (context, state) =>
-                      const EstructuraOrganizacionalEmpresaScreen(),
+              builder: (context, state) =>
+                  const EstructuraOrganizacionalEmpresaScreen(),
             ),
             // Cargos por revisar (archivo SQL 82): quién no hace sus tareas.
             GoRoute(
@@ -350,23 +347,21 @@ final routerProvider = Provider<GoRouter>((ref) {
               name: 'tplPlanilla',
               // Con título propio: sin él la pestaña se queda con el de la última pantalla
               // que sí lo puso (por ejemplo «Asiento SAP: configuración»).
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Planillas',
-                    const PlanillasScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Planillas',
+                const PlanillasScreen(),
+              ),
             ),
             // Configuración del asiento de planilla en SAP, por empresa.
             GoRoute(
               path: '/dashboard/${AppConstants.rutaAsientoSapConfig}',
               name: 'tplAsientoSapConfig',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Asiento SAP: configuración',
-                    const AsientoSapConfigScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Asiento SAP: configuración',
+                const AsientoSapConfigScreen(),
+              ),
             ),
             //Prestamos
             GoRoute(
@@ -426,23 +421,21 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: '/dashboard/${AppConstants.rutaCatalogoCoches}',
               name: 'tacCoche',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Gestión de vehículos',
-                    const CatalogoCochesScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Gestión de vehículos',
+                const CatalogoCochesScreen(),
+              ),
             ),
             // Archivo de documentos (tarc_*): cajas, contenido y fotos.
             GoRoute(
               path: '/dashboard/${AppConstants.rutaArchivoDocumental}',
               name: 'tarcArchivo',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Almacenaje de documentos',
-                    const ArchivoDocumentalScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Almacenaje de documentos',
+                const ArchivoDocumentalScreen(),
+              ),
             ),
 
             // MODULO DE PRECIOS (tpr).
@@ -461,358 +454,370 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: '/dashboard/${AppConstants.rutaPreciosPropuestas}',
               name: 'tprAutorizacion',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Propuestas de Precio',
-                    const PropuestasScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Propuestas de Precio',
+                const PropuestasScreen(),
+              ),
             ),
             // Repreciacion por familia: el arbol de grupo/familia con su
             // precio por tonelada.
             GoRoute(
               path: '/dashboard/${AppConstants.rutaPreciosFamilias}',
               name: 'tprFamilias',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Familias de Precio',
-                    const FamiliasScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Familias de Precio',
+                const FamiliasScreen(),
+              ),
             ),
             // Consulta de precios vigentes por articulo, sucursal y lista.
             GoRoute(
               path: '/dashboard/${AppConstants.rutaPreciosPrecios}',
               name: 'tprPrecios',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Precios Vigentes',
-                    const PreciosScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Precios Vigentes',
+                const PreciosScreen(),
+              ),
             ),
             // Listas de precio: clasificaciones y sus porcentajes.
             GoRoute(
               path: '/dashboard/${AppConstants.rutaPreciosListas}',
               name: 'tprListasPrecio',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Listas de Precio',
-                    const ListasPrecioScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Listas de Precio',
+                const ListasPrecioScreen(),
+              ),
             ),
             // ABM de los catalogos del modulo: colores, tipos,
             // presentaciones, rangos de gramaje, grupos y proveedores SAP.
             GoRoute(
               path: '/dashboard/${AppConstants.rutaPreciosCatalogos}',
               name: 'tprCatalogos',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Catalogos de Precios',
-                    const CatalogosPreciosScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Catalogos de Precios',
+                const CatalogosPreciosScreen(),
+              ),
             ),
             // Parametros del calculo: impuestos, gramaje y ancla del tipo de
             // cambio.
             GoRoute(
               path: '/dashboard/${AppConstants.rutaPreciosParametros}',
               name: 'tprParametros',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Parametros de Precios',
-                    const ParametrosPreciosScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Parametros de Precios',
+                const ParametrosPreciosScreen(),
+              ),
             ),
             // Parámetros de la recuperación de acceso por correo (solo ROLE_ADM).
             GoRoute(
               path: '/dashboard/${AppConstants.rutaConfiguracionRecuperacion}',
               name: 'trecConfiguracion',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Recuperación de acceso',
-                    const ConfiguracionRecuperacionScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Recuperación de acceso',
+                const ConfiguracionRecuperacionScreen(),
+              ),
             ),
             // Usuarios conectados, historial y cierre de sesiones (solo ROLE_ADM).
             GoRoute(
               path: '/dashboard/${AppConstants.rutaSesiones}',
               name: 'trecSesion',
-              builder:
-                  (context, state) =>
-                      _pantallaConTitulo(context, 'Bosque - Sesiones', const SesionesScreen()),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Sesiones',
+                const SesionesScreen(),
+              ),
             ),
             // Conexiones a SAP que comparten los módulos (base, usuario y contraseña del Service Layer).
             GoRoute(
               path: '/dashboard/${AppConstants.rutaSapConexiones}',
               name: 'tsapConexion',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Conexiones SAP',
-                    const SapConexionesScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Conexiones SAP',
+                const SapConexionesScreen(),
+              ),
             ),
             // Porcentajes por familia y lista de precios: el margen sobre el
             // costo. Reemplaza a los dialogos dlgPorcen y dlgPorcGrupo.
             GoRoute(
               path: '/dashboard/${AppConstants.rutaPreciosPorcentajes}',
               name: 'tprPorcentajes',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Porcentajes de Precios',
-                    const PorcentajesScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Porcentajes de Precios',
+                const PorcentajesScreen(),
+              ),
             ),
             // MODULO DE EXAMENES (tcpe). Reemplaza al sistema PHP GenEx. Las
             // direcciones son las de tb_vista (sql/datos/02_menu_tcpe.sql).
             GoRoute(
               path: '/dashboard/${AppConstants.rutaTcpeBanco}',
               name: 'tcpeBanco',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Banco de preguntas',
-                    const BancoPreguntasScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Banco de preguntas',
+                const BancoPreguntasScreen(),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaTcpeLotes}',
               name: 'tcpeLotes',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Lotes de exámenes',
-                    const LotesExamenScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Lotes de exámenes',
+                const LotesExamenScreen(),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaTcpeResultados}',
               name: 'tcpeResultados',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Resultados de exámenes',
-                    // Desde el detalle de un lote se llega con el lote elegido.
-                    ResultadosExamenScreen(
-                      loteInicial: state.extra is BigInt ? state.extra as BigInt : null,
-                    ),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Resultados de exámenes',
+                // Desde el detalle de un lote se llega con el lote elegido.
+                ResultadosExamenScreen(
+                  loteInicial:
+                      state.extra is BigInt ? state.extra as BigInt : null,
+                ),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaTcpeInformes}',
               name: 'tcpeInformes',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Informes de exámenes',
-                    const InformesExamenScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Informes de exámenes',
+                const InformesExamenScreen(),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaTcpeUsuarios}',
               name: 'tcpeUsuarios',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Usuarios externos',
-                    const UsuariosExternosScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Usuarios externos',
+                const UsuariosExternosScreen(),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaTcpeEnVivo}',
               name: 'tcpeEnVivo',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Exámenes en vivo',
-                    // Desde el detalle de un lote se llega con el lote elegido.
-                    EnVivoExamenScreen(
-                      loteInicial: state.extra is BigInt ? state.extra as BigInt : null,
-                    ),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Exámenes en vivo',
+                // Desde el detalle de un lote se llega con el lote elegido.
+                EnVivoExamenScreen(
+                  loteInicial:
+                      state.extra is BigInt ? state.extra as BigInt : null,
+                ),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaTcpePreguntaSemana}',
               name: 'tcpePreguntaSemana',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Preguntas de la semana',
-                    const PreguntasSemanaScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Preguntas de la semana',
+                const PreguntasSemanaScreen(),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaTcpeMisExamenes}',
               name: 'tcpeMisExamenes',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Mis exámenes',
-                    const MisExamenesScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Mis exámenes',
+                const MisExamenesScreen(),
+              ),
             ),
             // MODULO TICKETS / BINGO (ttk): eventos de RRHH, bingo del encargado
             // y lo del participante. Direcciones en AppConstants.rutaTtk*.
             GoRoute(
               path: '/dashboard/${AppConstants.rutaTtkEventos}',
               name: 'ttkEventos',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Eventos y vales',
-                    const TtkEventosScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Eventos y vales',
+                const TtkEventosScreen(),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaTtkBingoConfiguracion}',
               name: 'ttkBingoConfiguracion',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Configuración del bingo',
-                    const TtkBingoConfiguracionScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Configuración del bingo',
+                const TtkBingoConfiguracionScreen(),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaTtkBingoCartones}',
               name: 'ttkBingoCartones',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Cartones del bingo',
-                    const TtkBingoCartonesScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Cartones del bingo',
+                const TtkBingoCartonesScreen(),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaTtkBingoPanel}',
               name: 'ttkBingoPanel',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Panel del bingo',
-                    const TtkBingoPanelScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Panel del bingo',
+                const TtkBingoPanelScreen(),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaTtkMiCarton}',
               name: 'ttkMiCarton',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Mi cartón',
-                    const TtkMiCartonScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Mi cartón',
+                const TtkMiCartonScreen(),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaTtkEnVivo}',
               name: 'ttkEnVivo',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Bingo en vivo',
-                    // Desde «Mi cartón» se llega con el bingo elegido.
-                    TtkBingoEnVivoScreen(
-                      codBingo: state.extra is BigInt ? state.extra as BigInt : null,
-                    ),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Bingo en vivo',
+                // Desde «Mi cartón» se llega con el bingo elegido.
+                TtkBingoEnVivoScreen(
+                  codBingo:
+                      state.extra is BigInt ? state.extra as BigInt : null,
+                ),
+              ),
             ),
             // MODULO HORAS EXTRAS (thex): horas del empleado, revision del encargado,
             // aprobacion del jefe de area, planilla de RRHH y parametros. AppConstants.rutaHex*.
             GoRoute(
               path: '/dashboard/${AppConstants.rutaHexMisHoras}',
               name: 'hexMisHoras',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Mis horas extra',
-                    const HexMisHorasScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Mis horas extra',
+                const HexMisHorasScreen(),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaHexRevision}',
               name: 'hexRevision',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Revisión de horas extra',
-                    const HexRevisionScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Revisión de horas extra',
+                const HexRevisionScreen(),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaHexAprobacion}',
               name: 'hexAprobacion',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Aprobación de horas extra',
-                    const HexAprobacionScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Aprobación de horas extra',
+                const HexAprobacionScreen(),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaHexObservacion}',
               name: 'hexObservacion',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Observación de horas extra',
-                    const HexObservacionScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Observación de horas extra',
+                const HexObservacionScreen(),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaHexPlanilla}',
               name: 'hexPlanilla',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Planilla de horas extra',
-                    const HexPlanillaScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Planilla de horas extra',
+                const HexPlanillaScreen(),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaHexAnularPlanilla}',
               name: 'hexAnularPlanilla',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Anular planilla de horas extra',
-                    const HexAnularPlanillaScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Anular planilla de horas extra',
+                const HexAnularPlanillaScreen(),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaHexParametros}',
               name: 'hexParametros',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Parámetros de horas extra',
-                    const HexParametrosScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Parámetros de horas extra',
+                const HexParametrosScreen(),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaHexAprobadores}',
               name: 'hexAprobadores',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Aprobadores de horas extra',
-                    const HexAprobadoresScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Aprobadores de horas extra',
+                const HexAprobadoresScreen(),
+              ),
             ),
             // D37: el encargado asigna horas extra a su personal.
             GoRoute(
               path: '/dashboard/${AppConstants.rutaHexAsignacion}',
               name: 'hexAsignacion',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Asignar horas extra',
-                    const HexAsignacionScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Asignar horas extra',
+                const HexAsignacionScreen(),
+              ),
+            ),
+            // MODULO LIMPIEZA (tlmp): marcar y revisar se abren desde «Mis tareas»
+            // (push con extra); la configuración es una entrada del menú.
+            GoRoute(
+              path: '/dashboard/${AppConstants.rutaLimpieza}',
+              name: 'limpieza',
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Limpieza',
+                LimpiezaScreen(
+                  nombreTarea: (state.extra
+                      as Map<String, dynamic>?)?['nombreTarea'] as String?,
+                ),
+              ),
+            ),
+            GoRoute(
+              path: '/dashboard/${AppConstants.rutaLimpiezaRevision}',
+              name: 'limpiezaRevision',
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Revisión de limpieza',
+                LimpiezaRevisionScreen(
+                  idBitTarea: (state.extra
+                      as Map<String, dynamic>?)?['idBitTarea'] as int?,
+                  fecha: (state.extra as Map<String, dynamic>?)?['fecha']
+                      as DateTime?,
+                  nombreTarea: (state.extra
+                      as Map<String, dynamic>?)?['nombreTarea'] as String?,
+                ),
+              ),
+            ),
+            GoRoute(
+              path: '/dashboard/${AppConstants.rutaLimpiezaConfig}',
+              name: 'limpiezaConfig',
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Configuración de limpieza',
+                const LimpiezaConfigScreen(),
+              ),
             ),
             // MODULO DE GARANTIAS DE COBRANZA (tcbr). Reemplaza al JSF legacy
             // (codVista 45, 'tcbrGarantia/garantia', padre 44 'Cobranza') con
@@ -821,12 +826,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: '/dashboard/${AppConstants.rutaGarantias}',
               name: 'tcbrGarantia',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Garantías de Cobranza',
-                    const GarantiasScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Garantías de Cobranza',
+                const GarantiasScreen(),
+              ),
             ),
             // MODULO DE CHEQUES (tch). Reemplaza al JSF legacy (codVista 42,
             // 'tchCheque/cheque', padre 41 'modCheques') con la direccion tal
@@ -835,104 +839,95 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: '/dashboard/${AppConstants.rutaCheques}',
               name: 'tchCheque',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Cheques',
-                    const ChequesScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Cheques',
+                const ChequesScreen(),
+              ),
             ),
             // Bancos (tch_banco). Reemplaza a tchBanco/banco.xhtml (codVista 43,
             // padre 140) con la direccion tal cual, por el mismo motivo.
             GoRoute(
               path: '/dashboard/${AppConstants.rutaBancos}',
               name: 'tchBanco',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Bancos',
-                    const BancosScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Bancos',
+                const BancosScreen(),
+              ),
             ),
             // Tipos de teléfono (trh_tipoTelefono). Reemplaza a
             // trhtipoTelefono/tipoTelefono.xhtml (codVista 28) con la dirección tal cual.
             GoRoute(
               path: '/dashboard/${AppConstants.rutaTipoTelefono}',
               name: 'trhtipoTelefono',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Tipos de teléfono',
-                    const TipoTelefonoScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Tipos de teléfono',
+                const TipoTelefonoScreen(),
+              ),
             ),
             // Niveles jerárquicos (tb_nivelJerarquico). Reemplaza a
             // tbNivelJerarquico/nivelJerarquico.xhtml (codVista 15).
             GoRoute(
               path: '/dashboard/${AppConstants.rutaNivelJerarquico}',
               name: 'tbNivelJerarquico',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Niveles jerárquicos',
-                    const NivelJerarquicoScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Niveles jerárquicos',
+                const NivelJerarquicoScreen(),
+              ),
             ),
             // Ubicación geográfica (trh_pais, trh_ciudad, trh_zona). Reemplaza a
             // trhUbicacionGeografica/ubicacionGeografica.xhtml (codVista 26).
             GoRoute(
               path: '/dashboard/${AppConstants.rutaUbicacionGeografica}',
               name: 'trhUbicacionGeografica',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Ubicación geográfica',
-                    const UbicacionGeograficaScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Ubicación geográfica',
+                const UbicacionGeograficaScreen(),
+              ),
             ),
             // Funciones por módulo y su asignación (codVista 57 y 56).
             GoRoute(
               path: '/dashboard/${AppConstants.rutaFuncionesModulo}',
               name: 'tbFuncionModulo',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Funciones por módulo',
-                    const FuncionesModuloScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Funciones por módulo',
+                const FuncionesModuloScreen(),
+              ),
             ),
             GoRoute(
               path: '/dashboard/${AppConstants.rutaAsignacionFunciones}',
               name: 'tbAsignaFuncXMod',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Asignación de funciones',
-                    const AsignacionFuncionesScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Asignación de funciones',
+                const AsignacionFuncionesScreen(),
+              ),
             ),
             // Cambio de la propia contraseña (codVista 29).
             GoRoute(
               path: '/dashboard/${AppConstants.rutaCambioClave}',
               name: 'tbUsuarioCpassword',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Cambiar contraseña',
-                    const CambioClaveScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Cambiar contraseña',
+                const CambioClaveScreen(),
+              ),
             ),
             // Mi ficha: la ficha del trabajador de quien inició sesión
             // (botón del sidebar; no es una vista de tb_vista).
             GoRoute(
               path: '/dashboard/${AppConstants.rutaMiFicha}',
               name: 'miFicha',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Mi ficha',
-                    const MiFichaScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Mi ficha',
+                const MiFichaScreen(),
+              ),
             ),
             // Verificar Cheques (tch_verificacionDeposito). Reemplaza a
             // tchCheque/verificarDepositos.xhtml (codVista 77, padre 41) con la
@@ -940,12 +935,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: '/dashboard/${AppConstants.rutaVerificarCheques}',
               name: 'tchVerificarCheques',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Verificar Cheques',
-                    const VerificarChequesScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Verificar Cheques',
+                const VerificarChequesScreen(),
+              ),
             ),
             // Tareas Rutinarias — reutiliza la vista legacy 78
             // ('tacTareas/Tareas'), misma regla de siempre: la ruta es
@@ -955,12 +949,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: '/dashboard/tacTareas/Tareas',
               name: 'tacTareasMisTareas',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Mis Tareas',
-                    const MisTareasRutinariasScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Mis Tareas',
+                const MisTareasRutinariasScreen(),
+              ),
             ),
             // Programar tarea a mi equipo (jefe → dependientes) — capacidad
             // nueva, sin pantalla equivalente en el JSF viejo. Desde el
@@ -970,12 +963,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: '/dashboard/tacTareas/Dependientes',
               name: 'tacTareasDependientes',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Tareas de mi Equipo',
-                    const DependientesJefeScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Tareas de mi Equipo',
+                const DependientesJefeScreen(),
+              ),
             ),
             // Revisar Autos (41), Caja Fuerte (40) y Caja Chica (42) son
             // submódulos de la 87 y se llega por el sidebar. Desde el archivo
@@ -1053,8 +1045,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               name: 'tacTareasTraspasoCajaAxa',
               builder: (context, state) {
                 final extra = state.extra as Map<String, dynamic>? ?? {};
-                final nombreTarea =
-                    (extra['nombreTarea'] as String?) ??
+                final nombreTarea = (extra['nombreTarea'] as String?) ??
                     'Verificar traspaso Caja AXA';
                 final idBitTarea = extra['idBitTarea'] as int?;
                 if (idBitTarea == null) {
@@ -1094,24 +1085,22 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: '/dashboard/tacTareas/Bitacora',
               name: 'tacTareasBitacora',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Bitácora de Tareas',
-                    const BitacoraTareasScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Bitácora de Tareas',
+                const BitacoraTareasScreen(),
+              ),
             ),
             // Planilla de Incapacidad: tb_vista 166 'tacTareas/PlanillaIncapacidad',
             // bajo la 87.
             GoRoute(
               path: '/dashboard/tacTareas/PlanillaIncapacidad',
               name: 'tacTareasPlanillaIncapacidad',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Planilla de Incapacidad',
-                    const PlanillaIncapacidadScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Planilla de Incapacidad',
+                const PlanillaIncapacidadScreen(),
+              ),
             ),
             // Tarea 289 - "Verificar Traspaso de Efectivo Entre Sistemas"
             // (idATR 11, TesBase). Igual que Caja AXA: la genera el Job, asi
@@ -1121,8 +1110,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               name: 'tacTareasTraspasoEfectivoTesBase',
               builder: (context, state) {
                 final extra = state.extra as Map<String, dynamic>? ?? {};
-                final nombreTarea =
-                    (extra['nombreTarea'] as String?) ??
+                final nombreTarea = (extra['nombreTarea'] as String?) ??
                     'Verificar traspaso de efectivo entre sistemas';
                 final idBitTarea = extra['idBitTarea'] as int?;
                 if (idBitTarea == null) {
@@ -1165,15 +1153,13 @@ final routerProvider = Provider<GoRouter>((ref) {
               name: 'tacTareasVerificarCierre',
               builder: (context, state) {
                 final extra = state.extra as Map<String, dynamic>? ?? {};
-                final nombreTarea =
-                    (extra['nombreTarea'] as String?) ??
+                final nombreTarea = (extra['nombreTarea'] as String?) ??
                     'Verificar Cierre de Operaciones';
                 // 'cierre' cierra SU ocurrencia; el modo por defecto, el de la
                 // 39, cierra las de todos ese día.
-                final modo =
-                    extra['modo'] == 'cierre'
-                        ? ModoCierre.cierre
-                        : ModoCierre.verificacion;
+                final modo = extra['modo'] == 'cierre'
+                    ? ModoCierre.cierre
+                    : ModoCierre.verificacion;
                 final idBitTarea = extra['idBitTarea'] as int?;
                 if (idBitTarea == null) {
                   // La genera el Job: sin ocurrencia no hay nada que cerrar.
@@ -1202,15 +1188,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                   'Bosque - $nombreTarea',
                   modo == ModoCierre.verificacion
                       ? VerificarCierreScreen(
-                        idBitTarea: idBitTarea,
-                        nombreTarea: nombreTarea,
-                      )
+                          idBitTarea: idBitTarea,
+                          nombreTarea: nombreTarea,
+                        )
                       : CierreOperacionesScreen(
-                        idBitTarea: idBitTarea,
-                        nombreTarea: nombreTarea,
-                        modo: modo,
-                        fecha: extra['fecha'] as DateTime?,
-                      ),
+                          idBitTarea: idBitTarea,
+                          nombreTarea: nombreTarea,
+                          modo: modo,
+                          fecha: extra['fecha'] as DateTime?,
+                        ),
                 );
               },
             ),
@@ -1219,24 +1205,22 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: '/dashboard/tacTareas/EquipoSinHacer',
               name: 'tacTareasEquipoSinHacer',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Tareas que tu equipo no hace',
-                    const CargosPorRevisarScreen(deMiEquipo: true),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Tareas que tu equipo no hace',
+                const CargosPorRevisarScreen(deMiEquipo: true),
+              ),
             ),
             // El tablero de Verificar Cierre. No es del menú: se abre desde la
             // tarea 39 y muestra solo las celdas de quien mira.
             GoRoute(
               path: '/dashboard/tacTareas/ControlCierre',
               name: 'tacTareasControlCierre',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Control del cierre',
-                    const ControlCierreScreen(),
-                  ),
+              builder: (context, state) => _pantallaConTitulo(
+                context,
+                'Bosque - Control del cierre',
+                const ControlCierreScreen(),
+              ),
             ),
           ],
         ),
@@ -1248,13 +1232,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
         GoRoute(
           path: '/trch_choferEntrega',
-          redirect:
-              (context, state) => '/dashboard/trch_choferEntrega/Revision',
+          redirect: (context, state) =>
+              '/dashboard/trch_choferEntrega/Revision',
         ),
         GoRoute(
           path: '/trch_choferEntrega/Revision',
-          redirect:
-              (context, state) => '/dashboard/trch_choferEntrega/Revision',
+          redirect: (context, state) =>
+              '/dashboard/trch_choferEntrega/Revision',
         ),
         GoRoute(
           path: '/trch_choferEntrega/Resumen',
@@ -1263,8 +1247,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         // Pendientes de entrega
         GoRoute(
           path: '/trch_choferEntrega/Pendientes',
-          redirect:
-              (context, state) => '/dashboard/trch_choferEntrega/Pendientes',
+          redirect: (context, state) =>
+              '/dashboard/trch_choferEntrega/Pendientes',
         ),
         GoRoute(
           path: '/tbUsuario/Usuario',
@@ -1272,32 +1256,30 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
         GoRoute(
           path: '/tgas_ControlCombustible/Registro',
-          redirect:
-              (context, state) => '/dashboard/tgas_ControlCombustible/Registro',
+          redirect: (context, state) =>
+              '/dashboard/tgas_ControlCombustible/Registro',
         ),
         GoRoute(
           path: '/tgas_ControlCombustible/View',
-          redirect:
-              (context, state) => '/dashboard/tgas_ControlCombustible/View',
+          redirect: (context, state) =>
+              '/dashboard/tgas_ControlCombustible/View',
         ),
         GoRoute(
           path: '/tgas_ControlCombustibleMaqMont/Registro',
-          redirect:
-              (context, state) =>
-                  '/dashboard/tgas_ControlCombustibleMaqMont/Registro',
+          redirect: (context, state) =>
+              '/dashboard/tgas_ControlCombustibleMaqMont/Registro',
         ),
         GoRoute(
           path: '/tgas_ControlCombustibleMaqMont/View',
-          redirect:
-              (context, state) =>
-                  '/dashboard/tgas_ControlCombustibleMaqMont/View',
+          redirect: (context, state) =>
+              '/dashboard/tgas_ControlCombustibleMaqMont/View',
         ),
 
         // Para el registro de garrafas
         GoRoute(
           path: '/tgas_RegistroGarrafa/Registro',
-          redirect:
-              (context, state) => '/dashboard/tgas_RegistroGarrafa/Registro',
+          redirect: (context, state) =>
+              '/dashboard/tgas_RegistroGarrafa/Registro',
         ),
 
         GoRoute(
@@ -1324,8 +1306,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         //Para ver el prestamo de vehiculos
         GoRoute(
           path: '/tpre_Solicitud/VerSolicitud',
-          redirect:
-              (context, state) => '/dashboard/tpre_Solicitud/VerSolicitud',
+          redirect: (context, state) =>
+              '/dashboard/tpre_Solicitud/VerSolicitud',
         ),
         GoRoute(
           path: '/${AppConstants.rutaPrestamoResponsables}',
@@ -1335,21 +1317,19 @@ final routerProvider = Provider<GoRouter>((ref) {
 
         GoRoute(
           path: '/ted_EmpleadoDependiente/register',
-          redirect:
-              (context, state) => '/dashboard/ted_EmpleadoDependiente/register',
+          redirect: (context, state) =>
+              '/dashboard/ted_EmpleadoDependiente/register',
         ),
         // Ruta para la estructura organizacional y creacion de empresas
         GoRoute(
           path: '/trhEstructuraOrganizacional/estructuraOrganizacional',
-          redirect:
-              (context, state) =>
-                  '/dashboard/trhEstructuraOrganizacional/estructuraOrganizacional',
+          redirect: (context, state) =>
+              '/dashboard/trhEstructuraOrganizacional/estructuraOrganizacional',
         ),
         GoRoute(
           path: '/trhEstructuraOrganizacional/cargosPorRevisar',
-          redirect:
-              (context, state) =>
-                  '/dashboard/trhEstructuraOrganizacional/cargosPorRevisar',
+          redirect: (context, state) =>
+              '/dashboard/trhEstructuraOrganizacional/cargosPorRevisar',
         ),
 
         GoRoute(
@@ -1358,15 +1338,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
         GoRoute(
           path: '/tbEmpleado/registroEmpleado',
-          redirect:
-              (context, state) => '/dashboard/tbEmpleado/registroEmpleado',
+          redirect: (context, state) =>
+              '/dashboard/tbEmpleado/registroEmpleado',
         ),
 
         // Pagos al extranjero Registro Solicitud
         GoRoute(
           path: '/tpex_RegistroSolicitud/Registro',
-          redirect:
-              (context, state) => '/dashboard/tpex_RegistroSolicitud/Registro',
+          redirect: (context, state) =>
+              '/dashboard/tpex_RegistroSolicitud/Registro',
         ),
 
         // Pagos al extranjero Registro Ver
@@ -1387,8 +1367,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         // Empleados Descuentos
         GoRoute(
           path: '/tdesc_EmpleadosDescuento/View',
-          redirect:
-              (context, state) => '/dashboard/tdesc_EmpleadosDescuento/View',
+          redirect: (context, state) =>
+              '/dashboard/tdesc_EmpleadosDescuento/View',
         ),
         // Permisos y Vacaciones
         GoRoute(
@@ -1403,41 +1383,38 @@ final routerProvider = Provider<GoRouter>((ref) {
         // Dias No Laborables
         GoRoute(
           path: '/tbDiaNoLaborable/diaNoLaborable',
-          redirect:
-              (context, state) => '/dashboard/tbDiaNoLaborable/diaNoLaborable',
+          redirect: (context, state) =>
+              '/dashboard/tbDiaNoLaborable/diaNoLaborable',
         ),
         // Lote de producción
         GoRoute(
           path: '/tprod_loteProduccion/loteProduccion',
-          redirect:
-              (context, state) =>
-                  '/dashboard/tprod_loteProduccion/loteProduccion',
+          redirect: (context, state) =>
+              '/dashboard/tprod_loteProduccion/loteProduccion',
         ),
         // Registro de resmado
         GoRoute(
           path: '/tprod_loteProduccion/Resmado',
-          redirect:
-              (context, state) => '/dashboard/tprod_loteProduccion/Resmado',
+          redirect: (context, state) =>
+              '/dashboard/tprod_loteProduccion/Resmado',
         ),
         // Ver lote de producción
         GoRoute(
           path: '/tprod_loteProduccion/ViewLoteProduccion',
-          redirect:
-              (context, state) =>
-                  '/dashboard/tprod_loteProduccion/ViewLoteProduccion',
+          redirect: (context, state) =>
+              '/dashboard/tprod_loteProduccion/ViewLoteProduccion',
         ),
         // Ver resmado
         GoRoute(
           path: '/tprod_loteProduccion/ViewResmado',
-          redirect:
-              (context, state) => '/dashboard/tprod_loteProduccion/ViewResmado',
+          redirect: (context, state) =>
+              '/dashboard/tprod_loteProduccion/ViewResmado',
         ),
         // Solicitud de corte
         GoRoute(
           path: '/tccrControlCorteResmado/solicitudCorte',
-          redirect:
-              (context, state) =>
-                  '/dashboard/tccrControlCorteResmado/solicitudCorte',
+          redirect: (context, state) =>
+              '/dashboard/tccrControlCorteResmado/solicitudCorte',
         ),
         // ANTICIPOS EMPLEADOS
         GoRoute(
@@ -1461,12 +1438,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
         GoRoute(
           path: '/${AppConstants.rutaAsientoSapConfig}',
-          redirect:
-              (context, state) => '/dashboard/${AppConstants.rutaAsientoSapConfig}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaAsientoSapConfig}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaSapConexiones}',
-          redirect: (context, state) => '/dashboard/${AppConstants.rutaSapConexiones}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaSapConexiones}',
         ),
         // PRESTAMOS
         GoRoute(
@@ -1489,176 +1467,173 @@ final routerProvider = Provider<GoRouter>((ref) {
         // sin el prefijo /dashboard.
         GoRoute(
           path: '/${AppConstants.rutaPreciosPropuestas}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaPreciosPropuestas}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaPreciosPropuestas}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaPreciosFamilias}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaPreciosFamilias}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaPreciosFamilias}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaPreciosPrecios}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaPreciosPrecios}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaPreciosPrecios}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaPreciosListas}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaPreciosListas}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaPreciosListas}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaPreciosCatalogos}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaPreciosCatalogos}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaPreciosCatalogos}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaPreciosParametros}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaPreciosParametros}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaPreciosParametros}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaConfiguracionRecuperacion}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaConfiguracionRecuperacion}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaConfiguracionRecuperacion}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaSesiones}',
-          redirect: (context, state) => '/dashboard/${AppConstants.rutaSesiones}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaSesiones}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaPreciosPorcentajes}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaPreciosPorcentajes}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaPreciosPorcentajes}',
         ),
         // MODULO DE EXAMENES (tcpe): el sidebar navega a '/' + tb_vista.direccion.
         GoRoute(
           path: '/${AppConstants.rutaTcpeBanco}',
-          redirect:
-              (context, state) => '/dashboard/${AppConstants.rutaTcpeBanco}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaTcpeBanco}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaTcpeLotes}',
-          redirect:
-              (context, state) => '/dashboard/${AppConstants.rutaTcpeLotes}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaTcpeLotes}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaTcpeResultados}',
-          redirect:
-              (context, state) => '/dashboard/${AppConstants.rutaTcpeResultados}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaTcpeResultados}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaTcpeInformes}',
-          redirect:
-              (context, state) => '/dashboard/${AppConstants.rutaTcpeInformes}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaTcpeInformes}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaTcpeUsuarios}',
-          redirect:
-              (context, state) => '/dashboard/${AppConstants.rutaTcpeUsuarios}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaTcpeUsuarios}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaTcpeEnVivo}',
-          redirect:
-              (context, state) => '/dashboard/${AppConstants.rutaTcpeEnVivo}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaTcpeEnVivo}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaTcpePreguntaSemana}',
-          redirect:
-              (context, state) => '/dashboard/${AppConstants.rutaTcpePreguntaSemana}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaTcpePreguntaSemana}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaTcpeMisExamenes}',
-          redirect:
-              (context, state) => '/dashboard/${AppConstants.rutaTcpeMisExamenes}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaTcpeMisExamenes}',
         ),
         // MODULO TICKETS / BINGO (ttk): el sidebar navega a '/' + tb_vista.direccion.
         GoRoute(
           path: '/${AppConstants.rutaTtkEventos}',
-          redirect: (context, state) => '/dashboard/${AppConstants.rutaTtkEventos}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaTtkEventos}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaTtkBingoConfiguracion}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaTtkBingoConfiguracion}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaTtkBingoConfiguracion}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaTtkBingoCartones}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaTtkBingoCartones}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaTtkBingoCartones}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaTtkBingoPanel}',
-          redirect:
-              (context, state) => '/dashboard/${AppConstants.rutaTtkBingoPanel}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaTtkBingoPanel}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaTtkMiCarton}',
-          redirect: (context, state) => '/dashboard/${AppConstants.rutaTtkMiCarton}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaTtkMiCarton}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaTtkEnVivo}',
-          redirect: (context, state) => '/dashboard/${AppConstants.rutaTtkEnVivo}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaTtkEnVivo}',
         ),
         // MODULO HORAS EXTRAS (thex): el sidebar navega a '/' + tb_vista.direccion.
         GoRoute(
           path: '/${AppConstants.rutaHexMisHoras}',
-          redirect:
-              (context, state) => '/dashboard/${AppConstants.rutaHexMisHoras}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaHexMisHoras}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaHexRevision}',
-          redirect:
-              (context, state) => '/dashboard/${AppConstants.rutaHexRevision}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaHexRevision}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaHexAprobacion}',
-          redirect:
-              (context, state) => '/dashboard/${AppConstants.rutaHexAprobacion}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaHexAprobacion}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaHexObservacion}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaHexObservacion}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaHexObservacion}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaHexPlanilla}',
-          redirect:
-              (context, state) => '/dashboard/${AppConstants.rutaHexPlanilla}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaHexPlanilla}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaHexAnularPlanilla}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaHexAnularPlanilla}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaHexAnularPlanilla}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaHexParametros}',
-          redirect:
-              (context, state) => '/dashboard/${AppConstants.rutaHexParametros}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaHexParametros}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaHexAprobadores}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaHexAprobadores}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaHexAprobadores}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaHexAsignacion}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaHexAsignacion}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaHexAsignacion}',
+        ),
+        // Limpieza: solo la configuración está en el menú; marcar y revisar se
+        // abren desde «Mis tareas», así que no llevan redirección de primer nivel.
+        GoRoute(
+          path: '/${AppConstants.rutaLimpiezaConfig}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaLimpiezaConfig}',
         ),
         // RENDICION DEL EMPLEADO: pantalla completa, sin sidebar. Con el
         // examen en curso no se sale (GuardiaSalidaExamen); pide token de empleado.
@@ -1666,14 +1641,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           path: AppConstants.rutaTcpeRendirMiExamen,
           name: 'tcpeRendirMiExamen',
           onExit: GuardiaSalidaExamen.alSalir,
-          builder:
-              (context, state) => _pantallaConTitulo(
-                context,
-                'Bosque - Examen',
-                RendirMiExamenScreen(
-                  codExamen: state.pathParameters['codExamen'] ?? '',
-                ),
-              ),
+          builder: (context, state) => _pantallaConTitulo(
+            context,
+            'Bosque - Examen',
+            RendirMiExamenScreen(
+              codExamen: state.pathParameters['codExamen'] ?? '',
+            ),
+          ),
         ),
         // EXAMEN DEL POSTULANTE EXTERNO: fuera del shell y sin token de
         // empleado (el redirect global las deja pasar). Las que necesitan la
@@ -1681,64 +1655,60 @@ final routerProvider = Provider<GoRouter>((ref) {
         GoRoute(
           path: AppConstants.rutaTcpeIngreso,
           name: 'tcpeIngreso',
-          builder:
-              (context, state) => _pantallaConTitulo(
-                context,
-                'Examen - Ingreso',
-                const IngresoExamenScreen(),
-              ),
+          builder: (context, state) => _pantallaConTitulo(
+            context,
+            'Examen - Ingreso',
+            const IngresoExamenScreen(),
+          ),
         ),
         GoRoute(
           path: AppConstants.rutaTcpeRegistro,
           name: 'tcpeRegistro',
           redirect: _exigirRegistroPendiente,
-          builder:
-              (context, state) => _pantallaConTitulo(
-                context,
-                'Examen - Tus datos',
-                const RegistroExamenScreen(),
-              ),
+          builder: (context, state) => _pantallaConTitulo(
+            context,
+            'Examen - Tus datos',
+            const RegistroExamenScreen(),
+          ),
         ),
         GoRoute(
           path: AppConstants.rutaTcpeRendir,
           name: 'tcpeRendir',
           redirect: _exigirSesionPostulante,
           onExit: GuardiaSalidaExamen.alSalir,
-          builder:
-              (context, state) => _pantallaConTitulo(
-                context,
-                'Examen',
-                RendirExamenScreen(
-                  codExamen: state.pathParameters['codExamen'] ?? '',
-                ),
-              ),
+          builder: (context, state) => _pantallaConTitulo(
+            context,
+            'Examen',
+            RendirExamenScreen(
+              codExamen: state.pathParameters['codExamen'] ?? '',
+            ),
+          ),
         ),
         GoRoute(
           path: AppConstants.rutaTcpeResultado,
           name: 'tcpeResultado',
           redirect: _exigirSesionPostulante,
-          builder:
-              (context, state) => _pantallaConTitulo(
-                context,
-                'Examen - Resultado',
-                ResultadoExamenScreen(
-                  codExamen: state.pathParameters['codExamen'] ?? '',
-                ),
-              ),
+          builder: (context, state) => _pantallaConTitulo(
+            context,
+            'Examen - Resultado',
+            ResultadoExamenScreen(
+              codExamen: state.pathParameters['codExamen'] ?? '',
+            ),
+          ),
         ),
         // MODULO DE GARANTIAS DE COBRANZA (tcbr): el sidebar navega a
         // '/' + tb_vista.direccion, sin /dashboard.
         GoRoute(
           path: '/${AppConstants.rutaGarantias}',
-          redirect:
-              (context, state) => '/dashboard/${AppConstants.rutaGarantias}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaGarantias}',
         ),
         // MODULO DE CHEQUES (tch): el sidebar navega a '/' + tb_vista.direccion,
         // sin /dashboard.
         GoRoute(
           path: '/${AppConstants.rutaCheques}',
-          redirect:
-              (context, state) => '/dashboard/${AppConstants.rutaCheques}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaCheques}',
         ),
         // BANCOS (tch_banco): igual que el de cheques.
         GoRoute(
@@ -1748,53 +1718,49 @@ final routerProvider = Provider<GoRouter>((ref) {
         // TIPOS DE TELÉFONO (trh_tipoTelefono): igual que el de bancos.
         GoRoute(
           path: '/${AppConstants.rutaTipoTelefono}',
-          redirect:
-              (context, state) => '/dashboard/${AppConstants.rutaTipoTelefono}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaTipoTelefono}',
         ),
         // NIVELES JERÁRQUICOS (tb_nivelJerarquico): igual que el de bancos.
         GoRoute(
           path: '/${AppConstants.rutaNivelJerarquico}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaNivelJerarquico}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaNivelJerarquico}',
         ),
         // UBICACIÓN GEOGRÁFICA: igual que el de bancos.
         GoRoute(
           path: '/${AppConstants.rutaUbicacionGeografica}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaUbicacionGeografica}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaUbicacionGeografica}',
         ),
         // FUNCIONES POR MÓDULO y ASIGNACIÓN DE FUNCIONES: igual que el de bancos.
         GoRoute(
           path: '/${AppConstants.rutaFuncionesModulo}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaFuncionesModulo}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaFuncionesModulo}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaAsignacionFunciones}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaAsignacionFunciones}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaAsignacionFunciones}',
         ),
         // CAMBIAR CONTRASEÑA: igual que el de bancos.
         GoRoute(
           path: '/${AppConstants.rutaCambioClave}',
-          redirect:
-              (context, state) => '/dashboard/${AppConstants.rutaCambioClave}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaCambioClave}',
         ),
         // MI FICHA: igual que el de bancos.
         GoRoute(
           path: '/${AppConstants.rutaMiFicha}',
-          redirect: (context, state) => '/dashboard/${AppConstants.rutaMiFicha}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaMiFicha}',
         ),
         // VERIFICAR CHEQUES (tch_verificacionDeposito): igual que el de cheques.
         GoRoute(
           path: '/${AppConstants.rutaVerificarCheques}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaVerificarCheques}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaVerificarCheques}',
         ),
         // TAREAS RUTINARIAS
         GoRoute(
@@ -1830,29 +1796,27 @@ final routerProvider = Provider<GoRouter>((ref) {
         // Planilla de Incapacidad (vista 166 bajo la 87).
         GoRoute(
           path: '/tacTareas/PlanillaIncapacidad',
-          redirect:
-              (context, state) => '/dashboard/tacTareas/PlanillaIncapacidad',
+          redirect: (context, state) =>
+              '/dashboard/tacTareas/PlanillaIncapacidad',
         ),
         // INDEMNIZACIONES
         GoRoute(
           path: '/tplIndemnizacion/Indemnizacion',
-          redirect:
-              (context, state) => '/dashboard/tplIndemnizacion/Indemnizacion',
+          redirect: (context, state) =>
+              '/dashboard/tplIndemnizacion/Indemnizacion',
         ),
         // GESTIÓN DE VEHÍCULOS (tac_coche): el sidebar navega a
         // '/' + tb_vista.direccion, sin /dashboard.
         GoRoute(
           path: '/${AppConstants.rutaCatalogoCoches}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaCatalogoCoches}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaCatalogoCoches}',
         ),
         // ARCHIVO DE DOCUMENTOS (tarc_*): misma regla, sin /dashboard.
         GoRoute(
           path: '/${AppConstants.rutaArchivoDocumental}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaArchivoDocumental}',
+          redirect: (context, state) =>
+              '/dashboard/${AppConstants.rutaArchivoDocumental}',
         ),
         // AGUINALDOS
         GoRoute(
@@ -1876,32 +1840,31 @@ final routerProvider = Provider<GoRouter>((ref) {
           },
         ),
       ],
-      errorBuilder:
-          (context, state) => Scaffold(
-            appBar: AppBar(title: const Text('Página no encontrada')),
-            body: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.error_outline,
-                    size: 48.0,
-                    color: Colors.red,
-                  ),
-                  const SizedBox(height: 16.0),
-                  Text(
-                    'No se encontró la página: ${state.uri}',
-                    style: const TextStyle(fontSize: 18.0),
-                  ),
-                  const SizedBox(height: 24.0),
-                  ElevatedButton(
-                    onPressed: () => context.go('/dashboard'),
-                    child: const Text('Volver al dashboard'),
-                  ),
-                ],
+      errorBuilder: (context, state) => Scaffold(
+        appBar: AppBar(title: const Text('Página no encontrada')),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.error_outline,
+                size: 48.0,
+                color: Colors.red,
               ),
-            ),
+              const SizedBox(height: 16.0),
+              Text(
+                'No se encontró la página: ${state.uri}',
+                style: const TextStyle(fontSize: 18.0),
+              ),
+              const SizedBox(height: 24.0),
+              ElevatedButton(
+                onPressed: () => context.go('/dashboard'),
+                child: const Text('Volver al dashboard'),
+              ),
+            ],
           ),
+        ),
+      ),
       redirect: (BuildContext context, GoRouterState state) async {
         // Las pantallas del postulante de examenes no dependen del token de
         // empleado: cada una se cuida con la sesion del postulante.
@@ -2088,32 +2051,31 @@ class AppRouter {
           redirect: (context, state) => '/dashboard/ventas',
         ),
       ],
-      errorBuilder:
-          (context, state) => Scaffold(
-            appBar: AppBar(title: const Text('Página no encontrada')),
-            body: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.error_outline,
-                    size: 48.0,
-                    color: Colors.red,
-                  ),
-                  const SizedBox(height: 16.0),
-                  Text(
-                    'No se encontró la página: ${state.uri}',
-                    style: const TextStyle(fontSize: 18.0),
-                  ),
-                  const SizedBox(height: 24.0),
-                  ElevatedButton(
-                    onPressed: () => context.go('/dashboard'),
-                    child: const Text('Volver al dashboard'),
-                  ),
-                ],
+      errorBuilder: (context, state) => Scaffold(
+        appBar: AppBar(title: const Text('Página no encontrada')),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.error_outline,
+                size: 48.0,
+                color: Colors.red,
               ),
-            ),
+              const SizedBox(height: 16.0),
+              Text(
+                'No se encontró la página: ${state.uri}',
+                style: const TextStyle(fontSize: 18.0),
+              ),
+              const SizedBox(height: 24.0),
+              ElevatedButton(
+                onPressed: () => context.go('/dashboard'),
+                child: const Text('Volver al dashboard'),
+              ),
+            ],
           ),
+        ),
+      ),
       redirect: (BuildContext context, GoRouterState state) async {
         // Verificar si el token está expirado
         final secureStorage = SecureStorage();

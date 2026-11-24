@@ -34,10 +34,10 @@ SemanticaCheque semanticaDeVerificacion(String estado) =>
 
 /// El icono de cada estado: asi «Valido» y «Anulado» se distinguen sin el color.
 IconData iconoDeVerificacion(String estado) => switch (estado.trim()) {
-  VerificacionDepositoEntity.valida => Icons.verified_outlined,
-  VerificacionDepositoEntity.anulada => Icons.block,
-  _ => Icons.circle_outlined,
-};
+      VerificacionDepositoEntity.valida => Icons.verified_outlined,
+      VerificacionDepositoEntity.anulada => Icons.block,
+      _ => Icons.circle_outlined,
+    };
 
 /// El texto de un estado de verificacion. Sale del codigo y no del texto del
 /// procedimiento («Valido» sin tilde): el codigo es lo que manda. Un codigo fuera
@@ -94,14 +94,14 @@ class PastillaSinVerificar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const FittedBox(
-    fit: BoxFit.scaleDown,
-    alignment: Alignment.centerLeft,
-    child: PastillaCheque(
-      texto: 'Sin verificar',
-      tono: SemanticaCheque.aviso,
-      icono: Icons.pending_outlined,
-    ),
-  );
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: PastillaCheque(
+          texto: 'Sin verificar',
+          tono: SemanticaCheque.aviso,
+          icono: Icons.pending_outlined,
+        ),
+      );
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -194,9 +194,9 @@ class PaginadorVerificaciones extends StatelessWidget {
           child: Text(
             'Página $pagina de $totalPaginas · $total ${total == 1 ? singular : plural}',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: cs.onSurfaceVariant,
-              fontFeatures: cifrasTabulares,
-            ),
+                  color: cs.onSurfaceVariant,
+                  fontFeatures: cifrasTabulares,
+                ),
           ),
         ),
         Row(

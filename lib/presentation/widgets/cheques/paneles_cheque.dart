@@ -145,9 +145,7 @@ class _PanelSatelite extends StatelessWidget {
               children: [
                 _IconoDePanel(icono: icono, tono: tono),
                 const SizedBox(width: Esp.s),
-                Expanded(
-                  child: Text(titulo, style: context.tituloSeccion()),
-                ),
+                Expanded(child: Text(titulo, style: context.tituloSeccion())),
                 if (cuenta != null) ...[
                   const SizedBox(width: Esp.s),
                   _Contador(cuenta!, tono: tono),
@@ -197,7 +195,11 @@ class _IconoDePanel extends StatelessWidget {
       ),
       child: SizedBox.square(
         dimension: 32,
-        child: Icon(icono, size: 18, color: ChequesColores.texto(context, tono)),
+        child: Icon(
+          icono,
+          size: 18,
+          color: ChequesColores.texto(context, tono),
+        ),
       ),
     );
   }
@@ -218,10 +220,9 @@ class _Contador extends StatelessWidget {
       excludeSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color:
-              vacio
-                  ? Theme.of(context).colorScheme.surfaceContainerHighest
-                  : ChequesColores.fondo(context, tono),
+          color: vacio
+              ? Theme.of(context).colorScheme.surfaceContainerHighest
+              : ChequesColores.fondo(context, tono),
           borderRadius: BorderRadius.circular(Esquina.pastilla),
         ),
         child: Padding(
@@ -232,10 +233,9 @@ class _Contador extends StatelessWidget {
             style: context.cifraCheque(
               fuerte: true,
               tam: 12,
-              color:
-                  vacio
-                      ? Theme.of(context).colorScheme.onSurfaceVariant
-                      : ChequesColores.texto(context, tono),
+              color: vacio
+                  ? Theme.of(context).colorScheme.onSurfaceVariant
+                  : ChequesColores.texto(context, tono),
             ),
           ),
         ),
@@ -265,22 +265,21 @@ class _CuerpoPanel<T> extends StatelessWidget {
     return lectura.when(
       skipLoadingOnRefresh: true,
       loading: () => const _Esqueleto(),
-      error:
-          (e, _) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ErrorServidorCheque(mensajeDeErrorCheque(e)),
-              const SizedBox(height: Esp.s),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: alReintentar,
-                  icon: const Icon(Icons.refresh, size: 18),
-                  label: const Text('Reintentar'),
-                ),
-              ),
-            ],
+      error: (e, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ErrorServidorCheque(mensajeDeErrorCheque(e)),
+          const SizedBox(height: Esp.s),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: alReintentar,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('Reintentar'),
+            ),
           ),
+        ],
+      ),
       data: (datos) => datos.isEmpty ? vacio : filas(datos),
     );
   }
@@ -294,21 +293,17 @@ class _Esqueleto extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.surfaceContainerHighest;
     Widget barra(double alto, double opacidad) => DecoratedBox(
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: opacidad),
-        borderRadius: BorderRadius.circular(Esquina.chica),
-      ),
-      child: SizedBox(height: alto, width: double.infinity),
-    );
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: opacidad),
+            borderRadius: BorderRadius.circular(Esquina.chica),
+          ),
+          child: SizedBox(height: alto, width: double.infinity),
+        );
     return Semantics(
       label: 'Cargando',
       child: Column(
         key: const ValueKey('esqueleto-panel'),
-        children: [
-          barra(52, 1),
-          const SizedBox(height: Esp.s),
-          barra(52, 0.6),
-        ],
+        children: [barra(52, 1), const SizedBox(height: Esp.s), barra(52, 0.6)],
       ),
     );
   }
@@ -389,10 +384,9 @@ class _FilaPanelState extends State<_FilaPanel> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final base = widget.cebra ? cs.surfaceContainerLow : Colors.transparent;
-    final fondo =
-        _encima
-            ? Color.alphaBlend(cs.primary.withValues(alpha: 0.06), base)
-            : base;
+    final fondo = _encima
+        ? Color.alphaBlend(cs.primary.withValues(alpha: 0.06), base)
+        : base;
     return MouseRegion(
       onEnter: (_) => setState(() => _encima = true),
       onExit: (_) => setState(() => _encima = false),
@@ -407,7 +401,12 @@ class _FilaPanelState extends State<_FilaPanel> {
           child: Stack(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(Esp.m + 3, Esp.s, Esp.xs, Esp.s),
+                padding: const EdgeInsets.fromLTRB(
+                  Esp.m + 3,
+                  Esp.s,
+                  Esp.xs,
+                  Esp.s,
+                ),
                 child: widget.child,
               ),
               Positioned(
@@ -462,7 +461,10 @@ Widget _botonEliminar(
     tooltip: tooltip,
     visualDensity: VisualDensity.compact,
     onPressed: alPulsar,
-    icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
+    icon: Icon(
+      Icons.delete_outline,
+      color: Theme.of(context).colorScheme.error,
+    ),
   );
 }
 
@@ -488,24 +490,22 @@ class PanelNotasRemisionCheque extends ConsumerWidget {
       icono: Icons.description_outlined,
       tono: SemanticaCheque.info,
       cuenta: lectura.valueOrNull?.length,
-      alNuevo:
-          puedeNuevo
-              ? () => abrirNuevaNotaRemision(context, cheque: cheque)
-              : null,
+      alNuevo: puedeNuevo
+          ? () => abrirNuevaNotaRemision(context, cheque: cheque)
+          : null,
       tooltipNuevo: 'Registrar una nota de remisión',
       claveNuevo: const ValueKey('nuevo-nota-remision'),
       hijo: _CuerpoPanel<NotaRemisionChequeEntity>(
         lectura: lectura,
-        alReintentar:
-            () => ref.invalidate(notasRemisionChequeProvider(cheque.codCheque)),
+        alReintentar: () =>
+            ref.invalidate(notasRemisionChequeProvider(cheque.codCheque)),
         vacio: _Vacio(
           icono: Icons.description_outlined,
           titulo: 'Sin notas de remisión',
-          detalle:
-              puedeNuevo
-                  ? 'Registra la nota que acompaña a la factura de este '
-                      'cheque.'
-                  : 'Todavía no se registró ninguna para este cheque.',
+          detalle: puedeNuevo
+              ? 'Registra la nota que acompaña a la factura de este '
+                  'cheque.'
+              : 'Todavía no se registró ninguna para este cheque.',
         ),
         filas: (notas) {
           final cuentas = <String, int>{};
@@ -523,13 +523,12 @@ class PanelNotasRemisionCheque extends ConsumerWidget {
                   repetida: (cuentas[n.notaRemision] ?? 1) > 1,
                   vecesRepetida: cuentas[n.notaRemision] ?? 1,
                   puedeEliminar: puedeEliminar,
-                  alEliminar:
-                      () => eliminarNotaRemisionCheque(
-                        context,
-                        ref,
-                        nota: n,
-                        veces: cuentas[n.notaRemision] ?? 1,
-                      ),
+                  alEliminar: () => eliminarNotaRemisionCheque(
+                    context,
+                    ref,
+                    nota: n,
+                    veces: cuentas[n.notaRemision] ?? 1,
+                  ),
                 ),
               ],
             ],
@@ -599,7 +598,10 @@ class _FilaNotaRemision extends StatelessWidget {
                   runSpacing: Esp.xs,
                   children: [
                     _MiniDato('Factura', '${nota.nroFactura}'),
-                    _MiniDato('Fecha de la factura', textoFecha(nota.fechaFactura)),
+                    _MiniDato(
+                      'Fecha de la factura',
+                      textoFecha(nota.fechaFactura),
+                    ),
                   ],
                 ),
               ],
@@ -628,16 +630,14 @@ Future<void> eliminarNotaRemisionCheque(
   required NotaRemisionChequeEntity nota,
   required int veces,
 }) async {
-  final repetida =
-      veces > 1
-          ? ' Está registrada $veces veces en este cheque: se eliminarán '
-              'las $veces.'
-          : '';
+  final repetida = veces > 1
+      ? ' Está registrada $veces veces en este cheque: se eliminarán '
+          'las $veces.'
+      : '';
   final seguro = await confirmar(
     context,
     titulo: '¿Eliminar la nota de remisión?',
-    detalle:
-        'Nota ${nota.notaRemision.trim()}, factura ${nota.nroFactura} del '
+    detalle: 'Nota ${nota.notaRemision.trim()}, factura ${nota.nroFactura} del '
         '${textoFecha(nota.fechaFactura)}.$repetida Esta acción no se puede '
         'deshacer.',
     textoConfirmar: 'Eliminar nota',
@@ -681,7 +681,8 @@ class PanelTransaccionesCheque extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lectura = ref.watch(transaccionesChequeProvider(cheque.codCheque));
-    final puedeNuevo = ref.watch(permisosChequeProvider).puedeRegistrarEnPaneles;
+    final puedeNuevo =
+        ref.watch(permisosChequeProvider).puedeRegistrarEnPaneles;
 
     return _PanelSatelite(
       key: const ValueKey('panel-transacciones'),
@@ -689,44 +690,40 @@ class PanelTransaccionesCheque extends ConsumerWidget {
       icono: Icons.account_balance_outlined,
       tono: SemanticaCheque.exito,
       cuenta: lectura.valueOrNull?.length,
-      alNuevo:
-          puedeNuevo
-              ? () => abrirNuevaTransaccion(context, cheque: cheque)
-              : null,
+      alNuevo: puedeNuevo
+          ? () => abrirNuevaTransaccion(context, cheque: cheque)
+          : null,
       tooltipNuevo: 'Registrar una transacción bancaria',
       claveNuevo: const ValueKey('nuevo-transaccion'),
       hijo: _CuerpoPanel<TransaccionBancariaEntity>(
         lectura: lectura,
-        alReintentar:
-            () => ref.invalidate(transaccionesChequeProvider(cheque.codCheque)),
+        alReintentar: () =>
+            ref.invalidate(transaccionesChequeProvider(cheque.codCheque)),
         vacio: _Vacio(
           icono: Icons.account_balance_outlined,
           titulo: 'Sin transacciones bancarias',
-          detalle:
-              puedeNuevo
-                  ? 'Anota el número de transacción del banco cuando el '
-                      'cheque se deposite o se transfiera.'
-                  : 'Todavía no se registró ninguna para este cheque.',
+          detalle: puedeNuevo
+              ? 'Anota el número de transacción del banco cuando el '
+                  'cheque se deposite o se transfiera.'
+              : 'Todavía no se registró ninguna para este cheque.',
         ),
-        filas:
-            (items) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, t) in items.indexed) ...[
-                  if (i > 0) const SizedBox(height: Esp.xs),
-                  _FilaTransaccion(
-                    transaccion: t,
-                    indice: i,
-                    alEliminar:
-                        () => eliminarTransaccionCheque(
-                          context,
-                          ref,
-                          transaccion: t,
-                        ),
-                  ),
-                ],
-              ],
-            ),
+        filas: (items) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, t) in items.indexed) ...[
+              if (i > 0) const SizedBox(height: Esp.xs),
+              _FilaTransaccion(
+                transaccion: t,
+                indice: i,
+                alEliminar: () => eliminarTransaccionCheque(
+                  context,
+                  ref,
+                  transaccion: t,
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -803,8 +800,7 @@ Future<void> eliminarTransaccionCheque(
   final seguro = await confirmar(
     context,
     titulo: '¿Eliminar la transacción bancaria?',
-    detalle:
-        'Transacción ${transaccion.nroTransaccion.trim()}'
+    detalle: 'Transacción ${transaccion.nroTransaccion.trim()}'
         '${banco.isEmpty ? '' : ' de $banco'} del '
         '${textoFecha(transaccion.fechaTransaccion)}. Esta acción no se puede '
         'deshacer.',
@@ -844,7 +840,8 @@ class PanelPostergacionesCheque extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lectura = ref.watch(postergacionesChequeProvider(cheque.codCheque));
-    final puedeNuevo = ref.watch(permisosChequeProvider).puedeRegistrarEnPaneles;
+    final puedeNuevo =
+        ref.watch(permisosChequeProvider).puedeRegistrarEnPaneles;
 
     return _PanelSatelite(
       key: const ValueKey('panel-postergaciones'),
@@ -852,48 +849,43 @@ class PanelPostergacionesCheque extends ConsumerWidget {
       icono: Icons.event_repeat_outlined,
       tono: SemanticaCheque.aviso,
       cuenta: lectura.valueOrNull?.length,
-      alNuevo:
-          puedeNuevo
-              ? () => abrirNuevaPostergacion(context, cheque: cheque)
-              : null,
+      alNuevo: puedeNuevo
+          ? () => abrirNuevaPostergacion(context, cheque: cheque)
+          : null,
       tooltipNuevo: 'Registrar una postergación',
       claveNuevo: const ValueKey('nuevo-postergacion'),
       hijo: _CuerpoPanel<PostergacionEntity>(
         lectura: lectura,
-        alReintentar:
-            () => ref.invalidate(postergacionesChequeProvider(cheque.codCheque)),
+        alReintentar: () =>
+            ref.invalidate(postergacionesChequeProvider(cheque.codCheque)),
         vacio: _Vacio(
           icono: Icons.event_repeat_outlined,
           titulo: 'Sin postergaciones',
-          detalle:
-              puedeNuevo
-                  ? 'Queda constancia aquí cuando el cliente pide mover la '
-                      'fecha de cobro, con su carta en PDF si la hay.'
-                  : 'Este cheque no se postergó.',
+          detalle: puedeNuevo
+              ? 'Queda constancia aquí cuando el cliente pide mover la '
+                  'fecha de cobro, con su carta en PDF si la hay.'
+              : 'Este cheque no se postergó.',
         ),
-        filas:
-            (items) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, p) in items.indexed)
-                  _ItemPostergacion(
-                    postergacion: p,
-                    ultimo: i == items.length - 1,
-                    alAbrirPdf:
-                        () => abrirDocumentoPdfPostergacion(
-                          context,
-                          cheque: cheque,
-                          postergacion: p,
-                        ),
-                    alEliminar:
-                        () => eliminarPostergacionCheque(
-                          context,
-                          ref,
-                          postergacion: p,
-                        ),
-                  ),
-              ],
-            ),
+        filas: (items) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, p) in items.indexed)
+              _ItemPostergacion(
+                postergacion: p,
+                ultimo: i == items.length - 1,
+                alAbrirPdf: () => abrirDocumentoPdfPostergacion(
+                  context,
+                  cheque: cheque,
+                  postergacion: p,
+                ),
+                alEliminar: () => eliminarPostergacionCheque(
+                  context,
+                  ref,
+                  postergacion: p,
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -994,23 +986,23 @@ class _ItemPostergacion extends StatelessWidget {
               // descarga, se carga o se reemplaza. Sin boton de ACL.
               tienePdf
                   ? FilledButton.tonalIcon(
-                    key: ValueKey('pdf-postergacion-$cod'),
-                    onPressed: alAbrirPdf,
-                    style: FilledButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    icon: const Icon(Icons.download_outlined, size: 18),
-                    label: const Text('Descargar PDF'),
-                  )
+                      key: ValueKey('pdf-postergacion-$cod'),
+                      onPressed: alAbrirPdf,
+                      style: FilledButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      icon: const Icon(Icons.download_outlined, size: 18),
+                      label: const Text('Descargar PDF'),
+                    )
                   : OutlinedButton.icon(
-                    key: ValueKey('pdf-postergacion-$cod'),
-                    onPressed: alAbrirPdf,
-                    style: OutlinedButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
+                      key: ValueKey('pdf-postergacion-$cod'),
+                      onPressed: alAbrirPdf,
+                      style: OutlinedButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      icon: const Icon(Icons.upload_file_outlined, size: 18),
+                      label: const Text('Cargar PDF'),
                     ),
-                    icon: const Icon(Icons.upload_file_outlined, size: 18),
-                    label: const Text('Cargar PDF'),
-                  ),
               _botonEliminar(
                 context,
                 clave: ValueKey('eliminar-postergacion-$cod'),
@@ -1049,24 +1041,24 @@ class _PastillaPdf extends StatelessWidget {
   Widget build(BuildContext context) {
     final (texto, tono, icono, ayuda) = switch (tienePdf) {
       true => (
-        'PDF cargado',
-        SemanticaCheque.exito,
-        Icons.picture_as_pdf,
-        'Esta postergación tiene su documento PDF.',
-      ),
+          'PDF cargado',
+          SemanticaCheque.exito,
+          Icons.picture_as_pdf,
+          'Esta postergación tiene su documento PDF.',
+        ),
       false => (
-        'Sin PDF',
-        SemanticaCheque.neutro,
-        Icons.picture_as_pdf_outlined,
-        'Todavía no se cargó el PDF de esta postergación.',
-      ),
+          'Sin PDF',
+          SemanticaCheque.neutro,
+          Icons.picture_as_pdf_outlined,
+          'Todavía no se cargó el PDF de esta postergación.',
+        ),
       null => (
-        'PDF sin comprobar',
-        SemanticaCheque.neutro,
-        Icons.help_outline,
-        'El servidor no pudo comprobar si hay PDF (la carpeta de documentos '
-            'no está disponible). Abre «Cargar PDF» para ver el motivo.',
-      ),
+          'PDF sin comprobar',
+          SemanticaCheque.neutro,
+          Icons.help_outline,
+          'El servidor no pudo comprobar si hay PDF (la carpeta de documentos '
+              'no está disponible). Abre «Cargar PDF» para ver el motivo.',
+        ),
     };
     return Tooltip(
       message: ayuda,
@@ -1087,16 +1079,14 @@ Future<void> eliminarPostergacionCheque(
 }) async {
   final motivo = postergacion.observacion.trim();
   final resumen = motivo.length > 80 ? '${motivo.substring(0, 80)}…' : motivo;
-  final conPdf =
-      postergacion.tienePdf == true
-          ? ' Su PDF queda guardado en el servidor, pero ya no se podrá abrir '
-              'desde aquí.'
-          : '';
+  final conPdf = postergacion.tienePdf == true
+      ? ' Su PDF queda guardado en el servidor, pero ya no se podrá abrir '
+          'desde aquí.'
+      : '';
   final seguro = await confirmar(
     context,
     titulo: '¿Eliminar la postergación?',
-    detalle:
-        'Postergación del ${textoFecha(postergacion.fecha)}'
+    detalle: 'Postergación del ${textoFecha(postergacion.fecha)}'
         '${resumen.isEmpty ? '' : ': «$resumen»'}.$conPdf Esta acción no se '
         'puede deshacer.',
     textoConfirmar: 'Eliminar postergación',

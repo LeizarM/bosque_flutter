@@ -71,8 +71,7 @@ class _ChequesScreenState extends ConsumerState<ChequesScreen> {
     super.dispose();
   }
 
-  GrillaChequesNotifier get _grilla =>
-      ref.read(grillaChequesProvider.notifier);
+  GrillaChequesNotifier get _grilla => ref.read(grillaChequesProvider.notifier);
 
   void _recargar() {
     final e = ref.read(grillaChequesProvider);
@@ -83,10 +82,10 @@ class _ChequesScreenState extends ConsumerState<ChequesScreen> {
   /// El «Registrar» unico: el formulario de administrador si el usuario tiene
   /// btnNuevo2CH (el administrador siempre), el estandar si no.
   Future<void> _registrar() => abrirFormularioCheque(
-    context,
-    modo: ref.read(permisosChequeProvider).modoDeRegistro,
-    codSucursal: ref.read(grillaChequesProvider).codSucursal,
-  );
+        context,
+        modo: ref.read(permisosChequeProvider).modoDeRegistro,
+        codSucursal: ref.read(grillaChequesProvider).codSucursal,
+      );
 
   // Traspaso, custodia y reportes trabajan sobre la sucursal elegida en la
   // grilla.
@@ -97,10 +96,10 @@ class _ChequesScreenState extends ConsumerState<ChequesScreen> {
   int? get _empresa => ref.read(empresaChequeActivaProvider)?.codEmpresa;
 
   void _traspaso() => abrirTraspasoCheques(
-    context,
-    codSucursal: _sucursal,
-    codEmpresa: _empresa,
-  );
+        context,
+        codSucursal: _sucursal,
+        codEmpresa: _empresa,
+      );
 
   /// Abre un reporte con la empresa activa y la sucursal de la grilla.
   void _reporte(
@@ -108,8 +107,7 @@ class _ChequesScreenState extends ConsumerState<ChequesScreen> {
       BuildContext context, {
       required int codEmpresa,
       required int codSucursal,
-    })
-    abrir,
+    }) abrir,
   ) {
     final empresa = _empresa;
     if (empresa == null) {
@@ -194,20 +192,19 @@ class _ChequesScreenState extends ConsumerState<ChequesScreen> {
     // Los paneles lo reciben tambien, desde abrirPanelCheque.
     return ChequesScope(
       child: PopScope(
-      // El atras del sistema vuelve al listado, no sale del modulo.
-      canPop: !enDetalle,
-      onPopInvokedWithResult: (salio, _) {
-        if (!salio) setState(() => _codDetalle = null);
-      },
-      child: Scaffold(
-        body:
-            enDetalle
-                ? DetalleCheque(
+        // El atras del sistema vuelve al listado, no sale del modulo.
+        canPop: !enDetalle,
+        onPopInvokedWithResult: (salio, _) {
+          if (!salio) setState(() => _codDetalle = null);
+        },
+        child: Scaffold(
+          body: enDetalle
+              ? DetalleCheque(
                   key: ValueKey('detalle-$_codDetalle'),
                   codCheque: _codDetalle!,
                   onVolver: () => setState(() => _codDetalle = null),
                 )
-                : LayoutBuilder(
+              : LayoutBuilder(
                   builder: (context, restricciones) {
                     final aire = Aire.de(restricciones.maxWidth);
                     final chico = aire == Aire.justo;
@@ -226,23 +223,24 @@ class _ChequesScreenState extends ConsumerState<ChequesScreen> {
                           onCustodia: _custodia,
                           onDarCustodia: _darCustodia,
                           onActualizarDatosSap: _actualizarDatosSap,
-                          onReporteRecibidos:
-                              () => _reporte(abrirReporteRecibidos),
-                          onReporteCobranzas:
-                              () => _reporte(abrirReporteCobranzas),
-                          onReporteCustodio:
-                              () => _reporte(abrirReporteCustodio),
-                          onReciboUltimoCheque:
-                              () => _reporte(abrirReciboUltimoCheque),
-                          onReimprimirTraspaso:
-                              () => _reporte(abrirReimprimirTraspaso),
+                          onReporteRecibidos: () =>
+                              _reporte(abrirReporteRecibidos),
+                          onReporteCobranzas: () =>
+                              _reporte(abrirReporteCobranzas),
+                          onReporteCustodio: () =>
+                              _reporte(abrirReporteCustodio),
+                          onReciboUltimoCheque: () =>
+                              _reporte(abrirReciboUltimoCheque),
+                          onReimprimirTraspaso: () =>
+                              _reporte(abrirReimprimirTraspaso),
                         ),
                         SizedBox(
                           height: 2,
-                          child:
-                              (grilla.cargando || ocupado)
-                                  ? const LinearProgressIndicator(minHeight: 2)
-                                  : null,
+                          child: (grilla.cargando || ocupado)
+                              ? const LinearProgressIndicator(
+                                  minHeight: 2,
+                                )
+                              : null,
                         ),
                         Expanded(
                           child: SingleChildScrollView(
@@ -275,8 +273,8 @@ class _ChequesScreenState extends ConsumerState<ChequesScreen> {
                     );
                   },
                 ),
+        ),
       ),
-    ),
     );
   }
 }
@@ -330,71 +328,70 @@ class _Cabecera extends StatelessWidget {
   /// Traspaso, «A Custodio» y «Dar Custodia» que este usuario puede hacer, en el
   /// orden del legacy. Vacia si no tiene ninguna: entonces no se dibuja nada.
   List<OpcionMenuCheque> _opcionesDeCustodia() => [
-    if (permisos.puedeTraspasar)
-      OpcionMenuCheque(
-        'Traspaso',
-        Icons.move_to_inbox_outlined,
-        _si(onTraspaso),
-      ),
-    if (permisos.puedeEntregarACustodia)
-      OpcionMenuCheque(
-        'A Custodio',
-        Icons.how_to_reg_outlined,
-        _si(onCustodia),
-      ),
-    if (permisos.puedeDarCustodia)
-      OpcionMenuCheque(
-        'Dar Custodia',
-        Icons.assignment_ind_outlined,
-        _si(onDarCustodia),
-      ),
-  ];
+        if (permisos.puedeTraspasar)
+          OpcionMenuCheque(
+            'Traspaso',
+            Icons.move_to_inbox_outlined,
+            _si(onTraspaso),
+          ),
+        if (permisos.puedeEntregarACustodia)
+          OpcionMenuCheque(
+            'A Custodio',
+            Icons.how_to_reg_outlined,
+            _si(onCustodia),
+          ),
+        if (permisos.puedeDarCustodia)
+          OpcionMenuCheque(
+            'Dar Custodia',
+            Icons.assignment_ind_outlined,
+            _si(onDarCustodia),
+          ),
+      ];
 
   /// Los reportes que este usuario puede pedir, en el orden de los botones del
   /// legacy. Vacia si no tiene ninguno: entonces no se dibuja nada.
   List<OpcionMenuCheque> _opcionesDeReportes() => [
-    if (permisos.puedeReporteRecibidos)
-      OpcionMenuCheque(
-        'Cheques recibidos',
-        Icons.picture_as_pdf_outlined,
-        _si(onReporteRecibidos),
-      ),
-    if (permisos.puedeReporteCobranzas)
-      OpcionMenuCheque(
-        'Cheques de cobranza',
-        Icons.picture_as_pdf_outlined,
-        _si(onReporteCobranzas),
-      ),
-    if (permisos.puedeReporteCustodio)
-      OpcionMenuCheque(
-        'Cheques en custodia',
-        Icons.picture_as_pdf_outlined,
-        _si(onReporteCustodio),
-      ),
-    if (permisos.puedeReciboUltimoCheque)
-      OpcionMenuCheque(
-        'Recibo del último cheque',
-        Icons.receipt_long_outlined,
-        _si(onReciboUltimoCheque),
-      ),
-    if (permisos.puedeReimprimirTraspaso)
-      OpcionMenuCheque(
-        'Reimprimir traspaso',
-        Icons.print_outlined,
-        _si(onReimprimirTraspaso),
-      ),
-  ];
+        if (permisos.puedeReporteRecibidos)
+          OpcionMenuCheque(
+            'Cheques recibidos',
+            Icons.picture_as_pdf_outlined,
+            _si(onReporteRecibidos),
+          ),
+        if (permisos.puedeReporteCobranzas)
+          OpcionMenuCheque(
+            'Cheques de cobranza',
+            Icons.picture_as_pdf_outlined,
+            _si(onReporteCobranzas),
+          ),
+        if (permisos.puedeReporteCustodio)
+          OpcionMenuCheque(
+            'Cheques en custodia',
+            Icons.picture_as_pdf_outlined,
+            _si(onReporteCustodio),
+          ),
+        if (permisos.puedeReciboUltimoCheque)
+          OpcionMenuCheque(
+            'Recibo del último cheque',
+            Icons.receipt_long_outlined,
+            _si(onReciboUltimoCheque),
+          ),
+        if (permisos.puedeReimprimirTraspaso)
+          OpcionMenuCheque(
+            'Reimprimir traspaso',
+            Icons.print_outlined,
+            _si(onReimprimirTraspaso),
+          ),
+      ];
 
   /// «Actualizar datos SAP» si el usuario tiene `btnNuevoCH`; null si no. No
   /// depende de la sucursal: es la unica opcion que sigue disponible sin ella.
-  OpcionMenuCheque? _opcionDatosSap() =>
-      permisos.puedeActualizarDatosSap
-          ? OpcionMenuCheque(
-            'Actualizar datos SAP',
-            Icons.cloud_download_outlined,
-            onActualizarDatosSap,
-          )
-          : null;
+  OpcionMenuCheque? _opcionDatosSap() => permisos.puedeActualizarDatosSap
+      ? OpcionMenuCheque(
+          'Actualizar datos SAP',
+          Icons.cloud_download_outlined,
+          onActualizarDatosSap,
+        )
+      : null;
 
   /// El nombre del menu del telefono: dice lo que de verdad trae.
   static String _nombreDelMenu({
@@ -413,11 +410,10 @@ class _Cabecera extends StatelessWidget {
       if (reportes) 'reportes',
       'datos SAP',
     ];
-    final texto =
-        partes.length == 1
-            ? partes.single
-            : '${partes.sublist(0, partes.length - 1).join(', ')} y '
-                '${partes.last}';
+    final texto = partes.length == 1
+        ? partes.single
+        : '${partes.sublist(0, partes.length - 1).join(', ')} y '
+            '${partes.last}';
     final nombre = custodia ? 'Traspaso, $texto' : texto;
     return nombre[0].toUpperCase() + nombre.substring(1);
   }
@@ -480,9 +476,9 @@ class _Cabecera extends StatelessWidget {
             children: [
               Text(
                 'Cheques',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: Peso.dato,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: Peso.dato),
               ),
               const SizedBox(height: 2),
               Text(
@@ -515,10 +511,9 @@ class _Cabecera extends StatelessWidget {
               reportes: reportes.isNotEmpty,
               datosSap: datosSap != null,
             ),
-            icono:
-                (hayCustodia || reportes.isEmpty)
-                    ? Icons.swap_horiz
-                    : Icons.picture_as_pdf_outlined,
+            icono: (hayCustodia || reportes.isEmpty)
+                ? Icons.swap_horiz
+                : Icons.picture_as_pdf_outlined,
             // El menu se apaga entero solo si no queda nada que se pueda
             // usar: sin sucursal siguen disponibles las opciones que no la
             // necesitan («Actualizar datos SAP», que en el legacy tampoco
@@ -698,15 +693,13 @@ class _Cuerpo extends ConsumerWidget {
         height: _altoMensaje,
         child: MensajeVacio(
           icono: Icons.store_mall_directory_outlined,
-          titulo:
-              puedeElegir
-                  ? 'Elige una sucursal'
-                  : 'Tu usuario no tiene una sucursal asignada en esta empresa',
-          detalle:
-              puedeElegir
-                  ? 'Selecciona la sucursal en el filtro para ver sus cheques.'
-                  : 'Prueba con otra empresa o pide a Sistemas que te asignen '
-                      'una sucursal para poder trabajar con cheques.',
+          titulo: puedeElegir
+              ? 'Elige una sucursal'
+              : 'Tu usuario no tiene una sucursal asignada en esta empresa',
+          detalle: puedeElegir
+              ? 'Selecciona la sucursal en el filtro para ver sus cheques.'
+              : 'Prueba con otra empresa o pide a Sistemas que te asignen '
+                  'una sucursal para poder trabajar con cheques.',
         ),
       );
     }
@@ -751,15 +744,13 @@ class _Cuerpo extends ConsumerWidget {
             Expanded(
               child: MensajeVacio(
                 icono: hayFiltro ? Icons.filter_alt_off : Icons.inbox_outlined,
-                titulo:
-                    hayFiltro
-                        ? 'Ningún cheque coincide con la búsqueda'
-                        : 'Todavía no hay cheques en esta sucursal',
-                detalle:
-                    hayFiltro
-                        ? 'Prueba con otro nro. de cheque, cliente o fecha, o '
-                            'quita los filtros.'
-                        : 'Cuando se registre el primero aparecerá aquí.',
+                titulo: hayFiltro
+                    ? 'Ningún cheque coincide con la búsqueda'
+                    : 'Todavía no hay cheques en esta sucursal',
+                detalle: hayFiltro
+                    ? 'Prueba con otro nro. de cheque, cliente o fecha, o '
+                        'quita los filtros.'
+                    : 'Cuando se registre el primero aparecerá aquí.',
               ),
             ),
             if (hayFiltro)

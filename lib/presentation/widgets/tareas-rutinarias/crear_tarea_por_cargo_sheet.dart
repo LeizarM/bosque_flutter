@@ -4,6 +4,7 @@ import 'package:bosque_flutter/core/state/tarea_rutinaria_provider.dart';
 import 'package:bosque_flutter/core/utils/nombres_parecidos.dart';
 import 'package:bosque_flutter/domain/entities/tarea_rutinaria_entity.dart';
 import 'package:bosque_flutter/presentation/widgets/tareas-rutinarias/elegir_tarea_del_catalogo_dialog.dart';
+import 'package:bosque_flutter/presentation/widgets/tareas-rutinarias/selector_accion_tarea.dart';
 import 'package:bosque_flutter/presentation/widgets/tareas-rutinarias/tarea_pendiente_tile.dart';
 import 'package:bosque_flutter/core/theme/tareas_colors.dart';
 import 'package:bosque_flutter/core/ui/aviso.dart';
@@ -19,7 +20,7 @@ import 'package:bosque_flutter/presentation/widgets/tareas-rutinarias/pagina_tar
 typedef TareaParecida = ({
   TareaRutinariaEntity tarea,
   NivelParecido nivel,
-  double parecido,
+  double parecido
 });
 
 /// El catálogo preparado para compararlo con lo que se escribe, tecla a tecla.
@@ -56,10 +57,9 @@ class CatalogoComparable {
       r.add((
         tarea: tareas[i],
         nivel: nivel,
-        parecido:
-            nivel == NivelParecido.igual
-                ? 1.0
-                : escrito.parecidoCon(_nombres[i], _peso),
+        parecido: nivel == NivelParecido.igual
+            ? 1.0
+            : escrito.parecidoCon(_nombres[i], _peso),
       ));
     }
     r.sort((a, b) {
@@ -77,8 +77,7 @@ class CatalogoComparable {
 /// El título del aviso. Las iguales mandan: si hay alguna, es lo primero que
 /// hay que saber.
 String tituloDelAviso(List<TareaParecida> parecidas) {
-  final iguales =
-      parecidas.where((p) => p.nivel == NivelParecido.igual).length;
+  final iguales = parecidas.where((p) => p.nivel == NivelParecido.igual).length;
   if (iguales > 0) {
     return iguales == 1
         ? 'Ya existe una tarea con este nombre'
@@ -134,7 +133,7 @@ class CrearTareaPorCargoSheet extends ConsumerStatefulWidget {
   final List<int> codCargos;
 
   CrearTareaPorCargoSheet({super.key, required this.codCargos})
-    : assert(codCargos.isNotEmpty, 'codCargos no puede venir vacío.');
+      : assert(codCargos.isNotEmpty, 'codCargos no puede venir vacío.');
 
   @override
   ConsumerState<CrearTareaPorCargoSheet> createState() =>
@@ -160,6 +159,7 @@ class _CrearTareaPorCargoSheetState
 
   final _repo = TareasPorCargoImpl();
   int? _idFrec;
+  int? _idATR;
   DateTime _fechaPartida = DateTime.now();
 
   /// Vigencia de la ASIGNACION al cargo (tac_tarRuXCargo.fechaInicio/fechaFin),
@@ -224,43 +224,42 @@ class _CrearTareaPorCargoSheetState
     if (parecidas.isNotEmpty) {
       final seguir = await showDialog<bool>(
         context: context,
-        builder:
-            (ctx) => AlertDialog(
-              title: Text(tituloDelAviso(parecidas)),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final p in parecidas)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Text(
-                          '· ${textoDeTarea(p.tarea.descripcion)}  '
-                          '(${p.nivel == NivelParecido.parecido ? 'parecida, ' : ''}'
-                          '${_frecuenciaDe(p.tarea)}, tarea ${p.tarea.idTarRuti})',
-                        ),
-                      ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Si es la misma, cancela y agrégala desde "Elegir del '
-                      'catálogo": así este cargo comparte la tarea en vez de '
-                      'crear una copia.',
+        builder: (ctx) => AlertDialog(
+          title: Text(tituloDelAviso(parecidas)),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final p in parecidas)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(
+                      '· ${textoDeTarea(p.tarea.descripcion)}  '
+                      '(${p.nivel == NivelParecido.parecido ? 'parecida, ' : ''}'
+                      '${_frecuenciaDe(p.tarea)}, tarea ${p.tarea.idTarRuti})',
                     ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(false),
-                  child: const Text('Cancelar'),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(true),
-                  child: const Text('Crear de todos modos'),
+                  ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Si es la misma, cancela y agrégala desde "Elegir del '
+                  'catálogo": así este cargo comparte la tarea en vez de '
+                  'crear una copia.',
                 ),
               ],
             ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Crear de todos modos'),
+            ),
+          ],
+        ),
       );
       if (seguir != true) return;
     }
@@ -283,6 +282,7 @@ class _CrearTareaPorCargoSheetState
         await _repo.registrarPorCargoAdmin(
           descripcion: _descripcionCtrl.text.trim(),
           idFrec: _idFrec,
+          idATR: _idATR,
           fechaPartida: _fechaPartida,
           cargos: [
             {
@@ -290,10 +290,14 @@ class _CrearTareaPorCargoSheetState
               // Las claves son las de CargoAsignacionDto; el SP las lee del
               // XML como @fi/@ff. Si el fin es null viaja null y la asignacion
               // queda permanente, que es lo que el generador entiende.
-              'fechaInicio':
-                  _fechaInicioAsignacion.toIso8601String().substring(0, 10),
-              'fechaFin':
-                  _fechaFinAsignacion?.toIso8601String().substring(0, 10),
+              'fechaInicio': _fechaInicioAsignacion.toIso8601String().substring(
+                    0,
+                    10,
+                  ),
+              'fechaFin': _fechaFinAsignacion?.toIso8601String().substring(
+                    0,
+                    10,
+                  ),
             },
           ],
         );
@@ -343,8 +347,8 @@ class _CrearTareaPorCargoSheetState
                   Text(
                     'Nueva tarea rutinaria',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                          fontWeight: FontWeight.w700,
+                        ),
                   ),
                 ],
               ),
@@ -353,8 +357,8 @@ class _CrearTareaPorCargoSheetState
                 Text(
                   'Se asignará a ${widget.codCargos.length} cargo(s) elegido(s).',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                 ),
               ],
               const SizedBox(height: 20),
@@ -385,32 +389,35 @@ class _CrearTareaPorCargoSheetState
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children:
-                      frecuenciaState.items.map((f) {
-                        final elegido = _idFrec == f.idFrec;
-                        return ChoiceChip(
-                          selected: elegido,
-                          onSelected: (_) => setState(() => _idFrec = f.idFrec),
-                          label: Text(f.descripcion ?? 'Sin nombre'),
-                          backgroundColor: TareasColors.frecuencia(
-                            context,
-                            f.idFrec,
-                          ),
-                          selectedColor: TareasColors.frecuencia(
-                            context,
-                            f.idFrec,
-                          ),
-                          labelStyle: TextStyle(
-                            color: TareasColors.frecuenciaTexto(
-                              context,
-                              f.idFrec,
-                            ),
-                            fontWeight:
-                                elegido ? FontWeight.w700 : FontWeight.w500,
-                          ),
-                        );
-                      }).toList(),
+                  children: frecuenciaState.items.map((f) {
+                    final elegido = _idFrec == f.idFrec;
+                    return ChoiceChip(
+                      selected: elegido,
+                      onSelected: (_) => setState(() => _idFrec = f.idFrec),
+                      label: Text(f.descripcion ?? 'Sin nombre'),
+                      backgroundColor: TareasColors.frecuencia(
+                        context,
+                        f.idFrec,
+                      ),
+                      selectedColor: TareasColors.frecuencia(
+                        context,
+                        f.idFrec,
+                      ),
+                      labelStyle: TextStyle(
+                        color: TareasColors.frecuenciaTexto(
+                          context,
+                          f.idFrec,
+                        ),
+                        fontWeight: elegido ? FontWeight.w700 : FontWeight.w500,
+                      ),
+                    );
+                  }).toList(),
                 ),
+              const SizedBox(height: 16),
+              SelectorAccionTarea(
+                valor: _idATR,
+                onChanged: (v) => setState(() => _idATR = v),
+              ),
               const SizedBox(height: 16),
               Text(
                 'Empieza a repetirse desde',
@@ -441,8 +448,8 @@ class _CrearTareaPorCargoSheetState
               Text(
                 'Desde cuándo y hasta cuándo este cargo tiene esta tarea.',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
               ),
               const SizedBox(height: 10),
               OutlinedButton.icon(
@@ -474,14 +481,13 @@ class _CrearTareaPorCargoSheetState
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 value: _permanente,
-                onChanged:
-                    (v) => setState(() {
-                      _permanente = v;
-                      // Apagar el fin al volver a permanente y no solo
-                      // ocultarlo: si quedara guardado, la asignacion se
-                      // crearia con vencimiento sin que se vea en pantalla.
-                      if (v) _fechaFinAsignacion = null;
-                    }),
+                onChanged: (v) => setState(() {
+                  _permanente = v;
+                  // Apagar el fin al volver a permanente y no solo
+                  // ocultarlo: si quedara guardado, la asignacion se
+                  // crearia con vencimiento sin que se vea en pantalla.
+                  if (v) _fechaFinAsignacion = null;
+                }),
                 title: const Text('Permanente'),
                 subtitle: Text(
                   _permanente
@@ -516,14 +522,13 @@ class _CrearTareaPorCargoSheetState
                 width: double.infinity,
                 child: FilledButton.icon(
                   onPressed: _guardando ? null : _guardar,
-                  icon:
-                      _guardando
-                          ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                          : const Icon(Icons.check),
+                  icon: _guardando
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.check),
                   label: Text(_guardando ? 'Guardando…' : 'Crear tarea'),
                 ),
               ),

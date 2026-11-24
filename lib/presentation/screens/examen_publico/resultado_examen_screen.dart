@@ -27,19 +27,32 @@ class ResultadoExamenScreen extends ConsumerWidget {
     final cod = BigInt.tryParse(codExamen);
     void volver() => context.go(AppConstants.rutaTcpeIngreso);
     if (cod == null) {
-      return MarcoPublicoExamen(child: MensajeError(error: 'El enlace del examen no es válido.', onReintentar: volver));
+      return MarcoPublicoExamen(
+        child: MensajeError(
+          error: 'El enlace del examen no es válido.',
+          onReintentar: volver,
+        ),
+      );
     }
     final estado = ref.watch(estadoExamenPostulanteProvider(cod));
     return estado.when(
-      loading: () => const MarcoPublicoExamen(child: SizedBox(height: 240, child: EsqueletoLista(filas: 3))),
-      error:
-          (e, _) => MarcoPublicoExamen(
-            child: MensajeError(error: e, onReintentar: () => ref.invalidate(estadoExamenPostulanteProvider(cod))),
-          ),
+      loading: () => const MarcoPublicoExamen(
+        child: SizedBox(height: 240, child: EsqueletoLista(filas: 3)),
+      ),
+      error: (e, _) => MarcoPublicoExamen(
+        child: MensajeError(
+          error: e,
+          onReintentar: () =>
+              ref.invalidate(estadoExamenPostulanteProvider(cod)),
+        ),
+      ),
       data: (e) {
         if (e == null) {
           return MarcoPublicoExamen(
-            child: MensajeError(error: 'No encontramos este examen entre los tuyos.', onReintentar: volver),
+            child: MensajeError(
+              error: 'No encontramos este examen entre los tuyos.',
+              onReintentar: volver,
+            ),
           );
         }
         if (e.esOnline && EstadoExamenTcpe.desde(e.estado).cerrado) {
@@ -53,7 +66,11 @@ class ResultadoExamenScreen extends ConsumerWidget {
           );
         }
         return MarcoPublicoExamen(
-          child: _Abierto(estado: e, onVolver: volver, onRendir: () => context.go(rutaRendir(cod))),
+          child: _Abierto(
+            estado: e,
+            onVolver: volver,
+            onRendir: () => context.go(rutaRendir(cod)),
+          ),
         );
       },
     );
@@ -62,7 +79,11 @@ class ResultadoExamenScreen extends ConsumerWidget {
 
 /// Un examen todavía abierto (o escrito): no hay resultado que mostrar.
 class _Abierto extends StatelessWidget {
-  const _Abierto({required this.estado, required this.onVolver, required this.onRendir});
+  const _Abierto({
+    required this.estado,
+    required this.onVolver,
+    required this.onRendir,
+  });
 
   final TcpeEstadoRendicionEntity estado;
   final VoidCallback onVolver;
@@ -71,16 +92,23 @@ class _Abierto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final abierto = estado.esOnline && !EstadoExamenTcpe.desde(estado.estado).cerrado;
+    final abierto =
+        estado.esOnline && !EstadoExamenTcpe.desde(estado.estado).cerrado;
     return TarjetaPublica(
       children: [
-        Icon(abierto ? Icons.play_circle_outline : Icons.edit_note_outlined, size: 40, color: cs.primary),
+        Icon(
+          abierto ? Icons.play_circle_outline : Icons.edit_note_outlined,
+          size: 40,
+          color: cs.primary,
+        ),
         const SizedBox(height: Esp.m),
         Text(estado.titulo ?? 'Examen', style: context.apagado()),
         const SizedBox(height: Esp.xs),
         Text(
           abierto ? 'Tu examen sigue abierto' : 'Este examen es escrito',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: Peso.titulo),
+          style: Theme.of(
+            context,
+          ).textTheme.headlineSmall?.copyWith(fontWeight: Peso.titulo),
         ),
         const SizedBox(height: Esp.s),
         Text(
@@ -89,15 +117,25 @@ class _Abierto extends StatelessWidget {
               : 'Se rinde en papel, en el lugar y la hora que indicó el evaluador.',
         ),
         const SizedBox(height: Esp.l),
-        Text('${estado.respondidas} de ${estado.totalPreguntas} preguntas respondidas', style: context.apagado()),
+        Text(
+          '${estado.respondidas} de ${estado.totalPreguntas} preguntas respondidas',
+          style: context.apagado(),
+        ),
         const SizedBox(height: Esp.xl),
         Wrap(
           alignment: WrapAlignment.end,
           spacing: Esp.s,
           runSpacing: Esp.s,
           children: [
-            TextButton(onPressed: onVolver, child: const Text('Volver a mis exámenes')),
-            if (abierto) FilledButton(onPressed: onRendir, child: const Text('Ir al examen')),
+            TextButton(
+              onPressed: onVolver,
+              child: const Text('Volver a mis exámenes'),
+            ),
+            if (abierto)
+              FilledButton(
+                onPressed: onRendir,
+                child: const Text('Ir al examen'),
+              ),
           ],
         ),
       ],

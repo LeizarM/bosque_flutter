@@ -266,11 +266,9 @@ class _InformeEmpDescuentosScreenState
         );
         return items;
       },
-      itemAsString:
-          (e) =>
-              _inactivo(e)
-                  ? '${_nombreEmpleado(e)} (Inactivo)'
-                  : _nombreEmpleado(e),
+      itemAsString: (e) => _inactivo(e)
+          ? '${_nombreEmpleado(e)} (Inactivo)'
+          : _nombreEmpleado(e),
       compareFn: (a, b) => a.codEmpleado == b.codEmpleado,
       dropdownDecoratorProps: DropDownDecoratorProps(
         // Mismo tamaño de letra que los otros campos del filtro.
@@ -354,26 +352,24 @@ class _InformeEmpDescuentosScreenState
         descuentosAsync.when(
           // Un esqueleto del alto de unas tarjetas reserva el lugar: la
           // página no salta cuando llegan los datos.
-          loading:
-              () => _enTarjeta(
-                context,
-                const SizedBox(
-                  height: 312,
-                  child: EsqueletoLista(filas: 4, altoFila: 64),
-                ),
+          loading: () => _enTarjeta(
+            context,
+            const SizedBox(
+              height: 312,
+              child: EsqueletoLista(filas: 4, altoFila: 64),
+            ),
+          ),
+          error: (e, _) => _enTarjeta(
+            context,
+            SizedBox(
+              height: 240,
+              child: MensajeError(
+                error: e,
+                onReintentar: () =>
+                    ref.invalidate(descuentosEmpleadoProvider(params)),
               ),
-          error:
-              (e, _) => _enTarjeta(
-                context,
-                SizedBox(
-                  height: 240,
-                  child: MensajeError(
-                    error: e,
-                    onReintentar:
-                        () => ref.invalidate(descuentosEmpleadoProvider(params)),
-                  ),
-                ),
-              ),
+            ),
+          ),
           data: (descuentos) {
             if (descuentos.isEmpty) {
               return _buildMensaje(
@@ -485,7 +481,11 @@ class _InformeEmpDescuentosScreenState
               ),
             ),
             const SizedBox(height: Esp.xs),
-            Text(detalle, textAlign: TextAlign.center, style: context.apagado()),
+            Text(
+              detalle,
+              textAlign: TextAlign.center,
+              style: context.apagado(),
+            ),
           ],
         ),
       ),

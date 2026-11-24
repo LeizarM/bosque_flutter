@@ -33,35 +33,37 @@ import 'package:bosque_flutter/presentation/widgets/verificaciones/piezas_verifi
 Future<bool?> abrirVerificacionNueva(
   BuildContext context,
   VerificacionPreparadaEntity preparada,
-) => _abrir(
-  context,
-  _Origen(
-    esAlta: true,
-    codvd: BigInt.zero,
-    cheque: preparada.cheque.cheque,
-    codBancoInicial: preparada.cheque.codBancoCheque,
-    fechaInicial: preparada.fechaBanco,
-    observacionInicial: '',
-    anulada: false,
-  ),
-);
+) =>
+    _abrir(
+      context,
+      _Origen(
+        esAlta: true,
+        codvd: BigInt.zero,
+        cheque: preparada.cheque.cheque,
+        codBancoInicial: preparada.cheque.codBancoCheque,
+        fechaInicial: preparada.fechaBanco,
+        observacionInicial: '',
+        anulada: false,
+      ),
+    );
 
 /// Abre «Editar verificación» para [fila]. Devuelve true si se guardo.
 Future<bool?> abrirVerificacionEditar(
   BuildContext context,
   VerificacionFilaEntity fila,
-) => _abrir(
-  context,
-  _Origen(
-    esAlta: false,
-    codvd: fila.codvd,
-    cheque: fila.cheque,
-    codBancoInicial: fila.verificacion.codBanco,
-    fechaInicial: fila.verificacion.fechaBanco,
-    observacionInicial: (fila.verificacion.observacion ?? '').trim(),
-    anulada: fila.estaAnulada,
-  ),
-);
+) =>
+    _abrir(
+      context,
+      _Origen(
+        esAlta: false,
+        codvd: fila.codvd,
+        cheque: fila.cheque,
+        codBancoInicial: fila.verificacion.codBanco,
+        fechaInicial: fila.verificacion.fechaBanco,
+        observacionInicial: (fila.verificacion.observacion ?? '').trim(),
+        anulada: fila.estaAnulada,
+      ),
+    );
 
 Future<bool?> _abrir(BuildContext context, _Origen origen) {
   // El error de una escritura anterior no debe aparecer en un dialogo nuevo.
@@ -198,8 +200,7 @@ class _DialogoVerificacionState extends ConsumerState<_DialogoVerificacion> {
           textInputAction: TextInputAction.done,
           decoration: const InputDecoration(
             labelText: 'Observación',
-            helperText:
-                'Opcional. Letras sin tilde ni ñ, números, espacios, '
+            helperText: 'Opcional. Letras sin tilde ni ñ, números, espacios, '
                 'apóstrofe, coma y punto.',
             helperMaxLines: 3,
             errorMaxLines: 4,
@@ -329,10 +330,12 @@ class _Dato extends StatelessWidget {
         valor,
       ],
     );
-    return ancho == null ? contenido : ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: ancho!),
-      child: contenido,
-    );
+    return ancho == null
+        ? contenido
+        : ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: ancho!),
+            child: contenido,
+          );
   }
 }
 
@@ -392,39 +395,37 @@ class _CampoBanco extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return bancos.when(
-      loading:
-          () => const InputDecorator(
-            decoration: InputDecoration(
-              labelText: 'Banco de la verificación',
-              border: OutlineInputBorder(),
-              isDense: true,
-              suffixIcon: Padding(
-                padding: EdgeInsets.all(12),
-                child: SizedBox.square(
-                  dimension: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
+      loading: () => const InputDecorator(
+        decoration: InputDecoration(
+          labelText: 'Banco de la verificación',
+          border: OutlineInputBorder(),
+          isDense: true,
+          suffixIcon: Padding(
+            padding: EdgeInsets.all(12),
+            child: SizedBox.square(
+              dimension: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
             ),
-            child: Text('Cargando bancos…'),
           ),
-      error:
-          (e, _) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ErrorServidorCheque(
-                'No se pudieron cargar los bancos: ${mensajeDeErrorCheque(e)}',
-              ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: onReintentar,
-                  icon: const Icon(Icons.refresh, size: 18),
-                  label: const Text('Reintentar'),
-                ),
-              ),
-            ],
+        ),
+        child: Text('Cargando bancos…'),
+      ),
+      error: (e, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ErrorServidorCheque(
+            'No se pudieron cargar los bancos: ${mensajeDeErrorCheque(e)}',
           ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: onReintentar,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('Reintentar'),
+            ),
+          ),
+        ],
+      ),
       data: (lista) {
         // Un banco que ya no esta en la lista no se puede dejar elegido.
         final elegido = lista.any((b) => b.codBanco == valor) ? valor : null;
@@ -446,7 +447,8 @@ class _CampoBanco extends StatelessWidget {
             isDense: true,
             border: OutlineInputBorder(),
           ),
-          validator: (v) => v == null ? 'Elige el banco de la verificación.' : null,
+          validator: (v) =>
+              v == null ? 'Elige el banco de la verificación.' : null,
         );
       },
     );

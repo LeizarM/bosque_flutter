@@ -51,8 +51,8 @@ class NivelJerarquicoScreen extends ConsumerWidget {
           ChoiceChip(
             label: Text(etiqueta),
             selected: filtro == f,
-            onSelected:
-                (_) => ref.read(filtroVigenciaProvider.notifier).state = f,
+            onSelected: (_) =>
+                ref.read(filtroVigenciaProvider.notifier).state = f,
           ),
       ],
     );
@@ -69,11 +69,10 @@ class NivelJerarquicoScreen extends ConsumerWidget {
       icono: Icons.stairs_outlined,
       resumen: (todas) {
         final vigentes = todas.where((e) => e.esVigente).toList();
-        final promedio =
-            vigentes.isEmpty
-                ? 0.0
-                : vigentes.fold<double>(0, (s, e) => s + e.haberBasico) /
-                    vigentes.length;
+        final promedio = vigentes.isEmpty
+            ? 0.0
+            : vigentes.fold<double>(0, (s, e) => s + e.haberBasico) /
+                vigentes.length;
         return [
           DatoResumen(
             'niveles con escala vigente',
@@ -95,11 +94,10 @@ class NivelJerarquicoScreen extends ConsumerWidget {
         ];
       },
       tituloRanking: 'Cargos por nivel (vigentes)',
-      ranking:
-          (todas) => [
-            for (final e in todas)
-              if (e.esVigente) BarraResumen('Nivel ${e.nivel}', e.cargos),
-          ],
+      ranking: (todas) => [
+        for (final e in todas)
+          if (e.esVigente) BarraResumen('Nivel ${e.nivel}', e.cargos),
+      ],
       vacio: const MensajeVacio(
         icono: Icons.stairs_outlined,
         titulo: 'Todavía no hay escalas',
@@ -120,57 +118,48 @@ class NivelJerarquicoScreen extends ConsumerWidget {
           filtros: [filtroChips],
           clave: (e) => '${e.codNivel}',
           acento: (e) => e.esVigente ? TonoDato.principal : TonoDato.neutro,
-          textoBusqueda:
-              (e) =>
-                  'nivel ${e.nivel} ${e.haberBasico} ${e.bonoProduccion} '
-                  '${textoFecha(e.fecha)}',
+          textoBusqueda: (e) =>
+              'nivel ${e.nivel} ${e.haberBasico} ${e.bonoProduccion} '
+              '${textoFecha(e.fecha)}',
           tituloTarjeta: (e) => 'Nivel ${e.nivel}',
-          detalleTarjeta:
-              (e) =>
-                  'Haber ${FormatoMoneda.bs(e.haberBasico)} · '
-                  'Bono ${FormatoMoneda.bs(e.bonoProduccion)}',
-          pieTarjeta:
-              (c, e) => Wrap(
-                spacing: Esp.s,
-                runSpacing: Esp.xs,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  _EtiquetaVigencia(e.esVigente),
-                  Text(
-                    'Rige desde ${textoFecha(e.fecha)} · ${_cargos(e.cargos)}',
-                    style: c.apagado(),
-                  ),
-                ],
+          detalleTarjeta: (e) => 'Haber ${FormatoMoneda.bs(e.haberBasico)} · '
+              'Bono ${FormatoMoneda.bs(e.bonoProduccion)}',
+          pieTarjeta: (c, e) => Wrap(
+            spacing: Esp.s,
+            runSpacing: Esp.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _EtiquetaVigencia(e.esVigente),
+              Text(
+                'Rige desde ${textoFecha(e.fecha)} · ${_cargos(e.cargos)}',
+                style: c.apagado(),
               ),
+            ],
+          ),
           columnas: [
             ColumnaCatalogo(
               titulo: 'Nivel',
               ancho: 64,
-              celda:
-                  (c, e) => Text(
-                    '${e.nivel}',
-                    style: c.numero(fuerte: true),
-                  ),
+              celda: (c, e) =>
+                  Text('${e.nivel}', style: c.numero(fuerte: true)),
             ),
             ColumnaCatalogo(
               titulo: 'Haber básico',
               flex: 2,
               alineacion: Alignment.centerRight,
-              celda:
-                  (c, e) => Text(
-                    FormatoMoneda.bs(e.haberBasico),
-                    style: c.numero(fuerte: true),
-                  ),
+              celda: (c, e) => Text(
+                FormatoMoneda.bs(e.haberBasico),
+                style: c.numero(fuerte: true),
+              ),
             ),
             ColumnaCatalogo(
               titulo: 'Bono producción',
               flex: 2,
               alineacion: Alignment.centerRight,
-              celda:
-                  (c, e) => Text(
-                    FormatoMoneda.bs(e.bonoProduccion),
-                    style: c.numero(),
-                  ),
+              celda: (c, e) => Text(
+                FormatoMoneda.bs(e.bonoProduccion),
+                style: c.numero(),
+              ),
             ),
             ColumnaCatalogo(
               titulo: 'Rige desde',
@@ -195,24 +184,22 @@ class NivelJerarquicoScreen extends ConsumerWidget {
                 etiqueta: 'Nueva vigencia',
                 icono: Icons.update,
                 visible: (e) => e.esVigente,
-                alElegir:
-                    (e) => abrirFormularioEscala(
-                      context,
-                      base: e,
-                      modo: ModoEscala.nuevaVigencia,
-                    ),
+                alElegir: (e) => abrirFormularioEscala(
+                  context,
+                  base: e,
+                  modo: ModoEscala.nuevaVigencia,
+                ),
               ),
             if (puedeEditar)
               AccionCatalogo(
                 etiqueta: 'Editar',
                 icono: Icons.edit_outlined,
                 visible: tocable,
-                alElegir:
-                    (e) => abrirFormularioEscala(
-                      context,
-                      base: e,
-                      modo: ModoEscala.edicion,
-                    ),
+                alElegir: (e) => abrirFormularioEscala(
+                  context,
+                  base: e,
+                  modo: ModoEscala.edicion,
+                ),
               ),
             if (puedeEliminar)
               AccionCatalogo(
@@ -238,8 +225,8 @@ class _EtiquetaVigencia extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PildoraDato(
-    vigente ? 'Vigente' : 'Anterior',
-    icono: vigente ? Icons.check_circle_outline : Icons.history,
-    tono: vigente ? TonoDato.principal : TonoDato.neutro,
-  );
+        vigente ? 'Vigente' : 'Anterior',
+        icono: vigente ? Icons.check_circle_outline : Icons.history,
+        tono: vigente ? TonoDato.principal : TonoDato.neutro,
+      );
 }

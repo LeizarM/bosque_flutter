@@ -40,12 +40,12 @@ enum AccionFilaBanco {
 /// Las acciones que [permisos] deja ver, en el orden de los botones del legacy.
 /// Las reglas (ACL del boton, administrador) las resuelve [PermisosBanco].
 List<AccionFilaBanco> accionesDeBanco(PermisosBanco permisos) => [
-  if (permisos.puedeEditar) AccionFilaBanco.editar,
-  if (permisos.puedeEliminar) AccionFilaBanco.eliminar,
-];
+      if (permisos.puedeEditar) AccionFilaBanco.editar,
+      if (permisos.puedeEliminar) AccionFilaBanco.eliminar,
+    ];
 
-typedef AlElegirAccionBanco =
-    void Function(AccionFilaBanco accion, BancoEntity banco);
+typedef AlElegirAccionBanco = void Function(
+    AccionFilaBanco accion, BancoEntity banco);
 
 String _textoCantidad(int n) => '$n ${n == 1 ? 'banco' : 'bancos'}';
 
@@ -69,8 +69,7 @@ class _IconoBanco extends StatelessWidget {
       width: 32,
       height: 32,
       decoration: BoxDecoration(
-        color:
-            banco.enUso ? cs.primaryContainer : cs.surfaceContainerHighest,
+        color: banco.enUso ? cs.primaryContainer : cs.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(Esquina.chica),
       ),
       child: Icon(
@@ -195,12 +194,12 @@ class _TablaBancos extends StatelessWidget {
     final acciones = accionesDeBanco(permisos);
 
     Widget titulo(String texto, {bool derecha = false}) => Align(
-      alignment: derecha ? Alignment.centerRight : Alignment.centerLeft,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(texto, style: estiloCabecera, maxLines: 1),
-      ),
-    );
+          alignment: derecha ? Alignment.centerRight : Alignment.centerLeft,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(texto, style: estiloCabecera, maxLines: 1),
+          ),
+        );
 
     Widget fila({
       required Widget codigo,
@@ -209,24 +208,25 @@ class _TablaBancos extends StatelessWidget {
       required Widget cuentas,
       required Widget movimientos,
       required Widget accionesCelda,
-    }) => Row(
-      children: [
-        SizedBox(width: _anchoCodigo, child: codigo),
-        const SizedBox(width: Esp.s),
-        Expanded(child: nombre),
-        for (final uso in [cheques, cuentas, movimientos]) ...[
-          const SizedBox(width: Esp.s),
-          SizedBox(
-            width: _anchoUso,
-            child: Align(alignment: Alignment.centerRight, child: uso),
-          ),
-        ],
-        if (acciones.isNotEmpty) ...[
-          const SizedBox(width: Esp.s),
-          SizedBox(width: _anchoColumnaAcciones, child: accionesCelda),
-        ],
-      ],
-    );
+    }) =>
+        Row(
+          children: [
+            SizedBox(width: _anchoCodigo, child: codigo),
+            const SizedBox(width: Esp.s),
+            Expanded(child: nombre),
+            for (final uso in [cheques, cuentas, movimientos]) ...[
+              const SizedBox(width: Esp.s),
+              SizedBox(
+                width: _anchoUso,
+                child: Align(alignment: Alignment.centerRight, child: uso),
+              ),
+            ],
+            if (acciones.isNotEmpty) ...[
+              const SizedBox(width: Esp.s),
+              SizedBox(width: _anchoColumnaAcciones, child: accionesCelda),
+            ],
+          ],
+        );
 
     return Card(
       elevation: 0,
@@ -288,9 +288,7 @@ class _TablaBancos extends StatelessWidget {
                     Expanded(
                       child: Text(
                         textoODash(b.nombre),
-                        style: t.bodyMedium?.copyWith(
-                          fontWeight: Peso.titulo,
-                        ),
+                        style: t.bodyMedium?.copyWith(fontWeight: Peso.titulo),
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -308,8 +306,7 @@ class _TablaBancos extends StatelessWidget {
                   b.cuentas,
                   Icons.credit_card_outlined,
                   TonoDato.terciario,
-                  detalle:
-                      '${b.cuentasEmpresa} de la empresa · '
+                  detalle: '${b.cuentasEmpresa} de la empresa · '
                       '${b.cuentasEmpleados} de sueldo',
                 ),
                 movimientos: _celdaUso(
@@ -317,8 +314,7 @@ class _TablaBancos extends StatelessWidget {
                   b.movimientos + b.pagosExterior,
                   Icons.swap_horiz,
                   TonoDato.principal,
-                  detalle:
-                      '${b.movimientos} bancarios · '
+                  detalle: '${b.movimientos} bancarios · '
                       '${b.pagosExterior} pagos al exterior',
                 ),
                 accionesCelda: Row(
@@ -462,7 +458,9 @@ class _TarjetaBanco extends StatelessWidget {
       shape: contornoSuperficie(cs),
       child: Container(
         decoration: BoxDecoration(
-          border: Border(left: BorderSide(width: 4, color: _colorFranja(cs, b))),
+          border: Border(
+            left: BorderSide(width: 4, color: _colorFranja(cs, b)),
+          ),
         ),
         padding: EdgeInsets.fromLTRB(
           Esp.l,
@@ -489,22 +487,21 @@ class _TarjetaBanco extends StatelessWidget {
                   Text(
                     'Código ${b.codBanco}',
                     style: context.apagado()?.copyWith(
-                      fontFeatures: cifrasTabulares,
-                    ),
+                          fontFeatures: cifrasTabulares,
+                        ),
                   ),
                   const SizedBox(height: Esp.s),
                   Wrap(
                     spacing: Esp.s,
                     runSpacing: Esp.xs,
-                    children:
-                        usos.isEmpty
-                            ? const [
-                              PildoraDato(
-                                'Sin uso',
-                                icono: Icons.remove_circle_outline,
-                              ),
-                            ]
-                            : usos,
+                    children: usos.isEmpty
+                        ? const [
+                            PildoraDato(
+                              'Sin uso',
+                              icono: Icons.remove_circle_outline,
+                            ),
+                          ]
+                        : usos,
                   ),
                 ],
               ),

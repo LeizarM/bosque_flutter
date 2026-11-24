@@ -91,37 +91,36 @@ class _FiltroVerificacionesState extends ConsumerState<FiltroVerificaciones> {
           shape: contornoSuperficie(cs),
           child: Padding(
             padding: const EdgeInsets.all(Esp.m),
-            child:
-                enFila
-                    ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(width: 260, child: campo),
-                        const SizedBox(width: Esp.m),
-                        // Alineado con el campo, no con su texto de ayuda.
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: buscar,
-                        ),
-                        const SizedBox(width: Esp.s),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: hoy,
-                        ),
-                      ],
-                    )
-                    : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        campo,
-                        const SizedBox(height: Esp.s),
-                        Wrap(
-                          spacing: Esp.s,
-                          runSpacing: Esp.s,
-                          children: [buscar, hoy],
-                        ),
-                      ],
-                    ),
+            child: enFila
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(width: 260, child: campo),
+                      const SizedBox(width: Esp.m),
+                      // Alineado con el campo, no con su texto de ayuda.
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: buscar,
+                      ),
+                      const SizedBox(width: Esp.s),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: hoy,
+                      ),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      campo,
+                      const SizedBox(height: Esp.s),
+                      Wrap(
+                        spacing: Esp.s,
+                        runSpacing: Esp.s,
+                        children: [buscar, hoy],
+                      ),
+                    ],
+                  ),
           ),
         );
       },
@@ -136,11 +135,12 @@ class RangoActivoVerificaciones extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final fecha = ref.watch(grillaVerificacionesProvider.select((s) => s.fechaBanco));
-    final texto =
-        fecha == null
-            ? 'Mostrando todas las verificaciones, de cualquier fecha.'
-            : 'Mostrando las verificaciones del ${textoFecha(fecha)}.';
+    final fecha = ref.watch(
+      grillaVerificacionesProvider.select((s) => s.fechaBanco),
+    );
+    final texto = fecha == null
+        ? 'Mostrando todas las verificaciones, de cualquier fecha.'
+        : 'Mostrando las verificaciones del ${textoFecha(fecha)}.';
     return Padding(
       key: const ValueKey('rango-activo'),
       padding: const EdgeInsets.fromLTRB(Esp.xs, Esp.s, Esp.xs, 0),
@@ -215,15 +215,14 @@ class AvisoSinVerificar extends ConsumerWidget {
             hay ? Icons.pending_actions_outlined : Icons.check_circle_outline,
             color: letra,
           );
-          final boton =
-              hay
-                  ? FilledButton.tonalIcon(
-                    key: const ValueKey('boton-verificar-pendientes'),
-                    onPressed: onVerificar,
-                    icon: const Icon(Icons.fact_check_outlined, size: 18),
-                    label: const Text('Verificar'),
-                  )
-                  : null;
+          final boton = hay
+              ? FilledButton.tonalIcon(
+                  key: const ValueKey('boton-verificar-pendientes'),
+                  onPressed: onVerificar,
+                  icon: const Icon(Icons.fact_check_outlined, size: 18),
+                  label: const Text('Verificar'),
+                )
+              : null;
           // Con poco ancho el boton baja bajo el texto en vez de apretarlo.
           if (c.maxWidth < 480 && boton != null) {
             return Column(

@@ -75,8 +75,7 @@ class TarjetaIncapacidad extends StatelessWidget {
               const SizedBox(height: Esp.m),
               _Linea(
                 icono: Icons.event_outlined,
-                texto:
-                    '${periodoBaja(fila.desde, fila.hasta)} · '
+                texto: '${periodoBaja(fila.desde, fila.hasta)} · '
                     '${_dias(fila.diasBaja)}, ${enteroIncapacidad(fila.diasAsumidosCordes)} a cargo del seguro',
               ),
               const SizedBox(height: Esp.xs),
@@ -104,7 +103,8 @@ class TarjetaIncapacidad extends StatelessWidget {
     );
   }
 
-  static String _dias(int n) => n == 1 ? '1 día' : '${enteroIncapacidad(n)} días';
+  static String _dias(int n) =>
+      n == 1 ? '1 día' : '${enteroIncapacidad(n)} días';
 }
 
 class _Linea extends StatelessWidget {
@@ -151,12 +151,13 @@ class _Importe extends StatelessWidget {
         Text(rotulo, style: context.apagado()),
         Text(
           montoIncapacidad(valor),
-          style: (fuerte ? tema.textTheme.titleMedium : tema.textTheme.bodyLarge)
-              ?.copyWith(
-                fontWeight: fuerte ? Peso.dato : Peso.normal,
-                fontFeatures: cifrasTabulares,
-                color: fuerte ? tema.colorScheme.primary : null,
-              ),
+          style:
+              (fuerte ? tema.textTheme.titleMedium : tema.textTheme.bodyLarge)
+                  ?.copyWith(
+            fontWeight: fuerte ? Peso.dato : Peso.normal,
+            fontFeatures: cifrasTabulares,
+            color: fuerte ? tema.colorScheme.primary : null,
+          ),
         ),
       ],
     );

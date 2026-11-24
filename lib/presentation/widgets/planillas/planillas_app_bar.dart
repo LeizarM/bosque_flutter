@@ -62,8 +62,7 @@ class PlanillasAppBar extends ConsumerWidget implements PreferredSizeWidget {
                 ? null
                 : () {
                     final now = DateTime.now();
-                    final isCurrentPeriod =
-                        st.mes == now.month.toString() &&
+                    final isCurrentPeriod = st.mes == now.month.toString() &&
                         st.anio == now.year.toString();
 
                     if (isCurrentPeriod) {
@@ -80,4 +79,3 @@ class PlanillasAppBar extends ConsumerWidget implements PreferredSizeWidget {
     );
   }
 }
-

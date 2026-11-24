@@ -35,45 +35,87 @@ Future<bool> abrirImportacionPreguntas(
   required List<TcpeClasificacionEntity> categorias,
 }) async {
   FocusManager.instance.primaryFocus?.unfocus();
-  final asistente = AsistenteImportacion(codClasificacion: codClasificacion, categorias: categorias);
-  final r =
-      MediaQuery.sizeOf(context).width < 600
-          ? await Navigator.of(context).push<bool>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => asistente))
-          : await showDialog<bool>(context: context, barrierDismissible: false, builder: (_) => asistente);
+  final asistente = AsistenteImportacion(
+    codClasificacion: codClasificacion,
+    categorias: categorias,
+  );
+  final r = MediaQuery.sizeOf(context).width < 600
+      ? await Navigator.of(context).push<bool>(
+          MaterialPageRoute(
+            fullscreenDialog: true,
+            builder: (_) => asistente,
+          ),
+        )
+      : await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => asistente,
+        );
   return r ?? false;
 }
 
 /// Rótulo fijo de cada estado de SQL; el detalle es el `mensaje` de la fila.
 String etiquetaEstadoFila(EstadoFilaImportacion e) => switch (e) {
-  EstadoFilaImportacion.ok => 'Lista para importar',
-  EstadoFilaImportacion.duplicadaEnBanco => 'Ya está en el banco',
-  EstadoFilaImportacion.duplicadaEnArchivo => 'Repetida en el archivo',
-  EstadoFilaImportacion.error => 'Con error',
-};
+      EstadoFilaImportacion.ok => 'Lista para importar',
+      EstadoFilaImportacion.duplicadaEnBanco => 'Ya está en el banco',
+      EstadoFilaImportacion.duplicadaEnArchivo => 'Repetida en el archivo',
+      EstadoFilaImportacion.error => 'Con error',
+    };
 
-(TonoEtiqueta, MarcaBurbuja, IconData) _tonoFila(EstadoFilaImportacion e) => switch (e) {
-  EstadoFilaImportacion.ok => (TonoEtiqueta.exito, MarcaBurbuja.marcada, Icons.check_circle_outline),
-  EstadoFilaImportacion.duplicadaEnBanco => (TonoEtiqueta.aviso, MarcaBurbuja.aviso, Icons.library_books_outlined),
-  EstadoFilaImportacion.duplicadaEnArchivo => (TonoEtiqueta.neutro, MarcaBurbuja.neutra, Icons.file_copy_outlined),
-  EstadoFilaImportacion.error => (TonoEtiqueta.error, MarcaBurbuja.error, Icons.error_outline),
-};
+(TonoEtiqueta, MarcaBurbuja, IconData) _tonoFila(EstadoFilaImportacion e) =>
+    switch (e) {
+      EstadoFilaImportacion.ok => (
+          TonoEtiqueta.exito,
+          MarcaBurbuja.marcada,
+          Icons.check_circle_outline,
+        ),
+      EstadoFilaImportacion.duplicadaEnBanco => (
+          TonoEtiqueta.aviso,
+          MarcaBurbuja.aviso,
+          Icons.library_books_outlined,
+        ),
+      EstadoFilaImportacion.duplicadaEnArchivo => (
+          TonoEtiqueta.neutro,
+          MarcaBurbuja.neutra,
+          Icons.file_copy_outlined,
+        ),
+      EstadoFilaImportacion.error => (
+          TonoEtiqueta.error,
+          MarcaBurbuja.error,
+          Icons.error_outline,
+        ),
+    };
 
 class AsistenteImportacion extends ConsumerStatefulWidget {
-  const AsistenteImportacion({super.key, this.codClasificacion, required this.categorias});
+  const AsistenteImportacion({
+    super.key,
+    this.codClasificacion,
+    required this.categorias,
+  });
 
   final BigInt? codClasificacion;
   final List<TcpeClasificacionEntity> categorias;
 
   @override
-  ConsumerState<AsistenteImportacion> createState() => _AsistenteImportacionState();
+  ConsumerState<AsistenteImportacion> createState() =>
+      _AsistenteImportacionState();
 }
 
 class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
-  static const _pasos = ['Categoría', 'Plantilla', 'Datos', 'Vista previa', 'Importar'];
+  static const _pasos = [
+    'Categoría',
+    'Plantilla',
+    'Datos',
+    'Vista previa',
+    'Importar',
+  ];
 
   int _paso = 0;
-  late BigInt? _categoria =
-      widget.categorias.any((c) => c.codClasificacion == widget.codClasificacion) ? widget.codClasificacion : null;
+  late BigInt? _categoria = widget.categorias.any(
+    (c) => c.codClasificacion == widget.codClasificacion,
+  )
+      ? widget.codClasificacion
+      : null;
   final _texto = TextEditingController();
   Timer? _pausa;
   LecturaPlantilla _lectura = const LecturaPlantilla();
@@ -95,7 +137,9 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
     super.dispose();
   }
 
-  TcpeClasificacionEntity? get _cat => widget.categorias.where((c) => c.codClasificacion == _categoria).firstOrNull;
+  TcpeClasificacionEntity? get _cat => widget.categorias
+      .where((c) => c.codClasificacion == _categoria)
+      .firstOrNull;
 
   int get _listas => (_filas ?? const []).where((f) => f.importable).length;
 
@@ -113,8 +157,13 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
 
   Future<void> _descargarPlantilla() async {
     try {
-      final ok = await descargarBytes(utf8.encode(plantillaPreguntasCsv()), kNombrePlantilla, 'text/csv');
-      if (mounted && ok) avisar(context, 'Plantilla descargada: $kNombrePlantilla');
+      final ok = await descargarBytes(
+        utf8.encode(plantillaPreguntasCsv()),
+        kNombrePlantilla,
+        'text/csv',
+      );
+      if (mounted && ok)
+        avisar(context, 'Plantilla descargada: $kNombrePlantilla');
     } catch (e) {
       if (mounted) avisar(context, textoParaUsuario(e), esError: true);
     }
@@ -152,7 +201,9 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
       _filtro = null;
     });
     try {
-      final filas = await ref.read(examenesRepositoryProvider).validarImportacion(cod, _lectura.preguntas);
+      final filas = await ref
+          .read(examenesRepositoryProvider)
+          .validarImportacion(cod, _lectura.preguntas);
       if (!mounted) return;
       setState(() {
         _filas = [...filas]..sort((a, b) => a.fila.compareTo(b.fila));
@@ -174,8 +225,7 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
     final ok = await confirmar(
       context,
       titulo: 'Importar $_listas ${_listas == 1 ? 'pregunta' : 'preguntas'}',
-      detalle:
-          'Se agregan a «${_cat?.nombre ?? ''}». '
+      detalle: 'Se agregan a «${_cat?.nombre ?? ''}». '
           '${omitidas > 0 ? '$omitidas ${omitidas == 1 ? 'fila se omite' : 'filas se omiten'} por estar duplicadas o con error. ' : ''}'
           'Para quitarlas después habrá que desactivarlas o eliminarlas una por una.',
       textoConfirmar: 'Importar',
@@ -183,7 +233,9 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
     if (!ok || !mounted) return;
     setState(() => _importando = true);
     try {
-      final r = await ref.read(examenesRepositoryProvider).importarPreguntas(cod, _lectura.preguntas);
+      final r = await ref
+          .read(examenesRepositoryProvider)
+          .importarPreguntas(cod, _lectura.preguntas);
       if (!mounted) return;
       HapticFeedback.mediumImpact();
       setState(() {
@@ -203,7 +255,8 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
       final salir = await confirmar(
         context,
         titulo: '¿Salir sin importar?',
-        detalle: 'Se pierde lo que pegaste o elegiste. El banco queda como estaba.',
+        detalle:
+            'Se pierde lo que pegaste o elegiste. El banco queda como estaba.',
         textoConfirmar: 'Salir',
         textoCancelar: 'Seguir aquí',
         destructiva: true,
@@ -219,12 +272,12 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
   }
 
   bool get _puedeSeguir => switch (_paso) {
-    0 => _categoria != null,
-    1 => true,
-    2 => !_lectura.vacia,
-    3 => _filas != null,
-    _ => false,
-  };
+        0 => _categoria != null,
+        1 => true,
+        2 => !_lectura.vacia,
+        3 => _filas != null,
+        _ => false,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -235,15 +288,23 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
           compacto: compacto,
           titulo: 'Importar preguntas',
           subtitulo: _cat == null ? null : 'Categoría: ${_cat!.nombre ?? ''}',
-          pasos: PasosBurbuja(pasos: _pasos, actual: _paso, compacto: r.maxWidth < 760),
+          pasos: PasosBurbuja(
+            pasos: _pasos,
+            actual: _paso,
+            compacto: r.maxWidth < 760,
+          ),
           onCerrar: _cerrar,
           cuerpo: AnimatedSwitcher(
             duration: duracionSuave(context, 200),
             // Arriba y no centrado: un paso corto no debe flotar en el medio del diálogo.
-            layoutBuilder:
-                (actual, previos) =>
-                    Stack(alignment: Alignment.topCenter, children: [...previos, if (actual != null) actual]),
-            child: KeyedSubtree(key: ValueKey('paso-$_paso-${_resultado != null}'), child: _cuerpo(context, compacto)),
+            layoutBuilder: (actual, previos) => Stack(
+              alignment: Alignment.topCenter,
+              children: [...previos, if (actual != null) actual],
+            ),
+            child: KeyedSubtree(
+              key: ValueKey('paso-$_paso-${_resultado != null}'),
+              child: _cuerpo(context, compacto),
+            ),
           ),
           pie: _pie(context, compacto),
         );
@@ -262,15 +323,14 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
     if (_resultado != null) {
       return [
         TextButton(
-          onPressed:
-              () => setState(() {
-                _resultado = null;
-                _texto.clear();
-                _archivo = null;
-                _lectura = const LecturaPlantilla();
-                _filas = null;
-                _paso = 2;
-              }),
+          onPressed: () => setState(() {
+            _resultado = null;
+            _texto.clear();
+            _archivo = null;
+            _lectura = const LecturaPlantilla();
+            _filas = null;
+            _paso = 2;
+          }),
           child: const Text('Importar otro archivo'),
         ),
         FilledButton(onPressed: _cerrar, child: const Text('Listo')),
@@ -281,31 +341,31 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
       icon: const Icon(Icons.arrow_back, size: 18),
       label: const Text('Atrás'),
     );
-    final siguiente =
-        _paso == 4
-            ? BotonAccion(
-              etiqueta: _listas == 0 ? 'Nada para importar' : 'Importar $_listas',
-              etiquetaOcupado: 'Importando…',
-              icono: Icons.download_done_outlined,
-              ocupado: _importando,
-              onPressed: _listas == 0 ? null : _importar,
-            )
-            : FilledButton.icon(
-              onPressed: _puedeSeguir ? () => _ir(_paso + 1) : null,
-              iconAlignment: IconAlignment.end,
-              icon: const Icon(Icons.arrow_forward, size: 18),
-              label: Text(switch (_paso) {
-                1 => 'Ya tengo los datos',
-                2 => 'Ver vista previa',
-                3 => 'Continuar',
-                _ => 'Siguiente',
-              }),
-            );
+    final siguiente = _paso == 4
+        ? BotonAccion(
+            etiqueta: _listas == 0 ? 'Nada para importar' : 'Importar $_listas',
+            etiquetaOcupado: 'Importando…',
+            icono: Icons.download_done_outlined,
+            ocupado: _importando,
+            onPressed: _listas == 0 ? null : _importar,
+          )
+        : FilledButton.icon(
+            onPressed: _puedeSeguir ? () => _ir(_paso + 1) : null,
+            iconAlignment: IconAlignment.end,
+            icon: const Icon(Icons.arrow_forward, size: 18),
+            label: Text(switch (_paso) {
+              1 => 'Ya tengo los datos',
+              2 => 'Ver vista previa',
+              3 => 'Continuar',
+              _ => 'Siguiente',
+            }),
+          );
     return [atras, siguiente];
   }
 
   Widget _cuerpo(BuildContext context, bool compacto) {
-    if (_resultado != null) return _Resumen(resultado: _resultado!, enviadas: _lectura.filas.length);
+    if (_resultado != null)
+      return _Resumen(resultado: _resultado!, enviadas: _lectura.filas.length);
     return switch (_paso) {
       0 => _pasoCategoria(context),
       1 => _pasoPlantilla(context, compacto),
@@ -317,7 +377,8 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
 
   // ── 1. Categoría ────────────────────────────────────────────────────────
   Widget _pasoCategoria(BuildContext context) {
-    final opciones = [...widget.categorias]..sort((a, b) => (a.nombre ?? '').compareTo(b.nombre ?? ''));
+    final opciones = [...widget.categorias]
+      ..sort((a, b) => (a.nombre ?? '').compareTo(b.nombre ?? ''));
     return _Desplazable(
       children: [
         _Titular(
@@ -330,16 +391,22 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
           etiqueta: 'Categoría',
           valor: _categoria,
           pista: 'Escribe para buscar la categoría…',
-          opciones: [for (final c in opciones) DropdownMenuEntry(value: c.codClasificacion, label: c.nombre ?? '--')],
-          onElegir:
-              (v) => setState(() {
-                _categoria = v;
-                _filas = null;
-              }),
+          opciones: [
+            for (final c in opciones)
+              DropdownMenuEntry(
+                value: c.codClasificacion,
+                label: c.nombre ?? '--',
+              ),
+          ],
+          onElegir: (v) => setState(() {
+            _categoria = v;
+            _filas = null;
+          }),
         ),
         if (opciones.isEmpty)
           const NotaDelDato(
-            texto: 'No hay categorías activas. Créala primero en «Áreas y categorías».',
+            texto:
+                'No hay categorías activas. Créala primero en «Áreas y categorías».',
             tono: TonoNota.aviso,
           ),
       ],
@@ -350,7 +417,18 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
   Widget _pasoPlantilla(BuildContext context, bool compacto) {
     final cs = Theme.of(context).colorScheme;
     const ejemplo = [
-      ['¿Qué color tiene la señal de prohibición?', 'Cerrada', '', 'Rojo', 'Verde', 'Azul', '', '', '', 'A'],
+      [
+        '¿Qué color tiene la señal de prohibición?',
+        'Cerrada',
+        '',
+        'Rojo',
+        'Verde',
+        'Azul',
+        '',
+        '',
+        '',
+        'A',
+      ],
       [
         'Explica el bloqueo y etiquetado.',
         'Abierta',
@@ -391,7 +469,11 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
               padding: const EdgeInsets.only(bottom: Esp.s),
               child: Row(
                 children: [
-                  BurbujaHoja(texto: String.fromCharCode(65 + i), tamanio: 26, marca: MarcaBurbuja.neutra),
+                  BurbujaHoja(
+                    texto: String.fromCharCode(65 + i),
+                    tamanio: 26,
+                    marca: MarcaBurbuja.neutra,
+                  ),
                   const SizedBox(width: Esp.m),
                   Expanded(child: Text(kColumnasPlantilla[i])),
                 ],
@@ -412,8 +494,13 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
                   headingRowHeight: 40,
                   dataRowMinHeight: 40,
                   dataRowMaxHeight: 56,
-                  headingRowColor: WidgetStatePropertyAll(cs.surfaceContainerHigh),
-                  columns: [for (final c in kColumnasPlantilla) DataColumn(label: Text(c, style: _rotulo(context)))],
+                  headingRowColor: WidgetStatePropertyAll(
+                    cs.surfaceContainerHigh,
+                  ),
+                  columns: [
+                    for (final c in kColumnasPlantilla)
+                      DataColumn(label: Text(c, style: _rotulo(context))),
+                  ],
                   rows: [
                     for (final f in ejemplo)
                       DataRow(
@@ -421,8 +508,14 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
                           for (final v in f)
                             DataCell(
                               ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 220),
-                                child: Text(v, maxLines: 2, overflow: TextOverflow.ellipsis),
+                                constraints: const BoxConstraints(
+                                  maxWidth: 220,
+                                ),
+                                child: Text(
+                                  v,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ),
                         ],
@@ -449,7 +542,8 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
       children: [
         _Titular(
           titulo: 'Pega las filas o elige el archivo',
-          detalle: 'Copia las celdas desde Excel (con o sin encabezado) y pégalas aquí, o elige el CSV guardado.',
+          detalle:
+              'Copia las celdas desde Excel (con o sin encabezado) y pégalas aquí, o elige el CSV guardado.',
         ),
         const SizedBox(height: Esp.l),
         Wrap(
@@ -488,20 +582,18 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
         const SizedBox(height: Esp.m),
         AnimatedSwitcher(
           duration: duracionSuave(context),
-          child:
-              _texto.text.trim().isEmpty
-                  ? const SizedBox.shrink()
-                  : Semantics(
-                    liveRegion: true,
-                    child: NotaDelDato(
-                      key: ValueKey('leidas-$n-${avisos.length}'),
-                      tono: n == 0 ? TonoNota.aviso : TonoNota.exito,
-                      texto:
-                          n == 0
-                              ? 'Todavía no se reconoce ninguna pregunta. Revisa que la columna Tipo diga Abierta o Cerrada.'
-                              : '$n ${n == 1 ? 'pregunta leída' : 'preguntas leídas'}. En la vista previa se verifica cada una.',
-                    ),
+          child: _texto.text.trim().isEmpty
+              ? const SizedBox.shrink()
+              : Semantics(
+                  liveRegion: true,
+                  child: NotaDelDato(
+                    key: ValueKey('leidas-$n-${avisos.length}'),
+                    tono: n == 0 ? TonoNota.aviso : TonoNota.exito,
+                    texto: n == 0
+                        ? 'Todavía no se reconoce ninguna pregunta. Revisa que la columna Tipo diga Abierta o Cerrada.'
+                        : '$n ${n == 1 ? 'pregunta leída' : 'preguntas leídas'}. En la vista previa se verifica cada una.',
                   ),
+                ),
         ),
         if (avisos.isNotEmpty) _Avisos(avisos: avisos),
       ],
@@ -524,8 +616,13 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
       );
     }
     final filas = _filas!;
-    final cuenta = {for (final e in EstadoFilaImportacion.values) e: filas.where((f) => f.estado == e).length};
-    final visibles = _filtro == null ? filas : filas.where((f) => f.estado == _filtro).toList();
+    final cuenta = {
+      for (final e in EstadoFilaImportacion.values)
+        e: filas.where((f) => f.estado == e).length,
+    };
+    final visibles = _filtro == null
+        ? filas
+        : filas.where((f) => f.estado == _filtro).toList();
     return Padding(
       padding: const EdgeInsets.fromLTRB(Esp.l, Esp.l, Esp.l, 0),
       child: Column(
@@ -533,53 +630,68 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
         children: [
           TiraEstados(
             tramos: [
-              TramoTira(cuenta[EstadoFilaImportacion.ok]!, 'listas', TonoTramo.hecho),
-              TramoTira(cuenta[EstadoFilaImportacion.duplicadaEnBanco]!, 'ya en el banco', TonoTramo.revisar),
+              TramoTira(
+                cuenta[EstadoFilaImportacion.ok]!,
+                'listas',
+                TonoTramo.hecho,
+              ),
+              TramoTira(
+                cuenta[EstadoFilaImportacion.duplicadaEnBanco]!,
+                'ya en el banco',
+                TonoTramo.revisar,
+              ),
               TramoTira(
                 cuenta[EstadoFilaImportacion.duplicadaEnArchivo]!,
                 'repetidas en el archivo',
                 TonoTramo.pendiente,
               ),
-              TramoTira(cuenta[EstadoFilaImportacion.error]!, 'con error', TonoTramo.alerta),
+              TramoTira(
+                cuenta[EstadoFilaImportacion.error]!,
+                'con error',
+                TonoTramo.alerta,
+              ),
             ],
           ),
           const SizedBox(height: Esp.m),
           // Escritorio: chips a la vista. Teléfono: un combo, sin scroll lateral.
           LayoutBuilder(
-            builder:
-                (context, r) =>
-                    r.maxWidth < 600
-                        ? ComboFiltro<EstadoFilaImportacion>(
-                          key: const ValueKey('filtro-estado'),
-                          etiqueta: 'Mostrar',
-                          valor: _filtro,
-                          ancho: double.infinity,
-                          textoTodos: 'Todas (${filas.length})',
-                          opciones: [
-                            for (final e in EstadoFilaImportacion.values)
-                              if (cuenta[e]! > 0) (e, '${etiquetaEstadoFila(e)} (${cuenta[e]})'),
-                          ],
-                          onCambio: (v) => setState(() => _filtro = v),
-                        )
-                        : Wrap(
-                          spacing: Esp.s,
-                          runSpacing: Esp.s,
-                          children: [
-                            ChoiceChip(
-                              label: Text('Todas (${filas.length})'),
-                              selected: _filtro == null,
-                              onSelected: (_) => setState(() => _filtro = null),
+            builder: (context, r) => r.maxWidth < 600
+                ? ComboFiltro<EstadoFilaImportacion>(
+                    key: const ValueKey('filtro-estado'),
+                    etiqueta: 'Mostrar',
+                    valor: _filtro,
+                    ancho: double.infinity,
+                    textoTodos: 'Todas (${filas.length})',
+                    opciones: [
+                      for (final e in EstadoFilaImportacion.values)
+                        if (cuenta[e]! > 0)
+                          (e, '${etiquetaEstadoFila(e)} (${cuenta[e]})'),
+                    ],
+                    onCambio: (v) => setState(() => _filtro = v),
+                  )
+                : Wrap(
+                    spacing: Esp.s,
+                    runSpacing: Esp.s,
+                    children: [
+                      ChoiceChip(
+                        label: Text('Todas (${filas.length})'),
+                        selected: _filtro == null,
+                        onSelected: (_) => setState(() => _filtro = null),
+                      ),
+                      for (final e in EstadoFilaImportacion.values)
+                        if (cuenta[e]! > 0)
+                          ChoiceChip(
+                            avatar: Icon(_tonoFila(e).$3, size: 18),
+                            label: Text(
+                              '${etiquetaEstadoFila(e)} (${cuenta[e]})',
                             ),
-                            for (final e in EstadoFilaImportacion.values)
-                              if (cuenta[e]! > 0)
-                                ChoiceChip(
-                                  avatar: Icon(_tonoFila(e).$3, size: 18),
-                                  label: Text('${etiquetaEstadoFila(e)} (${cuenta[e]})'),
-                                  selected: _filtro == e,
-                                  onSelected: (_) => setState(() => _filtro = _filtro == e ? null : e),
-                                ),
-                          ],
-                        ),
+                            selected: _filtro == e,
+                            onSelected: (_) => setState(
+                              () => _filtro = _filtro == e ? null : e,
+                            ),
+                          ),
+                    ],
+                  ),
           ),
           const SizedBox(height: Esp.m),
           Expanded(
@@ -593,10 +705,22 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
               ),
               columnas: [
                 ColumnaExamen('Fila', (f) => _burbujaFila(f), flex: 1),
-                ColumnaExamen('Pregunta', (f) => CeldaTexto(f.pregunta, lineas: 2), flex: 5),
-                ColumnaExamen('Tipo', (f) => CeldaTexto(_tipo(f), apagado: true, lineas: 2), flex: 3),
+                ColumnaExamen(
+                  'Pregunta',
+                  (f) => CeldaTexto(f.pregunta, lineas: 2),
+                  flex: 5,
+                ),
+                ColumnaExamen(
+                  'Tipo',
+                  (f) => CeldaTexto(_tipo(f), apagado: true, lineas: 2),
+                  flex: 3,
+                ),
                 ColumnaExamen('Estado', (f) => _estado(f), flex: 3),
-                ColumnaExamen('Mensaje', (f) => CeldaTexto(f.mensaje, lineas: 2, apagado: true), flex: 4),
+                ColumnaExamen(
+                  'Mensaje',
+                  (f) => CeldaTexto(f.mensaje, lineas: 2, apagado: true),
+                  flex: 4,
+                ),
               ],
               acciones: [
                 AccionExamen(
@@ -606,30 +730,33 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
                   visible: (f) => f.codPreguntaExistente != null,
                 ),
               ],
-              tarjeta:
-                  (f) => Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _burbujaFila(f),
-                      const SizedBox(width: Esp.m),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(oGuion(f.pregunta), maxLines: 3, overflow: TextOverflow.ellipsis),
-                            const SizedBox(height: Esp.xs),
-                            Text(_tipo(f), style: context.apagado()),
-                            const SizedBox(height: Esp.s),
-                            _estado(f),
-                            if ((f.mensaje ?? '').trim().isNotEmpty) ...[
-                              const SizedBox(height: Esp.xs),
-                              Text(f.mensaje!.trim(), style: context.apagado()),
-                            ],
-                          ],
+              tarjeta: (f) => Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _burbujaFila(f),
+                  const SizedBox(width: Esp.m),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          oGuion(f.pregunta),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: Esp.xs),
+                        Text(_tipo(f), style: context.apagado()),
+                        const SizedBox(height: Esp.s),
+                        _estado(f),
+                        if ((f.mensaje ?? '').trim().isNotEmpty) ...[
+                          const SizedBox(height: Esp.xs),
+                          Text(f.mensaje!.trim(), style: context.apagado()),
+                        ],
+                      ],
+                    ),
                   ),
+                ],
+              ),
             ),
           ),
         ],
@@ -638,9 +765,13 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
   }
 
   Widget _burbujaFila(TcpeFilaImportacionEntity f) => Semantics(
-    label: 'Fila ${f.fila}',
-    child: BurbujaHoja(texto: '${f.fila}', tamanio: 30, marca: _tonoFila(f.estado).$2),
-  );
+        label: 'Fila ${f.fila}',
+        child: BurbujaHoja(
+          texto: '${f.fila}',
+          tamanio: 30,
+          marca: _tonoFila(f.estado).$2,
+        ),
+      );
 
   Widget _estado(TcpeFilaImportacionEntity f) {
     final (tono, _, icono) = _tonoFila(f.estado);
@@ -649,7 +780,9 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
       children: [
         Icon(icono, size: 16, color: _colorIcono(context, f.estado)),
         const SizedBox(width: Esp.xs),
-        Flexible(child: Etiqueta(texto: etiquetaEstadoFila(f.estado), tono: tono)),
+        Flexible(
+          child: Etiqueta(texto: etiquetaEstadoFila(f.estado), tono: tono),
+        ),
       ],
     );
   }
@@ -664,16 +797,17 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
     };
   }
 
-  static String _tipo(TcpeFilaImportacionEntity f) =>
-      f.esCerrada
-          ? 'Cerrada · ${f.cantOpciones} opc. · ${f.cantValidas} ${f.cantValidas == 1 ? 'válida' : 'válidas'}'
-          : 'Abierta';
+  static String _tipo(TcpeFilaImportacionEntity f) => f.esCerrada
+      ? 'Cerrada · ${f.cantOpciones} opc. · ${f.cantValidas} ${f.cantValidas == 1 ? 'válida' : 'válidas'}'
+      : 'Abierta';
 
   Future<void> _verExistente(TcpeFilaImportacionEntity f) async {
     final cod = f.codPreguntaExistente;
     if (cod == null) return;
     try {
-      final lista = await ref.read(examenesRepositoryProvider).listarPreguntas(codPregunta: cod);
+      final lista = await ref
+          .read(examenesRepositoryProvider)
+          .listarPreguntas(codPregunta: cod);
       final p = lista.where((x) => x.codPregunta == cod).firstOrNull;
       if (!mounted) return;
       if (p == null) {
@@ -693,11 +827,12 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
     return _Desplazable(
       children: [
         _Titular(
-          titulo: _listas == 0 ? 'Ninguna fila está lista' : 'Todo listo para importar',
-          detalle:
-              _listas == 0
-                  ? 'Corrige el archivo según los mensajes de la vista previa y vuelve a pegarlo.'
-                  : 'Solo se agregan las filas listas. El servidor las vuelve a verificar al guardar.',
+          titulo: _listas == 0
+              ? 'Ninguna fila está lista'
+              : 'Todo listo para importar',
+          detalle: _listas == 0
+              ? 'Corrige el archivo según los mensajes de la vista previa y vuelve a pegarlo.'
+              : 'Solo se agregan las filas listas. El servidor las vuelve a verificar al guardar.',
         ),
         const SizedBox(height: Esp.xl),
         Wrap(
@@ -706,7 +841,9 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
           children: [
             _Cifra(
               valor: _listas,
-              rotulo: _listas == 1 ? 'pregunta se importa' : 'preguntas se importan',
+              rotulo: _listas == 1
+                  ? 'pregunta se importa'
+                  : 'preguntas se importan',
               marca: MarcaBurbuja.marcada,
             ),
             _Cifra(
@@ -719,18 +856,22 @@ class _AsistenteImportacionState extends ConsumerState<AsistenteImportacion> {
         const SizedBox(height: Esp.xl),
         Text('DESTINO', style: _rotulo(context)),
         const SizedBox(height: Esp.xs),
-        Text(_cat?.nombre ?? '--', style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          _cat?.nombre ?? '--',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
       ],
     );
   }
 }
 
-TextStyle? _rotulo(BuildContext context) => Theme.of(context).textTheme.labelSmall?.copyWith(
-  fontFamily: fuenteFija,
-  letterSpacing: 1.2,
-  fontWeight: Peso.titulo,
-  color: Theme.of(context).colorScheme.onSurfaceVariant,
-);
+TextStyle? _rotulo(BuildContext context) =>
+    Theme.of(context).textTheme.labelSmall?.copyWith(
+          fontFamily: fuenteFija,
+          letterSpacing: 1.2,
+          fontWeight: Peso.titulo,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        );
 
 /// El marco del asistente: diálogo amplio en escritorio, pantalla completa en
 /// el teléfono; cabecera con los pasos, cuerpo y acciones al pie.
@@ -757,7 +898,12 @@ class _Marco extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final cabecera = Padding(
-      padding: EdgeInsets.fromLTRB(Esp.l, compacto ? Esp.s : Esp.l, Esp.s, Esp.m),
+      padding: EdgeInsets.fromLTRB(
+        Esp.l,
+        compacto ? Esp.s : Esp.l,
+        Esp.s,
+        Esp.m,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -771,15 +917,26 @@ class _Marco extends StatelessWidget {
                       header: true,
                       child: Text(
                         titulo,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: Peso.titulo),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontWeight: Peso.titulo,
+                            ),
                       ),
                     ),
                     if (subtitulo != null)
-                      Text(subtitulo!, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.apagado()),
+                      Text(
+                        subtitulo!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.apagado(),
+                      ),
                   ],
                 ),
               ),
-              IconButton(tooltip: 'Cerrar', onPressed: onCerrar, icon: const Icon(Icons.close)),
+              IconButton(
+                tooltip: 'Cerrar',
+                onPressed: onCerrar,
+                icon: const Icon(Icons.close),
+              ),
             ],
           ),
           const SizedBox(height: Esp.m),
@@ -793,7 +950,10 @@ class _Marco extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Flexible(child: pie.first),
-          for (final w in pie.skip(1)) ...[const SizedBox(width: Esp.s), Flexible(child: w)],
+          for (final w in pie.skip(1)) ...[
+            const SizedBox(width: Esp.s),
+            Flexible(child: w),
+          ],
         ],
       ),
     );
@@ -806,12 +966,17 @@ class _Marco extends StatelessWidget {
         SafeArea(top: false, child: piePagina),
       ],
     );
-    if (compacto) return Scaffold(body: SafeArea(bottom: false, child: columna));
+    if (compacto)
+      return Scaffold(body: SafeArea(bottom: false, child: columna));
     final t = MediaQuery.sizeOf(context);
     return Dialog(
       insetPadding: const EdgeInsets.all(Esp.xl),
       clipBehavior: Clip.antiAlias,
-      child: SizedBox(width: math.min(1000, t.width - 48), height: math.min(760, t.height - 48), child: columna),
+      child: SizedBox(
+        width: math.min(1000, t.width - 48),
+        height: math.min(760, t.height - 48),
+        child: columna,
+      ),
     );
   }
 }
@@ -823,10 +988,13 @@ class _Desplazable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-    padding: const EdgeInsets.all(Esp.l),
-    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-  );
+        padding: const EdgeInsets.all(Esp.l),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      );
 }
 
 class _Titular extends StatelessWidget {
@@ -837,19 +1005,26 @@ class _Titular extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Semantics(
-        header: true,
-        child: Text(titulo, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: Peso.titulo)),
-      ),
-      const SizedBox(height: Esp.xs),
-      Text(
-        detalle,
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-      ),
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              titulo,
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: Peso.titulo),
+            ),
+          ),
+          const SizedBox(height: Esp.xs),
+          Text(
+            detalle,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+          ),
+        ],
+      );
 }
 
 /// Los avisos de formato: los tres primeros a la vista y el resto plegado.
@@ -887,7 +1062,11 @@ class _AvisosState extends State<_Avisos> {
 }
 
 class _Cifra extends StatelessWidget {
-  const _Cifra({required this.valor, required this.rotulo, required this.marca});
+  const _Cifra({
+    required this.valor,
+    required this.rotulo,
+    required this.marca,
+  });
 
   final int valor;
   final String rotulo;
@@ -895,13 +1074,15 @@ class _Cifra extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      BurbujaHoja(texto: '$valor', tamanio: 52, marca: marca),
-      const SizedBox(width: Esp.m),
-      Flexible(child: Text(rotulo, style: Theme.of(context).textTheme.titleSmall)),
-    ],
-  );
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          BurbujaHoja(texto: '$valor', tamanio: 52, marca: marca),
+          const SizedBox(width: Esp.m),
+          Flexible(
+            child: Text(rotulo, style: Theme.of(context).textTheme.titleSmall),
+          ),
+        ],
+      );
 }
 
 /// El final: lo que dijo el SP, tal cual, con el número de insertadas.
@@ -924,7 +1105,11 @@ class _Resumen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                BurbujaHoja(texto: '$n', tamanio: 88, marca: n > 0 ? MarcaBurbuja.marcada : MarcaBurbuja.neutra),
+                BurbujaHoja(
+                  texto: '$n',
+                  tamanio: 88,
+                  marca: n > 0 ? MarcaBurbuja.marcada : MarcaBurbuja.neutra,
+                ),
                 const SizedBox(height: Esp.l),
                 Semantics(
                   header: true,
@@ -932,9 +1117,13 @@ class _Resumen extends StatelessWidget {
                   child: Text(
                     n == 0
                         ? 'No se importó ninguna pregunta'
-                        : (n == 1 ? '1 pregunta nueva en el banco' : '$n preguntas nuevas en el banco'),
+                        : (n == 1
+                            ? '1 pregunta nueva en el banco'
+                            : '$n preguntas nuevas en el banco'),
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: Peso.titulo),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleLarge?.copyWith(fontWeight: Peso.titulo),
                   ),
                 ),
                 if ((resultado.mensaje ?? '').isNotEmpty) ...[
@@ -942,7 +1131,9 @@ class _Resumen extends StatelessWidget {
                   Text(
                     resultado.mensaje!,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
                   ),
                 ],
                 const SizedBox(height: Esp.s),

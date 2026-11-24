@@ -52,8 +52,8 @@ class _Selector extends ConsumerWidget {
             avatar: Icon(icono, size: 18),
             label: Text(etiqueta),
             selected: nivel == n,
-            onSelected:
-                (_) => ref.read(nivelEstructuraProvider.notifier).state = n,
+            onSelected: (_) =>
+                ref.read(nivelEstructuraProvider.notifier).state = n,
           ),
       ],
     );
@@ -61,9 +61,10 @@ class _Selector extends ConsumerWidget {
 }
 
 Widget _negrita(BuildContext c, String t) => Text(
-  t,
-  style: Theme.of(c).textTheme.bodyMedium?.copyWith(fontWeight: Peso.titulo),
-);
+      t,
+      style:
+          Theme.of(c).textTheme.bodyMedium?.copyWith(fontWeight: Peso.titulo),
+    );
 
 Widget _numero(BuildContext c, int n) => Text('$n', style: c.numero());
 
@@ -87,29 +88,28 @@ class _NivelEmpresas extends ConsumerWidget {
       botonNuevo: 'btnNuevoEO',
       etiquetaNuevo: 'Nueva empresa',
       icono: Icons.domain_outlined,
-      resumen:
-          (items) => [
-            DatoResumen(
-              'empresas',
-              '${items.length}',
-              icono: Icons.domain_outlined,
-            ),
-            DatoResumen(
-              'sucursales',
-              '${items.fold<int>(0, (s, e) => s + e.sucursales)}',
-              icono: Icons.storefront_outlined,
-              tono: TonoDato.terciario,
-            ),
-            DatoResumen(
-              'cargos',
-              '${items.fold<int>(0, (s, e) => s + e.cargos)}',
-              icono: Icons.work_outline,
-              tono: TonoDato.neutro,
-            ),
-          ],
+      resumen: (items) => [
+        DatoResumen(
+          'empresas',
+          '${items.length}',
+          icono: Icons.domain_outlined,
+        ),
+        DatoResumen(
+          'sucursales',
+          '${items.fold<int>(0, (s, e) => s + e.sucursales)}',
+          icono: Icons.storefront_outlined,
+          tono: TonoDato.terciario,
+        ),
+        DatoResumen(
+          'cargos',
+          '${items.fold<int>(0, (s, e) => s + e.cargos)}',
+          icono: Icons.work_outline,
+          tono: TonoDato.neutro,
+        ),
+      ],
       tituloRanking: 'Cargos por empresa',
-      ranking:
-          (items) => [for (final e in items) BarraResumen(e.nombre, e.cargos)],
+      ranking: (items) =>
+          [for (final e in items) BarraResumen(e.nombre, e.cargos)],
       onNuevo: () => abrirFormularioEmpresa(context, empresas: empresas),
       encabezadoCuerpo: const _Selector(),
       vacio: const MensajeVacio(
@@ -117,74 +117,69 @@ class _NivelEmpresas extends ConsumerWidget {
         titulo: 'Todavía no hay empresas',
         detalle: 'Cuando se registre la primera aparecerá aquí.',
       ),
-      contenido:
-          (items) => ListaCatalogo<EmpresaEntity>(
-            items: items,
-            unidad: ('empresa', 'empresas'),
-            pistaBusqueda: 'Buscar empresa',
-            clave: (e) => 'empresa-${e.codEmpresa}',
-            acento:
-                (e) => e.sucursales > 0 ? TonoDato.principal : TonoDato.neutro,
-            textoBusqueda: (e) => '${e.nombre} ${e.sigla} ${e.padre}',
-            tituloTarjeta: (e) => e.nombre,
-            detalleTarjeta:
-                (e) =>
-                    '${e.sucursales} sucursales · ${e.cargos} cargos'
-                    '${e.padre.isEmpty ? '' : ' · depende de ${e.padre}'}',
-            alTocar: (e) {
-              ref.read(empresaElegidaProvider.notifier).state = e.codEmpresa;
-              ref.read(nivelEstructuraProvider.notifier).state =
-                  NivelEstructura.sucursales;
-            },
-            columnas: [
-              ColumnaCatalogo(
-                titulo: 'Empresa',
-                flex: 3,
-                celda: (c, e) => _negrita(c, e.nombre),
-              ),
-              ColumnaCatalogo(
-                titulo: 'Sigla',
-                ancho: 80,
-                celda: (c, e) => Text(e.sigla.isEmpty ? '—' : e.sigla),
-              ),
-              ColumnaCatalogo(
-                titulo: 'Depende de',
-                flex: 2,
-                celda: (c, e) => Text(e.padre.isEmpty ? '—' : e.padre),
-              ),
-              ColumnaCatalogo(
-                titulo: 'Sucursales',
-                ancho: 96,
-                alineacion: Alignment.centerRight,
-                celda: (c, e) => _numero(c, e.sucursales),
-              ),
-              ColumnaCatalogo(
-                titulo: 'Cargos',
-                ancho: 80,
-                alineacion: Alignment.centerRight,
-                celda: (c, e) => _numero(c, e.cargos),
-              ),
-            ],
-            acciones: [
-              if (tienePermisoDeBoton(ref, 'btnEditarEO'))
-                AccionCatalogo(
-                  etiqueta: 'Editar',
-                  icono: Icons.edit_outlined,
-                  alElegir:
-                      (e) => abrirFormularioEmpresa(
-                        context,
-                        empresas: empresas,
-                        existente: e,
-                      ),
-                ),
-              if (tienePermisoDeBoton(ref, 'btnEliminarEO'))
-                AccionCatalogo(
-                  etiqueta: 'Eliminar',
-                  icono: Icons.delete_outline,
-                  alElegir: (e) => eliminarEmpresa(context, ref, e),
-                ),
-            ],
+      contenido: (items) => ListaCatalogo<EmpresaEntity>(
+        items: items,
+        unidad: ('empresa', 'empresas'),
+        pistaBusqueda: 'Buscar empresa',
+        clave: (e) => 'empresa-${e.codEmpresa}',
+        acento: (e) => e.sucursales > 0 ? TonoDato.principal : TonoDato.neutro,
+        textoBusqueda: (e) => '${e.nombre} ${e.sigla} ${e.padre}',
+        tituloTarjeta: (e) => e.nombre,
+        detalleTarjeta: (e) => '${e.sucursales} sucursales · ${e.cargos} cargos'
+            '${e.padre.isEmpty ? '' : ' · depende de ${e.padre}'}',
+        alTocar: (e) {
+          ref.read(empresaElegidaProvider.notifier).state = e.codEmpresa;
+          ref.read(nivelEstructuraProvider.notifier).state =
+              NivelEstructura.sucursales;
+        },
+        columnas: [
+          ColumnaCatalogo(
+            titulo: 'Empresa',
+            flex: 3,
+            celda: (c, e) => _negrita(c, e.nombre),
           ),
+          ColumnaCatalogo(
+            titulo: 'Sigla',
+            ancho: 80,
+            celda: (c, e) => Text(e.sigla.isEmpty ? '—' : e.sigla),
+          ),
+          ColumnaCatalogo(
+            titulo: 'Depende de',
+            flex: 2,
+            celda: (c, e) => Text(e.padre.isEmpty ? '—' : e.padre),
+          ),
+          ColumnaCatalogo(
+            titulo: 'Sucursales',
+            ancho: 96,
+            alineacion: Alignment.centerRight,
+            celda: (c, e) => _numero(c, e.sucursales),
+          ),
+          ColumnaCatalogo(
+            titulo: 'Cargos',
+            ancho: 80,
+            alineacion: Alignment.centerRight,
+            celda: (c, e) => _numero(c, e.cargos),
+          ),
+        ],
+        acciones: [
+          if (tienePermisoDeBoton(ref, 'btnEditarEO'))
+            AccionCatalogo(
+              etiqueta: 'Editar',
+              icono: Icons.edit_outlined,
+              alElegir: (e) => abrirFormularioEmpresa(
+                context,
+                empresas: empresas,
+                existente: e,
+              ),
+            ),
+          if (tienePermisoDeBoton(ref, 'btnEliminarEO'))
+            AccionCatalogo(
+              etiqueta: 'Eliminar',
+              icono: Icons.delete_outline,
+              alElegir: (e) => eliminarEmpresa(context, ref, e),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -212,36 +207,34 @@ class _NivelSucursales extends ConsumerWidget {
       botonNuevo: 'btnNuevoSucXEmp',
       etiquetaNuevo: 'Nueva sucursal',
       icono: Icons.storefront_outlined,
-      resumen:
-          (items) => [
-            DatoResumen(
-              'sucursales activas',
-              '${items.where((s) => s.estado == 1).length}',
-              icono: Icons.storefront_outlined,
-            ),
-            DatoResumen(
-              'cargos asignados',
-              '${items.fold<int>(0, (s, x) => s + x.cargos)}',
-              icono: Icons.work_outline,
-              tono: TonoDato.terciario,
-            ),
-            DatoResumen(
-              'ciudades',
-              '${items.map((s) => s.codCiudad).toSet().length}',
-              icono: Icons.location_city_outlined,
-              tono: TonoDato.neutro,
-            ),
-          ],
+      resumen: (items) => [
+        DatoResumen(
+          'sucursales activas',
+          '${items.where((s) => s.estado == 1).length}',
+          icono: Icons.storefront_outlined,
+        ),
+        DatoResumen(
+          'cargos asignados',
+          '${items.fold<int>(0, (s, x) => s + x.cargos)}',
+          icono: Icons.work_outline,
+          tono: TonoDato.terciario,
+        ),
+        DatoResumen(
+          'ciudades',
+          '${items.map((s) => s.codCiudad).toSet().length}',
+          icono: Icons.location_city_outlined,
+          tono: TonoDato.neutro,
+        ),
+      ],
       tituloRanking: 'Cargos por sucursal',
-      ranking:
-          (items) => [for (final s in items) BarraResumen(s.nombre, s.cargos)],
-      onNuevo:
-          () => abrirFormularioSucursal(
-            context,
-            empresas: empresas,
-            ciudades: ciudades,
-            codEmpresaInicial: codEmpresa,
-          ),
+      ranking: (items) =>
+          [for (final s in items) BarraResumen(s.nombre, s.cargos)],
+      onNuevo: () => abrirFormularioSucursal(
+        context,
+        empresas: empresas,
+        ciudades: ciudades,
+        codEmpresaInicial: codEmpresa,
+      ),
       encabezadoCuerpo: const _Selector(),
       vacio: const MensajeVacio(
         icono: Icons.store_outlined,
@@ -249,10 +242,9 @@ class _NivelSucursales extends ConsumerWidget {
         detalle: 'Cuando se registre la primera aparecerá aquí.',
       ),
       contenido: (todas) {
-        final items =
-            codEmpresa == null
-                ? todas
-                : todas.where((s) => s.codEmpresa == codEmpresa).toList();
+        final items = codEmpresa == null
+            ? todas
+            : todas.where((s) => s.codEmpresa == codEmpresa).toList();
         return ListaCatalogo<SucursalEntity>(
           key: ValueKey('sucursales-$codEmpresa'),
           items: items,
@@ -269,28 +261,24 @@ class _NivelSucursales extends ConsumerWidget {
                 for (final e in empresas)
                   DropdownMenuEntry(value: e.codEmpresa, label: e.nombre),
               ],
-              onSelected:
-                  (v) =>
-                      ref.read(empresaElegidaProvider.notifier).state =
-                          v == null || v == 0 ? null : v,
+              onSelected: (v) => ref
+                  .read(empresaElegidaProvider.notifier)
+                  .state = v == null || v == 0 ? null : v,
             ),
           ],
           clave: (s) => 'sucursal-${s.codSucursal}',
           acento: (s) => s.estado == 1 ? TonoDato.principal : TonoDato.neutro,
-          textoBusqueda:
-              (s) => '${s.nombre} ${s.nombreEmpresa} ${s.nombreCiudad}',
+          textoBusqueda: (s) =>
+              '${s.nombre} ${s.nombreEmpresa} ${s.nombreCiudad}',
           tituloTarjeta: (s) => s.nombre,
-          detalleTarjeta:
-              (s) =>
-                  '${s.nombreEmpresa} · ${s.nombreCiudad} · ${s.cargos} cargos',
-          pieTarjeta:
-              (_, s) =>
-                  s.estado == 1
-                      ? null
-                      : const Etiqueta(
-                        texto: 'Inactiva',
-                        tono: TonoEtiqueta.neutro,
-                      ),
+          detalleTarjeta: (s) =>
+              '${s.nombreEmpresa} · ${s.nombreCiudad} · ${s.cargos} cargos',
+          pieTarjeta: (_, s) => s.estado == 1
+              ? null
+              : const Etiqueta(
+                  texto: 'Inactiva',
+                  tono: TonoEtiqueta.neutro,
+                ),
           columnas: [
             ColumnaCatalogo(
               titulo: 'Sucursal',
@@ -316,12 +304,10 @@ class _NivelSucursales extends ConsumerWidget {
             ColumnaCatalogo(
               titulo: 'Estado',
               ancho: 96,
-              celda:
-                  (_, s) => Etiqueta(
-                    texto: s.estado == 1 ? 'Activa' : 'Inactiva',
-                    tono:
-                        s.estado == 1 ? TonoEtiqueta.exito : TonoEtiqueta.neutro,
-                  ),
+              celda: (_, s) => Etiqueta(
+                texto: s.estado == 1 ? 'Activa' : 'Inactiva',
+                tono: s.estado == 1 ? TonoEtiqueta.exito : TonoEtiqueta.neutro,
+              ),
             ),
           ],
           acciones: [
@@ -329,13 +315,12 @@ class _NivelSucursales extends ConsumerWidget {
               AccionCatalogo(
                 etiqueta: 'Editar',
                 icono: Icons.edit_outlined,
-                alElegir:
-                    (s) => abrirFormularioSucursal(
-                      context,
-                      empresas: empresas,
-                      ciudades: ciudades,
-                      existente: s,
-                    ),
+                alElegir: (s) => abrirFormularioSucursal(
+                  context,
+                  empresas: empresas,
+                  ciudades: ciudades,
+                  existente: s,
+                ),
               ),
             if (tienePermisoDeBoton(ref, 'btnDelSucXEmp'))
               AccionCatalogo(

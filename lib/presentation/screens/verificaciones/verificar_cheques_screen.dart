@@ -94,8 +94,7 @@ class _VerificarChequesScreenState
     final ok = await confirmar(
       context,
       titulo: 'Cancelar la verificación',
-      detalle:
-          'La verificación del cheque ${textoODash(c.nroCheque)} '
+      detalle: 'La verificación del cheque ${textoODash(c.nroCheque)} '
           '(${textoODash(fila.datoBanco)}, ${textoFecha(fila.verificacion.fechaBanco)}) '
           'quedará anulada y dejará de valer.\n\n'
           'No se borra: seguirá en la lista como Anulada. ¿Estás seguro?',
@@ -116,7 +115,11 @@ class _VerificarChequesScreenState
     // El motivo (casi siempre una verificacion que ya no existe) se muestra
     // completo y tal cual lo redacto el servidor.
     final error = ref.read(operacionesVerificacionesProvider).error;
-    avisar(context, error ?? 'No se pudo anular la verificación.', esError: true);
+    avisar(
+      context,
+      error ?? 'No se pudo anular la verificación.',
+      esError: true,
+    );
   }
 
   @override
@@ -146,17 +149,12 @@ class _VerificarChequesScreenState
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Cabecera(
-                  chico: chico,
-                  onRecargar: _recargar,
-                  onNuevo: _nuevo,
-                ),
+                _Cabecera(chico: chico, onRecargar: _recargar, onNuevo: _nuevo),
                 SizedBox(
                   height: 2,
-                  child:
-                      (grilla.cargando || ocupado)
-                          ? const LinearProgressIndicator(minHeight: 2)
-                          : null,
+                  child: (grilla.cargando || ocupado)
+                      ? const LinearProgressIndicator(minHeight: 2)
+                      : null,
                 ),
                 Expanded(
                   child: SingleChildScrollView(
@@ -241,9 +239,9 @@ class _Cabecera extends StatelessWidget {
             children: [
               Text(
                 'Verificar cheques',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: Peso.dato,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: Peso.dato),
               ),
               const SizedBox(height: 2),
               Text(
@@ -283,7 +281,9 @@ class _Cabecera extends StatelessWidget {
           if (chico)
             Expanded(child: titulo)
           else
-            Expanded(child: Align(alignment: Alignment.centerLeft, child: titulo)),
+            Expanded(
+              child: Align(alignment: Alignment.centerLeft, child: titulo),
+            ),
           recargar,
           const SizedBox(width: Esp.xs),
           if (chico)
@@ -349,17 +349,17 @@ class _Cuerpo extends ConsumerWidget {
           children: [
             Expanded(
               child: MensajeVacio(
-                icono: dia == null ? Icons.inbox_outlined : Icons.event_busy_outlined,
-                titulo:
-                    dia == null
-                        ? 'Todavía no hay verificaciones'
-                        : 'No hay verificaciones del ${textoFecha(dia)}',
-                detalle:
-                    dia == null
-                        ? 'Usa «Nuevo» para elegir un cheque pendiente y '
-                            'verificar su depósito.'
-                        : 'Cambia la fecha, o usa «Nuevo» para verificar un '
-                            'cheque pendiente.',
+                icono: dia == null
+                    ? Icons.inbox_outlined
+                    : Icons.event_busy_outlined,
+                titulo: dia == null
+                    ? 'Todavía no hay verificaciones'
+                    : 'No hay verificaciones del ${textoFecha(dia)}',
+                detalle: dia == null
+                    ? 'Usa «Nuevo» para elegir un cheque pendiente y '
+                        'verificar su depósito.'
+                    : 'Cambia la fecha, o usa «Nuevo» para verificar un '
+                        'cheque pendiente.',
               ),
             ),
             if (dia != null)

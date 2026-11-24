@@ -105,6 +105,18 @@ class TareaPendienteTile extends StatelessWidget {
         );
       case 12:
         return (icono: Icons.compare_arrows, etiqueta: 'Traspaso Caja AXA');
+      case 13:
+        // Limpieza diaria (tlmp): marca de elementos por predio.
+        return (
+          icono: Icons.cleaning_services_outlined,
+          etiqueta: 'Limpieza de predios',
+        );
+      case 14:
+        // Revisión mensual de la limpieza (tlmp).
+        return (
+          icono: Icons.rate_review_outlined,
+          etiqueta: 'Revisión de limpieza',
+        );
       default:
         return null;
     }
@@ -166,17 +178,17 @@ class TareaPendienteTile extends StatelessWidget {
         final vencida = tarea.fueraDePlazo(DateTime.now());
         return vencida
             ? (
-              fondo: TareasColors.vencido(context),
-              texto: TareasColors.vencidoTexto(context),
-              etiqueta: 'Vencida',
-              respondida: false,
-            )
+                fondo: TareasColors.vencido(context),
+                texto: TareasColors.vencidoTexto(context),
+                etiqueta: 'Vencida',
+                respondida: false,
+              )
             : (
-              fondo: TareasColors.pendiente(context),
-              texto: TareasColors.pendienteTexto(context),
-              etiqueta: 'Pendiente',
-              respondida: false,
-            );
+                fondo: TareasColors.pendiente(context),
+                texto: TareasColors.pendienteTexto(context),
+                etiqueta: 'Pendiente',
+                respondida: false,
+              );
     }
   }
 
@@ -209,10 +221,9 @@ class TareaPendienteTile extends StatelessWidget {
           // InkWell que abre un modal era justamente lo lento.
           onTap: esEspecial && !hecha ? onTap : null,
           child: Padding(
-            padding:
-                compacta
-                    ? const EdgeInsets.fromLTRB(12, 8, 8, 8)
-                    : const EdgeInsets.fromLTRB(14, 12, 12, 10),
+            padding: compacta
+                ? const EdgeInsets.fromLTRB(12, 8, 8, 8)
+                : const EdgeInsets.fromLTRB(14, 12, 12, 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -247,14 +258,13 @@ class TareaPendienteTile extends StatelessWidget {
                         maxLines: compacta ? 1 : 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          height: 1.25,
-                          decoration:
-                              tarea.fueRealizado == 13
+                              fontWeight: FontWeight.w600,
+                              height: 1.25,
+                              decoration: tarea.fueRealizado == 13
                                   ? TextDecoration.lineThrough
                                   : null,
-                          decorationColor: scheme.onSurfaceVariant,
-                        ),
+                              decorationColor: scheme.onSurfaceVariant,
+                            ),
                       ),
                     ),
                     if (esEspecial && !hecha)
@@ -339,20 +349,20 @@ class MarcaSolaTarea extends StatelessWidget {
   Widget build(BuildContext context) {
     final (texto, fondo, color) = switch (fueRealizado) {
       13 => (
-        'Sí: hizo el arqueo',
-        TareasColors.realizado(context),
-        TareasColors.realizadoTexto(context),
-      ),
+          'Sí: hizo el arqueo',
+          TareasColors.realizado(context),
+          TareasColors.realizadoTexto(context),
+        ),
       0 => (
-        'No: no hubo arqueo ese día',
-        TareasColors.vencido(context),
-        TareasColors.vencidoTexto(context),
-      ),
+          'No: no hubo arqueo ese día',
+          TareasColors.vencido(context),
+          TareasColors.vencidoTexto(context),
+        ),
       _ => (
-        'Se marca sola con tu arqueo',
-        TareasColors.noAplica(context),
-        TareasColors.noAplicaTexto(context),
-      ),
+          'Se marca sola con tu arqueo',
+          TareasColors.noAplica(context),
+          TareasColors.noAplicaTexto(context),
+        ),
     };
     return PildoraTareas(
       texto: texto,
@@ -398,14 +408,13 @@ class AccionesTareaHecha extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: generandoPdf ? null : onVerPdf,
             style: const ButtonStyle(visualDensity: VisualDensity.compact),
-            icon:
-                generandoPdf
-                    ? const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                    : const Icon(Icons.picture_as_pdf_outlined, size: 16),
+            icon: generandoPdf
+                ? const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.picture_as_pdf_outlined, size: 16),
             label: const Text('Ver PDF'),
           ),
         TextButton.icon(

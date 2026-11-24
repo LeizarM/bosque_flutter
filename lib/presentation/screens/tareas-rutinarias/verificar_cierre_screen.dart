@@ -68,16 +68,15 @@ class VerificarCierreScreen extends ConsumerWidget {
             IconButton(
               tooltip: 'Revisar otro día',
               icon: const Icon(Icons.event_outlined),
-              onPressed:
-                  s.celdas.cargado && s.total > 0
-                      ? () => _elegirDia(context, s, n)
-                      : null,
+              onPressed: s.celdas.cargado && s.total > 0
+                  ? () => _elegirDia(context, s, n)
+                  : null,
             ),
             IconButton(
               tooltip: 'Tablero del cierre',
               icon: const Icon(Icons.insights_outlined),
-              onPressed:
-                  () => context.push('/dashboard/tacTareas/ControlCierre'),
+              onPressed: () =>
+                  context.push('/dashboard/tacTareas/ControlCierre'),
             ),
             IconButton(
               tooltip: 'Volver a leer',
@@ -92,10 +91,9 @@ class VerificarCierreScreen extends ConsumerWidget {
             child: _Cuerpo(state: s, notifier: n),
           ),
         ),
-        bottomNavigationBar:
-            s.celdas.cargado && s.total > 0
-                ? BarraAccionTareas(resumen: _Avance(state: s))
-                : null,
+        bottomNavigationBar: s.celdas.cargado && s.total > 0
+            ? BarraAccionTareas(resumen: _Avance(state: s))
+            : null,
       ),
     );
   }
@@ -162,8 +160,7 @@ class _Cuerpo extends StatelessWidget {
       return const _Mensaje(
         icono: Icons.assignment_ind_outlined,
         titulo: 'No tienes secciones en esta tarea',
-        texto:
-            'Tu cargo no tiene ninguna sección asignada para este día. Si '
+        texto: 'Tu cargo no tiene ninguna sección asignada para este día. Si '
             'te toca revisar alguna, pide que te agreguen en la matriz de '
             'responsables.',
       );
@@ -227,150 +224,141 @@ class _Seccion extends StatelessWidget {
     final n = notifier;
     // Otro día: cómo quedaron sus firmas, sin botones (archivo SQL 92).
     // Otro día: si te tocaba revisarlo, sus celdas con botón (SQL 108).
-    final Widget pie =
-        s.consultando && !s.firmasDelDia.cargado
-            ? _FirmasDelDia(celdas: s.celdasDeCodigo(codigo), state: s)
-            : _Firmas(
-              celdas:
-                  s.consultando
-                      ? s.celdasDelDia(codigo)
-                      : s.celdasDeCodigo(codigo),
-              firmando: (c) => s.guardando.contains('firma:${c.clave}'),
-              onFirmar: (c) => _firmar(context, c),
-              onAnular: (c) => _anular(context, c),
-            );
+    final Widget pie = s.consultando && !s.firmasDelDia.cargado
+        ? _FirmasDelDia(celdas: s.celdasDeCodigo(codigo), state: s)
+        : _Firmas(
+            celdas: s.consultando
+                ? s.celdasDelDia(codigo)
+                : s.celdasDeCodigo(codigo),
+            firmando: (c) => s.guardando.contains('firma:${c.clave}'),
+            onFirmar: (c) => _firmar(context, c),
+            onAnular: (c) => _anular(context, c),
+          );
 
     final panel = this.panel;
     if (panel == null) return _conFuente(context, pie);
     return switch (panel) {
       PanelCierre.arqueos => PanelCierreCard(
-        titulo: 'Arqueos de caja',
-        detalle: 'Lo que cerró cada cajero, con su diferencia, y quién no lo hizo.',
-        icono: Icons.point_of_sale,
-        color: TareasColors.tipoTareaTexto(context, 2),
-        datos: s.arqueos,
-        vacio: 'No hubo arqueos de caja ese día.',
-        tituloError: 'No se pudo leer los arqueos',
-        onReintentar: () => n.recargar(panel),
-        revisada: s.seccionFirmada(panel),
-        contador: contadorArqueos(s.arqueos.filas),
-        contenido:
-            (_) => ContenidoArqueos(
-              filas: s.arqueos.filas,
-              guardando: (id) => s.guardando.contains('arqueo:$id'),
-              onRevisar: (id) {
-                HapticFeedback.selectionClick();
-                n.marcarArqueoRevisado(id);
-              },
-              onQuitarRevisado: (id) {
-                HapticFeedback.selectionClick();
-                n.marcarArqueoRevisado(id, revisado: false);
-              },
-              onPdf: (id) => _verPdfArqueo(context, id),
-            ),
-        pie: pie,
-      ),
+          titulo: 'Arqueos de caja',
+          detalle:
+              'Lo que cerró cada cajero, con su diferencia, y quién no lo hizo.',
+          icono: Icons.point_of_sale,
+          color: TareasColors.tipoTareaTexto(context, 2),
+          datos: s.arqueos,
+          vacio: 'No hubo arqueos de caja ese día.',
+          tituloError: 'No se pudo leer los arqueos',
+          onReintentar: () => n.recargar(panel),
+          revisada: s.seccionFirmada(panel),
+          contador: contadorArqueos(s.arqueos.filas),
+          contenido: (_) => ContenidoArqueos(
+            filas: s.arqueos.filas,
+            guardando: (id) => s.guardando.contains('arqueo:$id'),
+            onRevisar: (id) {
+              HapticFeedback.selectionClick();
+              n.marcarArqueoRevisado(id);
+            },
+            onQuitarRevisado: (id) {
+              HapticFeedback.selectionClick();
+              n.marcarArqueoRevisado(id, revisado: false);
+            },
+            onPdf: (id) => _verPdfArqueo(context, id),
+          ),
+          pie: pie,
+        ),
       PanelCierre.cajaFuerte => PanelCierreCard(
-        titulo: 'Caja fuerte',
-        detalle: 'Lo que llegó a la caja fuerte ese día.',
-        icono: Icons.lock_outlined,
-        color: TareasColors.tipoTareaTexto(context, 4),
-        datos: s.cajaFuerte,
-        vacio: 'No hubo llegadas a caja fuerte ese día.',
-        tituloError: 'No se pudo leer las llegadas',
-        onReintentar: () => n.recargar(panel),
-        revisada: s.seccionFirmada(panel),
-        contador:
-            s.cajaFuerte.filas.isEmpty
-                ? null
-                : ContadorPanel.avance(
+          titulo: 'Caja fuerte',
+          detalle: 'Lo que llegó a la caja fuerte ese día.',
+          icono: Icons.lock_outlined,
+          color: TareasColors.tipoTareaTexto(context, 4),
+          datos: s.cajaFuerte,
+          vacio: 'No hubo llegadas a caja fuerte ese día.',
+          tituloError: 'No se pudo leer las llegadas',
+          onReintentar: () => n.recargar(panel),
+          revisada: s.seccionFirmada(panel),
+          contador: s.cajaFuerte.filas.isEmpty
+              ? null
+              : ContadorPanel.avance(
                   s.llegadasVerificadas,
                   s.cajaFuerte.filas.length,
                   'verificadas',
                 ),
-        contenido:
-            (_) => ContenidoCajaFuerte(
-              filas: s.cajaFuerte.filas,
-              guardando: (id) => s.guardando.contains('llegada:$id'),
-              onVerificar: (id) {
-                HapticFeedback.selectionClick();
-                n.marcarLlegadaVerificada(id);
-              },
-              onQuitarVerificada: (id) {
-                HapticFeedback.selectionClick();
-                n.marcarLlegadaVerificada(id, verificada: false);
-              },
-            ),
-        pie: pie,
-      ),
+          contenido: (_) => ContenidoCajaFuerte(
+            filas: s.cajaFuerte.filas,
+            guardando: (id) => s.guardando.contains('llegada:$id'),
+            onVerificar: (id) {
+              HapticFeedback.selectionClick();
+              n.marcarLlegadaVerificada(id);
+            },
+            onQuitarVerificada: (id) {
+              HapticFeedback.selectionClick();
+              n.marcarLlegadaVerificada(id, verificada: false);
+            },
+          ),
+          pie: pie,
+        ),
       PanelCierre.traspasos => PanelCierreCard(
-        titulo: 'Traspaso de Caja AXA contra movimiento de caja',
-        detalle: 'Cómo quedó lo que marcó el cajero en su tarea.',
-        icono: Icons.compare_arrows,
-        color: TareasColors.tipoTareaTexto(context, 12),
-        datos: s.traspasos,
-        vacio: 'El sistema no devolvió traspasos para ese día.',
-        tituloError: 'No se pudo leer los traspasos',
-        onReintentar: () => n.recargar(panel),
-        revisada: s.seccionFirmada(panel),
-        contador:
-            s.traspasos.filas.isEmpty
-                ? null
-                : ContadorPanel.avance(
+          titulo: 'Traspaso de Caja AXA contra movimiento de caja',
+          detalle: 'Cómo quedó lo que marcó el cajero en su tarea.',
+          icono: Icons.compare_arrows,
+          color: TareasColors.tipoTareaTexto(context, 12),
+          datos: s.traspasos,
+          vacio: 'El sistema no devolvió traspasos para ese día.',
+          tituloError: 'No se pudo leer los traspasos',
+          onReintentar: () => n.recargar(panel),
+          revisada: s.seccionFirmada(panel),
+          contador: s.traspasos.filas.isEmpty
+              ? null
+              : ContadorPanel.avance(
                   s.traspasosRevisados,
                   s.traspasos.filas.length,
                   'revisados',
                 ),
-        contenido: (_) => ContenidoTraspasos(filas: s.traspasos.filas),
-        pie: pie,
-      ),
+          contenido: (_) => ContenidoTraspasos(filas: s.traspasos.filas),
+          pie: pie,
+        ),
       PanelCierre.cheques => PanelCierreCard(
-        titulo: 'Cheques',
-        detalle: 'Los cheques en custodia contra lo que SAP cobró ese día.',
-        icono: Icons.receipt_long_outlined,
-        color: TareasColors.valesTexto(context),
-        datos: s.cheques,
-        vacio: 'No hubo cheques ese día.',
-        tituloError: 'No se pudo leer los cheques',
-        onReintentar: () => n.recargar(panel),
-        revisada: s.seccionFirmada(panel),
-        contador:
-            s.cheques.filas.isEmpty
-                ? null
-                : ContadorPanel(
-                  texto:
-                      s.chequesParaRevisar == 0
-                          ? 'Todos cobrados'
-                          : '${s.chequesParaRevisar} para revisar',
+          titulo: 'Cheques',
+          detalle: 'Los cheques en custodia contra lo que SAP cobró ese día.',
+          icono: Icons.receipt_long_outlined,
+          color: TareasColors.valesTexto(context),
+          datos: s.cheques,
+          vacio: 'No hubo cheques ese día.',
+          tituloError: 'No se pudo leer los cheques',
+          onReintentar: () => n.recargar(panel),
+          revisada: s.seccionFirmada(panel),
+          contador: s.cheques.filas.isEmpty
+              ? null
+              : ContadorPanel(
+                  texto: s.chequesParaRevisar == 0
+                      ? 'Todos cobrados'
+                      : '${s.chequesParaRevisar} para revisar',
                   completo: s.chequesParaRevisar == 0,
                 ),
-        contenido: (_) => ContenidoCheques(filas: s.cheques.filas),
-        pie: pie,
-      ),
+          contenido: (_) => ContenidoCheques(filas: s.cheques.filas),
+          pie: pie,
+        ),
       PanelCierre.tareas => PanelCierreCard(
-        titulo: 'Tareas rutinarias del día',
-        detalle:
-            'Lo que el Job les generó ese día a los demás, en toda la empresa.',
-        icono: Icons.fact_check_outlined,
-        color: TareasColors.tipoTareaTexto(context, 1),
-        datos: s.tareas,
-        vacio: 'Ese día no hubo tareas de otras personas.',
-        tituloError: 'No se pudo leer las tareas del día',
-        onReintentar: () => n.recargar(panel),
-        revisada: s.seccionFirmada(panel),
-        contador:
-            s.tareas.filas.isEmpty
-                ? null
-                : ContadorPanel(
-                  texto:
-                      s.tareasSinHacer == 0
-                          ? 'Todas respondidas'
-                          : '${s.tareasSinHacer} sin hacer',
+          titulo: 'Tareas rutinarias del día',
+          detalle:
+              'Lo que el Job les generó ese día a los demás, en toda la empresa.',
+          icono: Icons.fact_check_outlined,
+          color: TareasColors.tipoTareaTexto(context, 1),
+          datos: s.tareas,
+          vacio: 'Ese día no hubo tareas de otras personas.',
+          tituloError: 'No se pudo leer las tareas del día',
+          onReintentar: () => n.recargar(panel),
+          revisada: s.seccionFirmada(panel),
+          contador: s.tareas.filas.isEmpty
+              ? null
+              : ContadorPanel(
+                  texto: s.tareasSinHacer == 0
+                      ? 'Todas respondidas'
+                      : '${s.tareasSinHacer} sin hacer',
                   completo: s.tareasSinHacer == 0,
                 ),
-        contenido: (_) => ContenidoTareas(filas: s.tareas.filas),
-        pie: pie,
-      ),
+          contenido: (_) => ContenidoTareas(filas: s.tareas.filas),
+          pie: pie,
+        ),
     };
   }
 
@@ -383,9 +371,9 @@ class _Seccion extends StatelessWidget {
     final revisadas = datos.filas.where((f) => f.revisada).length;
     final hallazgos = datos.filas.where((f) => f.hallazgo).length;
     CeldaCierre celdaDe(FilaSeccion f) => celdas.firstWhere(
-      (c) => c.codSucursal == f.codSucursalCelda,
-      orElse: () => primera,
-    );
+          (c) => c.codSucursal == f.codSucursalCelda,
+          orElse: () => primera,
+        );
     return PanelCierreCard(
       titulo: primera.nombreSeccion,
       detalle: primera.queRevisar ?? 'Revisa cada fila y firma la sección.',
@@ -396,32 +384,29 @@ class _Seccion extends StatelessWidget {
       tituloError: 'No se pudo leer ${primera.nombreSeccion.toLowerCase()}',
       onReintentar: () => notifier.recargarGeneral(codigo),
       revisada: s.codigoFirmado(codigo),
-      contador:
-          datos.filas.isEmpty
-              ? null
-              : primera.marcaPorFila
+      contador: datos.filas.isEmpty
+          ? null
+          : primera.marcaPorFila
               ? ContadorPanel.avance(revisadas, datos.filas.length, 'revisadas')
               : ContadorPanel(
-                texto:
-                    hallazgos == 0
-                        ? 'Sin hallazgos'
-                        : '$hallazgos con hallazgo',
-                completo: hallazgos == 0,
-              ),
-      contenido:
-          (_) => ContenidoFilasSeccion(
-            filas: datos.filas,
-            marcaPorFila: primera.marcaPorFila,
-            guardando: (f) => s.guardando.contains('fila:$codigo:${f.id}'),
-            onRevisar: (f) {
-              HapticFeedback.selectionClick();
-              notifier.marcarFila(celdaDe(f), f);
-            },
-            onQuitarRevisado: (f) {
-              HapticFeedback.selectionClick();
-              notifier.marcarFila(celdaDe(f), f, revisada: false);
-            },
-          ),
+                  texto: hallazgos == 0
+                      ? 'Sin hallazgos'
+                      : '$hallazgos con hallazgo',
+                  completo: hallazgos == 0,
+                ),
+      contenido: (_) => ContenidoFilasSeccion(
+        filas: datos.filas,
+        marcaPorFila: primera.marcaPorFila,
+        guardando: (f) => s.guardando.contains('fila:$codigo:${f.id}'),
+        onRevisar: (f) {
+          HapticFeedback.selectionClick();
+          notifier.marcarFila(celdaDe(f), f);
+        },
+        onQuitarRevisado: (f) {
+          HapticFeedback.selectionClick();
+          notifier.marcarFila(celdaDe(f), f, revisada: false);
+        },
+      ),
       pie: pie,
     );
   }
@@ -512,18 +497,15 @@ class _FilaFirma extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final firmada = celda.firmada;
-    final tono =
-        firmada
-            ? TareasColors.realizadoTexto(context)
-            : TareasColors.pendienteTexto(context);
-    final hora =
-        celda.fechaFirma == null
-            ? ''
-            : ' a las ${FormatearFecha.formatearHora(celda.fechaFirma!)}';
-    final detalle =
-        firmada
-            ? 'Firmó ${celda.firmadoPor ?? '—'}$hora'
-            : 'Revisa el ${_conDiaSemana(celda.fechaRevisada)}';
+    final tono = firmada
+        ? TareasColors.realizadoTexto(context)
+        : TareasColors.pendienteTexto(context);
+    final hora = celda.fechaFirma == null
+        ? ''
+        : ' a las ${FormatearFecha.formatearHora(celda.fechaFirma!)}';
+    final detalle = firmada
+        ? 'Firmó ${celda.firmadoPor ?? '—'}$hora'
+        : 'Revisa el ${_conDiaSemana(celda.fechaRevisada)}';
 
     final texto = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -558,27 +540,25 @@ class _FilaFirma extends StatelessWidget {
 
     // Arqueos y caja fuerte se firman solos con la última marca: sin botón
     // mientras falte revisar algo.
-    final Widget? boton =
-        !firmada && !celda.conBoton
-            ? null
-            : firmada
+    final Widget? boton = !firmada && !celda.conBoton
+        ? null
+        : firmada
             ? TextButton.icon(
-              onPressed: firmando ? null : onAnular,
-              icon: const Icon(Icons.undo, size: 18),
-              label: const Text('Anular'),
-            )
+                onPressed: firmando ? null : onAnular,
+                icon: const Icon(Icons.undo, size: 18),
+                label: const Text('Anular'),
+              )
             : FilledButton.tonalIcon(
-              onPressed: firmando ? null : onFirmar,
-              icon:
-                  firmando
-                      ? const SizedBox(
+                onPressed: firmando ? null : onFirmar,
+                icon: firmando
+                    ? const SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                      : const Icon(Icons.draw_outlined, size: 18),
-              label: const Text('Firmar'),
-            );
+                    : const Icon(Icons.draw_outlined, size: 18),
+                label: const Text('Firmar'),
+              );
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Esp.m, vertical: Esp.s),
@@ -683,14 +663,13 @@ class _DialogoFirmaState extends State<_DialogoFirma> {
         ),
         FilledButton.icon(
           onPressed: _enviando ? null : _firmar,
-          icon:
-              _enviando
-                  ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                  : const Icon(Icons.draw_outlined),
+          icon: _enviando
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.draw_outlined),
           label: const Text('Firmar'),
         ),
       ],
@@ -801,10 +780,9 @@ class _Avance extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final completa = state.completa;
-    final tono =
-        completa
-            ? TareasColors.realizadoTexto(context)
-            : TareasColors.pendienteTexto(context);
+    final tono = completa
+        ? TareasColors.realizadoTexto(context)
+        : TareasColors.pendienteTexto(context);
     return Semantics(
       liveRegion: true,
       child: Row(
@@ -853,25 +831,26 @@ class _Mensaje extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 420),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icono, size: 40, color: context.cs.onSurfaceVariant),
-          const SizedBox(height: Esp.m),
-          Text(
-            titulo,
-            style: Theme.of(context).textTheme.titleMedium,
-            textAlign: TextAlign.center,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icono, size: 40, color: context.cs.onSurfaceVariant),
+              const SizedBox(height: Esp.m),
+              Text(
+                titulo,
+                style: Theme.of(context).textTheme.titleMedium,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: Esp.s),
+              Text(texto,
+                  style: context.apagado(), textAlign: TextAlign.center),
+              if (accion != null) ...[const SizedBox(height: Esp.l), accion!],
+            ],
           ),
-          const SizedBox(height: Esp.s),
-          Text(texto, style: context.apagado(), textAlign: TextAlign.center),
-          if (accion != null) ...[const SizedBox(height: Esp.l), accion!],
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }
 
 const _diasDeLaSemana = [
@@ -991,11 +970,10 @@ class _FilaFirmaDelDia extends StatelessWidget {
     if (f.firmadoPor == 'Se cerró sola') {
       return 'Se cerró sola: no había nada que revisar.';
     }
-    final cuando =
-        f.fechaFirma == null
-            ? ''
-            : ' el ${FormatearFecha.formatearFecha(f.fechaFirma!)}'
-                ' a las ${FormatearFecha.formatearHora(f.fechaFirma!)}';
+    final cuando = f.fechaFirma == null
+        ? ''
+        : ' el ${FormatearFecha.formatearFecha(f.fechaFirma!)}'
+            ' a las ${FormatearFecha.formatearHora(f.fechaFirma!)}';
     final tarde = f.estado == EstadoCelda.tarde ? ' (tarde)' : '';
     return 'Firmó ${f.firmadoPor ?? '—'}$cuando$tarde';
   }
@@ -1003,13 +981,11 @@ class _FilaFirmaDelDia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = firma;
-    final firmada =
-        f != null &&
+    final firmada = f != null &&
         (f.estado == EstadoCelda.aTiempo || f.estado == EstadoCelda.tarde);
-    final tono =
-        firmada
-            ? TareasColors.realizadoTexto(context)
-            : TareasColors.pendienteTexto(context);
+    final tono = firmada
+        ? TareasColors.realizadoTexto(context)
+        : TareasColors.pendienteTexto(context);
     final obs = firmada ? f.obs : null;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Esp.m, vertical: Esp.s),
@@ -1037,8 +1013,8 @@ class _FilaFirmaDelDia extends StatelessWidget {
                     child: Text(
                       obs,
                       style: context.apagado()?.copyWith(
-                        fontStyle: FontStyle.italic,
-                      ),
+                            fontStyle: FontStyle.italic,
+                          ),
                     ),
                   ),
               ],

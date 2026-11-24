@@ -44,7 +44,9 @@ class _FiltrosArchivoState extends State<FiltrosArchivo> {
   void initState() {
     super.initState();
     _texto = TextEditingController(text: widget.filtro.texto);
-    _numero = TextEditingController(text: widget.filtro.numeroCaja?.toString() ?? '');
+    _numero = TextEditingController(
+      text: widget.filtro.numeroCaja?.toString() ?? '',
+    );
     _anio = TextEditingController(text: widget.filtro.anio?.toString() ?? '');
   }
 
@@ -76,23 +78,23 @@ class _FiltrosArchivoState extends State<FiltrosArchivo> {
       widget.compacto ? _movil(context) : _escritorio();
 
   Widget _escritorio() => Wrap(
-    spacing: Esp.m,
-    runSpacing: Esp.m,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    children: [
-      SizedBox(width: 340, child: _buscador()),
-      SizedBox(width: 230, child: _comboTipo()),
-      SizedBox(width: 210, child: _comboEmpresa()),
-      SizedBox(width: 110, child: _campoNumero()),
-      SizedBox(width: 100, child: _campoAnio()),
-      if (_hayAlgoAqui)
-        TextButton.icon(
-          onPressed: _limpiar,
-          icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
-          label: const Text('Limpiar filtros'),
-        ),
-    ],
-  );
+        spacing: Esp.m,
+        runSpacing: Esp.m,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          SizedBox(width: 340, child: _buscador()),
+          SizedBox(width: 230, child: _comboTipo()),
+          SizedBox(width: 210, child: _comboEmpresa()),
+          SizedBox(width: 110, child: _campoNumero()),
+          SizedBox(width: 100, child: _campoAnio()),
+          if (_hayAlgoAqui)
+            TextButton.icon(
+              onPressed: _limpiar,
+              icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
+              label: const Text('Limpiar filtros'),
+            ),
+        ],
+      );
 
   Widget _movil(BuildContext context) {
     final puestos = _puestos;
@@ -109,18 +111,26 @@ class _FiltrosArchivoState extends State<FiltrosArchivo> {
             initiallyExpanded: puestos > 0,
             tilePadding: const EdgeInsets.symmetric(horizontal: Esp.m),
             childrenPadding: const EdgeInsets.fromLTRB(Esp.m, 0, Esp.m, Esp.m),
-            leading: const IconoTono(Icons.tune, TonosArchivo.gestion, lado: 32),
-            title: Text('Filtros', style: Theme.of(context).textTheme.titleSmall),
-            subtitle:
-                puestos == 0
-                    ? null
-                    : Text(
-                      puestos == 1 ? '1 criterio aplicado' : '$puestos criterios aplicados',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: t.fuerte,
-                        fontWeight: Peso.titulo,
-                      ),
-                    ),
+            leading: const IconoTono(
+              Icons.tune,
+              TonosArchivo.gestion,
+              lado: 32,
+            ),
+            title: Text(
+              'Filtros',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            subtitle: puestos == 0
+                ? null
+                : Text(
+                    puestos == 1
+                        ? '1 criterio aplicado'
+                        : '$puestos criterios aplicados',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: t.fuerte,
+                          fontWeight: Peso.titulo,
+                        ),
+                  ),
             children: [
               _comboTipo(),
               const SizedBox(height: Esp.m),
@@ -150,30 +160,34 @@ class _FiltrosArchivoState extends State<FiltrosArchivo> {
   }
 
   Widget _buscador() => TextField(
-    controller: _texto,
-    textInputAction: TextInputAction.search,
-    onChanged: (t) => widget.onFiltro(_f.copyWith(texto: t)),
-    decoration: InputDecoration(
-      border: const OutlineInputBorder(),
-      prefixIcon: Icon(Icons.search, size: 20, color: tonoDe(context, TonosArchivo.documentos).fuerte),
-      hintText: 'Buscar documento: facturas 2016, comex, papirus…',
-      suffixIcon:
-          _f.texto.isEmpty
+        controller: _texto,
+        textInputAction: TextInputAction.search,
+        onChanged: (t) => widget.onFiltro(_f.copyWith(texto: t)),
+        decoration: InputDecoration(
+          border: const OutlineInputBorder(),
+          prefixIcon: Icon(
+            Icons.search,
+            size: 20,
+            color: tonoDe(context, TonosArchivo.documentos).fuerte,
+          ),
+          hintText: 'Buscar documento: facturas 2016, comex, papirus…',
+          suffixIcon: _f.texto.isEmpty
               ? null
               : IconButton(
-                icon: const Icon(Icons.close, size: 18),
-                tooltip: 'Borrar la búsqueda',
-                onPressed: () {
-                  _texto.clear();
-                  widget.onFiltro(_f.copyWith(texto: ''));
-                },
-              ),
-    ),
-  );
+                  icon: const Icon(Icons.close, size: 18),
+                  tooltip: 'Borrar la búsqueda',
+                  onPressed: () {
+                    _texto.clear();
+                    widget.onFiltro(_f.copyWith(texto: ''));
+                  },
+                ),
+        ),
+      );
 
   Widget _comboTipo() {
-    final tipos = [...widget.tipos]
-      ..sort((a, b) => a.nombre.toLowerCase().compareTo(b.nombre.toLowerCase()));
+    final tipos = [
+      ...widget.tipos,
+    ]..sort((a, b) => a.nombre.toLowerCase().compareTo(b.nombre.toLowerCase()));
     return ComboBuscable<int?>(
       etiqueta: 'Tipo de documento',
       valor: _f.codTipoDocumento,
@@ -182,56 +196,67 @@ class _FiltrosArchivoState extends State<FiltrosArchivo> {
         for (final t in tipos)
           DropdownMenuEntry<int?>(value: t.codTipoDocumento, label: t.nombre),
       ],
-      onElegir:
-          (v) => widget.onFiltro(
-            v == null ? _f.copyWith(limpiarTipo: true) : _f.copyWith(codTipoDocumento: v),
-          ),
+      onElegir: (v) => widget.onFiltro(
+        v == null
+            ? _f.copyWith(limpiarTipo: true)
+            : _f.copyWith(codTipoDocumento: v),
+      ),
     );
   }
 
   Widget _comboEmpresa() => ComboBuscable<int?>(
-    etiqueta: 'Empresa',
-    valor: _f.codEmpresa,
-    opciones: [
-      const DropdownMenuEntry<int?>(value: null, label: 'Todas'),
-      const DropdownMenuEntry<int?>(value: sinEmpresa, label: 'Sin empresa (otros)'),
-      for (final e in widget.empresas)
-        DropdownMenuEntry<int?>(value: e.codEmpresa, label: e.nombre),
-    ],
-    onElegir:
-        (v) => widget.onFiltro(
-          v == null ? _f.copyWith(limpiarEmpresa: true) : _f.copyWith(codEmpresa: v),
+        etiqueta: 'Empresa',
+        valor: _f.codEmpresa,
+        opciones: [
+          const DropdownMenuEntry<int?>(value: null, label: 'Todas'),
+          const DropdownMenuEntry<int?>(
+            value: sinEmpresa,
+            label: 'Sin empresa (otros)',
+          ),
+          for (final e in widget.empresas)
+            DropdownMenuEntry<int?>(value: e.codEmpresa, label: e.nombre),
+        ],
+        onElegir: (v) => widget.onFiltro(
+          v == null
+              ? _f.copyWith(limpiarEmpresa: true)
+              : _f.copyWith(codEmpresa: v),
         ),
-  );
+      );
 
   Widget _campoNumero() => TextField(
-    controller: _numero,
-    keyboardType: TextInputType.number,
-    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-    onChanged: (t) {
-      final n = int.tryParse(t);
-      widget.onFiltro(n == null ? _f.copyWith(limpiarNumero: true) : _f.copyWith(numeroCaja: n));
-    },
-    decoration: const InputDecoration(
-      border: OutlineInputBorder(),
-      labelText: 'Caja N°',
-    ),
-  );
+        controller: _numero,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        onChanged: (t) {
+          final n = int.tryParse(t);
+          widget.onFiltro(
+            n == null
+                ? _f.copyWith(limpiarNumero: true)
+                : _f.copyWith(numeroCaja: n),
+          );
+        },
+        decoration: const InputDecoration(
+          border: OutlineInputBorder(),
+          labelText: 'Caja N°',
+        ),
+      );
 
   Widget _campoAnio() => TextField(
-    controller: _anio,
-    keyboardType: TextInputType.number,
-    maxLength: 4,
-    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-    onChanged: (t) {
-      // Solo un año completo filtra: con «20» a medio escribir no queda nada.
-      final n = t.length == 4 ? int.tryParse(t) : null;
-      widget.onFiltro(n == null ? _f.copyWith(limpiarAnio: true) : _f.copyWith(anio: n));
-    },
-    decoration: const InputDecoration(
-      border: OutlineInputBorder(),
-      labelText: 'Año',
-      counterText: '',
-    ),
-  );
+        controller: _anio,
+        keyboardType: TextInputType.number,
+        maxLength: 4,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        onChanged: (t) {
+          // Solo un año completo filtra: con «20» a medio escribir no queda nada.
+          final n = t.length == 4 ? int.tryParse(t) : null;
+          widget.onFiltro(
+            n == null ? _f.copyWith(limpiarAnio: true) : _f.copyWith(anio: n),
+          );
+        },
+        decoration: const InputDecoration(
+          border: OutlineInputBorder(),
+          labelText: 'Año',
+          counterText: '',
+        ),
+      );
 }

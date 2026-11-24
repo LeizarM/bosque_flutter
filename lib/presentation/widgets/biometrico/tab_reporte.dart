@@ -43,8 +43,8 @@ class TabReporte extends ConsumerWidget {
                         style: estiloBotonAccion(context),
                         tooltip: 'Actualizar',
                         icon: const Icon(Icons.refresh),
-                        onPressed:
-                            () => _refrescar(ref, elegido.idEmpleado, mes),
+                        onPressed: () =>
+                            _refrescar(ref, elegido.idEmpleado, mes),
                       ),
                       const SizedBox(width: Esp.xs),
                       _BotonDescargarPdf(
@@ -113,8 +113,8 @@ class _SelectorDeMes extends ConsumerWidget {
           style: estiloBotonAccion(context),
           tooltip: 'Mes anterior',
           icon: const Icon(Icons.chevron_left),
-          onPressed:
-              () => notifier.state = DateTime(mes.year, mes.month - 1, 1),
+          onPressed: () =>
+              notifier.state = DateTime(mes.year, mes.month - 1, 1),
         ),
         SizedBox(
           width: 170,
@@ -130,10 +130,9 @@ class _SelectorDeMes extends ConsumerWidget {
           // No se navega más allá del mes en curso: todavía no hay
           // marcaciones futuras que reportar.
           icon: const Icon(Icons.chevron_right),
-          onPressed:
-              esMesActual
-                  ? null
-                  : () => notifier.state = DateTime(mes.year, mes.month + 1, 1),
+          onPressed: esMesActual
+              ? null
+              : () => notifier.state = DateTime(mes.year, mes.month + 1, 1),
         ),
       ],
     );
@@ -164,17 +163,15 @@ class _ReporteDelMes extends ConsumerWidget {
     );
 
     return async.when(
-      loading:
-          () => const Padding(
-            padding: EdgeInsets.symmetric(vertical: Esp.xxl),
-            child: Center(child: CircularProgressIndicator()),
-          ),
-      error:
-          (error, _) => MensajeVacio(
-            icono: Icons.error_outline,
-            titulo: 'No se pudo cargar el reporte',
-            detalle: textoDeError(error),
-          ),
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: Esp.xxl),
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (error, _) => MensajeVacio(
+        icono: Icons.error_outline,
+        titulo: 'No se pudo cargar el reporte',
+        detalle: textoDeError(error),
+      ),
       data: (dias) {
         if (dias.isEmpty) {
           return const MensajeVacio(
@@ -217,14 +214,13 @@ class _BotonDescargarPdfState extends ConsumerState<_BotonDescargarPdf> {
     return IconButton(
       style: estiloBotonAccion(context),
       tooltip: 'Descargar PDF',
-      icon:
-          _generando
-              ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-              : const Icon(Icons.picture_as_pdf_outlined),
+      icon: _generando
+          ? const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.picture_as_pdf_outlined),
       onPressed: _generando ? null : _descargar,
     );
   }
@@ -241,8 +237,7 @@ class _BotonDescargarPdfState extends ConsumerState<_BotonDescargarPdf> {
       if (!mounted) return;
       await Printing.layoutPdf(
         onLayout: (_) async => pdf,
-        name:
-            'AsistenciaBiometrica_${widget.idEmpleado}_'
+        name: 'AsistenciaBiometrica_${widget.idEmpleado}_'
             '${widget.mes.year}${widget.mes.month.toString().padLeft(2, '0')}',
       );
     } catch (e) {
@@ -279,14 +274,13 @@ class _BotonDescargarRangoPdfState
     return IconButton(
       style: estiloBotonAccion(context),
       tooltip: 'Descargar rango de meses',
-      icon:
-          _generando
-              ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-              : const Icon(Icons.date_range_outlined),
+      icon: _generando
+          ? const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.date_range_outlined),
       onPressed: _generando ? null : _elegirRangoYDescargar,
     );
   }
@@ -311,8 +305,7 @@ class _BotonDescargarRangoPdfState
       if (!mounted) return;
       await Printing.layoutPdf(
         onLayout: (_) async => pdf,
-        name:
-            'AsistenciaBiometrica_${widget.idEmpleado}_rango_'
+        name: 'AsistenciaBiometrica_${widget.idEmpleado}_rango_'
             '${rango.desde.year}${rango.desde.month.toString().padLeft(2, '0')}_'
             '${rango.hasta.year}${rango.hasta.month.toString().padLeft(2, '0')}',
       );
@@ -365,8 +358,10 @@ class _DialogoRangoMesesState extends State<_DialogoRangoMeses> {
 
   @override
   Widget build(BuildContext context) {
-    final rangoInvalido =
-        DateTime(_anioDesde, _mesDesde).isAfter(DateTime(_anioHasta, _mesHasta));
+    final rangoInvalido = DateTime(
+      _anioDesde,
+      _mesDesde,
+    ).isAfter(DateTime(_anioHasta, _mesHasta));
 
     return AlertDialog(
       title: const Text('Descargar rango de meses'),
@@ -410,10 +405,9 @@ class _DialogoRangoMesesState extends State<_DialogoRangoMeses> {
           child: const Text('Cancelar'),
         ),
         FilledButton(
-          onPressed:
-              rangoInvalido
-                  ? null
-                  : () => Navigator.pop(
+          onPressed: rangoInvalido
+              ? null
+              : () => Navigator.pop(
                     context,
                     _RangoElegido(
                       DateTime(_anioDesde, _mesDesde),

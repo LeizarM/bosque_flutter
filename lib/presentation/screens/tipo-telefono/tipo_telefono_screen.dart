@@ -40,90 +40,85 @@ class TipoTelefonoScreen extends ConsumerWidget {
       etiquetaNuevo: 'Nuevo tipo',
       onNuevo: () => abrirFormularioTipoTelefono(context),
       icono: Icons.contact_phone_outlined,
-      resumen:
-          (items) => [
-            DatoResumen(
-              'tipos de teléfono',
-              '${items.length}',
-              icono: Icons.category_outlined,
-            ),
-            DatoResumen(
-              'teléfonos registrados',
-              '${items.fold<int>(0, (s, t) => s + t.usos)}',
-              icono: Icons.phone_in_talk_outlined,
-              tono: TonoDato.terciario,
-            ),
-            DatoResumen(
-              'tipos sin uso',
-              '${items.where((t) => t.usos == 0).length}',
-              icono: Icons.do_not_disturb_on_outlined,
-              tono: TonoDato.neutro,
-            ),
-          ],
+      resumen: (items) => [
+        DatoResumen(
+          'tipos de teléfono',
+          '${items.length}',
+          icono: Icons.category_outlined,
+        ),
+        DatoResumen(
+          'teléfonos registrados',
+          '${items.fold<int>(0, (s, t) => s + t.usos)}',
+          icono: Icons.phone_in_talk_outlined,
+          tono: TonoDato.terciario,
+        ),
+        DatoResumen(
+          'tipos sin uso',
+          '${items.where((t) => t.usos == 0).length}',
+          icono: Icons.do_not_disturb_on_outlined,
+          tono: TonoDato.neutro,
+        ),
+      ],
       tituloRanking: 'Teléfonos por tipo',
-      ranking:
-          (items) => [for (final t in items) BarraResumen(t.tipo, t.usos)],
+      ranking: (items) => [for (final t in items) BarraResumen(t.tipo, t.usos)],
       vacio: const MensajeVacio(
         icono: Icons.phone_outlined,
         titulo: 'Todavía no hay tipos de teléfono',
         detalle: 'Cuando se registre el primero aparecerá aquí.',
       ),
-      contenido:
-          (items) => ListaCatalogo<TipoTelefonoEntity>(
-            items: items,
-            unidad: ('tipo', 'tipos'),
-            pistaBusqueda: 'Buscar tipo de teléfono',
-            clave: (t) => '${t.codTipoTel}',
-            textoBusqueda: (t) => '${t.codTipoTel} ${t.tipo}',
-            tituloTarjeta: (t) => t.tipo,
-            detalleTarjeta: (t) => 'Código ${t.codTipoTel}',
-            pieTarjeta: (_, t) => _EnUso(t.usos),
-            acento: (t) => t.usos > 0 ? TonoDato.principal : TonoDato.neutro,
-            columnas: [
-              ColumnaCatalogo(
-                titulo: 'Código',
-                ancho: 88,
-                celda:
-                    (c, t) => Text(
-                      '${t.codTipoTel}',
-                      style: c.apagado()?.copyWith(
-                        fontFeatures: cifrasTabulares,
-                      ),
-                    ),
-              ),
-              ColumnaCatalogo(
-                titulo: 'Tipo',
-                flex: 3,
-                celda:
-                    (c, t) => Text(
-                      t.tipo,
-                      style: Theme.of(
-                        c,
-                      ).textTheme.bodyMedium?.copyWith(fontWeight: Peso.titulo),
-                    ),
-              ),
-              ColumnaCatalogo(
-                titulo: 'En uso',
-                ancho: 170,
-                celda: (_, t) => _EnUso(t.usos),
-              ),
-            ],
-            acciones: [
-              if (puedeEditar)
-                AccionCatalogo(
-                  etiqueta: 'Editar',
-                  icono: Icons.edit_outlined,
-                  alElegir:
-                      (t) => abrirFormularioTipoTelefono(context, existente: t),
-                ),
-              if (puedeEliminar)
-                AccionCatalogo(
-                  etiqueta: 'Eliminar',
-                  icono: Icons.delete_outline,
-                  alElegir: (t) => eliminarTipoTelefono(context, ref, t),
-                ),
-            ],
+      contenido: (items) => ListaCatalogo<TipoTelefonoEntity>(
+        items: items,
+        unidad: ('tipo', 'tipos'),
+        pistaBusqueda: 'Buscar tipo de teléfono',
+        clave: (t) => '${t.codTipoTel}',
+        textoBusqueda: (t) => '${t.codTipoTel} ${t.tipo}',
+        tituloTarjeta: (t) => t.tipo,
+        detalleTarjeta: (t) => 'Código ${t.codTipoTel}',
+        pieTarjeta: (_, t) => _EnUso(t.usos),
+        acento: (t) => t.usos > 0 ? TonoDato.principal : TonoDato.neutro,
+        columnas: [
+          ColumnaCatalogo(
+            titulo: 'Código',
+            ancho: 88,
+            celda: (c, t) => Text(
+              '${t.codTipoTel}',
+              style: c.apagado()?.copyWith(
+                    fontFeatures: cifrasTabulares,
+                  ),
+            ),
           ),
+          ColumnaCatalogo(
+            titulo: 'Tipo',
+            flex: 3,
+            celda: (c, t) => Text(
+              t.tipo,
+              style: Theme.of(
+                c,
+              ).textTheme.bodyMedium?.copyWith(fontWeight: Peso.titulo),
+            ),
+          ),
+          ColumnaCatalogo(
+            titulo: 'En uso',
+            ancho: 170,
+            celda: (_, t) => _EnUso(t.usos),
+          ),
+        ],
+        acciones: [
+          if (puedeEditar)
+            AccionCatalogo(
+              etiqueta: 'Editar',
+              icono: Icons.edit_outlined,
+              alElegir: (t) =>
+                  abrirFormularioTipoTelefono(context, existente: t),
+            ),
+          if (puedeEliminar)
+            AccionCatalogo(
+              etiqueta: 'Eliminar',
+              icono: Icons.delete_outline,
+              alElegir: (t) => eliminarTipoTelefono(context, ref, t),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -136,8 +131,8 @@ class _EnUso extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PildoraDato(
-    usos == 0 ? 'Sin uso' : '$usos ${usos == 1 ? 'teléfono' : 'teléfonos'}',
-    icono: usos == 0 ? Icons.remove_circle_outline : Icons.phone_outlined,
-    tono: usos == 0 ? TonoDato.neutro : TonoDato.principal,
-  );
+        usos == 0 ? 'Sin uso' : '$usos ${usos == 1 ? 'teléfono' : 'teléfonos'}',
+        icono: usos == 0 ? Icons.remove_circle_outline : Icons.phone_outlined,
+        tono: usos == 0 ? TonoDato.neutro : TonoDato.principal,
+      );
 }

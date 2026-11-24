@@ -7,6 +7,7 @@ environment:
   sdk: ^3.7.2
 
 dependencies:
+  cupertino_icons: ^1.0.8
   awesome_snackbar_content: ^0.1.1
   calendar_date_picker2: 2.0.0
   connectivity_plus: ^7.0.0
@@ -17,7 +18,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_dotenv: ^5.2.1
-  flutter_file_dialog: ^3.0.1
+  flutter_file_dialog: ^3.3.6
   flutter_launcher_icons: ^0.14.3
   flutter_map: ^8.1.1
   flutter_map_cancellable_tile_provider: ^3.1.0

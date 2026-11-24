@@ -76,7 +76,9 @@ class _FiltrosIncapacidadState extends ConsumerState<FiltrosIncapacidad> {
     final atajos = atajosRangoIncapacidad(DateTime.now());
 
     // Al limpiar filtros desde el estado vacío, el campo también se vacía.
-    if (s.busqueda.isEmpty && _busqueda.text.isNotEmpty && _espera?.isActive != true) {
+    if (s.busqueda.isEmpty &&
+        _busqueda.text.isNotEmpty &&
+        _espera?.isActive != true) {
       _busqueda.clear();
     }
 
@@ -145,18 +147,17 @@ class _FiltrosIncapacidadState extends ConsumerState<FiltrosIncapacidad> {
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(Esquina.chica),
                       ),
-                      suffixIcon:
-                          s.busqueda.isEmpty
-                              ? null
-                              : IconButton(
-                                tooltip: 'Borrar búsqueda',
-                                icon: const Icon(Icons.close, size: 18),
-                                onPressed: () {
-                                  _espera?.cancel();
-                                  _busqueda.clear();
-                                  notifier.buscar('');
-                                },
-                              ),
+                      suffixIcon: s.busqueda.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'Borrar búsqueda',
+                              icon: const Icon(Icons.close, size: 18),
+                              onPressed: () {
+                                _espera?.cancel();
+                                _busqueda.clear();
+                                notifier.buscar('');
+                              },
+                            ),
                     ),
                   ),
                 ),

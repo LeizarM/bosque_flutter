@@ -24,7 +24,8 @@ const double _anchoEnFila = 520;
 /// Qué bloques están activos y lo que pide cada uno. Notifica los cambios de
 /// estructura; [conteo] además avisa cuando cambia cualquier cantidad.
 class ControladorDestinatarios extends ChangeNotifier {
-  ControladorDestinatarios({int cantidadInicial = 1}) : cantidad = TextEditingController(text: '$cantidadInicial');
+  ControladorDestinatarios({int cantidadInicial = 1})
+      : cantidad = TextEditingController(text: '$cantidadInicial');
 
   final TextEditingController cantidad;
   final ControladorPersonas personas = ControladorPersonas();
@@ -46,7 +47,8 @@ class ControladorDestinatarios extends ChangeNotifier {
   set externos(bool v) => _cambiar(() => _externos = v);
   set conEmpleados(bool v) => _cambiar(() => _conEmpleados = v);
   set modoExternos(ModoExternos v) => _cambiar(() => _modoExternos = v);
-  set empleados(Set<BigInt> v) => _cambiar(() => _empleados = Set.unmodifiable(v));
+  set empleados(Set<BigInt> v) =>
+      _cambiar(() => _empleados = Set.unmodifiable(v));
 
   void _cambiar(VoidCallback cambio) {
     cambio();
@@ -54,29 +56,34 @@ class ControladorDestinatarios extends ChangeNotifier {
   }
 
   int get _cantidadAnonimos =>
-      _externos && _modoExternos == ModoExternos.cantidad ? (int.tryParse(cantidad.text.trim()) ?? 0) : 0;
+      _externos && _modoExternos == ModoExternos.cantidad
+          ? (int.tryParse(cantidad.text.trim()) ?? 0)
+          : 0;
 
-  int get cantidadExternos => _cantidadAnonimos + (conPersonas ? personas.personas.length : 0);
+  int get cantidadExternos =>
+      _cantidadAnonimos + (conPersonas ? personas.personas.length : 0);
   int get cantidadEmpleados => _conEmpleados ? _empleados.length : 0;
 
   /// Lo que falta y el `Form` no valida (null si se puede enviar). Con la
   /// lista de personas, desde aquí sus campos muestran los errores.
   String? validar() {
-    if (!_externos && !_conEmpleados) return 'Elige quiénes rinden: externos, empleados o ambos.';
+    if (!_externos && !_conEmpleados)
+      return 'Elige quiénes rinden: externos, empleados o ambos.';
     if (conPersonas) {
       final error = personas.validar();
       if (error != null) return error;
     }
-    if (_conEmpleados && _empleados.isEmpty) return 'Elige al menos un empleado o desactiva «Empleados».';
+    if (_conEmpleados && _empleados.isEmpty)
+      return 'Elige al menos un empleado o desactiva «Empleados».';
     return null;
   }
 
   /// El pedido con todos los bloques activos; el total lo valida el SP.
   TcpePedidoExamenesEntity get pedido => TcpePedidoExamenesEntity(
-    cantidad: _cantidadAnonimos,
-    personas: conPersonas ? personas.personas : const [],
-    codEmpleados: _conEmpleados ? _empleados.toList() : const [],
-  );
+        cantidad: _cantidadAnonimos,
+        personas: conPersonas ? personas.personas : const [],
+        codEmpleados: _conEmpleados ? _empleados.toList() : const [],
+      );
 
   @override
   void dispose() {
@@ -114,36 +121,48 @@ class SelectorDestinatarios extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: controlador,
-    builder:
-        (context, _) => LayoutBuilder(
+        listenable: controlador,
+        builder: (context, _) => LayoutBuilder(
           builder: (context, r) {
             final enFila = r.maxWidth >= _anchoEnFila;
             final c = controlador;
             Widget externos({Widget? detalle}) => _Bloque(
-              icono: Icons.badge_outlined,
-              titulo: 'Externos',
-              resumen: escrito ? 'Postulantes: el examen se imprime.' : 'Postulantes: reciben usuario y clave.',
-              activo: c.externos,
-              onCambio: (v) => c.externos = v,
-              detalle: detalle,
-            );
+                  icono: Icons.badge_outlined,
+                  titulo: 'Externos',
+                  resumen: escrito
+                      ? 'Postulantes: el examen se imprime.'
+                      : 'Postulantes: reciben usuario y clave.',
+                  activo: c.externos,
+                  onCambio: (v) => c.externos = v,
+                  detalle: detalle,
+                );
             Widget empleados({Widget? detalle}) => _Bloque(
-              icono: Icons.groups_outlined,
-              titulo: 'Empleados',
-              resumen: escrito ? 'El examen sale con su nombre y CI.' : 'Rinden con su usuario de Bosque.',
-              activo: c.conEmpleados,
-              onCambio: (v) => c.conEmpleados = v,
-              detalle: detalle,
+                  icono: Icons.groups_outlined,
+                  titulo: 'Empleados',
+                  resumen: escrito
+                      ? 'El examen sale con su nombre y CI.'
+                      : 'Rinden con su usuario de Bosque.',
+                  activo: c.conEmpleados,
+                  onCambio: (v) => c.conEmpleados = v,
+                  detalle: detalle,
+                );
+            final detalleExternos = _DetalleExternos(
+              controlador: c,
+              escrito: escrito,
+              corto: !enFila,
             );
-            final detalleExternos = _DetalleExternos(controlador: c, escrito: escrito, corto: !enFila);
             final detalleEmpleados = _DetalleEmpleados(
               controlador: c,
               escrito: escrito,
               ancho: !enFila,
               codRolExamen: codRolExamen,
             );
-            final total = _TotalPedido(controlador: c, escrito: escrito, maximo: maximo, yaTiene: yaTiene);
+            final total = _TotalPedido(
+              controlador: c,
+              escrito: escrito,
+              maximo: maximo,
+              yaTiene: yaTiene,
+            );
 
             if (!enFila) {
               return Column(
@@ -174,11 +193,15 @@ class SelectorDestinatarios extends StatelessWidget {
                 ),
                 if (c.externos) ...[
                   const SizedBox(height: Esp.m),
-                  EntradaSuave(child: _Panel(titulo: 'Externos', child: detalleExternos)),
+                  EntradaSuave(
+                    child: _Panel(titulo: 'Externos', child: detalleExternos),
+                  ),
                 ],
                 if (c.conEmpleados) ...[
                   const SizedBox(height: Esp.m),
-                  EntradaSuave(child: _Panel(titulo: 'Empleados', child: detalleEmpleados)),
+                  EntradaSuave(
+                    child: _Panel(titulo: 'Empleados', child: detalleEmpleados),
+                  ),
                 ],
                 const SizedBox(height: Esp.m),
                 total,
@@ -186,7 +209,7 @@ class SelectorDestinatarios extends StatelessWidget {
             );
           },
         ),
-  );
+      );
 }
 
 /// Un bloque que se activa con un toque: la burbuja se marca como en la hoja
@@ -213,7 +236,10 @@ class _Bloque extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final forma = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(Esquina.media),
-      side: BorderSide(color: activo ? cs.primary : cs.outlineVariant, width: activo ? 1.5 : 1),
+      side: BorderSide(
+        color: activo ? cs.primary : cs.outlineVariant,
+        width: activo ? 1.5 : 1,
+      ),
     );
     return Material(
       color: activo ? cs.surfaceContainerLow : cs.surface,
@@ -238,11 +264,23 @@ class _Bloque extends StatelessWidget {
                         BurbujaHoja(
                           texto: '',
                           tamanio: 28,
-                          marca: activo ? MarcaBurbuja.marcada : MarcaBurbuja.vacia,
-                          hijo: activo ? Icon(Icons.check, size: 18, color: cs.onPrimary) : null,
+                          marca: activo
+                              ? MarcaBurbuja.marcada
+                              : MarcaBurbuja.vacia,
+                          hijo: activo
+                              ? Icon(
+                                  Icons.check,
+                                  size: 18,
+                                  color: cs.onPrimary,
+                                )
+                              : null,
                         ),
                         const SizedBox(width: Esp.m),
-                        Icon(icono, size: 20, color: activo ? cs.primary : cs.onSurfaceVariant),
+                        Icon(
+                          icono,
+                          size: 20,
+                          color: activo ? cs.primary : cs.onSurfaceVariant,
+                        ),
                         const SizedBox(width: Esp.s),
                         Expanded(
                           child: Column(
@@ -264,10 +302,17 @@ class _Bloque extends StatelessWidget {
           AnimatedSize(
             duration: duracionSuave(context),
             alignment: Alignment.topCenter,
-            child:
-                detalle == null
-                    ? const SizedBox(width: double.infinity)
-                    : Padding(padding: const EdgeInsets.fromLTRB(Esp.m, 0, Esp.m, Esp.m), child: detalle),
+            child: detalle == null
+                ? const SizedBox(width: double.infinity)
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Esp.m,
+                      0,
+                      Esp.m,
+                      Esp.m,
+                    ),
+                    child: detalle,
+                  ),
           ),
         ],
       ),
@@ -286,13 +331,20 @@ class _Panel extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return DecoratedBox(
-      decoration: ShapeDecoration(color: cs.surfaceContainerLow, shape: contornoSuperficie(cs)),
+      decoration: ShapeDecoration(
+        color: cs.surfaceContainerLow,
+        shape: contornoSuperficie(cs),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(Esp.m),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
-          children: [Text(titulo, style: context.tituloSeccion()), const SizedBox(height: Esp.s), child],
+          children: [
+            Text(titulo, style: context.tituloSeccion()),
+            const SizedBox(height: Esp.s),
+            child,
+          ],
         ),
       ),
     );
@@ -301,7 +353,11 @@ class _Panel extends StatelessWidget {
 
 /// Externos: anónimos por cantidad o una lista de personas con CI.
 class _DetalleExternos extends StatelessWidget {
-  const _DetalleExternos({required this.controlador, required this.escrito, required this.corto});
+  const _DetalleExternos({
+    required this.controlador,
+    required this.escrito,
+    required this.corto,
+  });
 
   final ControladorDestinatarios controlador;
   final bool escrito;
@@ -346,20 +402,26 @@ class _DetalleExternos extends StatelessWidget {
           TextFormField(
             controller: c.cantidad,
             keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(3),
+            ],
             decoration: InputDecoration(
-              labelText: escrito ? 'Cantidad de exámenes' : 'Cantidad de postulantes',
-              helperText:
-                  escrito
-                      ? 'Un examen distinto por persona, sin nombre: se completa a mano.'
-                      : 'Usuarios anónimos: cada uno completa sus datos al ingresar.',
+              labelText:
+                  escrito ? 'Cantidad de exámenes' : 'Cantidad de postulantes',
+              helperText: escrito
+                  ? 'Un examen distinto por persona, sin nombre: se completa a mano.'
+                  : 'Usuarios anónimos: cada uno completa sus datos al ingresar.',
               helperMaxLines: 2,
               border: const OutlineInputBorder(),
             ),
             // Solo el formato: el total y el máximo los valida Lote V con su mensaje.
             validator: (v) {
               final n = int.tryParse((v ?? '').trim());
-              if (n == null || n < 1) return escrito ? 'Indica cuántos exámenes' : 'Indica cuántos postulantes';
+              if (n == null || n < 1)
+                return escrito
+                    ? 'Indica cuántos exámenes'
+                    : 'Indica cuántos postulantes';
               return null;
             },
           )
@@ -380,7 +442,12 @@ class _DetalleExternos extends StatelessWidget {
 
 /// Empleados: se eligen de la lista; rinden con su usuario de Bosque.
 class _DetalleEmpleados extends StatelessWidget {
-  const _DetalleEmpleados({required this.controlador, required this.escrito, required this.ancho, this.codRolExamen});
+  const _DetalleEmpleados({
+    required this.controlador,
+    required this.escrito,
+    required this.ancho,
+    this.codRolExamen,
+  });
 
   final ControladorDestinatarios controlador;
   final bool escrito;
@@ -397,11 +464,22 @@ class _DetalleEmpleados extends StatelessWidget {
     final boton = OutlinedButton.icon(
       style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
       onPressed: () async {
-        final r = await elegirEmpleados(context, controlador.empleados, codRolExamen: codRolExamen);
+        final r = await elegirEmpleados(
+          context,
+          controlador.empleados,
+          codRolExamen: codRolExamen,
+        );
         if (r != null) controlador.empleados = r;
       },
-      icon: Icon(n == 0 ? Icons.person_add_alt_outlined : Icons.edit_outlined, size: 18),
-      label: Text(n == 0 ? 'Elegir empleados' : '$n ${n == 1 ? 'empleado elegido' : 'empleados elegidos'} · Cambiar'),
+      icon: Icon(
+        n == 0 ? Icons.person_add_alt_outlined : Icons.edit_outlined,
+        size: 18,
+      ),
+      label: Text(
+        n == 0
+            ? 'Elegir empleados'
+            : '$n ${n == 1 ? 'empleado elegido' : 'empleados elegidos'} · Cambiar',
+      ),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -414,7 +492,10 @@ class _DetalleEmpleados extends StatelessWidget {
           style: context.apagado(),
         ),
         const SizedBox(height: Esp.s),
-        if (ancho) boton else Align(alignment: Alignment.centerLeft, child: boton),
+        if (ancho)
+          boton
+        else
+          Align(alignment: Alignment.centerLeft, child: boton),
       ],
     );
   }
@@ -423,7 +504,12 @@ class _DetalleEmpleados extends StatelessWidget {
 /// El total a generar como una burbuja grande, con el desglose. Al agregar,
 /// cuántos quedan en el lote; el máximo real lo valida Lote V.
 class _TotalPedido extends StatelessWidget {
-  const _TotalPedido({required this.controlador, required this.escrito, required this.maximo, required this.yaTiene});
+  const _TotalPedido({
+    required this.controlador,
+    required this.escrito,
+    required this.maximo,
+    required this.yaTiene,
+  });
 
   final ControladorDestinatarios controlador;
   final bool escrito;
@@ -432,79 +518,106 @@ class _TotalPedido extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: controlador.conteo,
-    builder: (context, _) {
-      final cs = Theme.of(context).colorScheme;
-      final externos = controlador.cantidadExternos;
-      final empleados = controlador.cantidadEmpleados;
-      final total = externos + empleados;
-      final queda = yaTiene + total;
-      final excede = queda > maximo;
-      final partes = [
-        if (externos > 0) '$externos ${externos == 1 ? 'externo' : 'externos'}${escrito ? '' : ' con credencial'}',
-        if (empleados > 0) '$empleados ${empleados == 1 ? 'empleado' : 'empleados'}${escrito ? '' : ' sin clave'}',
-      ];
-      final limite =
-          yaTiene > 0
+        listenable: controlador.conteo,
+        builder: (context, _) {
+          final cs = Theme.of(context).colorScheme;
+          final externos = controlador.cantidadExternos;
+          final empleados = controlador.cantidadEmpleados;
+          final total = externos + empleados;
+          final queda = yaTiene + total;
+          final excede = queda > maximo;
+          final partes = [
+            if (externos > 0)
+              '$externos ${externos == 1 ? 'externo' : 'externos'}${escrito ? '' : ' con credencial'}',
+            if (empleados > 0)
+              '$empleados ${empleados == 1 ? 'empleado' : 'empleados'}${escrito ? '' : ' sin clave'}',
+          ];
+          final limite = yaTiene > 0
               ? 'El lote queda con $queda de $maximo.'
               : excede
-              ? 'Supera el máximo de $maximo por lote.'
-              : null;
-      return Semantics(
-        liveRegion: true,
-        child: DecoratedBox(
-          decoration: ShapeDecoration(color: cs.surfaceContainerHighest, shape: contornoSuperficie(cs)),
-          child: Padding(
-            padding: const EdgeInsets.all(Esp.m),
-            child: Row(
-              children: [
-                BurbujaHoja(
-                  texto: '$total',
-                  tamanio: 44,
-                  marca:
-                      total == 0
+                  ? 'Supera el máximo de $maximo por lote.'
+                  : null;
+          return Semantics(
+            liveRegion: true,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: cs.surfaceContainerHighest,
+                shape: contornoSuperficie(cs),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(Esp.m),
+                child: Row(
+                  children: [
+                    BurbujaHoja(
+                      texto: '$total',
+                      tamanio: 44,
+                      marca: total == 0
                           ? MarcaBurbuja.vacia
                           : excede
-                          ? MarcaBurbuja.error
-                          : MarcaBurbuja.marcada,
-                ),
-                const SizedBox(width: Esp.m),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(total == 1 ? 'examen a generar' : 'exámenes a generar', style: context.tituloSeccion()),
-                      Text(
-                        partes.isEmpty ? 'Activa «Externos», «Empleados» o ambos.' : partes.join(' · '),
-                        style: context.apagado(),
+                              ? MarcaBurbuja.error
+                              : MarcaBurbuja.marcada,
+                    ),
+                    const SizedBox(width: Esp.m),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            total == 1
+                                ? 'examen a generar'
+                                : 'exámenes a generar',
+                            style: context.tituloSeccion(),
+                          ),
+                          Text(
+                            partes.isEmpty
+                                ? 'Activa «Externos», «Empleados» o ambos.'
+                                : partes.join(' · '),
+                            style: context.apagado(),
+                          ),
+                          if (limite != null)
+                            Text(
+                              limite,
+                              style: context.apagado()?.copyWith(
+                                    color: excede ? cs.error : null,
+                                  ),
+                            ),
+                        ],
                       ),
-                      if (limite != null)
-                        Text(limite, style: context.apagado()?.copyWith(color: excede ? cs.error : null)),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       );
-    },
-  );
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SELECTOR DE EMPLEADOS
 // ═══════════════════════════════════════════════════════════════════════════
 
-Future<Set<BigInt>?> elegirEmpleados(BuildContext context, Set<BigInt> elegidos, {BigInt? codRolExamen}) =>
+Future<Set<BigInt>?> elegirEmpleados(
+  BuildContext context,
+  Set<BigInt> elegidos, {
+  BigInt? codRolExamen,
+}) =>
     mostrarFormulario<Set<BigInt>>(
       context,
-      (completa) => _SelectorEmpleados(inicial: elegidos, completa: completa, codRolExamen: codRolExamen),
+      (completa) => _SelectorEmpleados(
+        inicial: elegidos,
+        completa: completa,
+        codRolExamen: codRolExamen,
+      ),
     );
 
 class _SelectorEmpleados extends ConsumerStatefulWidget {
-  const _SelectorEmpleados({required this.inicial, required this.completa, this.codRolExamen});
+  const _SelectorEmpleados({
+    required this.inicial,
+    required this.completa,
+    this.codRolExamen,
+  });
 
   final BigInt? codRolExamen;
 
@@ -521,7 +634,9 @@ class _SelectorEmpleadosState extends ConsumerState<_SelectorEmpleados> {
 
   @override
   Widget build(BuildContext context) {
-    final empleados = ref.watch(tcpeEmpleadosElegiblesProvider(widget.codRolExamen));
+    final empleados = ref.watch(
+      tcpeEmpleadosElegiblesProvider(widget.codRolExamen),
+    );
     return MarcoFormulario(
       titulo: 'Elegir empleados',
       icono: Icons.groups_outlined,
@@ -541,26 +656,45 @@ class _SelectorEmpleadosState extends ConsumerState<_SelectorEmpleados> {
             onChanged: (t) => setState(() => _buscar = t.trim().toLowerCase()),
           ),
           const SizedBox(height: Esp.s),
-          Text(_elegidos.length == 1 ? '1 elegido' : '${_elegidos.length} elegidos', style: context.apagado()),
+          Text(
+            _elegidos.length == 1
+                ? '1 elegido'
+                : '${_elegidos.length} elegidos',
+            style: context.apagado(),
+          ),
           const SizedBox(height: Esp.s),
           empleados.when(
-            loading: () => const Padding(padding: EdgeInsets.all(Esp.xl), child: Center(child: CircularProgressIndicator())),
-            error:
-                (e, _) => MensajeError(
-                  error: e,
-                  compacto: true,
-                  onReintentar: () => ref.invalidate(tcpeEmpleadosElegiblesProvider(widget.codRolExamen)),
-                ),
+            loading: () => const Padding(
+              padding: EdgeInsets.all(Esp.xl),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+            error: (e, _) => MensajeError(
+              error: e,
+              compacto: true,
+              onReintentar: () => ref.invalidate(
+                tcpeEmpleadosElegiblesProvider(widget.codRolExamen),
+              ),
+            ),
             data: (lista) {
               final filtrados = [
                 for (final e in lista)
-                  if (_buscar.isEmpty || '${e.nombreCompleto} ${e.ci} ${e.cargo}'.toLowerCase().contains(_buscar)) e,
+                  if (_buscar.isEmpty ||
+                      '${e.nombreCompleto} ${e.ci} ${e.cargo}'
+                          .toLowerCase()
+                          .contains(_buscar))
+                    e,
               ];
               if (filtrados.isEmpty) {
-                return const MensajeVacio(icono: Icons.person_search, titulo: 'Sin resultados', detalle: 'Prueba con otro nombre o CI.');
+                return const MensajeVacio(
+                  icono: Icons.person_search,
+                  titulo: 'Sin resultados',
+                  detalle: 'Prueba con otro nombre o CI.',
+                );
               }
               return SizedBox(
-                height: widget.completa ? MediaQuery.sizeOf(context).height * 0.6 : 360,
+                height: widget.completa
+                    ? MediaQuery.sizeOf(context).height * 0.6
+                    : 360,
                 child: ListView.builder(
                   itemCount: filtrados.length,
                   itemBuilder: (context, i) {
@@ -569,10 +703,13 @@ class _SelectorEmpleadosState extends ConsumerState<_SelectorEmpleados> {
                     return _FilaEmpleado(
                       empleado: e,
                       elegido: e.puedeRendir && _elegidos.contains(cod),
-                      onCambio:
-                          e.puedeRendir
-                              ? (v) => setState(() => v ? _elegidos.add(cod) : _elegidos.remove(cod))
-                              : null,
+                      onCambio: e.puedeRendir
+                          ? (v) => setState(
+                                () => v
+                                    ? _elegidos.add(cod)
+                                    : _elegidos.remove(cod),
+                              )
+                          : null,
                     );
                   },
                 ),
@@ -582,8 +719,14 @@ class _SelectorEmpleadosState extends ConsumerState<_SelectorEmpleados> {
         ],
       ),
       acciones: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
-        FilledButton(onPressed: () => Navigator.pop(context, _elegidos), child: const Text('Listo')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _elegidos),
+          child: const Text('Listo'),
+        ),
       ],
     );
   }
@@ -592,7 +735,11 @@ class _SelectorEmpleadosState extends ConsumerState<_SelectorEmpleados> {
 /// Un empleado en el selector: nombre, CI y cargo actual. Si no se le puede
 /// asignar un examen, la fila va apagada con el motivo que da el SQL.
 class _FilaEmpleado extends StatelessWidget {
-  const _FilaEmpleado({required this.empleado, required this.elegido, required this.onCambio});
+  const _FilaEmpleado({
+    required this.empleado,
+    required this.elegido,
+    required this.onCambio,
+  });
 
   final TcpeEmpleadoElegibleEntity empleado;
   final bool elegido;
@@ -619,9 +766,16 @@ class _FilaEmpleado extends StatelessWidget {
               runSpacing: Esp.xs,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text('CI ${oGuion(e.ci)}', style: context.numero()?.copyWith(fontFamily: fuenteFija)),
+                Text(
+                  'CI ${oGuion(e.ci)}',
+                  style: context.numero()?.copyWith(fontFamily: fuenteFija),
+                ),
                 if ((e.cargo ?? '').trim().isNotEmpty)
-                  PastillaExamen(texto: e.cargo!.trim(), tono: TonoExamen.secundario, icono: Icons.work_outline),
+                  PastillaExamen(
+                    texto: e.cargo!.trim(),
+                    tono: TonoExamen.secundario,
+                    icono: Icons.work_outline,
+                  ),
               ],
             ),
             if (!e.puedeRendir && (e.motivo ?? '').isNotEmpty) ...[
@@ -632,7 +786,12 @@ class _FilaEmpleado extends StatelessWidget {
                   Icon(Icons.block, size: 14, color: cs.error),
                   const SizedBox(width: Esp.xs),
                   Expanded(
-                    child: Text(e.motivo!, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.error)),
+                    child: Text(
+                      e.motivo!,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: cs.error),
+                    ),
                   ),
                 ],
               ),

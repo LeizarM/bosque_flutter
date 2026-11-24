@@ -16,9 +16,8 @@ import 'lista_depositos.dart';
 // autoDispose: cada visita empieza con estado fresco (sin lista ni filtros
 // de la visita anterior). Se mantiene viva mientras la pantalla la observa.
 final depositosChequesViewProvider = StateNotifierProvider.autoDispose<
-  DepositosChequesNotifier,
-  DepositosChequesState
->((ref) => DepositosChequesNotifier(ref));
+    DepositosChequesNotifier,
+    DepositosChequesState>((ref) => DepositosChequesNotifier(ref));
 
 class DepositoChequeViewScreen extends ConsumerStatefulWidget {
   const DepositoChequeViewScreen({super.key});
@@ -73,12 +72,11 @@ class _DepositoChequeViewScreenState
     final notifier = ref.read(depositosChequesViewProvider.notifier);
 
     // Fallo de empresas/bancos/clientes: se muestra junto a los filtros.
-    final errorFiltros =
-        (state.error != null &&
-                state.errorEn != null &&
-                state.errorEn != OperacionCarga.listado)
-            ? state.error
-            : null;
+    final errorFiltros = (state.error != null &&
+            state.errorEn != null &&
+            state.errorEn != OperacionCarga.listado)
+        ? state.error
+        : null;
 
     // Se mide el ancho disponible y no el de la ventana: dentro del dashboard
     // el menú lateral se come su parte. Sin bloqueo global: los filtros y las
@@ -187,9 +185,8 @@ class _DepositoChequeViewScreenState
             ),
             const SizedBox(height: Esp.l),
             LayoutBuilder(
-              builder:
-                  (context, c) =>
-                      _buildCampos(context, c.maxWidth, state, notifier),
+              builder: (context, c) =>
+                  _buildCampos(context, c.maxWidth, state, notifier),
             ),
             if (errorFiltros != null) ...[
               const SizedBox(height: Esp.m),
@@ -224,10 +221,9 @@ class _DepositoChequeViewScreenState
     final movil = ancho < 600;
     // Desde 680 (media pantalla de escritorio) van cuatro por fila y dos filas
     // en total: deja más lugar a los resultados.
-    final (empresa, banco, fecha, cliente, estado, buscar) =
-        ancho >= 1000
-            ? (3, 3, 3, 5, 3, 4)
-            : ancho >= 680
+    final (empresa, banco, fecha, cliente, estado, buscar) = ancho >= 1000
+        ? (3, 3, 3, 5, 3, 4)
+        : ancho >= 680
             ? (3, 3, 3, 3, 3, 6)
             : (ancho >= 600 ? (6, 6, 6, 6, 6, 12) : (12, 12, 6, 12, 12, 12));
 
@@ -270,15 +266,17 @@ class _DepositoChequeViewScreenState
           width: de(cliente),
           child: _buildClienteDropdown(context, state, notifier),
         ),
-        SizedBox(width: de(estado), child: _buildEstadoDropdown(state, notifier)),
+        SizedBox(
+          width: de(estado),
+          child: _buildEstadoDropdown(state, notifier),
+        ),
         // Alto de un campo, para que el botón quede alineado con ellos.
         SizedBox(
           width: de(buscar),
           height: 56,
-          child:
-              movil
-                  ? botonBuscar
-                  : Align(alignment: Alignment.centerRight, child: botonBuscar),
+          child: movil
+              ? botonBuscar
+              : Align(alignment: Alignment.centerRight, child: botonBuscar),
         ),
       ],
     );
@@ -330,19 +328,18 @@ class _DepositoChequeViewScreenState
     final dropdownKey =
         '${state.empresaSeleccionada?.codEmpresa ?? 0}_${state.empresas.length}';
     // Los items ya incluyen "Todos" desde el provider
-    final empresaItems =
-        state.empresas
-            .map(
-              (e) => DropdownMenuItem<int?>(
-                value: e.codEmpresa,
-                child: Text(
-                  e.nombre,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                ),
-              ),
-            )
-            .toList();
+    final empresaItems = state.empresas
+        .map(
+          (e) => DropdownMenuItem<int?>(
+            value: e.codEmpresa,
+            child: Text(
+              e.nombre,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
+          ),
+        )
+        .toList();
     // Si la empresa seleccionada no está en la lista, o es null, usar 0 ("Todos")
     if (state.empresaSeleccionada == null ||
         !state.empresas.any((e) => e.codEmpresa == currentValue)) {
@@ -382,7 +379,6 @@ class _DepositoChequeViewScreenState
       ),
       value: currentValue,
       decoration: const InputDecoration(labelText: 'Banco'),
-
       isExpanded: true,
       items: [
         DropdownMenuItem<int?>(value: null, child: const Text('Todos')),
@@ -433,11 +429,10 @@ class _DepositoChequeViewScreenState
         }
         final seleccionado = await showDialog<SocioNegocioEntity>(
           context: context,
-          builder:
-              (_) => _ClienteFiltroDialog(
-                clientes: state.clientes,
-                seleccionado: clienteSeleccionado,
-              ),
+          builder: (_) => _ClienteFiltroDialog(
+            clientes: state.clientes,
+            seleccionado: clienteSeleccionado,
+          ),
         );
         if (seleccionado != null) {
           // Aquí el cliente es solo un filtro: las notas de remisión solo
@@ -448,17 +443,16 @@ class _DepositoChequeViewScreenState
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: 'Cliente',
-          suffixIcon:
-              state.cargandoClientes
-                  ? const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  )
-                  : const Icon(Icons.search),
+          suffixIcon: state.cargandoClientes
+              ? const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                )
+              : const Icon(Icons.search),
         ),
         child: Text(
           nombre,
@@ -516,8 +510,7 @@ class _DepositoChequeViewScreenState
         ),
         // Sin datos no hay qué exportar.
         OutlinedButton.icon(
-          onPressed:
-              state.depositos.isEmpty ? null : () => _exportarPdf(state),
+          onPressed: state.depositos.isEmpty ? null : () => _exportarPdf(state),
           icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
           label: const Text('Exportar PDF'),
         ),
@@ -572,10 +565,9 @@ class _ClienteFiltroDialogState extends State<_ClienteFiltroDialog> {
   void _filtrar(String texto) {
     final q = texto.toLowerCase();
     setState(() {
-      _filtrados =
-          widget.clientes
-              .where((c) => c.nombreCompleto.toLowerCase().contains(q))
-              .toList();
+      _filtrados = widget.clientes
+          .where((c) => c.nombreCompleto.toLowerCase().contains(q))
+          .toList();
     });
   }
 
@@ -622,10 +614,9 @@ class _ClienteFiltroDialogState extends State<_ClienteFiltroDialog> {
         ),
         // `first` es la opción «Todos»; con la lista vacía no hay qué elegir.
         TextButton(
-          onPressed:
-              clientes.isEmpty
-                  ? null
-                  : () => Navigator.of(context).pop(clientes.first),
+          onPressed: clientes.isEmpty
+              ? null
+              : () => Navigator.of(context).pop(clientes.first),
           child: const Text('Todos'),
         ),
       ],
@@ -701,14 +692,13 @@ class _DatePickerFieldState extends State<_DatePickerField> {
       controller: _controller,
       decoration: InputDecoration(
         labelText: widget.label,
-        suffixIcon:
-            widget.date != null
-                ? IconButton(
-                  icon: const Icon(Icons.clear, size: 20),
-                  tooltip: 'Borrar fecha',
-                  onPressed: _clearDate,
-                )
-                : const Icon(Icons.calendar_month_outlined, size: 20),
+        suffixIcon: widget.date != null
+            ? IconButton(
+                icon: const Icon(Icons.clear, size: 20),
+                tooltip: 'Borrar fecha',
+                onPressed: _clearDate,
+              )
+            : const Icon(Icons.calendar_month_outlined, size: 20),
       ),
       onTap: _elegir,
     );
@@ -716,10 +706,7 @@ class _DatePickerFieldState extends State<_DatePickerField> {
 }
 
 class _DepositosTable extends ConsumerStatefulWidget {
-  const _DepositosTable({
-    required this.yaBusco,
-    required this.onReintentar,
-  });
+  const _DepositosTable({required this.yaBusco, required this.onReintentar});
 
   /// La persona ya pidió una búsqueda (antes de eso no hay «sin resultados»).
   final bool yaBusco;
@@ -737,10 +724,10 @@ class _DepositosTableState extends ConsumerState<_DepositosTable> {
   final Set<int> _editando = {};
 
   Widget _spinnerPequeno() => const SizedBox(
-    width: 18,
-    height: 18,
-    child: CircularProgressIndicator(strokeWidth: 2),
-  );
+        width: 18,
+        height: 18,
+        child: CircularProgressIndicator(strokeWidth: 2),
+      );
 
   Widget _emptyTablePlaceholder(DepositosChequesState state, Object? error) {
     final cs = Theme.of(context).colorScheme;
@@ -779,9 +766,9 @@ class _DepositosTableState extends ConsumerState<_DepositosTable> {
                   : 'Use los filtros y pulse «Buscar/Actualizar» para consultar depósitos.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: Peso.titulo,
-                color: cs.onSurfaceVariant,
-              ),
+                    fontWeight: Peso.titulo,
+                    color: cs.onSurfaceVariant,
+                  ),
             ),
             if (widget.yaBusco) ...[
               const SizedBox(height: Esp.xs),
@@ -838,19 +825,17 @@ class _DepositosTableState extends ConsumerState<_DepositosTable> {
 
     await showDialog<void>(
       context: context,
-      builder:
-          (_) => _EditarDepositoDialog(
-            deposito: d,
-            bancos: bancos,
-            onGuardar:
-                (nroTransaccion, banco) =>
-                    notifier.actualizarDepositoTransaccionYBanco(
-                      deposito: d,
-                      nuevoNroTransaccion: nroTransaccion,
-                      nuevoBanco: banco,
-                      context: context,
-                    ),
-          ),
+      builder: (_) => _EditarDepositoDialog(
+        deposito: d,
+        bancos: bancos,
+        onGuardar: (nroTransaccion, banco) =>
+            notifier.actualizarDepositoTransaccionYBanco(
+          deposito: d,
+          nuevoNroTransaccion: nroTransaccion,
+          nuevoBanco: banco,
+          context: context,
+        ),
+      ),
     );
   }
 
@@ -858,27 +843,26 @@ class _DepositosTableState extends ConsumerState<_DepositosTable> {
     // Mostrar diálogo de confirmación
     final confirmar = await showDialog<bool>(
       context: context,
-      builder:
-          (dialogContext) => AlertDialog(
-            title: const Text('Confirmar rechazo'),
-            content: const Text(
-              '¿Está seguro que desea rechazar este depósito?',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Cancelar'),
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(dialogContext).colorScheme.error,
-                  foregroundColor: Theme.of(dialogContext).colorScheme.onError,
-                ),
-                onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('Rechazar'),
-              ),
-            ],
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Confirmar rechazo'),
+        content: const Text(
+          '¿Está seguro que desea rechazar este depósito?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
           ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Theme.of(dialogContext).colorScheme.error,
+              foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Rechazar'),
+          ),
+        ],
+      ),
     );
 
     // Si el usuario confirma, rechazar el depósito. El notifier marca la fila
@@ -911,15 +895,20 @@ class _DepositosTableState extends ConsumerState<_DepositosTable> {
       required bool ocupado,
       required VoidCallback accion,
       Color? color,
-    }) => IconButton(
-      visualDensity: compacto ? VisualDensity.compact : VisualDensity.standard,
-      icon:
-          ocupado
+    }) =>
+        IconButton(
+          visualDensity:
+              compacto ? VisualDensity.compact : VisualDensity.standard,
+          icon: ocupado
               ? _spinnerPequeno()
-              : Icon(icono, size: 20, color: color ?? colorScheme.onSurfaceVariant),
-      tooltip: tooltip,
-      onPressed: ocupado ? null : accion,
-    );
+              : Icon(
+                  icono,
+                  size: 20,
+                  color: color ?? colorScheme.onSurfaceVariant,
+                ),
+          tooltip: tooltip,
+          onPressed: ocupado ? null : accion,
+        );
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -1000,9 +989,8 @@ class _DepositosTableState extends ConsumerState<_DepositosTable> {
         ] else
           ListaDepositos(
             depositos: paged,
-            acciones:
-                (d, {required compacto}) =>
-                    _accionesFila(d, state, colorScheme, compacto: compacto),
+            acciones: (d, {required compacto}) =>
+                _accionesFila(d, state, colorScheme, compacto: compacto),
             pie: paginacion,
           ),
       ],
@@ -1025,7 +1013,7 @@ class _EditarDepositoDialog extends StatefulWidget {
 
   /// Devuelve `true` si el cambio se aplicó (entonces el diálogo se cierra).
   final Future<bool> Function(String nroTransaccion, BancoXCuentaEntity banco)
-  onGuardar;
+      onGuardar;
 
   @override
   State<_EditarDepositoDialog> createState() => _EditarDepositoDialogState();
@@ -1097,15 +1085,14 @@ class _EditarDepositoDialogState extends State<_EditarDepositoDialog> {
               ),
               value: _banco,
               isExpanded: true,
-              items:
-                  widget.bancos
-                      .map(
-                        (banco) => DropdownMenuItem(
-                          value: banco,
-                          child: Text(banco.nombreBanco),
-                        ),
-                      )
-                      .toList(),
+              items: widget.bancos
+                  .map(
+                    (banco) => DropdownMenuItem(
+                      value: banco,
+                      child: Text(banco.nombreBanco),
+                    ),
+                  )
+                  .toList(),
               onChanged:
                   _guardando ? null : (value) => setState(() => _banco = value),
             ),
@@ -1122,14 +1109,13 @@ class _EditarDepositoDialogState extends State<_EditarDepositoDialog> {
               foregroundColor: colorScheme.onPrimary,
             ),
             onPressed: _guardando ? null : _guardar,
-            child:
-                _guardando
-                    ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                    : const Text('Guardar'),
+            child: _guardando
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Text('Guardar'),
           ),
         ],
       ),

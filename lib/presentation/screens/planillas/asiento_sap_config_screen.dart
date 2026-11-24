@@ -33,10 +33,9 @@ class AsientoSapConfigScreen extends ConsumerWidget {
               _Encabezado(
                 aire: aire,
                 margen: margen,
-                onAgregar:
-                    lista == null
-                        ? null
-                        : () => editarAsientoSapConfig(
+                onAgregar: lista == null
+                    ? null
+                    : () => editarAsientoSapConfig(
                           context,
                           ref,
                           yaConfiguradas: {for (final c in lista) c.codEmpresa},
@@ -50,38 +49,45 @@ class AsientoSapConfigScreen extends ConsumerWidget {
               Expanded(
                 child: configs.when(
                   loading: () => const EsqueletoLista(filas: 3, altoFila: 160),
-                  error:
-                      (e, _) => MensajeError(
-                        error: e,
-                        onReintentar: () => ref.invalidate(asientoSapConfigProvider),
-                      ),
-                  data:
-                      (lista) =>
-                          lista.isEmpty
-                              ? const MensajeVacio(
-                                icono: Icons.receipt_long_outlined,
-                                titulo: 'Ninguna empresa configurada',
-                                detalle:
-                                    'Agrega una con «Agregar empresa»: el SP que arma su asiento '
-                                    'y la conexión a SAP a la que va.',
-                              )
-                              : ListView.separated(
-                                padding: EdgeInsets.fromLTRB(margen, Esp.s, margen, Esp.xxl),
-                                itemCount: lista.length,
-                                separatorBuilder: (_, __) => const SizedBox(height: Esp.m),
-                                itemBuilder:
-                                    (_, i) => Align(
-                                      alignment: Alignment.topCenter,
-                                      child: ConstrainedBox(
-                                        constraints: const BoxConstraints(maxWidth: 1100),
-                                        child: _Tarjeta(
-                                          config: lista[i],
-                                          aire: aire,
-                                          yaConfiguradas: {for (final c in lista) c.codEmpresa},
-                                        ),
-                                      ),
-                                    ),
+                  error: (e, _) => MensajeError(
+                    error: e,
+                    onReintentar: () =>
+                        ref.invalidate(asientoSapConfigProvider),
+                  ),
+                  data: (lista) => lista.isEmpty
+                      ? const MensajeVacio(
+                          icono: Icons.receipt_long_outlined,
+                          titulo: 'Ninguna empresa configurada',
+                          detalle:
+                              'Agrega una con «Agregar empresa»: el SP que arma su asiento '
+                              'y la conexión a SAP a la que va.',
+                        )
+                      : ListView.separated(
+                          padding: EdgeInsets.fromLTRB(
+                            margen,
+                            Esp.s,
+                            margen,
+                            Esp.xxl,
+                          ),
+                          itemCount: lista.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: Esp.m),
+                          itemBuilder: (_, i) => Align(
+                            alignment: Alignment.topCenter,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxWidth: 1100,
                               ),
+                              child: _Tarjeta(
+                                config: lista[i],
+                                aire: aire,
+                                yaConfiguradas: {
+                                  for (final c in lista) c.codEmpresa,
+                                },
+                              ),
+                            ),
+                          ),
+                        ),
                 ),
               ),
             ],
@@ -93,7 +99,11 @@ class AsientoSapConfigScreen extends ConsumerWidget {
 }
 
 class _Encabezado extends ConsumerWidget {
-  const _Encabezado({required this.aire, required this.margen, required this.onAgregar});
+  const _Encabezado({
+    required this.aire,
+    required this.margen,
+    required this.onAgregar,
+  });
 
   final Aire aire;
   final double margen;
@@ -113,7 +123,10 @@ class _Encabezado extends ConsumerWidget {
               children: [
                 Text(
                   'Asiento SAP: configuración',
-                  style: tt.titleLarge?.copyWith(fontWeight: Peso.dato, letterSpacing: -0.4),
+                  style: tt.titleLarge?.copyWith(
+                    fontWeight: Peso.dato,
+                    letterSpacing: -0.4,
+                  ),
                 ),
                 if (!aire.esChico)
                   Text(
@@ -149,7 +162,11 @@ class _Encabezado extends ConsumerWidget {
 }
 
 class _Tarjeta extends ConsumerWidget {
-  const _Tarjeta({required this.config, required this.aire, required this.yaConfiguradas});
+  const _Tarjeta({
+    required this.config,
+    required this.aire,
+    required this.yaConfiguradas,
+  });
 
   final AsientoSapConfigEntity config;
   final Aire aire;
@@ -168,8 +185,12 @@ class _Tarjeta extends ConsumerWidget {
 
     final acciones = [
       TextButton.icon(
-        onPressed:
-            () => editarAsientoSapConfig(context, ref, actual: c, yaConfiguradas: yaConfiguradas),
+        onPressed: () => editarAsientoSapConfig(
+          context,
+          ref,
+          actual: c,
+          yaConfiguradas: yaConfiguradas,
+        ),
         icon: const Icon(Icons.edit_outlined, size: 18),
         label: const Text('Editar'),
       ),
@@ -220,13 +241,22 @@ class _Tarjeta extends ConsumerWidget {
                   tono: c.esPrueba ? TonoEtiqueta.neutro : TonoEtiqueta.aviso,
                 ),
                 if (!c.conexionHabilitada)
-                  const Etiqueta(texto: 'Conexión deshabilitada', tono: TonoEtiqueta.aviso),
+                  const Etiqueta(
+                    texto: 'Conexión deshabilitada',
+                    tono: TonoEtiqueta.aviso,
+                  ),
                 Etiqueta(
-                  texto: c.claveCargada ? 'Contraseña cargada' : 'Falta la contraseña',
-                  tono: c.claveCargada ? TonoEtiqueta.exito : TonoEtiqueta.aviso,
+                  texto: c.claveCargada
+                      ? 'Contraseña cargada'
+                      : 'Falta la contraseña',
+                  tono:
+                      c.claveCargada ? TonoEtiqueta.exito : TonoEtiqueta.aviso,
                 ),
                 if (c.evitarDuplicados)
-                  const Etiqueta(texto: 'Evita duplicados', tono: TonoEtiqueta.neutro),
+                  const Etiqueta(
+                    texto: 'Evita duplicados',
+                    tono: TonoEtiqueta.neutro,
+                  ),
               ],
             ),
             const SizedBox(height: Esp.m),
@@ -236,12 +266,17 @@ class _Tarjeta extends ConsumerWidget {
             ),
             _Dato(
               etiqueta: 'Columnas',
-              valor: [c.colCodigo, c.colNombre, c.colCuenta, c.colDebito, c.colCredito].join(' · '),
+              valor: [
+                c.colCodigo,
+                c.colNombre,
+                c.colCuenta,
+                c.colDebito,
+                c.colCredito,
+              ].join(' · '),
             ),
             _Dato(
               etiqueta: 'Asiento',
-              valor:
-                  '${c.memo}  ·  ref. ${c.referencia}'
+              valor: '${c.memo}  ·  ref. ${c.referencia}'
                   '${c.campoReferencia.isEmpty ? '' : ' (${c.campoReferencia})'}'
                   '  ·  ${c.diaDelMes == 0 ? 'fecha del envío' : 'día ${c.diaDelMes}'}'
                   '${c.prefijosSocio.isEmpty ? '' : '  ·  socios ${c.prefijosSocio}'}',
@@ -250,7 +285,10 @@ class _Tarjeta extends ConsumerWidget {
             if (c.audFecha != null)
               Padding(
                 padding: const EdgeInsets.only(top: Esp.xs),
-                child: Text('Modificado el ${fechaCorta(c.audFecha)}', style: context.apagado()),
+                child: Text(
+                  'Modificado el ${fechaCorta(c.audFecha)}',
+                  style: context.apagado(),
+                ),
               ),
             if (aire.esChico) ...[
               const SizedBox(height: Esp.s),
@@ -271,16 +309,24 @@ class _Dato extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: Esp.xs),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 110,
-          child: Text(etiqueta, style: context.apagado()?.copyWith(fontWeight: Peso.titulo)),
+        padding: const EdgeInsets.only(bottom: Esp.xs),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 110,
+              child: Text(
+                etiqueta,
+                style: context.apagado()?.copyWith(fontWeight: Peso.titulo),
+              ),
+            ),
+            Expanded(
+              child: SelectableText(
+                valor,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+          ],
         ),
-        Expanded(child: SelectableText(valor, style: Theme.of(context).textTheme.bodySmall)),
-      ],
-    ),
-  );
+      );
 }

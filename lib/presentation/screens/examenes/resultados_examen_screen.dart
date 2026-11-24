@@ -21,10 +21,16 @@ import 'package:bosque_flutter/presentation/widgets/examenes/revision_examen.dar
 import 'package:bosque_flutter/presentation/widgets/examenes/tabla_examenes.dart';
 
 final _loteProvider = StateProvider.autoDispose<BigInt?>((ref) => null);
-final _estadoProvider = StateProvider.autoDispose<EstadoExamenTcpe?>((ref) => null);
+final _estadoProvider = StateProvider.autoDispose<EstadoExamenTcpe?>(
+  (ref) => null,
+);
 final _buscarProvider = StateProvider.autoDispose<String>((ref) => '');
 
-const FiltroLotes _todosLosLotes = (codArea: null, codClasificacion: null, modalidad: null);
+const FiltroLotes _todosLosLotes = (
+  codArea: null,
+  codClasificacion: null,
+  modalidad: null,
+);
 
 class ResultadosExamenScreen extends ConsumerStatefulWidget {
   const ResultadosExamenScreen({super.key, this.loteInicial});
@@ -33,10 +39,12 @@ class ResultadosExamenScreen extends ConsumerStatefulWidget {
   final BigInt? loteInicial;
 
   @override
-  ConsumerState<ResultadosExamenScreen> createState() => _ResultadosExamenScreenState();
+  ConsumerState<ResultadosExamenScreen> createState() =>
+      _ResultadosExamenScreenState();
 }
 
-class _ResultadosExamenScreenState extends ConsumerState<ResultadosExamenScreen> {
+class _ResultadosExamenScreenState
+    extends ConsumerState<ResultadosExamenScreen> {
   @override
   void initState() {
     super.initState();
@@ -52,7 +60,8 @@ class _ResultadosExamenScreenState extends ConsumerState<ResultadosExamenScreen>
   Widget build(BuildContext context) {
     final lotes = ref.watch(tcpeLotesProvider(_todosLosLotes));
     final codLote = ref.watch(_loteProvider);
-    final lote = lotes.valueOrNull?.where((l) => l.codRolExamen == codLote).firstOrNull;
+    final lote =
+        lotes.valueOrNull?.where((l) => l.codRolExamen == codLote).firstOrNull;
 
     return LayoutBuilder(
       builder: (context, r) {
@@ -65,7 +74,10 @@ class _ResultadosExamenScreenState extends ConsumerState<ResultadosExamenScreen>
           ancho: compacto ? double.infinity : 420,
           opciones: [
             for (final l in lotes.valueOrNull ?? const <TcpeLoteEntity>[])
-              (l.codRolExamen, '${l.titulo ?? ''} · ${fechaCorta(l.fecha)}${l.porRevisar > 0 ? ' · ${l.porRevisar} por revisar' : ''}'),
+              (
+                l.codRolExamen,
+                '${l.titulo ?? ''} · ${fechaCorta(l.fecha)}${l.porRevisar > 0 ? ' · ${l.porRevisar} por revisar' : ''}',
+              ),
           ],
           onCambio: (v) {
             ref.read(_loteProvider.notifier).state = v;
@@ -74,7 +86,12 @@ class _ResultadosExamenScreenState extends ConsumerState<ResultadosExamenScreen>
         );
         return Scaffold(
           body: Padding(
-            padding: EdgeInsets.fromLTRB(margen, Esp.l, margen, compacto ? 0 : Esp.l),
+            padding: EdgeInsets.fromLTRB(
+              margen,
+              Esp.l,
+              margen,
+              compacto ? 0 : Esp.l,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -101,23 +118,26 @@ class _ResultadosExamenScreenState extends ConsumerState<ResultadosExamenScreen>
                 ),
                 const SizedBox(height: Esp.l),
                 if (lotes.hasError)
-                  MensajeError(error: lotes.error, compacto: true, onReintentar: () => ref.invalidate(tcpeLotesProvider))
+                  MensajeError(
+                    error: lotes.error,
+                    compacto: true,
+                    onReintentar: () => ref.invalidate(tcpeLotesProvider),
+                  )
                 else
                   selector,
                 const SizedBox(height: Esp.m),
                 Expanded(
-                  child:
-                      lote == null
-                          ? (lotes.isLoading
-                              ? const EsqueletoLista(filas: 4)
-                              : const VacioExamenes(
-                                icono: Icons.grading_outlined,
-                                titulo: 'Elige un lote para calificar',
-                                detalle:
-                                    'Arriba aparecen todos los lotes; los que tienen respuestas escritas por marcar lo dicen '
-                                    'junto al nombre.',
-                              ))
-                          : _Resultados(lote: lote, compacto: compacto),
+                  child: lote == null
+                      ? (lotes.isLoading
+                          ? const EsqueletoLista(filas: 4)
+                          : const VacioExamenes(
+                              icono: Icons.grading_outlined,
+                              titulo: 'Elige un lote para calificar',
+                              detalle:
+                                  'Arriba aparecen todos los lotes; los que tienen respuestas escritas por marcar lo dicen '
+                                  'junto al nombre.',
+                            ))
+                      : _Resultados(lote: lote, compacto: compacto),
                 ),
               ],
             ),
@@ -143,7 +163,11 @@ class _Resultados extends ConsumerWidget {
     return datos.when(
       skipLoadingOnReload: true,
       loading: () => const EsqueletoLista(),
-      error: (e, _) => MensajeError(error: e, onReintentar: () => ref.invalidate(tcpeResultadosProvider(lote.codRolExamen))),
+      error: (e, _) => MensajeError(
+        error: e,
+        onReintentar: () =>
+            ref.invalidate(tcpeResultadosProvider(lote.codRolExamen)),
+      ),
       data: (todos) {
         final cuenta = <EstadoExamenTcpe, int>{};
         for (final e in todos) {
@@ -152,23 +176,54 @@ class _Resultados extends ConsumerWidget {
         }
         final filas = [
           for (final e in todos)
-            if ((estado == null || EstadoExamenTcpe.desde(e.estado) == estado) &&
+            if ((estado == null ||
+                    EstadoExamenTcpe.desde(e.estado) == estado) &&
                 (buscar.isEmpty ||
-                    '${e.login} ${e.nombreCompleto} ${e.ci}'.toLowerCase().contains(buscar)))
+                    '${e.login} ${e.nombreCompleto} ${e.ci}'
+                        .toLowerCase()
+                        .contains(buscar)))
               e,
         ];
         final aprobados = todos.where((e) => e.aprobacion == true).length;
         final reprobados = todos.where((e) => e.aprobacion == false).length;
-        final minima = todos.map((e) => e.notaAprobacion).whereType<double>().firstOrNull ?? lote.notaAprobacion;
+        final minima = todos
+                .map((e) => e.notaAprobacion)
+                .whereType<double>()
+                .firstOrNull ??
+            lote.notaAprobacion;
         int n(EstadoExamenTcpe s) => cuenta[s] ?? 0;
         final tira = TiraEstados(
           tramos: [
-            TramoTira(n(EstadoExamenTcpe.calificado), 'calificados', TonoTramo.hecho),
-            TramoTira(n(EstadoExamenTcpe.porRevisar), 'por revisar', TonoTramo.revisar),
-            TramoTira(n(EstadoExamenTcpe.enCurso), 'en curso', TonoTramo.enCurso),
-            TramoTira(n(EstadoExamenTcpe.vencido), 'vencidos', TonoTramo.alerta),
-            TramoTira(n(EstadoExamenTcpe.ausente), 'ausentes', TonoTramo.perdido),
-            TramoTira(n(EstadoExamenTcpe.sinIniciar), 'sin iniciar', TonoTramo.pendiente),
+            TramoTira(
+              n(EstadoExamenTcpe.calificado),
+              'calificados',
+              TonoTramo.hecho,
+            ),
+            TramoTira(
+              n(EstadoExamenTcpe.porRevisar),
+              'por revisar',
+              TonoTramo.revisar,
+            ),
+            TramoTira(
+              n(EstadoExamenTcpe.enCurso),
+              'en curso',
+              TonoTramo.enCurso,
+            ),
+            TramoTira(
+              n(EstadoExamenTcpe.vencido),
+              'vencidos',
+              TonoTramo.alerta,
+            ),
+            TramoTira(
+              n(EstadoExamenTcpe.ausente),
+              'ausentes',
+              TonoTramo.perdido,
+            ),
+            TramoTira(
+              n(EstadoExamenTcpe.sinIniciar),
+              'sin iniciar',
+              TonoTramo.pendiente,
+            ),
           ],
         );
         final cifras = Wrap(
@@ -177,7 +232,9 @@ class _Resultados extends ConsumerWidget {
           children: [
             CifraExamen(
               valor: '$aprobados / $reprobados',
-              rotulo: minima == null ? 'aprob. / reprob.' : 'aprob. / reprob. (mín. ${nota(minima)})',
+              rotulo: minima == null
+                  ? 'aprob. / reprob.'
+                  : 'aprob. / reprob. (mín. ${nota(minima)})',
               icono: Icons.how_to_reg_outlined,
               tono: TonoExamen.principal,
             ),
@@ -185,21 +242,29 @@ class _Resultados extends ConsumerWidget {
               valor: nota(lote.promedio),
               rotulo: 'promedio',
               icono: Icons.insights_outlined,
-              tono:
-                  lote.promedio == null || minima == null
-                      ? TonoExamen.neutro
-                      : (lote.promedio! >= minima ? TonoExamen.principal : TonoExamen.alerta),
+              tono: lote.promedio == null || minima == null
+                  ? TonoExamen.neutro
+                  : (lote.promedio! >= minima
+                      ? TonoExamen.principal
+                      : TonoExamen.alerta),
             ),
           ],
         );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (compacto) ...[tira, const SizedBox(height: Esp.m), cifras]
-            else
+            if (compacto) ...[
+              tira,
+              const SizedBox(height: Esp.m),
+              cifras,
+            ] else
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
-                children: [Expanded(child: tira), const SizedBox(width: Esp.xl), cifras],
+                children: [
+                  Expanded(child: tira),
+                  const SizedBox(width: Esp.xl),
+                  cifras,
+                ],
               ),
             const SizedBox(height: Esp.m),
             Wrap(
@@ -210,7 +275,8 @@ class _Resultados extends ConsumerWidget {
                 ChoiceChip(
                   label: Text('Todos (${todos.length})'),
                   selected: estado == null,
-                  onSelected: (_) => ref.read(_estadoProvider.notifier).state = null,
+                  onSelected: (_) =>
+                      ref.read(_estadoProvider.notifier).state = null,
                 ),
                 // Cada estado con su icono y su color: el chip elegido se pinta del tono del estado.
                 for (final s in EstadoExamenTcpe.values)
@@ -218,14 +284,22 @@ class _Resultados extends ConsumerWidget {
                     Builder(
                       builder: (context) {
                         final (tono, icono) = aspectoDeEstado(s);
-                        final c = coloresDeTono(Theme.of(context).colorScheme, tono);
+                        final c = coloresDeTono(
+                          Theme.of(context).colorScheme,
+                          tono,
+                        );
                         return ChoiceChip(
-                          avatar: Icon(icono, size: 18, color: estado == s ? c.letra : c.acento),
+                          avatar: Icon(
+                            icono,
+                            size: 18,
+                            color: estado == s ? c.letra : c.acento,
+                          ),
                           showCheckmark: false,
                           selectedColor: c.fondo,
                           label: Text('${s.etiqueta} (${cuenta[s]})'),
                           selected: estado == s,
-                          onSelected: (_) => ref.read(_estadoProvider.notifier).state = s,
+                          onSelected: (_) =>
+                              ref.read(_estadoProvider.notifier).state = s,
                         );
                       },
                     ),
@@ -238,7 +312,8 @@ class _Resultados extends ConsumerWidget {
                       hintText: 'Buscar por nombre, usuario o CI',
                       border: OutlineInputBorder(),
                     ),
-                    onChanged: (t) => ref.read(_buscarProvider.notifier).state = t.trim(),
+                    onChanged: (t) =>
+                        ref.read(_buscarProvider.notifier).state = t.trim(),
                   ),
                 ),
               ],
@@ -248,23 +323,25 @@ class _Resultados extends ConsumerWidget {
               child: TablaExamenes<TcpeResultadoExamenEntity>(
                 filas: filas,
                 claveFila: (e) => e.codExamen,
-                tonoFila: (e) => aspectoDeEstado(EstadoExamenTcpe.desde(e.estado)).$1,
+                tonoFila: (e) =>
+                    aspectoDeEstado(EstadoExamenTcpe.desde(e.estado)).$1,
                 alTocarFila: (e) => _revisar(context, ref, e),
-                vacio:
-                    todos.isEmpty
-                        ? const VacioExamenes(
-                          icono: Icons.inbox_outlined,
-                          titulo: 'Este lote no tiene exámenes',
-                          detalle: 'Agrégalos desde el detalle del lote, en «Lotes».',
-                        )
-                        : VacioExamenes(
-                          icono: Icons.filter_alt_off_outlined,
-                          titulo: 'Ningún examen con este filtro',
-                          detalle: 'Cambia el estado o la búsqueda.',
-                          accion: 'Ver todos',
-                          iconoAccion: Icons.filter_alt_off_outlined,
-                          onAccion: () => ref.read(_estadoProvider.notifier).state = null,
-                        ),
+                vacio: todos.isEmpty
+                    ? const VacioExamenes(
+                        icono: Icons.inbox_outlined,
+                        titulo: 'Este lote no tiene exámenes',
+                        detalle:
+                            'Agrégalos desde el detalle del lote, en «Lotes».',
+                      )
+                    : VacioExamenes(
+                        icono: Icons.filter_alt_off_outlined,
+                        titulo: 'Ningún examen con este filtro',
+                        detalle: 'Cambia el estado o la búsqueda.',
+                        accion: 'Ver todos',
+                        iconoAccion: Icons.filter_alt_off_outlined,
+                        onAccion: () =>
+                            ref.read(_estadoProvider.notifier).state = null,
+                      ),
                 columnas: [
                   ColumnaExamen(
                     'Persona',
@@ -272,57 +349,86 @@ class _Resultados extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        CeldaTexto((e.nombreCompleto ?? '').trim().isEmpty ? 'Sin datos' : e.nombreCompleto, fuerte: true),
+                        CeldaTexto(
+                          (e.nombreCompleto ?? '').trim().isEmpty
+                              ? 'Sin datos'
+                              : e.nombreCompleto,
+                          fuerte: true,
+                        ),
                         Text(
                           '${e.login ?? 'Examen N° ${e.codExamen}'}${e.esEmpleado ? ' · empleado' : ''}',
-                          style: context.apagado()?.copyWith(fontFamily: fuenteFija),
+                          style: context.apagado()?.copyWith(
+                                fontFamily: fuenteFija,
+                              ),
                         ),
                       ],
                     ),
                     flex: 5,
                   ),
                   ColumnaExamen('CI', (e) => CeldaTexto(e.ci), flex: 2),
-                  ColumnaExamen('Estado', (e) => EtiquetaEstadoExamen(EstadoExamenTcpe.desde(e.estado)), flex: 2),
-                  ColumnaExamen('Entregó', (e) => CeldaTexto(fechaHora(e.fechaFin), apagado: true), flex: 3),
-                  ColumnaExamen('Resp.', (e) => CeldaNumero('${e.respondidas}/${e.totalPreguntas}'), flex: 2, alinear: Alignment.centerRight),
+                  ColumnaExamen(
+                    'Estado',
+                    (e) =>
+                        EtiquetaEstadoExamen(EstadoExamenTcpe.desde(e.estado)),
+                    flex: 2,
+                  ),
+                  ColumnaExamen(
+                    'Entregó',
+                    (e) => CeldaTexto(fechaHora(e.fechaFin), apagado: true),
+                    flex: 3,
+                  ),
+                  ColumnaExamen(
+                    'Resp.',
+                    (e) => CeldaNumero('${e.respondidas}/${e.totalPreguntas}'),
+                    flex: 2,
+                    alinear: Alignment.centerRight,
+                  ),
                   ColumnaExamen(
                     'Por marcar',
-                    (e) =>
-                        e.abiertasPendientes == 0
-                            ? const CeldaNumero('--')
-                            : PastillaExamen(
-                              texto: '${e.abiertasPendientes}',
-                              tono: TonoExamen.terciario,
-                              icono: Icons.edit_note,
-                            ),
+                    (e) => e.abiertasPendientes == 0
+                        ? const CeldaNumero('--')
+                        : PastillaExamen(
+                            texto: '${e.abiertasPendientes}',
+                            tono: TonoExamen.terciario,
+                            icono: Icons.edit_note,
+                          ),
                     flex: 2,
                     alinear: Alignment.centerRight,
                   ),
                   ColumnaExamen(
                     'Nota',
-                    (e) => CeldaNota(e.resultado, minima: e.notaAprobacion ?? minima),
+                    (e) => CeldaNota(
+                      e.resultado,
+                      minima: e.notaAprobacion ?? minima,
+                    ),
                     flex: 1,
                     alinear: Alignment.centerRight,
                   ),
-                  ColumnaExamen('Resultado', (e) => EtiquetaAprobacion(e.aprobacion, enCelda: true), flex: 2),
+                  ColumnaExamen(
+                    'Resultado',
+                    (e) => EtiquetaAprobacion(e.aprobacion, enCelda: true),
+                    flex: 2,
+                  ),
                 ],
                 acciones: [
                   AccionExamen(
                     'Revisar',
                     Icons.rate_review_outlined,
                     (e) => _revisar(context, ref, e),
-                    visible: (e) => lote.esOnline && EstadoExamenTcpe.desde(e.estado).cerrado,
+                    visible: (e) =>
+                        lote.esOnline &&
+                        EstadoExamenTcpe.desde(e.estado).cerrado,
                     tono: TonoExamen.terciario,
                   ),
                   AccionExamen(
                     'Cerrar calificación',
                     Icons.verified_outlined,
                     (e) => _cerrar(context, ref, e),
-                    visible:
-                        (e) =>
-                            lote.esOnline &&
-                            EstadoExamenTcpe.desde(e.estado) == EstadoExamenTcpe.porRevisar &&
-                            e.abiertasPendientes == 0,
+                    visible: (e) =>
+                        lote.esOnline &&
+                        EstadoExamenTcpe.desde(e.estado) ==
+                            EstadoExamenTcpe.porRevisar &&
+                        e.abiertasPendientes == 0,
                   ),
                   AccionExamen(
                     'Nota manual',
@@ -332,38 +438,48 @@ class _Resultados extends ConsumerWidget {
                     tono: TonoExamen.secundario,
                   ),
                 ],
-                tarjeta:
-                    (e) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                tarjeta: (e) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                (e.nombreCompleto ?? '').trim().isEmpty ? (e.login ?? 'Examen N° ${e.codExamen}') : e.nombreCompleto!,
-                                style: Theme.of(context).textTheme.titleSmall,
-                              ),
-                            ),
-                            Text(nota(e.resultado), style: context.numero(fuerte: true)),
-                          ],
+                        Expanded(
+                          child: Text(
+                            (e.nombreCompleto ?? '').trim().isEmpty
+                                ? (e.login ?? 'Examen N° ${e.codExamen}')
+                                : e.nombreCompleto!,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
                         ),
-                        const SizedBox(height: Esp.xs),
                         Text(
-                          '${e.login ?? ''} · CI ${e.ci ?? '--'} · ${e.respondidas}/${e.totalPreguntas} respondidas',
-                          style: context.apagado(),
-                        ),
-                        const SizedBox(height: Esp.s),
-                        Wrap(
-                          spacing: Esp.s,
-                          children: [
-                            EtiquetaEstadoExamen(EstadoExamenTcpe.desde(e.estado)),
-                            if (e.aprobacion != null) EtiquetaAprobacion(e.aprobacion),
-                            if (e.abiertasPendientes > 0)
-                              Etiqueta(texto: '${e.abiertasPendientes} por marcar', tono: TonoEtiqueta.aviso),
-                          ],
+                          nota(e.resultado),
+                          style: context.numero(fuerte: true),
                         ),
                       ],
                     ),
+                    const SizedBox(height: Esp.xs),
+                    Text(
+                      '${e.login ?? ''} · CI ${e.ci ?? '--'} · ${e.respondidas}/${e.totalPreguntas} respondidas',
+                      style: context.apagado(),
+                    ),
+                    const SizedBox(height: Esp.s),
+                    Wrap(
+                      spacing: Esp.s,
+                      children: [
+                        EtiquetaEstadoExamen(
+                          EstadoExamenTcpe.desde(e.estado),
+                        ),
+                        if (e.aprobacion != null)
+                          EtiquetaAprobacion(e.aprobacion),
+                        if (e.abiertasPendientes > 0)
+                          Etiqueta(
+                            texto: '${e.abiertasPendientes} por marcar',
+                            tono: TonoEtiqueta.aviso,
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -377,7 +493,11 @@ class _Resultados extends ConsumerWidget {
     ref.invalidate(tcpeLotesProvider);
   }
 
-  Future<void> _revisar(BuildContext context, WidgetRef ref, TcpeResultadoExamenEntity e) async {
+  Future<void> _revisar(
+    BuildContext context,
+    WidgetRef ref,
+    TcpeResultadoExamenEntity e,
+  ) async {
     if (!lote.esOnline) {
       await _nota(context, ref, e);
       return;
@@ -390,32 +510,46 @@ class _Resultados extends ConsumerWidget {
     if (cambio) _refrescar(ref);
   }
 
-  Future<void> _cerrar(BuildContext context, WidgetRef ref, TcpeResultadoExamenEntity e) async {
+  Future<void> _cerrar(
+    BuildContext context,
+    WidgetRef ref,
+    TcpeResultadoExamenEntity e,
+  ) async {
     final ok = await confirmar(
       context,
       titulo: 'Cerrar calificación',
-      detalle: 'Se calcula la nota con las respuestas correctas sobre el total de preguntas.',
+      detalle:
+          'Se calcula la nota con las respuestas correctas sobre el total de preguntas.',
       textoConfirmar: 'Cerrar',
     );
     if (!ok || !context.mounted) return;
     try {
-      final msg = await ref.read(examenesRepositoryProvider).cerrarCalificacion(e.codExamen);
+      final msg = await ref
+          .read(examenesRepositoryProvider)
+          .cerrarCalificacion(e.codExamen);
       _refrescar(ref);
       if (context.mounted) avisar(context, msg ?? 'Calificación cerrada.');
     } catch (err) {
-      if (context.mounted) avisar(context, textoParaUsuario(err), esError: true);
+      if (context.mounted)
+        avisar(context, textoParaUsuario(err), esError: true);
     }
   }
 
-  Future<void> _nota(BuildContext context, WidgetRef ref, TcpeResultadoExamenEntity e) async {
+  Future<void> _nota(
+    BuildContext context,
+    WidgetRef ref,
+    TcpeResultadoExamenEntity e,
+  ) async {
     final n = await pedirNotaManual(context, e);
     if (n == null || !context.mounted) return;
     try {
-      final msg = await ref.read(examenesRepositoryProvider).notaManual(e.codExamen, n);
+      final msg =
+          await ref.read(examenesRepositoryProvider).notaManual(e.codExamen, n);
       _refrescar(ref);
       if (context.mounted) avisar(context, msg ?? 'Nota guardada.');
     } catch (err) {
-      if (context.mounted) avisar(context, textoParaUsuario(err), esError: true);
+      if (context.mounted)
+        avisar(context, textoParaUsuario(err), esError: true);
     }
   }
 }

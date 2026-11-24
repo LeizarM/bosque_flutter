@@ -5,4 +5,9 @@ analyzer:
     file_names: ignore
     constant_identifier_names: ignore
     unused_result: ignore
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
 include: package:flutter_lints/flutter.yaml

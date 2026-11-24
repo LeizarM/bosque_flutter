@@ -84,8 +84,7 @@ class PlanillasMobileView extends StatelessWidget {
                           const SizedBox(width: 8),
                           Builder(
                             builder: (context) {
-                              final isDark =
-                                  Theme.of(context).brightness ==
+                              final isDark = Theme.of(context).brightness ==
                                   Brightness.dark;
                               final cfg = eCfgPlanilla(item.estado, isDark);
                               return Container(
@@ -149,16 +148,23 @@ class PlanillasMobileView extends StatelessWidget {
                       const SizedBox(height: 12),
                       Consumer(
                         builder: (context, ref, child) {
-                          final puedeCompacta =
-                              tienePermisoDeBoton(ref, 'btnRptPlanllaCompacta');
-                          final puedeExcel =
-                              tienePermisoDeBoton(ref, 'btnExcelPlanillaCompacta');
-                          final puedeExtendida =
-                              tienePermisoDeBoton(ref, 'btnRptPlanillaExtendida');
-                          final puedePapeleta =
-                              tienePermisoDeBoton(ref, 'btnRptBoletasPago');
-                          final tieneAlgunReporte =
-                              puedeCompacta ||
+                          final puedeCompacta = tienePermisoDeBoton(
+                            ref,
+                            'btnRptPlanllaCompacta',
+                          );
+                          final puedeExcel = tienePermisoDeBoton(
+                            ref,
+                            'btnExcelPlanillaCompacta',
+                          );
+                          final puedeExtendida = tienePermisoDeBoton(
+                            ref,
+                            'btnRptPlanillaExtendida',
+                          );
+                          final puedePapeleta = tienePermisoDeBoton(
+                            ref,
+                            'btnRptBoletasPago',
+                          );
+                          final tieneAlgunReporte = puedeCompacta ||
                               puedeExcel ||
                               puedeExtendida ||
                               puedePapeleta;
@@ -170,10 +176,9 @@ class PlanillasMobileView extends StatelessWidget {
                                   onPressed: () {
                                     showDialog(
                                       context: context,
-                                      builder:
-                                          (_) => PlanillasDetalleDialog(
-                                            planilla: item,
-                                          ),
+                                      builder: (_) => PlanillasDetalleDialog(
+                                        planilla: item,
+                                      ),
                                     );
                                   },
                                   icon: const Icon(Icons.list_alt, size: 18),
@@ -189,117 +194,116 @@ class PlanillasMobileView extends StatelessWidget {
                                     if (value == 'compacta') {
                                       await mostrarReportePdf(
                                         context: context,
-                                        downloadFunction:
-                                            () async => await ref.read(
-                                              pdfPlanillaCompactaProvider((
-                                                item.codPlanilla,
-                                                item.codEmpresa,
-                                              )).future,
-                                            ),
+                                        downloadFunction: () async =>
+                                            await ref.read(
+                                          pdfPlanillaCompactaProvider((
+                                            item.codPlanilla,
+                                            item.codEmpresa,
+                                          )).future,
+                                        ),
                                         filename:
                                             'PlanillaCompacta_${item.empresa.replaceAll(" ", "_")}_${item.caja.replaceAll(" ", "_")}.pdf',
                                       );
                                     } else if (value == 'excel_compacta') {
                                       await mostrarReportePdf(
                                         context: context,
-                                        downloadFunction:
-                                            () async => await ref.read(
-                                              excelPlanillaCompactaProvider(
-                                                item.codPlanilla,
-                                              ).future,
-                                            ),
+                                        downloadFunction: () async =>
+                                            await ref.read(
+                                          excelPlanillaCompactaProvider(
+                                            item.codPlanilla,
+                                          ).future,
+                                        ),
                                         filename:
                                             'PlanillaCompacta_${item.empresa.replaceAll(" ", "_")}_${item.caja.replaceAll(" ", "_")}.xlsx',
                                       );
                                     } else if (value == 'extendida') {
                                       await mostrarReportePdf(
                                         context: context,
-                                        downloadFunction:
-                                            () async => await ref.read(
-                                              pdfPlanillaExtendidaProvider(
-                                                item.codPlanilla,
-                                              ).future,
-                                            ),
+                                        downloadFunction: () async =>
+                                            await ref.read(
+                                          pdfPlanillaExtendidaProvider(
+                                            item.codPlanilla,
+                                          ).future,
+                                        ),
                                         filename:
                                             'PlanillaExtendida_${item.empresa.replaceAll(" ", "_")}_${item.caja.replaceAll(" ", "_")}.pdf',
                                       );
                                     } else if (value == 'papeleta') {
                                       await mostrarReportePdf(
                                         context: context,
-                                        downloadFunction:
-                                            () async => await ref.read(
-                                              pdfPapeletaPagoProvider(
-                                                item.codPlanilla,
-                                              ).future,
-                                            ),
+                                        downloadFunction: () async =>
+                                            await ref.read(
+                                          pdfPapeletaPagoProvider(
+                                            item.codPlanilla,
+                                          ).future,
+                                        ),
                                         filename:
                                             'PapeletaPago_${item.empresa.replaceAll(" ", "_")}_${item.caja.replaceAll(" ", "_")}.pdf',
                                       );
                                     }
                                   },
-                                  itemBuilder:
-                                      (context) => [
-                                        if (puedeCompacta)
-                                          const PopupMenuItem(
-                                            value: 'compacta',
-                                            child: Row(
-                                              children: [
-                                                Icon(
-                                                  Icons.picture_as_pdf,
-                                                  color: Colors.red,
-                                                  size: 18,
-                                                ),
-                                                SizedBox(width: 8),
-                                                Text('Planilla Compacta'),
-                                              ],
+                                  itemBuilder: (context) => [
+                                    if (puedeCompacta)
+                                      const PopupMenuItem(
+                                        value: 'compacta',
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              Icons.picture_as_pdf,
+                                              color: Colors.red,
+                                              size: 18,
                                             ),
-                                          ),
-                                        if (puedeExcel)
-                                          const PopupMenuItem(
-                                            value: 'excel_compacta',
-                                            child: Row(
-                                              children: [
-                                                Icon(
-                                                  Icons.table_view,
-                                                  color: Colors.green,
-                                                  size: 18,
-                                                ),
-                                                SizedBox(width: 8),
-                                                Text('Exportar a Excel'),
-                                              ],
+                                            SizedBox(width: 8),
+                                            Text('Planilla Compacta'),
+                                          ],
+                                        ),
+                                      ),
+                                    if (puedeExcel)
+                                      const PopupMenuItem(
+                                        value: 'excel_compacta',
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              Icons.table_view,
+                                              color: Colors.green,
+                                              size: 18,
                                             ),
-                                          ),
-                                        if (puedeExtendida)
-                                          const PopupMenuItem(
-                                            value: 'extendida',
-                                            child: Row(
-                                              children: [
-                                                Icon(
-                                                  Icons.picture_as_pdf,
-                                                  color: Colors.red,
-                                                  size: 18,
-                                                ),
-                                                SizedBox(width: 8),
-                                                Text('Planilla Extendida'),
-                                              ],
+                                            SizedBox(width: 8),
+                                            Text('Exportar a Excel'),
+                                          ],
+                                        ),
+                                      ),
+                                    if (puedeExtendida)
+                                      const PopupMenuItem(
+                                        value: 'extendida',
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              Icons.picture_as_pdf,
+                                              color: Colors.red,
+                                              size: 18,
                                             ),
-                                          ),
-                                        if (puedePapeleta)
-                                          const PopupMenuItem(
-                                            value: 'papeleta',
-                                            child: Row(
-                                              children: [
-                                                Icon(
-                                                  Icons.picture_as_pdf,
-                                                  color: Colors.red,
-                                                  size: 18,
-                                                ),
-                                                SizedBox(width: 8),
-                                                Text('Boletas de Pago'),
-                                              ],
+                                            SizedBox(width: 8),
+                                            Text('Planilla Extendida'),
+                                          ],
+                                        ),
+                                      ),
+                                    if (puedePapeleta)
+                                      const PopupMenuItem(
+                                        value: 'papeleta',
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              Icons.picture_as_pdf,
+                                              color: Colors.red,
+                                              size: 18,
                                             ),
-                                          ),
-                                      ],
+                                            SizedBox(width: 8),
+                                            Text('Boletas de Pago'),
+                                          ],
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ],
                             ],

@@ -38,18 +38,19 @@ class SeccionCampos extends StatelessWidget {
   final bool compacto;
 
   Widget _campo(CampoSeccion c) => TextFormField(
-    controller: c.controlador,
-    keyboardType: c.teclado,
-    inputFormatters: c.formatos,
-    decoration: InputDecoration(
-      labelText: c.etiqueta,
-      helperText: c.ayuda,
-      border: const OutlineInputBorder(),
-      isDense: true,
-    ),
-    validator:
-        c.obligatorio ? (v) => v == null || v.trim().isEmpty ? 'Obligatorio' : null : null,
-  );
+        controller: c.controlador,
+        keyboardType: c.teclado,
+        inputFormatters: c.formatos,
+        decoration: InputDecoration(
+          labelText: c.etiqueta,
+          helperText: c.ayuda,
+          border: const OutlineInputBorder(),
+          isDense: true,
+        ),
+        validator: c.obligatorio
+            ? (v) => v == null || v.trim().isEmpty ? 'Obligatorio' : null
+            : null,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +66,11 @@ class SeccionCampos extends StatelessWidget {
             children: [
               for (var j = 0; j < porFila; j++) ...[
                 if (j > 0) const SizedBox(width: Esp.m),
-                Expanded(child: j < tramo.length ? _campo(tramo[j]) : const SizedBox.shrink()),
+                Expanded(
+                  child: j < tramo.length
+                      ? _campo(tramo[j])
+                      : const SizedBox.shrink(),
+                ),
               ],
             ],
           ),

@@ -89,11 +89,10 @@ class _FormularioEscalaState extends ConsumerState<_FormularioEscala> {
       audUsuario: 0,
       activo: 0,
     );
-    final r = await ref
-        .read(operacionesNivelJerarquicoProvider.notifier)
-        .ejecutar(
-          () => ref.read(nivelJerarquicoRepoProvider).registrar(escala),
-        );
+    final r =
+        await ref.read(operacionesNivelJerarquicoProvider.notifier).ejecutar(
+              () => ref.read(nivelJerarquicoRepoProvider).registrar(escala),
+            );
     if (r == null || !mounted) return;
     avisar(context, r.mensaje);
     Navigator.of(context).pop();
@@ -105,18 +104,18 @@ class _FormularioEscalaState extends ConsumerState<_FormularioEscala> {
     final b = widget.base;
     final (titulo, subtitulo) = switch (widget.modo) {
       ModoEscala.alta => (
-        'Nueva escala',
-        'Un nivel con su haber básico y el bono de producción.',
-      ),
+          'Nueva escala',
+          'Un nivel con su haber básico y el bono de producción.',
+        ),
       ModoEscala.nuevaVigencia => (
-        'Nueva vigencia del nivel ${b!.nivel}',
-        'La escala actual (${FormatoMoneda.bs(b.haberBasico)}) queda como '
-            'anterior desde la fecha que elijas.',
-      ),
+          'Nueva vigencia del nivel ${b!.nivel}',
+          'La escala actual (${FormatoMoneda.bs(b.haberBasico)}) queda como '
+              'anterior desde la fecha que elijas.',
+        ),
       ModoEscala.edicion => (
-        'Editar escala del nivel ${b!.nivel}',
-        'La usan ${b.cargos} cargos: el cambio se ve en todos.',
-      ),
+          'Editar escala del nivel ${b!.nivel}',
+          'La usan ${b.cargos} cargos: el cambio se ve en todos.',
+        ),
     };
 
     final montos = [
@@ -151,7 +150,11 @@ class _FormularioEscalaState extends ConsumerState<_FormularioEscala> {
         ),
         LayoutBuilder(
           builder: (context, c) {
-            Widget campo(String clave, String etiqueta, TextEditingController t) =>
+            Widget campo(
+              String clave,
+              String etiqueta,
+              TextEditingController t,
+            ) =>
                 TextField(
                   key: ValueKey(clave),
                   controller: t,
@@ -214,7 +217,7 @@ Future<void> eliminarEscala(
     textoConfirmar: 'Eliminar escala',
     operaciones: ops,
     errorActual: () => ref.read(operacionesNivelJerarquicoProvider).error,
-    eliminar:
-        () => ref.read(nivelJerarquicoRepoProvider).eliminar(escala.codNivel),
+    eliminar: () =>
+        ref.read(nivelJerarquicoRepoProvider).eliminar(escala.codNivel),
   );
 }

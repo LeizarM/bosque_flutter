@@ -71,49 +71,50 @@ class _TablaCochesState extends State<TablaCoches> {
   }
 
   List<_Col> get _columnas => [
-    _Col(
-      'PLACA',
-      2,
-      (c, f) => Text(
-        placaLegible(f),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: c.numero(fuerte: true),
-      ),
-    ),
-    _Col('MARCA', 2, (c, f) => _texto(c, f, oGuion(f.marca))),
-    _Col('CLASE', 2, (c, f) => _texto(c, f, oGuion(f.clase))),
-    _Col(
-      'AÑO',
-      1,
-      (c, f) => Text(
-        f.anio?.toString() ?? '--',
-        style: c.numero(color: f.esActivo ? null : c.cs.onSurfaceVariant),
-      ),
-      alinear: Alignment.centerRight,
-    ),
-    _Col('COLOR', 2, (c, f) => _texto(c, f, oGuion(f.color))),
-    _Col('SUCURSAL', 3, (c, f) => _texto(c, f, sucursalLegible(f))),
-    _Col(
-      'ESTADO',
-      2,
-      (c, f) => Etiqueta(
-        texto: f.esActivo ? 'Activo' : 'Inactivo',
-        tono: f.esActivo ? TonoEtiqueta.exito : TonoEtiqueta.neutro,
-      ),
-    ),
-  ];
+        _Col(
+          'PLACA',
+          2,
+          (c, f) => Text(
+            placaLegible(f),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: c.numero(fuerte: true),
+          ),
+        ),
+        _Col('MARCA', 2, (c, f) => _texto(c, f, oGuion(f.marca))),
+        _Col('CLASE', 2, (c, f) => _texto(c, f, oGuion(f.clase))),
+        _Col(
+          'AÑO',
+          1,
+          (c, f) => Text(
+            f.anio?.toString() ?? '--',
+            style: c.numero(color: f.esActivo ? null : c.cs.onSurfaceVariant),
+          ),
+          alinear: Alignment.centerRight,
+        ),
+        _Col('COLOR', 2, (c, f) => _texto(c, f, oGuion(f.color))),
+        _Col('SUCURSAL', 3, (c, f) => _texto(c, f, sucursalLegible(f))),
+        _Col(
+          'ESTADO',
+          2,
+          (c, f) => Etiqueta(
+            texto: f.esActivo ? 'Activo' : 'Inactivo',
+            tono: f.esActivo ? TonoEtiqueta.exito : TonoEtiqueta.neutro,
+          ),
+        ),
+      ];
 
   /// Un vehículo dado de baja se ve apagado: sigue en la lista, pero no compite
   /// con los que están en uso.
   Widget _texto(BuildContext c, CocheEntity f, String valor) => Text(
-    valor,
-    maxLines: 1,
-    overflow: TextOverflow.ellipsis,
-    style: Theme.of(c).textTheme.bodyMedium?.copyWith(
-      color: f.esActivo ? null : Theme.of(c).colorScheme.onSurfaceVariant,
-    ),
-  );
+        valor,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(c).textTheme.bodyMedium?.copyWith(
+              color:
+                  f.esActivo ? null : Theme.of(c).colorScheme.onSurfaceVariant,
+            ),
+      );
 
   Widget _acciones(BuildContext context, CocheEntity f) {
     final cs = Theme.of(context).colorScheme;
@@ -125,17 +126,22 @@ class _TablaCochesState extends State<TablaCoches> {
       String ayuda,
       AccionCoche accion, {
       Color? color,
-    }) => IconButton(
-      icon: Icon(icono, size: 20, color: ocupado ? null : color),
-      tooltip: ayuda,
-      visualDensity: VisualDensity.compact,
-      onPressed: ocupado ? null : () => widget.onAccion(f, accion),
-    );
+    }) =>
+        IconButton(
+          icon: Icon(icono, size: 20, color: ocupado ? null : color),
+          tooltip: ayuda,
+          visualDensity: VisualDensity.compact,
+          onPressed: ocupado ? null : () => widget.onAccion(f, accion),
+        );
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        boton(Icons.edit_outlined, 'Editar el vehículo $placa', AccionCoche.editar),
+        boton(
+          Icons.edit_outlined,
+          'Editar el vehículo $placa',
+          AccionCoche.editar,
+        ),
         boton(
           f.esActivo ? Icons.block_outlined : Icons.restore_outlined,
           '${rotuloCambiarEstado(f)} el vehículo $placa',
@@ -182,8 +188,8 @@ class _TablaCochesState extends State<TablaCoches> {
                     padding: EdgeInsets.zero,
                     itemExtent: _altoFila,
                     itemCount: visibles.length,
-                    itemBuilder:
-                        (context, i) => _fila(context, visibles[i], i, columnas),
+                    itemBuilder: (context, i) =>
+                        _fila(context, visibles[i], i, columnas),
                   ),
                 ),
               ],
@@ -198,11 +204,10 @@ class _TablaCochesState extends State<TablaCoches> {
           total: total,
           porPagina: _porPagina,
           onPagina: (p) => setState(() => _pagina = p),
-          onPorPagina:
-              (n) => setState(() {
-                _porPagina = n;
-                _pagina = 1;
-              }),
+          onPorPagina: (n) => setState(() {
+            _porPagina = n;
+            _pagina = 1;
+          }),
         ),
       ],
     );
@@ -211,10 +216,10 @@ class _TablaCochesState extends State<TablaCoches> {
   Widget _cabecera(BuildContext context, List<_Col> columnas) {
     final cs = Theme.of(context).colorScheme;
     final estilo = Theme.of(context).textTheme.labelSmall?.copyWith(
-      color: cs.onSurfaceVariant,
-      fontWeight: Peso.titulo,
-      letterSpacing: 0.6,
-    );
+          color: cs.onSurfaceVariant,
+          fontWeight: Peso.titulo,
+          letterSpacing: 0.6,
+        );
 
     return Container(
       height: _altoCabecera,
@@ -291,7 +296,12 @@ class _TablaCochesState extends State<TablaCoches> {
 }
 
 class _Col {
-  const _Col(this.rotulo, this.flex, this.celda, {this.alinear = Alignment.centerLeft});
+  const _Col(
+    this.rotulo,
+    this.flex,
+    this.celda, {
+    this.alinear = Alignment.centerLeft,
+  });
 
   final String rotulo;
   final int flex;

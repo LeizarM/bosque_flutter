@@ -75,19 +75,17 @@ CatalogoSeparado separarCatalogo({
     return c != 0 ? c : a.idTarRuti.compareTo(b.idTarRuti);
   }
 
-  final disponibles =
-      catalogo
-          .where((t) => !yaAsignadas.containsKey(t.idTarRuti))
-          .where(coincide)
-          .toList()
-        ..sort(orden);
+  final disponibles = catalogo
+      .where((t) => !yaAsignadas.containsKey(t.idTarRuti))
+      .where(coincide)
+      .toList()
+    ..sort(orden);
 
-  final inactivas =
-      catalogo
-          .where((t) => yaAsignadas[t.idTarRuti] == false)
-          .where(coincide)
-          .toList()
-        ..sort(orden);
+  final inactivas = catalogo
+      .where((t) => yaAsignadas[t.idTarRuti] == false)
+      .where(coincide)
+      .toList()
+    ..sort(orden);
 
   return (disponibles: disponibles, inactivas: inactivas);
 }
@@ -229,8 +227,8 @@ class _ElegirTareaDelCatalogoDialogState
   }
 
   void _alternar(int idTarRuti) => setState(() {
-    if (!_seleccionadas.remove(idTarRuti)) _seleccionadas.add(idTarRuti);
-  });
+        if (!_seleccionadas.remove(idTarRuti)) _seleccionadas.add(idTarRuti);
+      });
 
   Future<void> _reactivar(TareaRutinariaEntity t) async {
     final accion = widget.onReactivar;
@@ -290,13 +288,12 @@ class _ElegirTareaDelCatalogoDialogState
           child: const Text('Cancelar'),
         ),
         FilledButton(
-          onPressed:
-              _seleccionadas.isEmpty
-                  ? null
-                  : () {
-                    cerrarRuta(context);
-                    widget.onElegidas(_seleccionadas.toList(), _desde);
-                  },
+          onPressed: _seleccionadas.isEmpty
+              ? null
+              : () {
+                  cerrarRuta(context);
+                  widget.onElegidas(_seleccionadas.toList(), _desde);
+                },
           child: Text(
             _seleccionadas.isEmpty
                 ? 'Agregar'
@@ -313,9 +310,9 @@ class _ElegirTareaDelCatalogoDialogState
       // todas las tareas": son dos cosas opuestas.
       return state.mensajeError != null && !state.cargando
           ? _SinCatalogo(
-            onReintentar:
-                () => ref.read(tareaRutinariaProvider.notifier).cargar(),
-          )
+              onReintentar: () =>
+                  ref.read(tareaRutinariaProvider.notifier).cargar(),
+            )
           : const Center(child: CircularProgressIndicator());
     }
 
@@ -346,11 +343,11 @@ class _ElegirTareaDelCatalogoDialogState
     final cabeceraDisponibles = inactivas.isEmpty ? 0 : 1;
 
     Widget filaDisponible(TareaRutinariaEntity t) => _FilaDisponible(
-      key: ValueKey('d${t.idTarRuti}'),
-      tarea: t,
-      elegida: _seleccionadas.contains(t.idTarRuti),
-      onCambio: () => _alternar(t.idTarRuti),
-    );
+          key: ValueKey('d${t.idTarRuti}'),
+          tarea: t,
+          elegida: _seleccionadas.contains(t.idTarRuti),
+          onCambio: () => _alternar(t.idTarRuti),
+        );
 
     return ListView.builder(
       controller: _scroll,
@@ -366,8 +363,8 @@ class _ElegirTareaDelCatalogoDialogState
             cantidad: inactivas.length,
             abierta: verInactivas,
             fijadaPorBusqueda: hayBusqueda,
-            onAlternar:
-                () => setState(() => _inactivasAbiertas = !_inactivasAbiertas),
+            onAlternar: () =>
+                setState(() => _inactivasAbiertas = !_inactivasAbiertas),
           );
         }
         if (i < bloqueInactivas) {
@@ -377,7 +374,8 @@ class _ElegirTareaDelCatalogoDialogState
             tarea: t,
             trabajando: _reactivando.contains(t.idTarRuti),
             fallo: _fallaAlReactivar.contains(t.idTarRuti),
-            onReactivar: widget.onReactivar == null ? null : () => _reactivar(t),
+            onReactivar:
+                widget.onReactivar == null ? null : () => _reactivar(t),
           );
         }
         if (i == bloqueInactivas) {
@@ -415,15 +413,13 @@ class _CampoBuscar extends StatelessWidget {
         // Solo la X se entera de cada tecla; la lista espera.
         suffixIcon: ValueListenableBuilder<TextEditingValue>(
           valueListenable: controller,
-          builder:
-              (context, valor, _) =>
-                  valor.text.isEmpty
-                      ? const SizedBox.shrink()
-                      : IconButton(
-                        tooltip: 'Limpiar búsqueda',
-                        icon: const Icon(Icons.close),
-                        onPressed: onLimpiar,
-                      ),
+          builder: (context, valor, _) => valor.text.isEmpty
+              ? const SizedBox.shrink()
+              : IconButton(
+                  tooltip: 'Limpiar búsqueda',
+                  icon: const Icon(Icons.close),
+                  onPressed: onLimpiar,
+                ),
         ),
       ),
     );
@@ -513,10 +509,9 @@ class _CabeceraInactivas extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final atenuado = tema.colorScheme.onSurfaceVariant;
-    final titulo =
-        cantidad == 1
-            ? '1 tarea de este cargo está inactiva'
-            : '$cantidad tareas de este cargo están inactivas';
+    final titulo = cantidad == 1
+        ? '1 tarea de este cargo está inactiva'
+        : '$cantidad tareas de este cargo están inactivas';
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
@@ -615,18 +610,18 @@ class _FilaInactiva extends StatelessWidget {
             const SizedBox(width: 8),
             trabajando
                 ? const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24),
-                  child: SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                )
+                    padding: EdgeInsets.symmetric(horizontal: 24),
+                    child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  )
                 : TextButton.icon(
-                  onPressed: onReactivar,
-                  icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                  label: const Text('Reactivar'),
-                ),
+                    onPressed: onReactivar,
+                    icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                    label: const Text('Reactivar'),
+                  ),
           ],
         ],
       ),
@@ -645,10 +640,9 @@ class _CabeceraDisponibles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texto =
-        cantidad > 0
-            ? 'Para agregar ($cantidad)'
-            : hayBusqueda
+    final texto = cantidad > 0
+        ? 'Para agregar ($cantidad)'
+        : hayBusqueda
             ? 'Ninguna tarea para agregar coincide con la búsqueda.'
             : 'No queda ninguna otra tarea del catálogo para agregar.';
     return Padding(
@@ -730,8 +724,7 @@ class _CampoDesde extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hoy = DateTime.now();
-    final esHoy =
-        valor.year == hoy.year &&
+    final esHoy = valor.year == hoy.year &&
         valor.month == hoy.month &&
         valor.day == hoy.day;
 
@@ -754,10 +747,9 @@ class _CampoDesde extends StatelessWidget {
           border: const OutlineInputBorder(),
           isDense: true,
           prefixIcon: const Icon(Icons.event_outlined, size: 20),
-          helperText:
-              esHoy
-                  ? 'Hoy: empieza a generarse en la próxima corrida.'
-                  : 'Distinta de hoy.',
+          helperText: esHoy
+              ? 'Hoy: empieza a generarse en la próxima corrida.'
+              : 'Distinta de hoy.',
         ),
         child: Text(
           '${valor.day.toString().padLeft(2, '0')}/'

@@ -31,14 +31,16 @@ enum AccionFilaVerificacion {
 /// Las acciones de [fila]: editar siempre (el legacy la ofrecia tambien en una
 /// anulada, donde el estado se conserva) y cancelar solo si todavia vale: anular
 /// lo ya anulado no cambia nada.
-List<AccionFilaVerificacion> accionesDeVerificacion(VerificacionFilaEntity fila) =>
+List<AccionFilaVerificacion> accionesDeVerificacion(
+  VerificacionFilaEntity fila,
+) =>
     [
       AccionFilaVerificacion.editar,
       if (!fila.estaAnulada) AccionFilaVerificacion.anular,
     ];
 
-typedef AlElegirAccionVerificacion =
-    void Function(AccionFilaVerificacion accion, VerificacionFilaEntity fila);
+typedef AlElegirAccionVerificacion = void Function(
+    AccionFilaVerificacion accion, VerificacionFilaEntity fila);
 
 /// Ancho de un icono de accion en la tabla.
 const double _anchoIconoAccion = 28;
@@ -89,14 +91,13 @@ class ListaVerificaciones extends StatelessWidget {
             anchoAcciones: _anchoAcciones,
             cantidad: filas.length,
             pie: pie,
-            filaDe:
-                (plan, i) => _FilaVerificacion(
-                  key: ValueKey('fila-${filas[i].codvd}'),
-                  indice: i,
-                  fila: filas[i],
-                  plan: plan,
-                  onAccion: onAccion,
-                ),
+            filaDe: (plan, i) => _FilaVerificacion(
+              key: ValueKey('fila-${filas[i].codvd}'),
+              indice: i,
+              fila: filas[i],
+              plan: plan,
+              onAccion: onAccion,
+            ),
           );
         }
         return _Tarjetas(
@@ -138,64 +139,64 @@ class _FilaVerificacion extends StatelessWidget {
     final v = fila.verificacion;
 
     Widget celda(ColumnaTabla col) => switch (col.id) {
-      'num' => Text(
-        '${fila.fila}',
-        style: cifras.copyWith(color: cs.onSurfaceVariant),
-        maxLines: 1,
-      ),
-      'nro' => TextoCelda(
-        textoODash(c.nroCheque),
-        estilo: context.cifraCheque(fuerte: true),
-      ),
-      'monto' => ImporteVerificacion(cheque: c),
-      'bancoCheque' => BancoCheque(c.datoBancoCheque),
-      'fcobranza' => Text(
-        textoFecha(c.fechaCobrarCheque),
-        style: cifras,
-        maxLines: 1,
-      ),
-      'estadoCheque' => EtiquetaEstadoCheque(
-        estado: c.chequeCerrado ? 'CER' : 'PEN',
-        texto: c.datoEstadoCheque,
-      ),
-      'bancoVerif' => BancoCheque(fila.datoBanco),
-      'fverif' => Text(textoFecha(v.fechaBanco), style: cifras, maxLines: 1),
-      'estadoVerif' => PastillaVerificacion(
-        estado: v.estado,
-        textoDelServidor: fila.datoEstado,
-      ),
-      'obs' => TextoCelda(
-        textoODash(v.observacion),
-        estilo: t.bodyMedium,
-        lineas: 3,
-      ),
-      _ => const SizedBox.shrink(),
-    };
+          'num' => Text(
+              '${fila.fila}',
+              style: cifras.copyWith(color: cs.onSurfaceVariant),
+              maxLines: 1,
+            ),
+          'nro' => TextoCelda(
+              textoODash(c.nroCheque),
+              estilo: context.cifraCheque(fuerte: true),
+            ),
+          'monto' => ImporteVerificacion(cheque: c),
+          'bancoCheque' => BancoCheque(c.datoBancoCheque),
+          'fcobranza' => Text(
+              textoFecha(c.fechaCobrarCheque),
+              style: cifras,
+              maxLines: 1,
+            ),
+          'estadoCheque' => EtiquetaEstadoCheque(
+              estado: c.chequeCerrado ? 'CER' : 'PEN',
+              texto: c.datoEstadoCheque,
+            ),
+          'bancoVerif' => BancoCheque(fila.datoBanco),
+          'fverif' =>
+            Text(textoFecha(v.fechaBanco), style: cifras, maxLines: 1),
+          'estadoVerif' => PastillaVerificacion(
+              estado: v.estado,
+              textoDelServidor: fila.datoEstado,
+            ),
+          'obs' => TextoCelda(
+              textoODash(v.observacion),
+              estilo: t.bodyMedium,
+              lineas: 3,
+            ),
+          _ => const SizedBox.shrink(),
+        };
 
     return FilaTablaVerificacion(
       indice: indice,
       franja: colorFranjaVerificacion(context, v.estado),
       plan: plan,
       celda: celda,
-      acciones:
-          (sobre) => Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final a in accionesDeVerificacion(fila))
-                IconButton(
-                  tooltip: a.etiqueta,
-                  onPressed: () => onAccion(a, fila),
-                  icon: Icon(a.icono, size: 20),
-                  style: IconButton.styleFrom(
-                    foregroundColor: sobre ? cs.primary : cs.onSurfaceVariant,
-                    minimumSize: const Size.square(_anchoIconoAccion),
-                    maximumSize: const Size.square(_anchoIconoAccion),
-                    padding: EdgeInsets.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                ),
-            ],
-          ),
+      acciones: (sobre) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final a in accionesDeVerificacion(fila))
+            IconButton(
+              tooltip: a.etiqueta,
+              onPressed: () => onAccion(a, fila),
+              icon: Icon(a.icono, size: 20),
+              style: IconButton.styleFrom(
+                foregroundColor: sobre ? cs.primary : cs.onSurfaceVariant,
+                minimumSize: const Size.square(_anchoIconoAccion),
+                maximumSize: const Size.square(_anchoIconoAccion),
+                padding: EdgeInsets.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -382,7 +383,9 @@ class _Tarjeta extends StatelessWidget {
             top: 0,
             bottom: 0,
             width: 4,
-            child: FranjaCheque(color: colorFranjaVerificacion(context, v.estado)),
+            child: FranjaCheque(
+              color: colorFranjaVerificacion(context, v.estado),
+            ),
           ),
         ],
       ),
@@ -433,30 +436,29 @@ class _Campo extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
-      child:
-          apilado
-              ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(etiqueta, style: context.apagado()),
-                  hijo ?? valorTexto,
-                ],
-              )
-              : Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 100,
-                    child: Text(etiqueta, style: context.apagado()),
+      child: apilado
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(etiqueta, style: context.apagado()),
+                hijo ?? valorTexto,
+              ],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 100,
+                  child: Text(etiqueta, style: context.apagado()),
+                ),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: hijo ?? valorTexto,
                   ),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: hijo ?? valorTexto,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
+            ),
     );
   }
 }

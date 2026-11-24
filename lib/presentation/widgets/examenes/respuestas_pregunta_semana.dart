@@ -22,7 +22,10 @@ import 'package:bosque_flutter/presentation/widgets/examenes/pregunta_semana_ini
 /// Con más respuestas que estas aparece el buscador.
 const int _conBuscador = 5;
 
-Future<void> abrirRespuestasPreguntaSemana(BuildContext context, TcpePreguntaSemanaEntity pregunta) =>
+Future<void> abrirRespuestasPreguntaSemana(
+  BuildContext context,
+  TcpePreguntaSemanaEntity pregunta,
+) =>
     mostrarFormulario<void>(
       context,
       (completa) => MarcoFormulario(
@@ -32,7 +35,10 @@ Future<void> abrirRespuestasPreguntaSemana(BuildContext context, TcpePreguntaSem
         ancho: 760,
         acciones: [
           Builder(
-            builder: (ctx) => FilledButton.tonal(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cerrar')),
+            builder: (ctx) => FilledButton.tonal(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Cerrar'),
+            ),
           ),
         ],
         cuerpo: RespuestasPreguntaSemana(pregunta: pregunta),
@@ -40,14 +46,20 @@ Future<void> abrirRespuestasPreguntaSemana(BuildContext context, TcpePreguntaSem
     );
 
 /// El promedio de una escala con un decimal: `3.75` → `3,8`.
-String promedioSemanaTexto(double? p) => p == null ? '--' : p.toStringAsFixed(1).replaceAll('.', ',');
+String promedioSemanaTexto(double? p) =>
+    p == null ? '--' : p.toStringAsFixed(1).replaceAll('.', ',');
 
 /// `dd/mm/aaaa – dd/mm/aaaa`.
-String plazoSemanaTexto(DateTime? desde, DateTime? hasta) => '${fechaCorta(desde)} – ${fechaCorta(hasta)}';
+String plazoSemanaTexto(DateTime? desde, DateTime? hasta) =>
+    '${fechaCorta(desde)} – ${fechaCorta(hasta)}';
 
 /// Iniciales para el círculo de la persona: las dos primeras palabras del nombre.
 String inicialesDe(String? nombre) {
-  final partes = (nombre ?? '').trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).take(2);
+  final partes = (nombre ?? '')
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((p) => p.isNotEmpty)
+      .take(2);
   final s = partes.map((p) => p.characters.first.toUpperCase()).join();
   return s.isEmpty ? '?' : s;
 }
@@ -58,18 +70,25 @@ class RespuestasPreguntaSemana extends ConsumerStatefulWidget {
   final TcpePreguntaSemanaEntity pregunta;
 
   @override
-  ConsumerState<RespuestasPreguntaSemana> createState() => _RespuestasPreguntaSemanaState();
+  ConsumerState<RespuestasPreguntaSemana> createState() =>
+      _RespuestasPreguntaSemanaState();
 }
 
-class _RespuestasPreguntaSemanaState extends ConsumerState<RespuestasPreguntaSemana> {
+class _RespuestasPreguntaSemanaState
+    extends ConsumerState<RespuestasPreguntaSemana> {
   String _filtro = '';
   final Set<BigInt> _quitando = {};
 
   bool _coincide(TcpeRespondioSemanaEntity f) {
     final q = _filtro.trim().toLowerCase();
     if (q.isEmpty) return true;
-    return [f.nombreCompleto, f.login, f.cargo, f.respuesta, f.valor?.toString()]
-        .any((x) => (x ?? '').toLowerCase().contains(q));
+    return [
+      f.nombreCompleto,
+      f.login,
+      f.cargo,
+      f.respuesta,
+      f.valor?.toString(),
+    ].any((x) => (x ?? '').toLowerCase().contains(q));
   }
 
   Future<void> _quitar(TcpeRespondioSemanaEntity f) async {
@@ -85,9 +104,15 @@ class _RespuestasPreguntaSemanaState extends ConsumerState<RespuestasPreguntaSem
     if (!ok || !mounted) return;
     setState(() => _quitando.add(f.codRsptaSemana));
     try {
-      final msg = await ref.read(examenesRepositoryProvider).quitarRespuestaSemana(f.codRsptaSemana);
-      ref.invalidate(tcpeRespuestasSemanaProvider(widget.pregunta.codPreguntaSemana));
-      ref.invalidate(tcpeDistribucionSemanaProvider(widget.pregunta.codPreguntaSemana));
+      final msg = await ref
+          .read(examenesRepositoryProvider)
+          .quitarRespuestaSemana(f.codRsptaSemana);
+      ref.invalidate(
+        tcpeRespuestasSemanaProvider(widget.pregunta.codPreguntaSemana),
+      );
+      ref.invalidate(
+        tcpeDistribucionSemanaProvider(widget.pregunta.codPreguntaSemana),
+      );
       ref.invalidate(tcpePreguntasSemanaProvider);
       if (mounted) avisar(context, msg ?? 'Respuesta quitada.');
     } catch (e) {
@@ -109,9 +134,15 @@ class _RespuestasPreguntaSemanaState extends ConsumerState<RespuestasPreguntaSem
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(oGuion(pregunta.tituloMostrado ?? pregunta.titulo), style: context.apagado()),
+            Text(
+              oGuion(pregunta.tituloMostrado ?? pregunta.titulo),
+              style: context.apagado(),
+            ),
             const SizedBox(height: Esp.s),
-            GloboSemana(texto: pregunta.pregunta, ancho: r.maxWidth * (ancha ? 0.8 : 0.95)),
+            GloboSemana(
+              texto: pregunta.pregunta,
+              ancho: r.maxWidth * (ancha ? 0.8 : 0.95),
+            ),
             const SizedBox(height: Esp.s),
             Wrap(
               spacing: Esp.s,
@@ -120,14 +151,20 @@ class _RespuestasPreguntaSemanaState extends ConsumerState<RespuestasPreguntaSem
               children: [
                 PastillaEstadoSemana(pregunta.estadoHoy),
                 PastillaTipoSemana(pregunta),
-                Text(plazoSemanaTexto(pregunta.fechaInicio, pregunta.fechaFin), style: context.apagado()),
+                Text(
+                  plazoSemanaTexto(pregunta.fechaInicio, pregunta.fechaFin),
+                  style: context.apagado(),
+                ),
               ],
             ),
             const SizedBox(height: Esp.l),
             respuestas.when(
               skipLoadingOnReload: true,
               loading: () => const LinearProgressIndicator(),
-              error: (e, _) => _Reintentar(error: e, onTap: () => ref.invalidate(tcpeRespuestasSemanaProvider(cod))),
+              error: (e, _) => _Reintentar(
+                error: e,
+                onTap: () => ref.invalidate(tcpeRespuestasSemanaProvider(cod)),
+              ),
               data: (filas) {
                 final vistas = filas.where(_coincide).toList();
                 return Column(
@@ -141,11 +178,13 @@ class _RespuestasPreguntaSemanaState extends ConsumerState<RespuestasPreguntaSem
                       children: [
                         CifraExamen(
                           valor: '${filas.length}',
-                          rotulo: filas.length == 1 ? 'respondió' : 'respondieron',
+                          rotulo:
+                              filas.length == 1 ? 'respondió' : 'respondieron',
                           icono: Icons.groups_outlined,
                           tono: TonoExamen.secundario,
                         ),
-                        if (pregunta.esEscala) _CifraPromedio(pregunta: pregunta),
+                        if (pregunta.esEscala)
+                          _CifraPromedio(pregunta: pregunta),
                       ],
                     ),
                     if (pregunta.esEscala) ...[
@@ -156,7 +195,9 @@ class _RespuestasPreguntaSemanaState extends ConsumerState<RespuestasPreguntaSem
                     ],
                     const SizedBox(height: Esp.l),
                     Text(
-                      pregunta.esEscala ? 'Lo que eligió cada uno' : 'Lo que respondieron',
+                      pregunta.esEscala
+                          ? 'Lo que eligió cada uno'
+                          : 'Lo que respondieron',
                       style: context.tituloSeccion(),
                     ),
                     const SizedBox(height: Esp.s),
@@ -165,8 +206,9 @@ class _RespuestasPreguntaSemanaState extends ConsumerState<RespuestasPreguntaSem
                         onChanged: (v) => setState(() => _filtro = v),
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText:
-                              pregunta.esEscala ? 'Buscar por nombre, cargo o número' : 'Buscar por nombre, cargo o respuesta',
+                          labelText: pregunta.esEscala
+                              ? 'Buscar por nombre, cargo o número'
+                              : 'Buscar por nombre, cargo o respuesta',
                           prefixIcon: Icon(Icons.search, size: 20),
                           border: OutlineInputBorder(),
                         ),
@@ -176,7 +218,10 @@ class _RespuestasPreguntaSemanaState extends ConsumerState<RespuestasPreguntaSem
                     if (filas.isEmpty)
                       Text('Todavía nadie respondió.', style: context.apagado())
                     else if (vistas.isEmpty)
-                      Text('Ninguna respuesta coincide con la búsqueda.', style: context.apagado())
+                      Text(
+                        'Ninguna respuesta coincide con la búsqueda.',
+                        style: context.apagado(),
+                      )
                     else
                       for (final f in vistas)
                         _FilaRespuesta(
@@ -207,10 +252,11 @@ class PastillaTipoSemana extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = pregunta;
     final mostrado = (p.tipoMostrado ?? '').trim();
-    final texto =
-        mostrado.isNotEmpty
-            ? mostrado
-            : (p.esEscala ? 'Escala del ${p.escalaMin ?? '--'} al ${p.escalaMax ?? '--'}' : 'Abierta');
+    final texto = mostrado.isNotEmpty
+        ? mostrado
+        : (p.esEscala
+            ? 'Escala del ${p.escalaMin ?? '--'} al ${p.escalaMax ?? '--'}'
+            : 'Abierta');
     return PastillaExamen(
       texto: texto,
       tono: p.esEscala ? TonoExamen.secundario : TonoExamen.terciario,
@@ -227,11 +273,16 @@ class _CifraPromedio extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final filas = ref.watch(tcpeDistribucionSemanaProvider(pregunta.codPreguntaSemana)).valueOrNull;
-    final promedio = filas == null ? pregunta.promedio : (filas.isEmpty ? null : filas.first.promedio);
+    final filas = ref
+        .watch(tcpeDistribucionSemanaProvider(pregunta.codPreguntaSemana))
+        .valueOrNull;
+    final promedio = filas == null
+        ? pregunta.promedio
+        : (filas.isEmpty ? null : filas.first.promedio);
     return CifraExamen(
       valor: promedioSemanaTexto(promedio),
-      rotulo: 'promedio, del ${pregunta.escalaMin ?? '--'} al ${pregunta.escalaMax ?? '--'}',
+      rotulo:
+          'promedio, del ${pregunta.escalaMin ?? '--'} al ${pregunta.escalaMax ?? '--'}',
       icono: Icons.insights_outlined,
       tono: TonoExamen.principal,
     );
@@ -248,12 +299,13 @@ class _Distribucion extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cod = pregunta.codPreguntaSemana;
-    return ref
-        .watch(tcpeDistribucionSemanaProvider(cod))
-        .when(
+    return ref.watch(tcpeDistribucionSemanaProvider(cod)).when(
           skipLoadingOnReload: true,
           loading: () => const LinearProgressIndicator(),
-          error: (e, _) => _Reintentar(error: e, onTap: () => ref.invalidate(tcpeDistribucionSemanaProvider(cod))),
+          error: (e, _) => _Reintentar(
+            error: e,
+            onTap: () => ref.invalidate(tcpeDistribucionSemanaProvider(cod)),
+          ),
           data: (filas) {
             if (filas.isEmpty) return const SizedBox.shrink();
             final mayor = filas.map((f) => f.cantidad).reduce(math.max);
@@ -276,7 +328,12 @@ class _Distribucion extends ConsumerWidget {
 }
 
 class _BarraEscala extends StatelessWidget {
-  const _BarraEscala({required this.fila, required this.min, required this.max, required this.destacada});
+  const _BarraEscala({
+    required this.fila,
+    required this.min,
+    required this.max,
+    required this.destacada,
+  });
 
   final TcpeEscalaSemanaEntity fila;
   final int min;
@@ -305,7 +362,8 @@ class _BarraEscala extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (etiqueta.isNotEmpty) Text(etiqueta, style: context.apagado()),
+                  if (etiqueta.isNotEmpty)
+                    Text(etiqueta, style: context.apagado()),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(Esquina.pastilla),
                     child: SizedBox(
@@ -317,7 +375,11 @@ class _BarraEscala extends StatelessWidget {
                           FractionallySizedBox(
                             alignment: Alignment.centerLeft,
                             widthFactor: (f.porcentaje / 100).clamp(0.0, 1.0),
-                            child: ColoredBox(color: destacada ? cs.primary : cs.primary.withValues(alpha: 0.5)),
+                            child: ColoredBox(
+                              color: destacada
+                                  ? cs.primary
+                                  : cs.primary.withValues(alpha: 0.5),
+                            ),
                           ),
                         ],
                       ),
@@ -333,9 +395,9 @@ class _BarraEscala extends StatelessWidget {
                 '${f.cantidad} · ${porcentajeTexto(f.porcentaje)}',
                 textAlign: TextAlign.end,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontWeight: destacada ? Peso.dato : null,
-                  fontFeatures: cifrasTabulares,
-                ),
+                      fontWeight: destacada ? Peso.dato : null,
+                      fontFeatures: cifrasTabulares,
+                    ),
               ),
             ),
           ],
@@ -354,10 +416,26 @@ class PastillaEstadoSemana extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (texto, tono, icono) = switch (estado) {
-      EstadoPreguntaSemana.vigente => ('Vigente', TonoExamen.principal, Icons.play_circle_outline),
-      EstadoPreguntaSemana.programada => ('Programada', TonoExamen.secundario, Icons.schedule),
-      EstadoPreguntaSemana.terminada => ('Terminada', TonoExamen.neutro, Icons.flag_outlined),
-      EstadoPreguntaSemana.inactiva => ('Inactiva', TonoExamen.neutro, Icons.block),
+      EstadoPreguntaSemana.vigente => (
+          'Vigente',
+          TonoExamen.principal,
+          Icons.play_circle_outline,
+        ),
+      EstadoPreguntaSemana.programada => (
+          'Programada',
+          TonoExamen.secundario,
+          Icons.schedule,
+        ),
+      EstadoPreguntaSemana.terminada => (
+          'Terminada',
+          TonoExamen.neutro,
+          Icons.flag_outlined,
+        ),
+      EstadoPreguntaSemana.inactiva => (
+          'Inactiva',
+          TonoExamen.neutro,
+          Icons.block,
+        ),
       EstadoPreguntaSemana.desconocido => ('--', TonoExamen.neutro, null),
     };
     return PastillaExamen(texto: texto, tono: tono, icono: icono);
@@ -388,7 +466,11 @@ class _FilaRespuesta extends StatelessWidget {
     final cargo = (f.cargo ?? '').trim();
     return Container(
       padding: const EdgeInsets.symmetric(vertical: Esp.m),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.6)))),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.6)),
+        ),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -398,7 +480,10 @@ class _FilaRespuesta extends StatelessWidget {
               backgroundColor: cs.tertiaryContainer,
               child: Text(
                 inicialesDe(f.nombreCompleto ?? f.login),
-                style: t.labelLarge?.copyWith(color: cs.onTertiaryContainer, fontWeight: Peso.titulo),
+                style: t.labelLarge?.copyWith(
+                  color: cs.onTertiaryContainer,
+                  fontWeight: Peso.titulo,
+                ),
               ),
             ),
           ),
@@ -414,10 +499,16 @@ class _FilaRespuesta extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(nombre, style: const TextStyle(fontWeight: Peso.titulo)),
+                          Text(
+                            nombre,
+                            style: const TextStyle(fontWeight: Peso.titulo),
+                          ),
                           if (cargo.isNotEmpty || !ancha)
                             Text(
-                              [if (cargo.isNotEmpty) cargo, if (!ancha) fechaHora(f.fechaRespuesta)].join(' · '),
+                              [
+                                if (cargo.isNotEmpty) cargo,
+                                if (!ancha) fechaHora(f.fechaRespuesta),
+                              ].join(' · '),
                               style: context.apagado(),
                             ),
                         ],
@@ -426,7 +517,10 @@ class _FilaRespuesta extends StatelessWidget {
                     if (ancha)
                       Padding(
                         padding: const EdgeInsets.only(left: Esp.s, top: 2),
-                        child: Text(fechaHora(f.fechaRespuesta), style: context.apagado()),
+                        child: Text(
+                          fechaHora(f.fechaRespuesta),
+                          style: context.apagado(),
+                        ),
                       ),
                   ],
                 ),
@@ -434,37 +528,46 @@ class _FilaRespuesta extends StatelessWidget {
                 if (pregunta.esEscala && f.valor != null)
                   _ValorElegido(valor: f.valor!, pregunta: pregunta)
                 else
-                // Lo que escribió, en un globo como el del inicio.
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: Esp.m, vertical: Esp.s),
-                  decoration: BoxDecoration(
-                    color: cs.tertiaryContainer.withValues(alpha: 0.55),
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(4),
-                      topRight: Radius.circular(14),
-                      bottomLeft: Radius.circular(14),
-                      bottomRight: Radius.circular(14),
+                  // Lo que escribió, en un globo como el del inicio.
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Esp.m,
+                      vertical: Esp.s,
+                    ),
+                    decoration: BoxDecoration(
+                      color: cs.tertiaryContainer.withValues(alpha: 0.55),
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(4),
+                        topRight: Radius.circular(14),
+                        bottomLeft: Radius.circular(14),
+                        bottomRight: Radius.circular(14),
+                      ),
+                    ),
+                    child: SelectableText(
+                      oGuion(f.respuesta),
+                      style: t.bodyMedium?.copyWith(
+                        color: cs.onTertiaryContainer,
+                      ),
                     ),
                   ),
-                  child: SelectableText(
-                    oGuion(f.respuesta),
-                    style: t.bodyMedium?.copyWith(color: cs.onTertiaryContainer),
-                  ),
-                ),
               ],
             ),
           ),
           const SizedBox(width: Esp.xs),
           quitando
               ? const Padding(
-                padding: EdgeInsets.all(Esp.m),
-                child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-              )
+                  padding: EdgeInsets.all(Esp.m),
+                  child: SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                )
               : IconButton(
-                tooltip: 'Quitar respuesta',
-                onPressed: onQuitar,
-                icon: Icon(Icons.delete_outline, color: cs.onSurfaceVariant),
-              ),
+                  tooltip: 'Quitar respuesta',
+                  onPressed: onQuitar,
+                  icon: Icon(Icons.delete_outline, color: cs.onSurfaceVariant),
+                ),
         ],
       ),
     );
@@ -483,15 +586,30 @@ class _ValorElegido extends StatelessWidget {
     final p = pregunta;
     final min = p.escalaMin ?? 0;
     final max = p.escalaMax ?? valor;
-    final etiqueta = ((valor == min ? p.etiquetaMin : (valor == max ? p.etiquetaMax : null)) ?? '').trim();
+    final etiqueta = ((valor == min
+                ? p.etiquetaMin
+                : (valor == max ? p.etiquetaMax : null)) ??
+            '')
+        .trim();
     return Semantics(
-      label: valorEscalaTexto(valor, min: min, max: max, etiquetaMin: p.etiquetaMin, etiquetaMax: p.etiquetaMax),
+      label: valorEscalaTexto(
+        valor,
+        min: min,
+        max: max,
+        etiquetaMin: p.etiquetaMin,
+        etiquetaMax: p.etiquetaMax,
+      ),
       excludeSemantics: true,
       child: Row(
         children: [
           NumeroEscala(valor: valor, min: min, max: max, lado: 36),
           const SizedBox(width: Esp.s),
-          Flexible(child: Text(['de $max', if (etiqueta.isNotEmpty) etiqueta].join(' · '), style: context.apagado())),
+          Flexible(
+            child: Text(
+              ['de $max', if (etiqueta.isNotEmpty) etiqueta].join(' · '),
+              style: context.apagado(),
+            ),
+          ),
         ],
       ),
     );
@@ -506,11 +624,16 @@ class _Reintentar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-    children: [
-      Icon(Icons.cloud_off_outlined, size: 20, color: Theme.of(context).colorScheme.error),
-      const SizedBox(width: Esp.s),
-      Expanded(child: Text(textoParaUsuario(error), style: context.apagado())),
-      TextButton(onPressed: onTap, child: const Text('Reintentar')),
-    ],
-  );
+        children: [
+          Icon(
+            Icons.cloud_off_outlined,
+            size: 20,
+            color: Theme.of(context).colorScheme.error,
+          ),
+          const SizedBox(width: Esp.s),
+          Expanded(
+              child: Text(textoParaUsuario(error), style: context.apagado())),
+          TextButton(onPressed: onTap, child: const Text('Reintentar')),
+        ],
+      );
 }

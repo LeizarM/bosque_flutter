@@ -88,7 +88,10 @@ class _RecuperacionState extends ConsumerState<_Recuperacion> {
         _codigo.clear();
       });
       if (reenvio) {
-        _avisar('Te enviamos un código nuevo a ${enviada.correo}.', tono: _Tono.aviso);
+        _avisar(
+          'Te enviamos un código nuevo a ${enviada.correo}.',
+          tono: _Tono.aviso,
+        );
       }
       _arrancarReloj(enviada.segundosParaReenviar);
       _enfocarCodigo();
@@ -157,19 +160,17 @@ class _RecuperacionState extends ConsumerState<_Recuperacion> {
       _mensaje = null;
     });
     try {
-      final listo = await ref
-          .read(recuperacionAccesoRepositoryProvider)
-          .restablecer(
-            login: _usuario.text.trim(),
-            codigo: codigo,
-            nuevaContrasena: clave,
-          );
+      final listo =
+          await ref.read(recuperacionAccesoRepositoryProvider).restablecer(
+                login: _usuario.text.trim(),
+                codigo: codigo,
+                nuevaContrasena: clave,
+              );
       if (!mounted) return;
       widget.onCerrar(
-        aviso:
-            listo.isNotEmpty
-                ? listo
-                : 'Listo: cambiamos tu contraseña. Ya puedes iniciar sesión.',
+        aviso: listo.isNotEmpty
+            ? listo
+            : 'Listo: cambiamos tu contraseña. Ya puedes iniciar sesión.',
         login: _usuario.text.trim(),
       );
     } catch (e) {
@@ -207,10 +208,9 @@ class _RecuperacionState extends ConsumerState<_Recuperacion> {
       children: [
         Column(
           // Misma alineación que el encabezado de entrada (ver _entrar).
-          crossAxisAlignment:
-              widget.amplio
-                  ? CrossAxisAlignment.start
-                  : CrossAxisAlignment.center,
+          crossAxisAlignment: widget.amplio
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
           children: [
             Text(
               paso2 ? 'Revisa tu correo' : 'Recupera tu acceso',
@@ -226,10 +226,10 @@ class _RecuperacionState extends ConsumerState<_Recuperacion> {
                   ? 'Te enviaremos un código a tu correo corporativo. Sirve si '
                       'olvidaste tu contraseña o si tu usuario se bloqueó.'
                   : enviada == null
-                  ? 'Escribe el código que te enviamos por correo y elige tu '
-                      'nueva contraseña.'
-                  : 'Escribe el código que enviamos a ${enviada.correo} y elige '
-                      'tu nueva contraseña. Vence en ${enviada.minutosVigencia} minutos.',
+                      ? 'Escribe el código que te enviamos por correo y elige tu '
+                          'nueva contraseña.'
+                      : 'Escribe el código que enviamos a ${enviada.correo} y elige '
+                          'tu nueva contraseña. Vence en ${enviada.minutosVigencia} minutos.',
               textAlign: widget.amplio ? TextAlign.start : TextAlign.center,
               style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
@@ -258,93 +258,88 @@ class _RecuperacionState extends ConsumerState<_Recuperacion> {
         _GrupoDeAutocompletado(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children:
-                !paso2
-                    ? [
-                      _Campo(
-                        controlador: _usuario,
-                        foco: _focoUsuario,
-                        etiqueta: 'Usuario',
-                        icono: Icons.person_outline_rounded,
-                        pistas: const [AutofillHints.username],
-                        accion: TextInputAction.done,
-                        habilitado: habilitado,
-                        onEnviar: _enviarCodigo,
-                      ),
-                    ]
-                    : [
-                      _Campo(
-                        controlador: _codigo,
-                        foco: _focoCodigo,
-                        etiqueta: 'Código de 6 dígitos',
-                        icono: Icons.pin_outlined,
-                        pistas: const [AutofillHints.oneTimeCode],
-                        accion: TextInputAction.next,
-                        habilitado: habilitado,
-                        teclado: TextInputType.number,
-                        formatos: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(6),
-                        ],
-                        onEnviar: () => _focoClave.requestFocus(),
-                      ),
-                      const SizedBox(height: Esp.m),
-                      _Campo(
-                        controlador: _clave,
-                        foco: _focoClave,
-                        etiqueta: 'Nueva contraseña',
-                        icono: Icons.lock_outline_rounded,
-                        pistas: const [AutofillHints.newPassword],
-                        accion: TextInputAction.next,
-                        habilitado: habilitado,
-                        esClave: true,
-                        oculto: _claveOculta,
-                        onAlternarOculto:
-                            () => setState(() => _claveOculta = !_claveOculta),
-                        ayuda: 'Mínimo 6 caracteres.',
-                        onCambio: (_) => setState(() {}),
-                        onEnviar: () => _focoConfirmacion.requestFocus(),
-                      ),
-                      const SizedBox(height: Esp.m),
-                      _Campo(
-                        controlador: _confirmacion,
-                        foco: _focoConfirmacion,
-                        etiqueta: 'Repite la nueva contraseña',
-                        icono: Icons.lock_outline_rounded,
-                        pistas: const [AutofillHints.newPassword],
-                        accion: TextInputAction.done,
-                        habilitado: habilitado,
-                        esClave: true,
-                        oculto: _claveOculta,
-                        onAlternarOculto:
-                            () => setState(() => _claveOculta = !_claveOculta),
-                        // En vivo, no al enviar: el error se corrige donde se cometió.
-                        error:
-                            _confirmacion.text.isNotEmpty &&
-                                    _confirmacion.text.trim() !=
-                                        _clave.text.trim()
-                                ? 'No coincide con la nueva contraseña.'
-                                : null,
-                        onCambio: (_) => setState(() {}),
-                        onEnviar: _cambiarClave,
-                      ),
-                    ],
+            children: !paso2
+                ? [
+                    _Campo(
+                      controlador: _usuario,
+                      foco: _focoUsuario,
+                      etiqueta: 'Usuario',
+                      icono: Icons.person_outline_rounded,
+                      pistas: const [AutofillHints.username],
+                      accion: TextInputAction.done,
+                      habilitado: habilitado,
+                      onEnviar: _enviarCodigo,
+                    ),
+                  ]
+                : [
+                    _Campo(
+                      controlador: _codigo,
+                      foco: _focoCodigo,
+                      etiqueta: 'Código de 6 dígitos',
+                      icono: Icons.pin_outlined,
+                      pistas: const [AutofillHints.oneTimeCode],
+                      accion: TextInputAction.next,
+                      habilitado: habilitado,
+                      teclado: TextInputType.number,
+                      formatos: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(6),
+                      ],
+                      onEnviar: () => _focoClave.requestFocus(),
+                    ),
+                    const SizedBox(height: Esp.m),
+                    _Campo(
+                      controlador: _clave,
+                      foco: _focoClave,
+                      etiqueta: 'Nueva contraseña',
+                      icono: Icons.lock_outline_rounded,
+                      pistas: const [AutofillHints.newPassword],
+                      accion: TextInputAction.next,
+                      habilitado: habilitado,
+                      esClave: true,
+                      oculto: _claveOculta,
+                      onAlternarOculto: () =>
+                          setState(() => _claveOculta = !_claveOculta),
+                      ayuda: 'Mínimo 6 caracteres.',
+                      onCambio: (_) => setState(() {}),
+                      onEnviar: () => _focoConfirmacion.requestFocus(),
+                    ),
+                    const SizedBox(height: Esp.m),
+                    _Campo(
+                      controlador: _confirmacion,
+                      foco: _focoConfirmacion,
+                      etiqueta: 'Repite la nueva contraseña',
+                      icono: Icons.lock_outline_rounded,
+                      pistas: const [AutofillHints.newPassword],
+                      accion: TextInputAction.done,
+                      habilitado: habilitado,
+                      esClave: true,
+                      oculto: _claveOculta,
+                      onAlternarOculto: () =>
+                          setState(() => _claveOculta = !_claveOculta),
+                      // En vivo, no al enviar: el error se corrige donde se cometió.
+                      error: _confirmacion.text.isNotEmpty &&
+                              _confirmacion.text.trim() != _clave.text.trim()
+                          ? 'No coincide con la nueva contraseña.'
+                          : null,
+                      onCambio: (_) => setState(() {}),
+                      onEnviar: _cambiarClave,
+                    ),
+                  ],
           ),
         ),
         AnimatedSize(
-          duration:
-              MediaQuery.disableAnimationsOf(context)
-                  ? Duration.zero
-                  : const Duration(milliseconds: 220),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
           alignment: Alignment.topCenter,
-          child:
-              _mensaje == null
-                  ? const SizedBox(width: double.infinity)
-                  : Padding(
-                    padding: const EdgeInsets.only(top: Esp.l),
-                    child: _Aviso(texto: _mensaje!, tono: _tono),
-                  ),
+          child: _mensaje == null
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                  padding: const EdgeInsets.only(top: Esp.l),
+                  child: _Aviso(texto: _mensaje!, tono: _tono),
+                ),
         ),
         const SizedBox(height: Esp.xl),
         _BotonEntrar(
@@ -367,10 +362,9 @@ class _RecuperacionState extends ConsumerState<_Recuperacion> {
             ),
             if (paso2)
               TextButton(
-                onPressed:
-                    habilitado && _segundosParaReenviar == 0
-                        ? _enviarCodigo
-                        : null,
+                onPressed: habilitado && _segundosParaReenviar == 0
+                    ? _enviarCodigo
+                    : null,
                 child: Text(
                   _segundosParaReenviar > 0
                       ? 'Reenviar en $_segundosParaReenviar s'

@@ -15,21 +15,21 @@ import 'package:bosque_flutter/domain/entities/resultado_escritura_entity.dart';
 import 'package:bosque_flutter/domain/entities/zona_entity.dart';
 import 'package:bosque_flutter/presentation/widgets/parametros/catalogo_parametros.dart';
 
-Future<void> abrirFormularioPais(BuildContext context, {PaisEntity? existente}) =>
+Future<void> abrirFormularioPais(
+  BuildContext context, {
+  PaisEntity? existente,
+}) =>
     _abrir(
       context,
       _FormularioUbicacion(
         titulo: existente == null ? 'Nuevo país' : 'Editar país',
-        subtitulo:
-            existente == null
-                ? 'Se elige como nacionalidad y agrupa ciudades.'
-                : 'Código ${existente.codPais} · ${existente.ciudades} ciudades.',
+        subtitulo: existente == null
+            ? 'Se elige como nacionalidad y agrupa ciudades.'
+            : 'Código ${existente.codPais} · ${existente.ciudades} ciudades.',
         etiquetaNombre: 'Nombre del país',
         nombreInicial: existente?.pais ?? '',
-        guardar:
-            (ref, nombre, _) => ref
-                .read(ubicacionRepositoryProvider)
-                .registrarPais(
+        guardar: (ref, nombre, _) =>
+            ref.read(ubicacionRepositoryProvider).registrarPais(
                   PaisEntity(
                     codPais: existente?.codPais ?? 0,
                     pais: nombre,
@@ -44,65 +44,63 @@ Future<void> abrirFormularioCiudad(
   required List<PaisEntity> paises,
   CiudadEntity? existente,
   int? codPaisInicial,
-}) => _abrir(
-  context,
-  _FormularioUbicacion(
-    titulo: existente == null ? 'Nueva ciudad' : 'Editar ciudad',
-    subtitulo:
-        existente == null
+}) =>
+    _abrir(
+      context,
+      _FormularioUbicacion(
+        titulo: existente == null ? 'Nueva ciudad' : 'Editar ciudad',
+        subtitulo: existente == null
             ? 'Agrupa zonas y la usan las sucursales.'
             : 'Código ${existente.codCiudad} · ${existente.zonas} zonas · '
                 '${existente.sucursales} sucursales.',
-    etiquetaNombre: 'Nombre de la ciudad',
-    nombreInicial: existente?.ciudad ?? '',
-    etiquetaPadre: 'País',
-    padres: [for (final p in paises) (p.codPais, p.pais)],
-    padreInicial: existente?.codPais ?? codPaisInicial,
-    guardar:
-        (ref, nombre, codPais) => ref
-            .read(ubicacionRepositoryProvider)
-            .registrarCiudad(
-              CiudadEntity(
-                codCiudad: existente?.codCiudad ?? 0,
-                codPais: codPais ?? 0,
-                ciudad: nombre,
-                audUsuario: 0,
-              ),
-            ),
-  ),
-);
+        etiquetaNombre: 'Nombre de la ciudad',
+        nombreInicial: existente?.ciudad ?? '',
+        etiquetaPadre: 'País',
+        padres: [for (final p in paises) (p.codPais, p.pais)],
+        padreInicial: existente?.codPais ?? codPaisInicial,
+        guardar: (ref, nombre, codPais) =>
+            ref.read(ubicacionRepositoryProvider).registrarCiudad(
+                  CiudadEntity(
+                    codCiudad: existente?.codCiudad ?? 0,
+                    codPais: codPais ?? 0,
+                    ciudad: nombre,
+                    audUsuario: 0,
+                  ),
+                ),
+      ),
+    );
 
 Future<void> abrirFormularioZona(
   BuildContext context, {
   required List<CiudadEntity> ciudades,
   ZonaEntity? existente,
   int? codCiudadInicial,
-}) => _abrir(
-  context,
-  _FormularioUbicacion(
-    titulo: existente == null ? 'Nueva zona' : 'Editar zona',
-    subtitulo:
-        existente == null
+}) =>
+    _abrir(
+      context,
+      _FormularioUbicacion(
+        titulo: existente == null ? 'Nueva zona' : 'Editar zona',
+        subtitulo: existente == null
             ? 'Se elige en la dirección de las personas.'
             : 'Código ${existente.codZona} · la tienen ${existente.personas} personas.',
-    etiquetaNombre: 'Nombre de la zona',
-    nombreInicial: existente?.zona ?? '',
-    etiquetaPadre: 'Ciudad',
-    padres: [for (final c in ciudades) (c.codCiudad, '${c.ciudad} · ${c.pais}')],
-    padreInicial: existente?.codCiudad ?? codCiudadInicial,
-    guardar:
-        (ref, nombre, codCiudad) => ref
-            .read(ubicacionRepositoryProvider)
-            .registrarZona(
-              ZonaEntity(
-                codZona: existente?.codZona ?? 0,
-                codCiudad: codCiudad ?? 0,
-                zona: nombre,
-                audUsuario: 0,
-              ),
-            ),
-  ),
-);
+        etiquetaNombre: 'Nombre de la zona',
+        nombreInicial: existente?.zona ?? '',
+        etiquetaPadre: 'Ciudad',
+        padres: [
+          for (final c in ciudades) (c.codCiudad, '${c.ciudad} · ${c.pais}'),
+        ],
+        padreInicial: existente?.codCiudad ?? codCiudadInicial,
+        guardar: (ref, nombre, codCiudad) =>
+            ref.read(ubicacionRepositoryProvider).registrarZona(
+                  ZonaEntity(
+                    codZona: existente?.codZona ?? 0,
+                    codCiudad: codCiudad ?? 0,
+                    zona: nombre,
+                    audUsuario: 0,
+                  ),
+                ),
+      ),
+    );
 
 Future<void> _abrir(BuildContext context, Widget formulario) {
   ProviderScope.containerOf(
@@ -111,12 +109,11 @@ Future<void> _abrir(BuildContext context, Widget formulario) {
   return abrirFormularioParametro<void>(context, contenido: (_) => formulario);
 }
 
-typedef _Guardar =
-    Future<ResultadoEscrituraEntity> Function(
-      WidgetRef ref,
-      String nombre,
-      int? codPadre,
-    );
+typedef _Guardar = Future<ResultadoEscrituraEntity> Function(
+  WidgetRef ref,
+  String nombre,
+  int? codPadre,
+);
 
 /// Un nombre y, si hay [padres], el combo del nivel de arriba.
 class _FormularioUbicacion extends ConsumerStatefulWidget {
@@ -177,7 +174,8 @@ class _FormularioUbicacionState extends ConsumerState<_FormularioUbicacion> {
       subtitulo: widget.subtitulo,
       ocupado: estado.ocupado,
       errorServidor: estado.error,
-      etiquetaGuardar: widget.nombreInicial.isEmpty ? 'Registrar' : 'Guardar cambios',
+      etiquetaGuardar:
+          widget.nombreInicial.isEmpty ? 'Registrar' : 'Guardar cambios',
       onGuardar: _guardar,
       campos: [
         if (padres != null)
@@ -227,15 +225,16 @@ Future<void> _eliminar(
   required String nombre,
   required String detalle,
   required Future<ResultadoEscrituraEntity> Function() eliminar,
-}) => eliminarDeCatalogo(
-  context,
-  titulo: '¿Eliminar $que $nombre?',
-  detalle: detalle,
-  textoConfirmar: 'Eliminar',
-  operaciones: ref.read(operacionesUbicacionProvider.notifier),
-  errorActual: () => ref.read(operacionesUbicacionProvider).error,
-  eliminar: eliminar,
-);
+}) =>
+    eliminarDeCatalogo(
+      context,
+      titulo: '¿Eliminar $que $nombre?',
+      detalle: detalle,
+      textoConfirmar: 'Eliminar',
+      operaciones: ref.read(operacionesUbicacionProvider.notifier),
+      errorActual: () => ref.read(operacionesUbicacionProvider).error,
+      eliminar: eliminar,
+    );
 
 Future<void> eliminarPais(BuildContext context, WidgetRef ref, PaisEntity p) =>
     _eliminar(
@@ -246,24 +245,26 @@ Future<void> eliminarPais(BuildContext context, WidgetRef ref, PaisEntity p) =>
       detalle:
           'Se elimina «${p.pais}». Si tiene ciudades o es la nacionalidad de '
           'alguien, no se podrá eliminar.',
-      eliminar: () => ref.read(ubicacionRepositoryProvider).eliminarPais(p.codPais),
+      eliminar: () =>
+          ref.read(ubicacionRepositoryProvider).eliminarPais(p.codPais),
     );
 
 Future<void> eliminarCiudad(
   BuildContext context,
   WidgetRef ref,
   CiudadEntity c,
-) => _eliminar(
-  context,
-  ref,
-  que: 'la ciudad',
-  nombre: c.ciudad,
-  detalle:
-      'Se elimina «${c.ciudad}» (${c.pais}). Si tiene zonas o sucursales, no '
-      'se podrá eliminar.',
-  eliminar:
-      () => ref.read(ubicacionRepositoryProvider).eliminarCiudad(c.codCiudad),
-);
+) =>
+    _eliminar(
+      context,
+      ref,
+      que: 'la ciudad',
+      nombre: c.ciudad,
+      detalle:
+          'Se elimina «${c.ciudad}» (${c.pais}). Si tiene zonas o sucursales, no '
+          'se podrá eliminar.',
+      eliminar: () =>
+          ref.read(ubicacionRepositoryProvider).eliminarCiudad(c.codCiudad),
+    );
 
 Future<void> eliminarZona(BuildContext context, WidgetRef ref, ZonaEntity z) =>
     _eliminar(
@@ -274,5 +275,6 @@ Future<void> eliminarZona(BuildContext context, WidgetRef ref, ZonaEntity z) =>
       detalle:
           'Se elimina «${z.zona}» (${z.ciudad}). Si alguna persona la tiene en '
           'su dirección, no se podrá eliminar.',
-      eliminar: () => ref.read(ubicacionRepositoryProvider).eliminarZona(z.codZona),
+      eliminar: () =>
+          ref.read(ubicacionRepositoryProvider).eliminarZona(z.codZona),
     );

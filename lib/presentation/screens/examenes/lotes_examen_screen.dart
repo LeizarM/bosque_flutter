@@ -34,7 +34,11 @@ class LotesExamenScreen extends ConsumerWidget {
 
     void refrescar() => ref.invalidate(tcpeLotesProvider);
 
-    final lote = abierto == null ? null : lotes.valueOrNull?.where((l) => l.codRolExamen == abierto).firstOrNull;
+    final lote = abierto == null
+        ? null
+        : lotes.valueOrNull
+            ?.where((l) => l.codRolExamen == abierto)
+            .firstOrNull;
     if (lote != null) {
       return PopScope(
         canPop: false,
@@ -47,9 +51,14 @@ class LotesExamenScreen extends ConsumerWidget {
             lote: lote,
             onVolver: () => ref.read(_abiertoProvider.notifier).state = null,
             onCambio: refrescar,
-            onCalificar:
-                () => context.go('/dashboard/${AppConstants.rutaTcpeResultados}', extra: lote.codRolExamen),
-            onEnVivo: () => context.go('/dashboard/${AppConstants.rutaTcpeEnVivo}', extra: lote.codRolExamen),
+            onCalificar: () => context.go(
+              '/dashboard/${AppConstants.rutaTcpeResultados}',
+              extra: lote.codRolExamen,
+            ),
+            onEnVivo: () => context.go(
+              '/dashboard/${AppConstants.rutaTcpeEnVivo}',
+              extra: lote.codRolExamen,
+            ),
           ),
         ),
       );
@@ -69,16 +78,20 @@ class LotesExamenScreen extends ConsumerWidget {
         }
 
         return Scaffold(
-          floatingActionButton:
-              compacto
-                  ? FloatingActionButton.extended(
-                    onPressed: generar,
-                    icon: const Icon(Icons.add),
-                    label: const Text('Generar lote'),
-                  )
-                  : null,
+          floatingActionButton: compacto
+              ? FloatingActionButton.extended(
+                  onPressed: generar,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Generar lote'),
+                )
+              : null,
           body: Padding(
-            padding: EdgeInsets.fromLTRB(margen, Esp.l, margen, compacto ? 0 : Esp.l),
+            padding: EdgeInsets.fromLTRB(
+              margen,
+              Esp.l,
+              margen,
+              compacto ? 0 : Esp.l,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -86,7 +99,8 @@ class LotesExamenScreen extends ConsumerWidget {
                   ceja: 'Exámenes · Lotes',
                   titulo: 'Lotes de exámenes',
                   icono: Icons.inventory_2_outlined,
-                  detalle: 'Un lote reúne los exámenes de una convocatoria o evaluación: misma categoría, duración y fecha.',
+                  detalle:
+                      'Un lote reúne los exámenes de una convocatoria o evaluación: misma categoría, duración y fecha.',
                   compacto: compacto,
                   acciones: [
                     IconButton(
@@ -110,103 +124,166 @@ class LotesExamenScreen extends ConsumerWidget {
                   child: lotes.when(
                     skipLoadingOnReload: true,
                     loading: () => const EsqueletoLista(),
-                    error: (e, _) => MensajeError(error: e, onReintentar: refrescar),
-                    data:
-                        (lista) => TablaExamenes<TcpeLoteEntity>(
-                          filas: lista,
-                          claveFila: (l) => l.codRolExamen,
-                          hayBotonFlotante: true,
-                          alTocarFila: (l) => ref.read(_abiertoProvider.notifier).state = l.codRolExamen,
-                          // La franja dice la modalidad, igual que su pastilla.
-                          tonoFila: (l) => l.modalidad == 'E' ? TonoExamen.terciario : TonoExamen.principal,
-                          vacio:
-                              filtro.codArea == null && filtro.codClasificacion == null && filtro.modalidad == null
-                                  ? VacioExamenes(
-                                    icono: Icons.inventory_2_outlined,
-                                    titulo: 'Todavía no hay lotes',
-                                    detalle:
-                                        'Un lote reparte un examen distinto a cada persona. Elige la categoría, la duración y '
-                                        'a quiénes va dirigido.',
-                                    accion: 'Generar el primer lote',
-                                    iconoAccion: Icons.add,
-                                    onAccion: generar,
-                                  )
-                                  : VacioExamenes(
-                                    icono: Icons.filter_alt_off_outlined,
-                                    titulo: 'Ningún lote coincide',
-                                    detalle: 'Quita algún filtro para ver más lotes.',
-                                    accion: 'Quitar filtros',
-                                    iconoAccion: Icons.filter_alt_off_outlined,
-                                    onAccion:
-                                        () => ref.read(_filtroProvider.notifier).state = (
-                                          codArea: null,
-                                          codClasificacion: null,
-                                          modalidad: null,
-                                        ),
-                                  ),
-                          columnas: [
-                            ColumnaExamen(
-                              'Lote',
-                              (l) => Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [CeldaTexto(l.titulo, fuerte: true), CeldaTexto(l.nombreClasificacion, apagado: true)],
+                    error: (e, _) =>
+                        MensajeError(error: e, onReintentar: refrescar),
+                    data: (lista) => TablaExamenes<TcpeLoteEntity>(
+                      filas: lista,
+                      claveFila: (l) => l.codRolExamen,
+                      hayBotonFlotante: true,
+                      alTocarFila: (l) => ref
+                          .read(_abiertoProvider.notifier)
+                          .state = l.codRolExamen,
+                      // La franja dice la modalidad, igual que su pastilla.
+                      tonoFila: (l) => l.modalidad == 'E'
+                          ? TonoExamen.terciario
+                          : TonoExamen.principal,
+                      vacio: filtro.codArea == null &&
+                              filtro.codClasificacion == null &&
+                              filtro.modalidad == null
+                          ? VacioExamenes(
+                              icono: Icons.inventory_2_outlined,
+                              titulo: 'Todavía no hay lotes',
+                              detalle:
+                                  'Un lote reparte un examen distinto a cada persona. Elige la categoría, la duración y '
+                                  'a quiénes va dirigido.',
+                              accion: 'Generar el primer lote',
+                              iconoAccion: Icons.add,
+                              onAccion: generar,
+                            )
+                          : VacioExamenes(
+                              icono: Icons.filter_alt_off_outlined,
+                              titulo: 'Ningún lote coincide',
+                              detalle: 'Quita algún filtro para ver más lotes.',
+                              accion: 'Quitar filtros',
+                              iconoAccion: Icons.filter_alt_off_outlined,
+                              onAccion: () =>
+                                  ref.read(_filtroProvider.notifier).state = (
+                                codArea: null,
+                                codClasificacion: null,
+                                modalidad: null,
                               ),
-                              flex: 5,
                             ),
-                            ColumnaExamen('Modalidad', (l) => PastillaModalidad(l.modalidad), flex: 2),
-                            ColumnaExamen('Ventana', (l) => CeldaTexto(ventanaTexto(l), apagado: true), flex: 3),
-                            ColumnaExamen('Duración', (l) => CeldaTexto(duracionTexto(l.duracionMinutos)), flex: 2),
-                            ColumnaExamen('Preg.', (l) => CeldaNumero('${l.cantidadPreg ?? 0}'), flex: 1, alinear: Alignment.centerRight),
-                            ColumnaExamen('Avance', (l) => _Avance(lote: l), flex: 4),
-                            ColumnaExamen('Mín.', (l) => CeldaNumero(nota(l.notaAprobacion)), flex: 1, alinear: Alignment.centerRight),
-                            ColumnaExamen('Aprob. / Repr.', (l) => _AprobadosReprobados(lote: l), flex: 2, alinear: Alignment.centerRight),
-                            ColumnaExamen(
-                              'Prom.',
-                              (l) => CeldaNota(l.promedio, minima: l.notaAprobacion),
-                              flex: 1,
-                              alinear: Alignment.centerRight,
-                            ),
-                          ],
-                          acciones: [
-                            AccionExamen('Ver detalle', Icons.open_in_new, (l) => ref.read(_abiertoProvider.notifier).state = l.codRolExamen),
-                            AccionExamen('Agregar exámenes', Icons.group_add_outlined, (l) async {
-                              final res = await agregarExamenes(context, l);
-                              if (res == null || !context.mounted) return;
-                              refrescar();
-                              await avisarGenerados(context, res);
-                            }, tono: TonoExamen.secundario),
-                          ],
-                          tarjeta:
-                              (l) => Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Wrap(
-                                    spacing: Esp.s,
-                                    runSpacing: Esp.xs,
-                                    children: [
-                                      PastillaModalidad(l.modalidad),
-                                      PastillaExamen(
-                                        texto: duracionTexto(l.duracionMinutos),
-                                        tono: TonoExamen.secundario,
-                                        icono: Icons.timer_outlined,
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: Esp.s),
-                                  Text(oGuion(l.titulo), style: Theme.of(context).textTheme.titleSmall),
-                                  const SizedBox(height: Esp.xs),
-                                  Text(oGuion(l.nombreClasificacion), style: context.apagado()),
-                                  Text('Ventana ${ventanaTexto(l)}', style: context.apagado()),
-                                  Text(
-                                    'Nota mínima ${nota(l.notaAprobacion)} · ${l.aprobados} aprobados · ${l.reprobados} reprobados',
-                                    style: context.apagado(),
-                                  ),
-                                  const SizedBox(height: Esp.m),
-                                  _Avance(lote: l, leyenda: true),
-                                ],
+                      columnas: [
+                        ColumnaExamen(
+                          'Lote',
+                          (l) => Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              CeldaTexto(l.titulo, fuerte: true),
+                              CeldaTexto(
+                                l.nombreClasificacion,
+                                apagado: true,
                               ),
+                            ],
+                          ),
+                          flex: 5,
                         ),
+                        ColumnaExamen(
+                          'Modalidad',
+                          (l) => PastillaModalidad(l.modalidad),
+                          flex: 2,
+                        ),
+                        ColumnaExamen(
+                          'Ventana',
+                          (l) => CeldaTexto(ventanaTexto(l), apagado: true),
+                          flex: 3,
+                        ),
+                        ColumnaExamen(
+                          'Duración',
+                          (l) => CeldaTexto(duracionTexto(l.duracionMinutos)),
+                          flex: 2,
+                        ),
+                        ColumnaExamen(
+                          'Preg.',
+                          (l) => CeldaNumero('${l.cantidadPreg ?? 0}'),
+                          flex: 1,
+                          alinear: Alignment.centerRight,
+                        ),
+                        ColumnaExamen(
+                          'Avance',
+                          (l) => _Avance(lote: l),
+                          flex: 4,
+                        ),
+                        ColumnaExamen(
+                          'Mín.',
+                          (l) => CeldaNumero(nota(l.notaAprobacion)),
+                          flex: 1,
+                          alinear: Alignment.centerRight,
+                        ),
+                        ColumnaExamen(
+                          'Aprob. / Repr.',
+                          (l) => _AprobadosReprobados(lote: l),
+                          flex: 2,
+                          alinear: Alignment.centerRight,
+                        ),
+                        ColumnaExamen(
+                          'Prom.',
+                          (l) => CeldaNota(
+                            l.promedio,
+                            minima: l.notaAprobacion,
+                          ),
+                          flex: 1,
+                          alinear: Alignment.centerRight,
+                        ),
+                      ],
+                      acciones: [
+                        AccionExamen(
+                          'Ver detalle',
+                          Icons.open_in_new,
+                          (l) => ref.read(_abiertoProvider.notifier).state =
+                              l.codRolExamen,
+                        ),
+                        AccionExamen(
+                          'Agregar exámenes',
+                          Icons.group_add_outlined,
+                          (l) async {
+                            final res = await agregarExamenes(context, l);
+                            if (res == null || !context.mounted) return;
+                            refrescar();
+                            await avisarGenerados(context, res);
+                          },
+                          tono: TonoExamen.secundario,
+                        ),
+                      ],
+                      tarjeta: (l) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            spacing: Esp.s,
+                            runSpacing: Esp.xs,
+                            children: [
+                              PastillaModalidad(l.modalidad),
+                              PastillaExamen(
+                                texto: duracionTexto(l.duracionMinutos),
+                                tono: TonoExamen.secundario,
+                                icono: Icons.timer_outlined,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: Esp.s),
+                          Text(
+                            oGuion(l.titulo),
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: Esp.xs),
+                          Text(
+                            oGuion(l.nombreClasificacion),
+                            style: context.apagado(),
+                          ),
+                          Text(
+                            'Ventana ${ventanaTexto(l)}',
+                            style: context.apagado(),
+                          ),
+                          Text(
+                            'Nota mínima ${nota(l.notaAprobacion)} · ${l.aprobados} aprobados · ${l.reprobados} reprobados',
+                            style: context.apagado(),
+                          ),
+                          const SizedBox(height: Esp.m),
+                          _Avance(lote: l, leyenda: true),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -264,9 +341,15 @@ class _AprobadosReprobados extends StatelessWidget {
     return Text.rich(
       TextSpan(
         children: [
-          TextSpan(text: '${lote.aprobados}', style: TextStyle(color: cs.primary)),
+          TextSpan(
+            text: '${lote.aprobados}',
+            style: TextStyle(color: cs.primary),
+          ),
           const TextSpan(text: ' / '),
-          TextSpan(text: '${lote.reprobados}', style: TextStyle(color: lote.reprobados > 0 ? cs.error : null)),
+          TextSpan(
+            text: '${lote.reprobados}',
+            style: TextStyle(color: lote.reprobados > 0 ? cs.error : null),
+          ),
         ],
       ),
       style: context.numero(fuerte: true),
@@ -283,20 +366,30 @@ class _Filtros extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final f = ref.watch(_filtroProvider);
     final areas = ref.watch(tcpeAreasProvider).valueOrNull ?? const [];
-    final categorias = ref.watch(tcpeCategoriasProvider).valueOrNull ?? const [];
+    final categorias =
+        ref.watch(tcpeCategoriasProvider).valueOrNull ?? const [];
     void cambiar(FiltroLotes n) => ref.read(_filtroProvider.notifier).state = n;
-    final activos = [f.codArea, f.codClasificacion, f.modalidad].where((v) => v != null).length;
+    final activos = [
+      f.codArea,
+      f.codClasificacion,
+      f.modalidad,
+    ].where((v) => v != null).length;
     return FiltrosExamenes(
       compacto: compacto,
       activos: activos,
-      onLimpiar: () => cambiar((codArea: null, codClasificacion: null, modalidad: null)),
+      onLimpiar: () =>
+          cambiar((codArea: null, codClasificacion: null, modalidad: null)),
       campos: [
         ComboFiltro<BigInt>(
           etiqueta: 'Área',
           valor: f.codArea,
           textoTodos: 'Todas',
           opciones: [for (final a in areas) (a.codArea, a.nombreArea ?? '')],
-          onCambio: (v) => cambiar((codArea: v, codClasificacion: null, modalidad: f.modalidad)),
+          onCambio: (v) => cambiar((
+            codArea: v,
+            codClasificacion: null,
+            modalidad: f.modalidad,
+          )),
         ),
         ComboFiltro<BigInt>(
           etiqueta: 'Categoría',
@@ -305,9 +398,14 @@ class _Filtros extends ConsumerWidget {
           ancho: 260,
           opciones: [
             for (final c in categorias)
-              if (f.codArea == null || c.codArea == f.codArea) (c.codClasificacion, c.nombre ?? ''),
+              if (f.codArea == null || c.codArea == f.codArea)
+                (c.codClasificacion, c.nombre ?? ''),
           ],
-          onCambio: (v) => cambiar((codArea: f.codArea, codClasificacion: v, modalidad: f.modalidad)),
+          onCambio: (v) => cambiar((
+            codArea: f.codArea,
+            codClasificacion: v,
+            modalidad: f.modalidad,
+          )),
         ),
         ComboFiltro<String>(
           etiqueta: 'Modalidad',
@@ -315,7 +413,11 @@ class _Filtros extends ConsumerWidget {
           textoTodos: 'Todas',
           ancho: 180,
           opciones: const [('O', 'En línea'), ('E', 'Escrito')],
-          onCambio: (v) => cambiar((codArea: f.codArea, codClasificacion: f.codClasificacion, modalidad: v)),
+          onCambio: (v) => cambiar((
+            codArea: f.codArea,
+            codClasificacion: f.codClasificacion,
+            modalidad: v,
+          )),
         ),
       ],
     );

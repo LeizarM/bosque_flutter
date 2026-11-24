@@ -83,11 +83,10 @@ class MargenTeclado extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding:
-        padding +
-        EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: child,
-  );
+        padding: padding +
+            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: child,
+      );
 }
 
 /// El margen de las páginas del módulo.
@@ -140,8 +139,7 @@ class InsigniaTarea extends StatelessWidget {
     double tam = 40,
   }) {
     return InsigniaTarea(
-      icono:
-          icono ??
+      icono: icono ??
           TareaPendienteTile.tipoDeAccion(idATR)?.icono ??
           Icons.task_alt,
       fondo: TareasColors.tipoTarea(context, idATR),
@@ -156,7 +154,8 @@ class InsigniaTarea extends StatelessWidget {
     BuildContext context,
     IconData icono, {
     double tam = 40,
-  }) => InsigniaTarea.deTipo(context, null, icono: icono, tam: tam);
+  }) =>
+      InsigniaTarea.deTipo(context, null, icono: icono, tam: tam);
 
   @override
   Widget build(BuildContext context) {
@@ -278,39 +277,40 @@ class EstadoTareas extends StatelessWidget {
     String? detalle,
     Object? error,
     required VoidCallback onReintentar,
-  }) => EstadoTareas(
-    key: key,
-    icono: Icons.cloud_off_outlined,
-    titulo: titulo,
-    detalle: detalle ?? (error == null ? null : mensajeError(error)),
-    tono: TonoEstadoTareas.error,
-    accion: FilledButton.tonalIcon(
-      onPressed: onReintentar,
-      icon: const Icon(Icons.refresh, size: 18),
-      label: const Text('Reintentar'),
-    ),
-  );
+  }) =>
+      EstadoTareas(
+        key: key,
+        icono: Icons.cloud_off_outlined,
+        titulo: titulo,
+        detalle: detalle ?? (error == null ? null : mensajeError(error)),
+        tono: TonoEstadoTareas.error,
+        accion: FilledButton.tonalIcon(
+          onPressed: onReintentar,
+          icon: const Icon(Icons.refresh, size: 18),
+          label: const Text('Reintentar'),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final (Color fondo, Color color) = switch (tono) {
       TonoEstadoTareas.neutro => (
-        tema.colorScheme.surfaceContainerHighest,
-        tema.colorScheme.onSurfaceVariant,
-      ),
+          tema.colorScheme.surfaceContainerHighest,
+          tema.colorScheme.onSurfaceVariant,
+        ),
       TonoEstadoTareas.error => (
-        TareasColors.vencido(context),
-        TareasColors.vencidoTexto(context),
-      ),
+          TareasColors.vencido(context),
+          TareasColors.vencidoTexto(context),
+        ),
       TonoEstadoTareas.listo => (
-        TareasColors.realizado(context),
-        TareasColors.realizadoTexto(context),
-      ),
+          TareasColors.realizado(context),
+          TareasColors.realizadoTexto(context),
+        ),
       TonoEstadoTareas.aviso => (
-        TareasColors.pendiente(context),
-        TareasColors.pendienteTexto(context),
-      ),
+          TareasColors.pendiente(context),
+          TareasColors.pendienteTexto(context),
+        ),
     };
 
     // Scrollea si no entra: en un teléfono con teclado abierto el hueco puede
@@ -461,11 +461,12 @@ class PildoraTareas extends StatelessWidget {
     BuildContext context,
     int idFrec,
     String texto,
-  ) => PildoraTareas(
-    texto: texto,
-    fondo: TareasColors.frecuencia(context, idFrec),
-    color: TareasColors.frecuenciaTexto(context, idFrec),
-  );
+  ) =>
+      PildoraTareas(
+        texto: texto,
+        fondo: TareasColors.frecuencia(context, idFrec),
+        color: TareasColors.frecuenciaTexto(context, idFrec),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -473,10 +474,9 @@ class PildoraTareas extends StatelessWidget {
       texto,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-        color: color,
-        fontWeight: Peso.titulo,
-      ),
+      style: Theme.of(
+        context,
+      ).textTheme.labelMedium?.copyWith(color: color, fontWeight: Peso.titulo),
     );
     final pildora = DecoratedBox(
       decoration: BoxDecoration(
@@ -485,20 +485,21 @@ class PildoraTareas extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Esp.s, vertical: 3),
-        child:
-            icono == null
-                ? nombre
-                : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icono, size: 14, color: color),
-                    const SizedBox(width: Esp.xs),
-                    nombre,
-                  ],
-                ),
+        child: icono == null
+            ? nombre
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icono, size: 14, color: color),
+                  const SizedBox(width: Esp.xs),
+                  nombre,
+                ],
+              ),
       ),
     );
-    return tooltip == null ? pildora : Tooltip(message: tooltip!, child: pildora);
+    return tooltip == null
+        ? pildora
+        : Tooltip(message: tooltip!, child: pildora);
   }
 }
 

@@ -83,18 +83,16 @@ class ResumenCheques extends StatelessWidget {
       ),
       _Recuadro(
         key: const ValueKey('resumen-atrasados'),
-        icono:
-            r.atrasados > 0
-                ? Icons.warning_amber_rounded
-                : Icons.check_circle_outline,
+        icono: r.atrasados > 0
+            ? Icons.warning_amber_rounded
+            : Icons.check_circle_outline,
         rotulo: 'Cobro atrasado',
         // Cero atrasados es una buena noticia, y se pinta como tal.
         tono: r.atrasados > 0 ? SemanticaCheque.peligro : SemanticaCheque.exito,
         valor: _Cifra('${r.atrasados}'),
-        pie:
-            r.atrasados == 0
-                ? (variasPaginas ? 'ninguno en esta página' : 'ninguno')
-                : (variasPaginas ? enPagina : 'pasados de fecha'),
+        pie: r.atrasados == 0
+            ? (variasPaginas ? 'ninguno en esta página' : 'ninguno')
+            : (variasPaginas ? enPagina : 'pasados de fecha'),
       ),
       _Recuadro(
         key: const ValueKey('resumen-monto'),
@@ -118,7 +116,8 @@ class ResumenCheques extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: _anchoMaximoRecuadro * columnas + Esp.m * (columnas - 1),
+              maxWidth:
+                  _anchoMaximoRecuadro * columnas + Esp.m * (columnas - 1),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -134,10 +133,9 @@ class ResumenCheques extends StatelessWidget {
                         for (var j = 0; j < columnas; j++) ...[
                           if (j > 0) const SizedBox(width: Esp.m),
                           Expanded(
-                            child:
-                                j < filasDeRecuadros[i].length
-                                    ? filasDeRecuadros[i][j]
-                                    : const SizedBox.shrink(),
+                            child: j < filasDeRecuadros[i].length
+                                ? filasDeRecuadros[i][j]
+                                : const SizedBox.shrink(),
                           ),
                         ],
                       ],
@@ -152,7 +150,8 @@ class ResumenCheques extends StatelessWidget {
     );
   }
 
-  static String _textoCobranHoy(int n) => n == 1 ? '1 cobra hoy' : '$n cobran hoy';
+  static String _textoCobranHoy(int n) =>
+      n == 1 ? '1 cobra hoy' : '$n cobran hoy';
 }
 
 /// Un recuadro: icono y rotulo arriba, el valor grande y una linea de contexto.
@@ -205,7 +204,10 @@ class _Recuadro extends StatelessWidget {
           border: Border.all(color: bordeFinal.withValues(alpha: 0.35)),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Esp.m, vertical: Esp.m),
+          padding: const EdgeInsets.symmetric(
+            horizontal: Esp.m,
+            vertical: Esp.m,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -262,10 +264,10 @@ class _Cifra extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FittedBox(
-    fit: BoxFit.scaleDown,
-    alignment: Alignment.centerLeft,
-    child: Text(texto, style: context.cifraCheque(fuerte: true, tam: 24)),
-  );
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(texto, style: context.cifraCheque(fuerte: true, tam: 24)),
+      );
 }
 
 /// El monto de la pagina, una linea por moneda: «Bs 12,500.00» y «$us 800.00».

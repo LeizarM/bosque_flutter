@@ -18,7 +18,10 @@ import 'package:bosque_flutter/domain/entities/tcpe_revision_item_entity.dart';
 import 'package:bosque_flutter/presentation/widgets/examenes/comun_examenes.dart';
 
 /// Abre la revisión. Devuelve true si algo cambió.
-Future<bool> revisarExamen(BuildContext context, TcpeResultadoExamenEntity examen) async {
+Future<bool> revisarExamen(
+  BuildContext context,
+  TcpeResultadoExamenEntity examen,
+) async {
   final r = await mostrarFormulario<bool>(
     context,
     (completa) => RevisionExamen(examen: examen, completa: completa),
@@ -27,7 +30,11 @@ Future<bool> revisarExamen(BuildContext context, TcpeResultadoExamenEntity exame
 }
 
 class RevisionExamen extends ConsumerStatefulWidget {
-  const RevisionExamen({super.key, required this.examen, required this.completa});
+  const RevisionExamen({
+    super.key,
+    required this.examen,
+    required this.completa,
+  });
 
   final TcpeResultadoExamenEntity examen;
   final bool completa;
@@ -49,10 +56,10 @@ class _RevisionExamenState extends ConsumerState<RevisionExamen> {
     setState(() => _marcando.add(item.codPreguntaH));
     try {
       await ref.read(examenesRepositoryProvider).marcarRespuesta(
-        codExamen: _cod,
-        codRespuestaH: codRespuestaH,
-        esCorrecta: correcta,
-      );
+            codExamen: _cod,
+            codRespuestaH: codRespuestaH,
+            esCorrecta: correcta,
+          );
       _cambio = true;
       ref.invalidate(tcpeRevisionProvider(_cod));
     } catch (e) {
@@ -66,13 +73,15 @@ class _RevisionExamenState extends ConsumerState<RevisionExamen> {
     final ok = await confirmar(
       context,
       titulo: 'Cerrar calificación',
-      detalle: 'Se calcula la nota con las respuestas correctas sobre el total de preguntas.',
+      detalle:
+          'Se calcula la nota con las respuestas correctas sobre el total de preguntas.',
       textoConfirmar: 'Cerrar',
     );
     if (!ok || !mounted) return;
     setState(() => _cerrando = true);
     try {
-      final msg = await ref.read(examenesRepositoryProvider).cerrarCalificacion(_cod);
+      final msg =
+          await ref.read(examenesRepositoryProvider).cerrarCalificacion(_cod);
       if (!mounted) return;
       avisar(context, msg ?? 'Calificación cerrada.');
       Navigator.pop(context, true);
@@ -88,9 +97,13 @@ class _RevisionExamenState extends ConsumerState<RevisionExamen> {
     final items = ref.watch(tcpeRevisionProvider(_cod));
     final lista = items.valueOrNull ?? const <TcpeRevisionItemEntity>[];
     final pendientes = lista.where((i) => i.pendiente).length;
-    final entregado = EstadoExamenTcpe.desde(widget.examen.estado) != EstadoExamenTcpe.enCurso &&
-        EstadoExamenTcpe.desde(widget.examen.estado) != EstadoExamenTcpe.sinIniciar;
-    final nombre = (widget.examen.nombreCompleto ?? '').trim().isEmpty ? widget.examen.login : widget.examen.nombreCompleto;
+    final entregado = EstadoExamenTcpe.desde(widget.examen.estado) !=
+            EstadoExamenTcpe.enCurso &&
+        EstadoExamenTcpe.desde(widget.examen.estado) !=
+            EstadoExamenTcpe.sinIniciar;
+    final nombre = (widget.examen.nombreCompleto ?? '').trim().isEmpty
+        ? widget.examen.login
+        : widget.examen.nombreCompleto;
 
     return MarcoFormulario(
       titulo: 'Revisión · ${nombre ?? ''}',
@@ -99,40 +112,54 @@ class _RevisionExamenState extends ConsumerState<RevisionExamen> {
       ancho: 760,
       cuerpo: items.when(
         skipLoadingOnReload: true,
-        loading: () => const SizedBox(height: 320, child: EsqueletoLista(filas: 4, altoFila: 64)),
-        error: (e, _) => MensajeError(error: e, compacto: true, onReintentar: () => ref.invalidate(tcpeRevisionProvider(_cod))),
-        data:
-            (lista) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  pendientes == 0
-                      ? 'No quedan respuestas escritas por marcar.'
-                      : 'Quedan $pendientes ${pendientes == 1 ? 'respuesta escrita' : 'respuestas escritas'} por marcar.',
-                  style: context.apagado(),
-                ),
-                const SizedBox(height: Esp.m),
-                if (lista.isEmpty)
-                  const NotaDelDato(texto: 'Este examen todavía no tiene respuestas para revisar.'),
-                for (final item in [...lista]..sort((a, b) => a.orden.compareTo(b.orden)))
-                  _Item(
-                    item: item,
-                    marcando: _marcando.contains(item.codPreguntaH),
-                    puedeMarcar: entregado,
-                    onMarcar: (v) => _marcar(item, v),
-                  ),
-              ],
+        loading: () => const SizedBox(
+          height: 320,
+          child: EsqueletoLista(filas: 4, altoFila: 64),
+        ),
+        error: (e, _) => MensajeError(
+          error: e,
+          compacto: true,
+          onReintentar: () => ref.invalidate(tcpeRevisionProvider(_cod)),
+        ),
+        data: (lista) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              pendientes == 0
+                  ? 'No quedan respuestas escritas por marcar.'
+                  : 'Quedan $pendientes ${pendientes == 1 ? 'respuesta escrita' : 'respuestas escritas'} por marcar.',
+              style: context.apagado(),
             ),
+            const SizedBox(height: Esp.m),
+            if (lista.isEmpty)
+              const NotaDelDato(
+                texto: 'Este examen todavía no tiene respuestas para revisar.',
+              ),
+            for (final item in [
+              ...lista
+            ]..sort((a, b) => a.orden.compareTo(b.orden)))
+              _Item(
+                item: item,
+                marcando: _marcando.contains(item.codPreguntaH),
+                puedeMarcar: entregado,
+                onMarcar: (v) => _marcar(item, v),
+              ),
+          ],
+        ),
       ),
       acciones: [
-        TextButton(onPressed: () => Navigator.pop(context, _cambio), child: const Text('Cerrar')),
+        TextButton(
+          onPressed: () => Navigator.pop(context, _cambio),
+          child: const Text('Cerrar'),
+        ),
         BotonAccion(
           etiqueta: 'Cerrar calificación',
           etiquetaOcupado: 'Calculando nota…',
           icono: Icons.verified_outlined,
           ocupado: _cerrando,
-          onPressed: !entregado || !items.hasValue || pendientes > 0 ? null : _cerrar,
+          onPressed:
+              !entregado || !items.hasValue || pendientes > 0 ? null : _cerrar,
         ),
       ],
     );
@@ -140,7 +167,12 @@ class _RevisionExamenState extends ConsumerState<RevisionExamen> {
 }
 
 class _Item extends StatelessWidget {
-  const _Item({required this.item, required this.marcando, required this.puedeMarcar, required this.onMarcar});
+  const _Item({
+    required this.item,
+    required this.marcando,
+    required this.puedeMarcar,
+    required this.onMarcar,
+  });
 
   final TcpeRevisionItemEntity item;
   final bool marcando;
@@ -160,7 +192,10 @@ class _Item extends StatelessWidget {
       padding: const EdgeInsets.all(Esp.m),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Esquina.media),
-        border: Border.all(color: item.pendiente ? cs.tertiary : cs.outlineVariant, width: item.pendiente ? 1.5 : 1),
+        border: Border.all(
+          color: item.pendiente ? cs.tertiary : cs.outlineVariant,
+          width: item.pendiente ? 1.5 : 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -170,60 +205,100 @@ class _Item extends StatelessWidget {
             children: [
               SizedBox(
                 width: 32,
-                child: Text('${item.orden}.', style: const TextStyle(fontFamily: fuenteFija, fontWeight: FontWeight.w700)),
+                child: Text(
+                  '${item.orden}.',
+                  style: const TextStyle(
+                    fontFamily: fuenteFija,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
-              Expanded(child: Text(item.pregunta ?? '', style: Theme.of(context).textTheme.bodyLarge)),
+              Expanded(
+                child: Text(
+                  item.pregunta ?? '',
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
               const SizedBox(width: Esp.s),
               Icon(icono, size: 18, color: color),
               const SizedBox(width: Esp.xs),
-              Text(texto, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color)),
+              Text(
+                texto,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelMedium?.copyWith(color: color),
+              ),
             ],
           ),
           const SizedBox(height: Esp.s),
           Padding(
             padding: const EdgeInsets.only(left: 32),
-            child:
-                item.esCerrada
-                    ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _Par('Marcó', item.marcadas?.isNotEmpty == true ? item.marcadas! : 'Nada'),
-                        _Par('Válidas', item.correctas ?? '--'),
-                      ],
-                    )
-                    : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _Par('Respondió', (item.respuestaU ?? '').trim().isEmpty ? 'Sin respuesta' : item.respuestaU!),
-                        _Par('Modelo', item.respuestaModelo ?? '--'),
-                        const SizedBox(height: Esp.s),
-                        Row(
-                          children: [
-                            if (marcando)
-                              const Padding(
-                                padding: EdgeInsets.only(right: Esp.s),
-                                child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-                              ),
-                            Flexible(
-                              child: SegmentedButton<bool>(
-                                emptySelectionAllowed: true,
-                                segments: const [
-                                  ButtonSegment(value: true, label: Text('Correcta'), icon: Icon(Icons.check)),
-                                  ButtonSegment(value: false, label: Text('Incorrecta'), icon: Icon(Icons.close)),
-                                ],
-                                selected: {if (item.esCorrecta != null) item.esCorrecta!},
-                                onSelectionChanged:
-                                    !puedeMarcar || marcando
-                                        ? null
-                                        : (s) {
-                                          if (s.isNotEmpty) onMarcar(s.first);
-                                        },
+            child: item.esCerrada
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _Par(
+                        'Marcó',
+                        item.marcadas?.isNotEmpty == true
+                            ? item.marcadas!
+                            : 'Nada',
+                      ),
+                      _Par('Válidas', item.correctas ?? '--'),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _Par(
+                        'Respondió',
+                        (item.respuestaU ?? '').trim().isEmpty
+                            ? 'Sin respuesta'
+                            : item.respuestaU!,
+                      ),
+                      _Par('Modelo', item.respuestaModelo ?? '--'),
+                      const SizedBox(height: Esp.s),
+                      Row(
+                        children: [
+                          if (marcando)
+                            const Padding(
+                              padding: EdgeInsets.only(right: Esp.s),
+                              child: SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               ),
                             ),
-                          ],
-                        ),
-                      ],
-                    ),
+                          Flexible(
+                            child: SegmentedButton<bool>(
+                              emptySelectionAllowed: true,
+                              segments: const [
+                                ButtonSegment(
+                                  value: true,
+                                  label: Text('Correcta'),
+                                  icon: Icon(Icons.check),
+                                ),
+                                ButtonSegment(
+                                  value: false,
+                                  label: Text('Incorrecta'),
+                                  icon: Icon(Icons.close),
+                                ),
+                              ],
+                              selected: {
+                                if (item.esCorrecta != null) item.esCorrecta!,
+                              },
+                              onSelectionChanged: !puedeMarcar || marcando
+                                  ? null
+                                  : (s) {
+                                      if (s.isNotEmpty) onMarcar(s.first);
+                                    },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
           ),
         ],
       ),
@@ -239,20 +314,26 @@ class _Par extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: Esp.xs),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(width: 84, child: Text(rotulo, style: context.apagado())),
-        Expanded(child: SelectableText(valor)),
-      ],
-    ),
-  );
+        padding: const EdgeInsets.only(bottom: Esp.xs),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(width: 84, child: Text(rotulo, style: context.apagado())),
+            Expanded(child: SelectableText(valor)),
+          ],
+        ),
+      );
 }
 
 /// Pide la nota manual de un examen escrito.
-Future<double?> pedirNotaManual(BuildContext context, TcpeResultadoExamenEntity examen) =>
-    showDialog<double>(context: context, builder: (_) => _DialogoNota(examen: examen));
+Future<double?> pedirNotaManual(
+  BuildContext context,
+  TcpeResultadoExamenEntity examen,
+) =>
+    showDialog<double>(
+      context: context,
+      builder: (_) => _DialogoNota(examen: examen),
+    );
 
 class _DialogoNota extends StatefulWidget {
   const _DialogoNota({required this.examen});
@@ -288,27 +369,50 @@ class _DialogoNotaState extends State<_DialogoNota> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text((e.nombreCompleto ?? '').trim().isEmpty ? (e.login ?? '') : e.nombreCompleto!, style: context.apagado()),
+              Text(
+                (e.nombreCompleto ?? '').trim().isEmpty
+                    ? (e.login ?? '')
+                    : e.nombreCompleto!,
+                style: context.apagado(),
+              ),
               const SizedBox(height: Esp.m),
               TextFormField(
                 controller: _nota,
                 autofocus: true,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')), LengthLimitingTextInputFormatter(6)],
-                decoration: const InputDecoration(labelText: 'Nota', suffixText: '/ 100', border: OutlineInputBorder()),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  LengthLimitingTextInputFormatter(6),
+                ],
+                decoration: const InputDecoration(
+                  labelText: 'Nota',
+                  suffixText: '/ 100',
+                  border: OutlineInputBorder(),
+                ),
                 // Solo el formato: el rango lo valida el SP (N) con su propio mensaje.
-                validator: (v) => double.tryParse((v ?? '').replaceAll(',', '.')) == null ? 'Escribe la nota' : null,
+                validator: (v) =>
+                    double.tryParse((v ?? '').replaceAll(',', '.')) == null
+                        ? 'Escribe la nota'
+                        : null,
               ),
             ],
           ),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
         FilledButton(
           onPressed: () {
             if (!_form.currentState!.validate()) return;
-            Navigator.pop(context, double.parse(_nota.text.replaceAll(',', '.')));
+            Navigator.pop(
+              context,
+              double.parse(_nota.text.replaceAll(',', '.')),
+            );
           },
           child: const Text('Guardar nota'),
         ),

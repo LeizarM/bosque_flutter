@@ -45,7 +45,10 @@ Future<void> cargarClaveSapConexion(
 
 /// Inicia y cierra sesión en SAP con lo guardado, para comprobarlo sin enviar nada.
 Future<void> probarSapConexion(BuildContext context, SapConexionEntity c) =>
-    showDialog<void>(context: context, builder: (_) => _DialogoProbar(conexion: c));
+    showDialog<void>(
+      context: context,
+      builder: (_) => _DialogoProbar(conexion: c),
+    );
 
 Future<void> eliminarSapConexion(
   BuildContext context,
@@ -63,7 +66,8 @@ Future<void> eliminarSapConexion(
   );
   if (!ok || !context.mounted) return;
   try {
-    final mensaje = await ref.read(sapConexionRepoProvider).eliminar(c.idConexion!);
+    final mensaje =
+        await ref.read(sapConexionRepoProvider).eliminar(c.idConexion!);
     if (!context.mounted) return;
     avisar(context, mensaje);
     _releer(ref);
@@ -85,7 +89,8 @@ class _DialogoConexion extends ConsumerStatefulWidget {
 
 class _DialogoConexionState extends ConsumerState<_DialogoConexion> {
   final _form = GlobalKey<FormState>();
-  late final SapConexionEntity _base = widget.actual ?? SapConexionEntity.plantilla();
+  late final SapConexionEntity _base =
+      widget.actual ?? SapConexionEntity.plantilla();
 
   late int? _codEmpresa = widget.actual?.codEmpresa;
   late String _ambiente = _base.ambiente;
@@ -151,10 +156,12 @@ class _DialogoConexionState extends ConsumerState<_DialogoConexion> {
     final esAlta = widget.actual == null;
 
     return Dialog(
-      insetPadding:
-          compacto
-              ? const EdgeInsets.all(Esp.m)
-              : const EdgeInsets.symmetric(horizontal: Esp.xxl, vertical: Esp.xl),
+      insetPadding: compacto
+          ? const EdgeInsets.all(Esp.m)
+          : const EdgeInsets.symmetric(
+              horizontal: Esp.xxl,
+              vertical: Esp.xl,
+            ),
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -171,13 +178,16 @@ class _DialogoConexionState extends ConsumerState<_DialogoConexion> {
                 children: [
                   Expanded(
                     child: Text(
-                      esAlta ? 'Agregar conexión' : 'Conexión ${widget.actual!.nombre}',
+                      esAlta
+                          ? 'Agregar conexión'
+                          : 'Conexión ${widget.actual!.nombre}',
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
                   IconButton(
                     tooltip: 'Cerrar',
-                    onPressed: _guardando ? null : () => Navigator.of(context).pop(),
+                    onPressed:
+                        _guardando ? null : () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close),
                   ),
                 ],
@@ -196,12 +206,15 @@ class _DialogoConexionState extends ConsumerState<_DialogoConexion> {
                         controller: _nombre,
                         decoration: const InputDecoration(
                           labelText: 'Nombre',
-                          helperText: 'Es lo que eligen los módulos: por ejemplo «IMPEXPAP - Producción».',
+                          helperText:
+                              'Es lo que eligen los módulos: por ejemplo «IMPEXPAP - Producción».',
                           helperMaxLines: 2,
                           border: OutlineInputBorder(),
                           prefixIcon: Icon(Icons.hub_outlined),
                         ),
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Obligatorio' : null,
+                        validator: (v) => v == null || v.trim().isEmpty
+                            ? 'Obligatorio'
+                            : null,
                       ),
                       const SizedBox(height: Esp.l),
                       _empresa(),
@@ -222,19 +235,25 @@ class _DialogoConexionState extends ConsumerState<_DialogoConexion> {
                           ),
                         ],
                         selected: {_ambiente},
-                        onSelectionChanged:
-                            _guardando ? null : (s) => setState(() => _ambiente = s.first),
+                        onSelectionChanged: _guardando
+                            ? null
+                            : (s) => setState(() => _ambiente = s.first),
                       ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text('Habilitada'),
-                        subtitle: const Text('Deshabilitada, ningún módulo la usa.'),
+                        subtitle: const Text(
+                          'Deshabilitada, ningún módulo la usa.',
+                        ),
                         value: _habilitada,
-                        onChanged: _guardando ? null : (v) => setState(() => _habilitada = v),
+                        onChanged: _guardando
+                            ? null
+                            : (v) => setState(() => _habilitada = v),
                       ),
                       SeccionCampos(
                         titulo: 'Dónde corren los SP',
-                        ayuda: 'La base de SAP de la empresa. Sin linked server, en la misma instancia que BOSQUE.',
+                        ayuda:
+                            'La base de SAP de la empresa. Sin linked server, en la misma instancia que BOSQUE.',
                         compacto: compacto,
                         campos: [
                           CampoSeccion(_baseSap, 'Base de SAP (CompanyDB)'),
@@ -248,14 +267,20 @@ class _DialogoConexionState extends ConsumerState<_DialogoConexion> {
                       ),
                       SeccionCampos(
                         titulo: 'Service Layer',
-                        ayuda: 'La contraseña se carga aparte, con «Contraseña», y se guarda cifrada.',
+                        ayuda:
+                            'La contraseña se carga aparte, con «Contraseña», y se guarda cifrada.',
                         compacto: compacto,
                         campos: [
-                          CampoSeccion(_slUrl, 'URL', ayuda: 'Por ejemplo https://sequoia:50000/b1s/v1/'),
+                          CampoSeccion(
+                            _slUrl,
+                            'URL',
+                            ayuda: 'Por ejemplo https://sequoia:50000/b1s/v1/',
+                          ),
                           CampoSeccion(_slUsuario, 'Usuario'),
                         ],
                       ),
-                      if (_error != null) NotaDelDato(tono: TonoNota.error, texto: _error!),
+                      if (_error != null)
+                        NotaDelDato(tono: TonoNota.error, texto: _error!),
                     ],
                   ),
                 ),
@@ -263,12 +288,16 @@ class _DialogoConexionState extends ConsumerState<_DialogoConexion> {
             ),
             const Divider(height: 1),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Esp.xl, vertical: Esp.m),
+              padding: const EdgeInsets.symmetric(
+                horizontal: Esp.xl,
+                vertical: Esp.m,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   TextButton(
-                    onPressed: _guardando ? null : () => Navigator.of(context).pop(),
+                    onPressed:
+                        _guardando ? null : () => Navigator.of(context).pop(),
                     child: const Text('Cancelar'),
                   ),
                   const SizedBox(width: Esp.s),
@@ -293,23 +322,27 @@ class _DialogoConexionState extends ConsumerState<_DialogoConexion> {
     return empresas.when(
       loading: () => const LinearProgressIndicator(),
       error: (e, _) => MensajeError(error: e, compacto: true),
-      data:
-          (lista) => DropdownButtonFormField<int>(
-            decoration: InputDecoration(
-              labelText: 'Empresa',
-              helperText: _empresaFija ? 'La usan módulos de esta empresa: no se puede cambiar.' : null,
-              border: const OutlineInputBorder(),
-              prefixIcon: const Icon(Icons.business_outlined),
-            ),
-            isExpanded: true,
-            value: lista.any((e) => e.codEmpresa == _codEmpresa) ? _codEmpresa : null,
-            hint: const Text('Elige la empresa'),
-            items: [
-              for (final e in lista) DropdownMenuItem(value: e.codEmpresa, child: Text(e.nombre)),
-            ],
-            onChanged:
-                _guardando || _empresaFija ? null : (v) => setState(() => _codEmpresa = v),
-          ),
+      data: (lista) => DropdownButtonFormField<int>(
+        decoration: InputDecoration(
+          labelText: 'Empresa',
+          helperText: _empresaFija
+              ? 'La usan módulos de esta empresa: no se puede cambiar.'
+              : null,
+          border: const OutlineInputBorder(),
+          prefixIcon: const Icon(Icons.business_outlined),
+        ),
+        isExpanded: true,
+        value:
+            lista.any((e) => e.codEmpresa == _codEmpresa) ? _codEmpresa : null,
+        hint: const Text('Elige la empresa'),
+        items: [
+          for (final e in lista)
+            DropdownMenuItem(value: e.codEmpresa, child: Text(e.nombre)),
+        ],
+        onChanged: _guardando || _empresaFija
+            ? null
+            : (v) => setState(() => _codEmpresa = v),
+      ),
     );
   }
 }
@@ -348,9 +381,10 @@ class _DialogoClaveState extends ConsumerState<_DialogoClave> {
       _error = null;
     });
     try {
-      final mensaje = await ref
-          .read(sapConexionRepoProvider)
-          .guardarClave(idConexion: widget.conexion.idConexion!, clave: _clave.text);
+      final mensaje = await ref.read(sapConexionRepoProvider).guardarClave(
+            idConexion: widget.conexion.idConexion!,
+            clave: _clave.text,
+          );
       if (mounted) Navigator.of(context).pop(mensaje);
     } catch (e) {
       if (mounted) {
@@ -391,9 +425,14 @@ class _DialogoClaveState extends ConsumerState<_DialogoClave> {
                 errorText: _error,
                 errorMaxLines: 3,
                 suffixIcon: IconButton(
-                  tooltip: _oculto ? 'Mostrar contraseña' : 'Ocultar contraseña',
+                  tooltip:
+                      _oculto ? 'Mostrar contraseña' : 'Ocultar contraseña',
                   onPressed: () => setState(() => _oculto = !_oculto),
-                  icon: Icon(_oculto ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                  icon: Icon(
+                    _oculto
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
                 ),
               ),
             ),
@@ -438,7 +477,9 @@ class _DialogoProbarState extends ConsumerState<_DialogoProbar> {
       _resultado = null;
     });
     try {
-      final mensaje = await ref.read(sapConexionRepoProvider).probar(widget.conexion.idConexion!);
+      final mensaje = await ref
+          .read(sapConexionRepoProvider)
+          .probar(widget.conexion.idConexion!);
       if (mounted) {
         setState(() {
           _probando = false;
@@ -474,7 +515,10 @@ class _DialogoProbarState extends ConsumerState<_DialogoProbar> {
               style: context.apagado(),
             ),
             if (_resultado != null)
-              NotaDelDato(tono: _ok ? TonoNota.exito : TonoNota.error, texto: _resultado!),
+              NotaDelDato(
+                tono: _ok ? TonoNota.exito : TonoNota.error,
+                texto: _resultado!,
+              ),
           ],
         ),
       ),

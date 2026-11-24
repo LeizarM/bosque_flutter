@@ -176,6 +176,24 @@ class _MisTareasRutinariasScreenState
           'fecha': tarea.fechaPresentacion,
         };
         break;
+      case 13:
+        // Limpieza diaria (tlmp): la pantalla marca solo la de hoy.
+        ruta = '/dashboard/tacTareas/Limpieza';
+        extra = {
+          'idBitTarea': tarea.idBitTarea,
+          'nombreTarea': tarea.nombreTareaRutinaria ?? 'Limpieza de predios',
+          'fecha': tarea.fechaPresentacion,
+        };
+        break;
+      case 14:
+        // Revisión mensual (tlmp): abre en el mes anterior a la fecha de la tarea.
+        ruta = '/dashboard/tacTareas/RevisionLimpieza';
+        extra = {
+          'idBitTarea': tarea.idBitTarea,
+          'nombreTarea': tarea.nombreTareaRutinaria ?? 'Revisión de limpieza',
+          'fecha': tarea.fechaPresentacion,
+        };
+        break;
       case 5:
         ruta = '/dashboard/tacTareas/VerificarCierre';
         extra = {
@@ -193,8 +211,7 @@ class _MisTareasRutinariasScreenState
         ruta = '/dashboard/tacTareas/TraspasoEfectivoTesBase';
         extra = {
           'idBitTarea': tarea.idBitTarea,
-          'nombreTarea':
-              tarea.nombreTareaRutinaria ??
+          'nombreTarea': tarea.nombreTareaRutinaria ??
               'Verificar traspaso de efectivo entre sistemas',
           'fecha': tarea.fechaPresentacion,
         };
@@ -247,10 +264,9 @@ class _MisTareasRutinariasScreenState
         context,
         bytes: bytes,
         titulo: 'Arqueo de caja',
-        nombreArchivo:
-            fecha == null
-                ? 'arqueo_caja.pdf'
-                : 'arqueo_caja_${FormatearFecha.formatearFecha(fecha).replaceAll('/', '-')}.pdf',
+        nombreArchivo: fecha == null
+            ? 'arqueo_caja.pdf'
+            : 'arqueo_caja_${FormatearFecha.formatearFecha(fecha).replaceAll('/', '-')}.pdf',
       );
     } catch (e) {
       if (!mounted) return;
@@ -295,9 +311,7 @@ class _MisTareasRutinariasScreenState
     if (_guardandoId != null) return;
     setState(() => _guardandoId = tarea.idBitTarea);
     final codUsuario = ref.read(userProvider)?.codUsuario ?? 0;
-    final ok = await ref
-        .read(bitTareaRutiProvider.notifier)
-        .guardar(
+    final ok = await ref.read(bitTareaRutiProvider.notifier).guardar(
           tarea.copyWith(fueRealizado: fueRealizado, audUsuario: codUsuario),
         );
     if (!mounted) return;
@@ -312,12 +326,11 @@ class _MisTareasRutinariasScreenState
       // pantalla lo tiraba, mostrando siempre la misma frase. Importa ahora que
       // hay rechazos con causa —plazo vencido, ocurrencia ajena—: un candado
       // que no dice por qué cierra es peor que no tenerlo.
-      final motivo =
-          ref
-              .read(bitTareaRutiProvider)
-              .mensajeError
-              ?.replaceFirst('Exception: ', '')
-              .trim();
+      final motivo = ref
+          .read(bitTareaRutiProvider)
+          .mensajeError
+          ?.replaceFirst('Exception: ', '')
+          .trim();
       mostrarAviso(
         context,
         motivo == null || motivo.isEmpty
@@ -344,26 +357,24 @@ class _MisTareasRutinariasScreenState
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: 200 + (indiceFila.clamp(0, 8) * 20)),
       curve: Curves.easeOut,
-      builder:
-          (context, valor, child) => Opacity(
-            opacity: valor,
-            child: Transform.translate(
-              offset: Offset(0, (1 - valor) * 8),
-              child: child,
-            ),
-          ),
+      builder: (context, valor, child) => Opacity(
+        opacity: valor,
+        child: Transform.translate(
+          offset: Offset(0, (1 - valor) * 8),
+          child: child,
+        ),
+      ),
       child: Builder(
-        builder:
-            (context) => TareaPendienteTile(
-              tarea: t,
-              onTap: () => _navegarPorTipo(context, t),
-              onMarcar: (valor) => _marcarSimple(t, valor),
-              onObservacion: () => _agregarObservacion(t),
-              onVerPdf: t.idATR == 2 ? () => _verPdfArqueo(t) : null,
-              generandoPdf: _pdfArqueoDe == t.idBitTarea,
-              guardando: _guardandoId == t.idBitTarea,
-              compacta: compacta,
-            ),
+        builder: (context) => TareaPendienteTile(
+          tarea: t,
+          onTap: () => _navegarPorTipo(context, t),
+          onMarcar: (valor) => _marcarSimple(t, valor),
+          onObservacion: () => _agregarObservacion(t),
+          onVerPdf: t.idATR == 2 ? () => _verPdfArqueo(t) : null,
+          generandoPdf: _pdfArqueoDe == t.idBitTarea,
+          guardando: _guardandoId == t.idBitTarea,
+          compacta: compacta,
+        ),
       ),
     );
   }
@@ -383,10 +394,9 @@ class _MisTareasRutinariasScreenState
 
     void volcar() {
       for (var i = 0; i < pendientes.length; i += columnas) {
-        final hasta =
-            (i + columnas) < pendientes.length
-                ? i + columnas
-                : pendientes.length;
+        final hasta = (i + columnas) < pendientes.length
+            ? i + columnas
+            : pendientes.length;
         filas.add(pendientes.sublist(i, hasta));
       }
       pendientes = <_Fila>[];
@@ -490,12 +500,12 @@ class _MisTareasRutinariasScreenState
         porFrecuencia[t.idFrec!] = (porFrecuencia[t.idFrec!] ?? 0) + 1;
       }
     }
-    final frecuenciasPresentes =
-        porFrecuencia.keys.toList()..sort((a, b) {
-          // Orden por urgencia real, no por id: diario primero, anual último.
-          const orden = {6: 0, 2: 1, 1: 2, 4: 3, 5: 4, 3: 5};
-          return (orden[a] ?? 9).compareTo(orden[b] ?? 9);
-        });
+    final frecuenciasPresentes = porFrecuencia.keys.toList()
+      ..sort((a, b) {
+        // Orden por urgencia real, no por id: diario primero, anual último.
+        const orden = {6: 0, 2: 1, 1: 2, 4: 3, 5: 4, 3: 5};
+        return (orden[a] ?? 9).compareTo(orden[b] ?? 9);
+      });
 
     // Si la frecuencia elegida se quedo sin tareas —se respondio la ultima
     // diaria— se vuelve sola a "Todas", en vez de mostrar una lista vacia con
@@ -505,134 +515,126 @@ class _MisTareasRutinariasScreenState
             ? _frecuencia
             : null;
 
-    final propias =
-        porHacer
-            .where(
-              (t) => frecuenciaActiva == null || t.idFrec == frecuenciaActiva,
-            )
-            .toList()
-          ..sort((a, b) {
-            final fa = a.fechaPresentacion ?? DateTime(2100);
-            final fb = b.fechaPresentacion ?? DateTime(2100);
-            return fa.compareTo(fb);
-          });
+    final propias = porHacer
+        .where(
+          (t) => frecuenciaActiva == null || t.idFrec == frecuenciaActiva,
+        )
+        .toList()
+      ..sort((a, b) {
+        final fa = a.fechaPresentacion ?? DateTime(2100);
+        final fb = b.fechaPresentacion ?? DateTime(2100);
+        return fa.compareTo(fb);
+      });
 
     // Antes era una sola lista plana, ordenada solo por fecha — con varias
     // "Vencida" seguidas se leía como una pared roja sin estructura. Agrupar
     // por urgencia real (vencidas primero, siempre) le da al ojo un punto de
     // entrada: "esto ya" vs "esto viene" vs "esto ya quedó atrás".
-    final hechasVisibles =
-        hechas
-            .where(
-              (t) => frecuenciaActiva == null || t.idFrec == frecuenciaActiva,
-            )
-            .toList()
-          ..sort((a, b) {
-            final fa = a.fechaPresentacion ?? DateTime(2100);
-            final fb = b.fechaPresentacion ?? DateTime(2100);
-            return fa.compareTo(fb);
-          });
+    final hechasVisibles = hechas
+        .where(
+          (t) => frecuenciaActiva == null || t.idFrec == frecuenciaActiva,
+        )
+        .toList()
+      ..sort((a, b) {
+        final fa = a.fechaPresentacion ?? DateTime(2100);
+        final fb = b.fechaPresentacion ?? DateTime(2100);
+        return fa.compareTo(fb);
+      });
     final filas = _agruparPorUrgencia(propias, hechasVisibles);
 
     return TareasScope(
       // El ancho del cajón decide si "Mi equipo" lleva su nombre o solo el
       // icono: el sidebar del dashboard se come 260 px.
       child: AnchoDelCajon(
-        builder:
-            (context, cajon) => Scaffold(
-              appBar: AppBarTareas(
-                titulo: 'Mis tareas rutinarias',
-                subtitulo: _resumenEncabezado(
-                  state.cargado,
-                  porHacer.length,
-                  vencidasSinResponder,
+        builder: (context, cajon) => Scaffold(
+          appBar: AppBarTareas(
+            titulo: 'Mis tareas rutinarias',
+            subtitulo: _resumenEncabezado(
+              state.cargado,
+              porHacer.length,
+              vencidasSinResponder,
+            ),
+            insignia: InsigniaTarea.modulo(context, Icons.checklist_rtl),
+            acciones: [
+              // "Mi equipo" dejó de ser un ítem del menú (archivo SQL 59) y un
+              // botón flotante: va aquí, y solo para quien puede usarlo.
+              _BotonMiEquipo(conTexto: !Aire.de(cajon.maxWidth).esChico),
+              // Mismo botón/permiso que ya gatea el catálogo desde Estructura
+              // Organizacional (cargos_screen.dart) — aquí solo se agrega un
+              // segundo acceso directo, sin tb_vista ni endpoint nuevo, para
+              // quien lo tenga concedido no tenga que salir del módulo Tareas
+              // para llegar a "Tareas Rutinarias por Cargo" (hallazgo de
+              // Marcelo, 2026-09-07: "no veo la parte de abm... en el mismo
+              // modulo").
+              PermissionWidget(
+                buttonName: 'btnTareasRutXCargo',
+                child: IconButton(
+                  tooltip: 'Tareas rutinarias por cargo',
+                  icon: const Icon(Icons.assignment_outlined),
+                  onPressed: () {
+                    final codEmpresa = ref.read(userProvider)?.codEmpresa ?? 0;
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => TareasRutinariasCatalogoScreen(
+                          codEmpresa: codEmpresa,
+                        ),
+                      ),
+                    );
+                  },
                 ),
-                insignia: InsigniaTarea.modulo(context, Icons.checklist_rtl),
-                acciones: [
-                  // "Mi equipo" dejó de ser un ítem del menú (archivo SQL 59) y un
-                  // botón flotante: va aquí, y solo para quien puede usarlo.
-                  _BotonMiEquipo(conTexto: !Aire.de(cajon.maxWidth).esChico),
-                  // Mismo botón/permiso que ya gatea el catálogo desde Estructura
-                  // Organizacional (cargos_screen.dart) — aquí solo se agrega un
-                  // segundo acceso directo, sin tb_vista ni endpoint nuevo, para
-                  // quien lo tenga concedido no tenga que salir del módulo Tareas
-                  // para llegar a "Tareas Rutinarias por Cargo" (hallazgo de
-                  // Marcelo, 2026-09-07: "no veo la parte de abm... en el mismo
-                  // modulo").
-                  PermissionWidget(
-                    buttonName: 'btnTareasRutXCargo',
-                    child: IconButton(
-                      tooltip: 'Tareas rutinarias por cargo',
-                      icon: const Icon(Icons.assignment_outlined),
-                      onPressed: () {
-                        final codEmpresa =
-                            ref.read(userProvider)?.codEmpresa ?? 0;
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder:
-                                (_) => TareasRutinariasCatalogoScreen(
-                                  codEmpresa: codEmpresa,
-                                ),
-                          ),
-                        );
-                      },
-                    ),
+              ),
+              IconButton(
+                tooltip: 'Descargar mi historial en PDF',
+                icon: _generandoPdf
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.picture_as_pdf_outlined),
+                onPressed: _generandoPdf ? null : _descargarReporte,
+              ),
+              PermissionWidget(
+                buttonName: 'btnEmpAll',
+                child: IconButton(
+                  tooltip: 'Ver de todos los empleados',
+                  icon: const Icon(Icons.groups_outlined),
+                  onPressed: () => mostrarAviso(
+                    context,
+                    'El reporte por todos los empleados está en construcción.',
+                    tono: TonoAviso.aviso,
                   ),
-                  IconButton(
-                    tooltip: 'Descargar mi historial en PDF',
-                    icon:
-                        _generandoPdf
-                            ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                            : const Icon(Icons.picture_as_pdf_outlined),
-                    onPressed: _generandoPdf ? null : _descargarReporte,
-                  ),
-                  PermissionWidget(
-                    buttonName: 'btnEmpAll',
-                    child: IconButton(
-                      tooltip: 'Ver de todos los empleados',
-                      icon: const Icon(Icons.groups_outlined),
-                      onPressed:
-                          () => mostrarAviso(
-                            context,
-                            'El reporte por todos los empleados está en construcción.',
-                            tono: TonoAviso.aviso,
-                          ),
-                    ),
-                  ),
-                ],
-                // Ya no hay filtros de ESTADO: la pantalla es "lo que falta hacer"
-                // y punto. Queda solo el de frecuencia, y solo si hay mas de una.
-                bottom: PreferredSize(
-                  preferredSize: Size.fromHeight(
-                    frecuenciasPresentes.length > 1 ? 44 : 0,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // La fila de frecuencia solo aparece si hay más de una: con
-                      // todas las tareas diarias, un único chip "Diario" no filtra
-                      // nada y solo roba una franja de pantalla.
-                      if (frecuenciasPresentes.length > 1)
-                        SizedBox(
-                          height: 44,
-                          child: ListView(
-                            scrollDirection: Axis.horizontal,
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            children: [
-                              Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.only(right: 10),
-                                  child: Text(
-                                    'Frecuencia',
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.labelMedium?.copyWith(
-                                      color:
-                                          Theme.of(context)
+                ),
+              ),
+            ],
+            // Ya no hay filtros de ESTADO: la pantalla es "lo que falta hacer"
+            // y punto. Queda solo el de frecuencia, y solo si hay mas de una.
+            bottom: PreferredSize(
+              preferredSize: Size.fromHeight(
+                frecuenciasPresentes.length > 1 ? 44 : 0,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // La fila de frecuencia solo aparece si hay más de una: con
+                  // todas las tareas diarias, un único chip "Diario" no filtra
+                  // nada y solo roba una franja de pantalla.
+                  if (frecuenciasPresentes.length > 1)
+                    SizedBox(
+                      height: 44,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        children: [
+                          Center(
+                            child: Padding(
+                              padding: const EdgeInsets.only(right: 10),
+                              child: Text(
+                                'Frecuencia',
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.labelMedium?.copyWith(
+                                      color: Theme.of(context)
                                               .appBarTheme
                                               .foregroundColor
                                               ?.withValues(alpha: 0.7) ??
@@ -640,236 +642,228 @@ class _MisTareasRutinariasScreenState
                                             context,
                                           ).colorScheme.onSurfaceVariant,
                                     ),
-                                  ),
-                                ),
                               ),
-                              Center(
-                                child: ChoiceChip(
-                                  selected: frecuenciaActiva == null,
-                                  onSelected:
-                                      (_) => setState(() => _frecuencia = null),
-                                  showCheckmark: false,
-                                  label: const Text('Todas'),
-                                  visualDensity: VisualDensity.compact,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              for (final id in frecuenciasPresentes) ...[
-                                Center(
-                                  child: ChoiceChip(
-                                    selected: frecuenciaActiva == id,
-                                    // Volver a tocar el chip elegido lo desmarca:
-                                    // sin eso habría que ir hasta "Todas" para
-                                    // deshacer, que es un viaje de ida y vuelta por
-                                    // una fila que puede estar scrolleada.
-                                    onSelected:
-                                        (elegido) => setState(
-                                          () =>
-                                              _frecuencia = elegido ? id : null,
-                                        ),
-                                    showCheckmark: false,
-                                    visualDensity: VisualDensity.compact,
-                                    backgroundColor: TareasColors.frecuencia(
-                                      context,
-                                      id,
-                                    ),
-                                    label: Text(
-                                      '${TareaPendienteTile.nombreFrecuencia[id] ?? 'Otra'}'
-                                      ' (${porFrecuencia[id]})',
-                                      style: TextStyle(
-                                        color:
-                                            frecuenciaActiva == id
-                                                ? null
-                                                : TareasColors.frecuenciaTexto(
-                                                  context,
-                                                  id,
-                                                ),
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                              ],
-                            ],
+                            ),
                           ),
-                        ),
-                    ],
-                  ),
-                ),
+                          Center(
+                            child: ChoiceChip(
+                              selected: frecuenciaActiva == null,
+                              onSelected: (_) =>
+                                  setState(() => _frecuencia = null),
+                              showCheckmark: false,
+                              label: const Text('Todas'),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          for (final id in frecuenciasPresentes) ...[
+                            Center(
+                              child: ChoiceChip(
+                                selected: frecuenciaActiva == id,
+                                // Volver a tocar el chip elegido lo desmarca:
+                                // sin eso habría que ir hasta "Todas" para
+                                // deshacer, que es un viaje de ida y vuelta por
+                                // una fila que puede estar scrolleada.
+                                onSelected: (elegido) => setState(
+                                  () => _frecuencia = elegido ? id : null,
+                                ),
+                                showCheckmark: false,
+                                visualDensity: VisualDensity.compact,
+                                backgroundColor: TareasColors.frecuencia(
+                                  context,
+                                  id,
+                                ),
+                                label: Text(
+                                  '${TareaPendienteTile.nombreFrecuencia[id] ?? 'Otra'}'
+                                  ' (${porFrecuencia[id]})',
+                                  style: TextStyle(
+                                    color: frecuenciaActiva == id
+                                        ? null
+                                        : TareasColors.frecuenciaTexto(
+                                            context,
+                                            id,
+                                          ),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                          ],
+                        ],
+                      ),
+                    ),
+                ],
               ),
-              body: AnchoDelCajon(
-                builder: (context, cajon) {
-                  // El ancho del cajón y no el de la ventana: el sidebar del
-                  // dashboard se come 260 px, y con MediaQuery la planilla
-                  // aparecía cuando ya no entraba.
-                  final anchoDisponible = cajon.maxWidth;
-                  final columnas = TareasBreakpoints.columnasLista(
-                    anchoDisponible,
-                  );
-                  final filasGrilla = _enFilasDe(filas, columnas);
-                  final esTabla = anchoDisponible >= TareasBreakpoints.splitMin;
-                  return RefreshIndicator(
-                    onRefresh: notifier.cargar,
-                    // AnimatedSwitcher: pasar de "cargando" a la lista (o al vacío) es un
-                    // cambio de estado real — un cross-fade evita el salto seco que se
-                    // siente como que la pantalla "parpadeó" en vez de haber cargado.
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 220),
-                      switchInCurve: Curves.easeOut,
-                      switchOutCurve: Curves.easeIn,
-                      child:
-                          !state.cargado
-                              ? (state.cargando
-                                  ? const Center(
-                                    key: ValueKey('cargando'),
-                                    child: CircularProgressIndicator(),
-                                  )
-                                  // Un error de lectura no es "no tienes tareas".
-                                  : EstadoTareas.error(
-                                    key: const ValueKey('error'),
-                                    titulo: 'No se pudieron leer tus tareas',
-                                    error: state.errorCarga,
-                                    onReintentar: notifier.cargar,
-                                  ))
-                              : filas.isEmpty
-                              ? _EstadoVacio(
-                                key: const ValueKey('vacio'),
-                                // "Estas al dia" solo si REALMENTE tiene tareas y las respondio
-                                // todas. A quien nunca le asignaron ninguna hay que
-                                // decirle eso, no felicitarlo.
-                                tieneAsignadas: mias.isNotEmpty,
-                                vencidas: vencidasSinResponder,
-                              )
-                              : esTabla
+            ),
+          ),
+          body: AnchoDelCajon(
+            builder: (context, cajon) {
+              // El ancho del cajón y no el de la ventana: el sidebar del
+              // dashboard se come 260 px, y con MediaQuery la planilla
+              // aparecía cuando ya no entraba.
+              final anchoDisponible = cajon.maxWidth;
+              final columnas = TareasBreakpoints.columnasLista(
+                anchoDisponible,
+              );
+              final filasGrilla = _enFilasDe(filas, columnas);
+              final esTabla = anchoDisponible >= TareasBreakpoints.splitMin;
+              return RefreshIndicator(
+                onRefresh: notifier.cargar,
+                // AnimatedSwitcher: pasar de "cargando" a la lista (o al vacío) es un
+                // cambio de estado real — un cross-fade evita el salto seco que se
+                // siente como que la pantalla "parpadeó" en vez de haber cargado.
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  switchInCurve: Curves.easeOut,
+                  switchOutCurve: Curves.easeIn,
+                  child: !state.cargado
+                      ? (state.cargando
+                          ? const Center(
+                              key: ValueKey('cargando'),
+                              child: CircularProgressIndicator(),
+                            )
+                          // Un error de lectura no es "no tienes tareas".
+                          : EstadoTareas.error(
+                              key: const ValueKey('error'),
+                              titulo: 'No se pudieron leer tus tareas',
+                              error: state.errorCarga,
+                              onReintentar: notifier.cargar,
+                            ))
+                      : filas.isEmpty
+                          ? _EstadoVacio(
+                              key: const ValueKey('vacio'),
+                              // "Estas al dia" solo si REALMENTE tiene tareas y las respondio
+                              // todas. A quien nunca le asignaron ninguna hay que
+                              // decirle eso, no felicitarlo.
+                              tieneAsignadas: mias.isNotEmpty,
+                              vencidas: vencidasSinResponder,
+                            )
+                          : esTabla
                               // En una resolucion de escritorio esto es una planilla de
                               // pendientes: una fila por tarea, la respuesta siempre en
                               // la misma columna. Como tarjetas, los tres botones caian
                               // en una posicion distinta en cada una y responder treinta
                               // era perseguir el boton por la pantalla.
                               ? Padding(
-                                key: const ValueKey('tabla'),
-                                padding: const EdgeInsets.fromLTRB(
-                                  Esp.l,
-                                  Esp.m,
-                                  Esp.l,
-                                  Esp.m,
-                                ),
-                                child: MarcoTabla(
-                                  child: Column(
-                                    children: [
-                                      const EncabezadoTabla(
-                                        anchos: _anchosTareas,
-                                        titulos: [
-                                          'Tarea',
-                                          'Vence',
-                                          'Frecuencia',
-                                          'Respuesta',
-                                        ],
-                                      ),
-                                      Expanded(
-                                        child: ListView.builder(
-                                          padding: EdgeInsets.zero,
-                                          itemCount: filas.length,
-                                          itemBuilder: (context, i) {
-                                            final fila = filas[i];
-                                            if (fila is _Encabezado) {
-                                              return _SeparadorGrupo(
-                                                encabezado: fila,
-                                              );
-                                            }
-                                            final t = (fila as _Fila).tarea;
-                                            return _FilaTablaTarea(
-                                              key: ValueKey(
-                                                'tarea-${t.idBitTarea}',
-                                              ),
-                                              tarea: t,
-                                              rayado: i.isOdd,
-                                              guardando:
-                                                  _guardandoId == t.idBitTarea,
-                                              onAbrir:
-                                                  () => _navegarPorTipo(
-                                                    context,
-                                                    t,
-                                                  ),
-                                              onMarcar:
-                                                  (valor) =>
-                                                      _marcarSimple(t, valor),
-                                              onObservacion:
-                                                  () => _agregarObservacion(t),
-                                              onVerPdf:
-                                                  t.idATR == 2
-                                                      ? () => _verPdfArqueo(t)
-                                                      : null,
-                                              generandoPdf:
-                                                  _pdfArqueoDe == t.idBitTarea,
-                                            );
-                                          },
-                                        ),
-                                      ),
-                                    ],
+                                  key: const ValueKey('tabla'),
+                                  padding: const EdgeInsets.fromLTRB(
+                                    Esp.l,
+                                    Esp.m,
+                                    Esp.l,
+                                    Esp.m,
                                   ),
-                                ),
-                              )
-                              : ListView.builder(
-                                key: const ValueKey('lista'),
-                                padding: const EdgeInsets.fromLTRB(
-                                  Esp.xs,
-                                  Esp.s,
-                                  Esp.xs,
-                                  Esp.m,
-                                ),
-                                itemCount: filasGrilla.length,
-                                itemBuilder: (context, i) {
-                                  final fila = filasGrilla[i];
-                                  if (fila is _Encabezado) {
-                                    final color = fila.tono(context);
-                                    return Padding(
-                                      padding: EdgeInsets.fromLTRB(
-                                        16,
-                                        i == 0 ? 4 : 20,
-                                        16,
-                                        8,
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Icon(
-                                            fila.icono,
-                                            size: 16,
-                                            color: color,
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            '${fila.titulo} (${fila.cantidad})',
-                                            style: Theme.of(
-                                              context,
-                                            ).textTheme.labelLarge?.copyWith(
-                                              color: color,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  }
-                                  // Una fila de la grilla: entre 1 y `columnas` tarjetas.
-                                  // Con columnas==1 el Row tiene un solo hijo Expanded, o
-                                  // sea que en teléfono se comporta igual que antes.
-                                  final grupo = fila as List<_Fila>;
-                                  return Row(
-                                    // start y no stretch: stretch necesita alto acotado y
-                                    // la unica forma de dárselo seria IntrinsicHeight, que
-                                    // revienta si una tarjeta trae un LayoutBuilder (ver
-                                    // el doc de FranjaAcento). Las tarjetas ya salen del
-                                    // mismo alto porque el título va a una sola línea.
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      for (var c = 0; c < columnas; c++)
+                                  child: MarcoTabla(
+                                    child: Column(
+                                      children: [
+                                        const EncabezadoTabla(
+                                          anchos: _anchosTareas,
+                                          titulos: [
+                                            'Tarea',
+                                            'Vence',
+                                            'Frecuencia',
+                                            'Respuesta',
+                                          ],
+                                        ),
                                         Expanded(
-                                          child:
-                                              c < grupo.length
-                                                  ? _tarjetaAnimada(
+                                          child: ListView.builder(
+                                            padding: EdgeInsets.zero,
+                                            itemCount: filas.length,
+                                            itemBuilder: (context, i) {
+                                              final fila = filas[i];
+                                              if (fila is _Encabezado) {
+                                                return _SeparadorGrupo(
+                                                  encabezado: fila,
+                                                );
+                                              }
+                                              final t = (fila as _Fila).tarea;
+                                              return _FilaTablaTarea(
+                                                key: ValueKey(
+                                                  'tarea-${t.idBitTarea}',
+                                                ),
+                                                tarea: t,
+                                                rayado: i.isOdd,
+                                                guardando: _guardandoId ==
+                                                    t.idBitTarea,
+                                                onAbrir: () => _navegarPorTipo(
+                                                  context,
+                                                  t,
+                                                ),
+                                                onMarcar: (valor) =>
+                                                    _marcarSimple(t, valor),
+                                                onObservacion: () =>
+                                                    _agregarObservacion(t),
+                                                onVerPdf: t.idATR == 2
+                                                    ? () => _verPdfArqueo(t)
+                                                    : null,
+                                                generandoPdf: _pdfArqueoDe ==
+                                                    t.idBitTarea,
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                )
+                              : ListView.builder(
+                                  key: const ValueKey('lista'),
+                                  padding: const EdgeInsets.fromLTRB(
+                                    Esp.xs,
+                                    Esp.s,
+                                    Esp.xs,
+                                    Esp.m,
+                                  ),
+                                  itemCount: filasGrilla.length,
+                                  itemBuilder: (context, i) {
+                                    final fila = filasGrilla[i];
+                                    if (fila is _Encabezado) {
+                                      final color = fila.tono(context);
+                                      return Padding(
+                                        padding: EdgeInsets.fromLTRB(
+                                          16,
+                                          i == 0 ? 4 : 20,
+                                          16,
+                                          8,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              fila.icono,
+                                              size: 16,
+                                              color: color,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              '${fila.titulo} (${fila.cantidad})',
+                                              style: Theme.of(
+                                                context,
+                                              ).textTheme.labelLarge?.copyWith(
+                                                    color: color,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    }
+                                    // Una fila de la grilla: entre 1 y `columnas` tarjetas.
+                                    // Con columnas==1 el Row tiene un solo hijo Expanded, o
+                                    // sea que en teléfono se comporta igual que antes.
+                                    final grupo = fila as List<_Fila>;
+                                    return Row(
+                                      // start y no stretch: stretch necesita alto acotado y
+                                      // la unica forma de dárselo seria IntrinsicHeight, que
+                                      // revienta si una tarjeta trae un LayoutBuilder (ver
+                                      // el doc de FranjaAcento). Las tarjetas ya salen del
+                                      // mismo alto porque el título va a una sola línea.
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        for (var c = 0; c < columnas; c++)
+                                          Expanded(
+                                            child: c < grupo.length
+                                                ? _tarjetaAnimada(
                                                     grupo[c].tarea,
                                                     i,
                                                     // Densidad de escritorio en cuanto
@@ -878,20 +872,20 @@ class _MisTareasRutinariasScreenState
                                                     // de ser un teléfono.
                                                     compacta: columnas > 1,
                                                   )
-                                                  // Relleno para que la última fila
-                                                  // incompleta no estire sus tarjetas al
-                                                  // ancho de toda la pantalla.
-                                                  : const SizedBox.shrink(),
-                                        ),
-                                    ],
-                                  );
-                                },
-                              ),
-                    ),
-                  );
-                },
-              ),
-            ),
+                                                // Relleno para que la última fila
+                                                // incompleta no estire sus tarjetas al
+                                                // ancho de toda la pantalla.
+                                                : const SizedBox.shrink(),
+                                          ),
+                                      ],
+                                    );
+                                  },
+                                ),
+                ),
+              );
+            },
+          ),
+        ),
       ),
     );
   }
@@ -1047,29 +1041,28 @@ class _EstadoVacio extends StatelessWidget {
       return EstadoTareas(
         icono: Icons.event_busy_outlined,
         titulo: 'No tienes tareas por responder',
-        detalle:
-            vencidas == 1
-                ? 'Una tarea venció sin responderse. Ya no se puede '
-                    'responder y queda en la bitácora como no cumplida.'
-                : '$vencidas tareas vencieron sin responderse. Ya no se '
-                    'pueden responder y quedan en la bitácora como no '
-                    'cumplidas.',
+        detalle: vencidas == 1
+            ? 'Una tarea venció sin responderse. Ya no se puede '
+                'responder y queda en la bitácora como no cumplida.'
+            : '$vencidas tareas vencieron sin responderse. Ya no se '
+                'pueden responder y quedan en la bitácora como no '
+                'cumplidas.',
       );
     }
     return tieneAsignadas
         ? const EstadoTareas(
-          icono: Icons.task_alt,
-          tono: TonoEstadoTareas.listo,
-          titulo: 'Estás al día',
-          detalle:
-              'Respondiste todo lo que tenías. Lo ya respondido queda en el '
-              'reporte PDF.',
-        )
+            icono: Icons.task_alt,
+            tono: TonoEstadoTareas.listo,
+            titulo: 'Estás al día',
+            detalle:
+                'Respondiste todo lo que tenías. Lo ya respondido queda en el '
+                'reporte PDF.',
+          )
         : const EstadoTareas(
-          icono: Icons.inbox_outlined,
-          titulo: 'No tienes tareas para hoy',
-          detalle: 'Cuando te toque una, va a aparecer aquí.',
-        );
+            icono: Icons.inbox_outlined,
+            titulo: 'No tienes tareas para hoy',
+            detalle: 'Cuando te toque una, va a aparecer aquí.',
+          );
   }
 }
 
@@ -1111,9 +1104,9 @@ class _SeparadorGrupo extends StatelessWidget {
           Text(
             '${encabezado.titulo} (${encabezado.cantidad})',
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-            ),
+                  color: color,
+                  fontWeight: FontWeight.w700,
+                ),
           ),
         ],
       ),
@@ -1173,9 +1166,10 @@ class _FilaTablaTarea extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  decoration: completada ? TextDecoration.lineThrough : null,
-                  decorationColor: scheme.onSurfaceVariant,
-                ),
+                      decoration:
+                          completada ? TextDecoration.lineThrough : null,
+                      decorationColor: scheme.onSurfaceVariant,
+                    ),
               ),
             ),
           ],
@@ -1191,53 +1185,55 @@ class _FilaTablaTarea extends StatelessWidget {
         idFrec == null
             ? const SizedBox.shrink()
             : Align(
-              alignment: Alignment.centerLeft,
-              child: PildoraTareas.frecuencia(
-                context,
-                idFrec,
-                TareaPendienteTile.nombreFrecuencia[idFrec] ?? 'Otra',
+                alignment: Alignment.centerLeft,
+                child: PildoraTareas.frecuencia(
+                  context,
+                  idFrec,
+                  TareaPendienteTile.nombreFrecuencia[idFrec] ?? 'Otra',
+                ),
               ),
-            ),
         guardando
             ? const Center(
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2.4),
-              ),
-            )
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2.4),
+                ),
+              )
             // Hecha: ya no se abre. En lugar del botón de la pantalla, lo único
             // que admite.
             : esEspecial && completada
-            ? Align(
-              alignment: Alignment.centerLeft,
-              child: AccionesTareaHecha(
-                onObservacion: onObservacion,
-                onVerPdf: onVerPdf,
-                generandoPdf: generandoPdf,
-              ),
-            )
-            : esEspecial
-            ? Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                onPressed: onAbrir,
-                style: const ButtonStyle(visualDensity: VisualDensity.compact),
-                icon: const Icon(Icons.open_in_new, size: 16),
-                label: Text(tipo.etiqueta),
-              ),
-            )
-            // La responde sola el arqueo (archivo SQL 84): sin botones.
-            : tarea.respondeSola
-            ? Align(
-              alignment: Alignment.centerLeft,
-              child: MarcaSolaTarea(fueRealizado: tarea.fueRealizado),
-            )
-            : RespuestaTarea(
-              seleccion: tarea.fueRealizado,
-              habilitado: !guardando,
-              onElegir: onMarcar,
-            ),
+                ? Align(
+                    alignment: Alignment.centerLeft,
+                    child: AccionesTareaHecha(
+                      onObservacion: onObservacion,
+                      onVerPdf: onVerPdf,
+                      generandoPdf: generandoPdf,
+                    ),
+                  )
+                : esEspecial
+                    ? Align(
+                        alignment: Alignment.centerLeft,
+                        child: OutlinedButton.icon(
+                          onPressed: onAbrir,
+                          style: const ButtonStyle(
+                              visualDensity: VisualDensity.compact),
+                          icon: const Icon(Icons.open_in_new, size: 16),
+                          label: Text(tipo.etiqueta),
+                        ),
+                      )
+                    // La responde sola el arqueo (archivo SQL 84): sin botones.
+                    : tarea.respondeSola
+                        ? Align(
+                            alignment: Alignment.centerLeft,
+                            child: MarcaSolaTarea(
+                                fueRealizado: tarea.fueRealizado),
+                          )
+                        : RespuestaTarea(
+                            seleccion: tarea.fueRealizado,
+                            habilitado: !guardando,
+                            onElegir: onMarcar,
+                          ),
       ],
     );
   }
@@ -1380,14 +1376,13 @@ class _DialogoObservacionState extends ConsumerState<_DialogoObservacion> {
         ),
         FilledButton(
           onPressed: _guardando ? null : _agregar,
-          child:
-              _guardando
-                  ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                  : const Text('Agregar'),
+          child: _guardando
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Agregar'),
         ),
       ],
     );

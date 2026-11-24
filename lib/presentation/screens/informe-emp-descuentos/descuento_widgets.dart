@@ -47,9 +47,9 @@ const _pizarra = MatizDescuento(Color(0xFF455A64), Color(0xFFB0BEC5));
   final t = tipo.trim().toLowerCase();
   return switch (t) {
     _ when t.startsWith('prest') => (
-      color: _indigo.de(brillo),
-      icono: Icons.account_balance_outlined,
-    ),
+        color: _indigo.de(brillo),
+        icono: Icons.account_balance_outlined,
+      ),
     'anticipo' => (color: _naranja.de(brillo), icono: Icons.payments_outlined),
     'atrasos' => (color: _rojo.de(brillo), icono: Icons.alarm_off_outlined),
     'multa' => (color: _morado.de(brillo), icono: Icons.gavel_outlined),
@@ -238,17 +238,18 @@ class _Kpis extends StatelessWidget {
           required double ancho,
           bool destacado = false,
           bool conIcono = true,
-        }) => SizedBox(
-          width: ancho,
-          child: _Kpi(
-            icono: icono,
-            etiqueta: etiqueta,
-            valor: FormatoMoneda.conUnidad(unidad, valor),
-            color: color,
-            destacado: destacado,
-            conIcono: conIcono,
-          ),
-        );
+        }) =>
+            SizedBox(
+              width: ancho,
+              child: _Kpi(
+                icono: icono,
+                etiqueta: etiqueta,
+                valor: FormatoMoneda.conUnidad(unidad, valor),
+                color: color,
+                destacado: destacado,
+                conIcono: conIcono,
+              ),
+            );
 
         return Wrap(
           spacing: Esp.m,
@@ -313,10 +314,9 @@ class _Kpi extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color:
-            destacado
-                ? c.withValues(alpha: 0.10)
-                : cs.surface.withValues(alpha: 0.6),
+        color: destacado
+            ? c.withValues(alpha: 0.10)
+            : cs.surface.withValues(alpha: 0.6),
         border: Border.all(
           color: destacado ? c.withValues(alpha: 0.35) : cs.outlineVariant,
         ),
@@ -355,10 +355,10 @@ class _Kpi extends StatelessWidget {
                     child: Text(
                       valor,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: Peso.dato,
-                        fontFeatures: cifrasTabulares,
-                        color: c,
-                      ),
+                            fontWeight: Peso.dato,
+                            fontFeatures: cifrasTabulares,
+                            color: c,
+                          ),
                     ),
                   ),
                 ],
@@ -507,12 +507,10 @@ class _FilaMontos extends StatelessWidget {
     final brillo = cs.brightness;
 
     Widget divisor() => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Esp.m),
-      child: SizedBox(
-        width: 1,
-        child: ColoredBox(color: cs.outlineVariant),
-      ),
-    );
+          padding: const EdgeInsets.symmetric(horizontal: Esp.m),
+          child:
+              SizedBox(width: 1, child: ColoredBox(color: cs.outlineVariant)),
+        );
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -581,10 +579,12 @@ class _Monto extends StatelessWidget {
           child: Text(
             FormatoMoneda.conUnidad(moneda, valor),
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: Peso.dato,
-              fontFeatures: cifrasTabulares,
-              color: valor == 0 ? cs.onSurfaceVariant : (color ?? cs.onSurface),
-            ),
+                  fontWeight: Peso.dato,
+                  fontFeatures: cifrasTabulares,
+                  color: valor == 0
+                      ? cs.onSurfaceVariant
+                      : (color ?? cs.onSurface),
+                ),
           ),
         ),
       ],
@@ -617,7 +617,11 @@ class _Cuotas extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.format_list_numbered, size: 15, color: cs.onSurfaceVariant),
+            Icon(
+              Icons.format_list_numbered,
+              size: 15,
+              color: cs.onSurfaceVariant,
+            ),
             const SizedBox(width: Esp.xs + 2),
             Expanded(
               child: Text(
@@ -674,7 +678,9 @@ class EstadoDescuentoChip extends StatelessWidget {
       fit: BoxFit.scaleDown,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: color.withValues(alpha: brillo == Brightness.dark ? 0.18 : 0.12),
+          color: color.withValues(
+            alpha: brillo == Brightness.dark ? 0.18 : 0.12,
+          ),
           border: Border.all(color: color.withValues(alpha: 0.45)),
           borderRadius: BorderRadius.circular(Esquina.pastilla),
         ),
@@ -692,9 +698,9 @@ class EstadoDescuentoChip extends StatelessWidget {
               Text(
                 estado,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  fontWeight: Peso.dato,
-                  color: color,
-                ),
+                      fontWeight: Peso.dato,
+                      color: color,
+                    ),
               ),
             ],
           ),

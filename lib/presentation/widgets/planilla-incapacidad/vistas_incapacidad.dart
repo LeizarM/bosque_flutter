@@ -45,14 +45,10 @@ class VistaAmpliaIncapacidad extends ConsumerWidget {
       children: [
         const FiltrosIncapacidad(),
         const SizedBox(height: Esp.l),
-        if (s.filas.isNotEmpty) ...[
-          _resumen(s),
-          const SizedBox(height: Esp.l),
-        ],
+        if (s.filas.isNotEmpty) ...[_resumen(s), const SizedBox(height: Esp.l)],
         _Recargando(visible: s.cargando && s.cargado),
         Expanded(
-          child:
-              estado ??
+          child: estado ??
               TablaIncapacidad(
                 filas: s.visibles,
                 guardando: s.guardando,
@@ -83,19 +79,20 @@ class VistaCompactaIncapacidad extends ConsumerWidget {
           SliverToBoxAdapter(child: _resumen(s)),
           const SliverToBoxAdapter(child: SizedBox(height: Esp.l)),
         ],
-        SliverToBoxAdapter(child: _Recargando(visible: s.cargando && s.cargado)),
+        SliverToBoxAdapter(
+          child: _Recargando(visible: s.cargando && s.cargado),
+        ),
         if (estado != null)
           SliverToBoxAdapter(child: SizedBox(height: 380, child: estado))
         else
           SliverList.separated(
             itemCount: filas.length,
             separatorBuilder: (_, __) => const SizedBox(height: Esp.m),
-            itemBuilder:
-                (context, i) => TarjetaIncapacidad(
-                  fila: filas[i],
-                  guardando: s.guardando.contains(filas[i].idPIT),
-                  onMarcar: (v) => marcarRevision(context, ref, filas[i], v),
-                ),
+            itemBuilder: (context, i) => TarjetaIncapacidad(
+              fila: filas[i],
+              guardando: s.guardando.contains(filas[i].idPIT),
+              onMarcar: (v) => marcarRevision(context, ref, filas[i], v),
+            ),
           ),
         const SliverToBoxAdapter(child: SizedBox(height: Esp.l)),
       ],
@@ -104,11 +101,11 @@ class VistaCompactaIncapacidad extends ConsumerWidget {
 }
 
 Widget _resumen(PlanillaIncapacidadState s) => ResumenRevision(
-  revisadas: s.revisadas,
-  total: s.total,
-  diasSeguro: s.diasSeguro,
-  descuento: s.totalDescuento,
-);
+      revisadas: s.revisadas,
+      total: s.total,
+      diasSeguro: s.diasSeguro,
+      descuento: s.totalDescuento,
+    );
 
 /// Lo que va en lugar de la lista cuando no hay lista; null si la hay.
 Widget? _estado(WidgetRef ref, PlanillaIncapacidadState s) {
@@ -136,14 +133,12 @@ Widget? _estado(WidgetRef ref, PlanillaIncapacidadState s) {
     return EstadoTareas(
       icono: todoRevisado ? Icons.task_alt : Icons.filter_alt_off_outlined,
       tono: todoRevisado ? TonoEstadoTareas.listo : TonoEstadoTareas.neutro,
-      titulo:
-          todoRevisado
-              ? 'No queda nada pendiente en este rango'
-              : 'Ninguna baja coincide con el filtro',
-      detalle:
-          todoRevisado
-              ? 'Todas las bajas del rango están revisadas.'
-              : 'Cambia la búsqueda o muestra todas las bajas del rango.',
+      titulo: todoRevisado
+          ? 'No queda nada pendiente en este rango'
+          : 'Ninguna baja coincide con el filtro',
+      detalle: todoRevisado
+          ? 'Todas las bajas del rango están revisadas.'
+          : 'Cambia la búsqueda o muestra todas las bajas del rango.',
       accion: TextButton.icon(
         onPressed: notifier.limpiarFiltros,
         icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
@@ -162,7 +157,7 @@ class _Recargando extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 3,
-    child: visible ? const LinearProgressIndicator(minHeight: 3) : null,
-  );
+        height: 3,
+        child: visible ? const LinearProgressIndicator(minHeight: 3) : null,
+      );
 }

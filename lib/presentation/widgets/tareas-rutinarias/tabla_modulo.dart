@@ -85,9 +85,9 @@ class EncabezadoTabla extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final estilo = Theme.of(context).textTheme.labelMedium?.copyWith(
-      fontWeight: FontWeight.w700,
-      color: scheme.onSurfaceVariant,
-    );
+          fontWeight: FontWeight.w700,
+          color: scheme.onSurfaceVariant,
+        );
     return FilaTabla(
       anchos: anchos,
       fondo: scheme.surfaceContainerHighest,
@@ -97,7 +97,8 @@ class EncabezadoTabla extends StatelessWidget {
           Text(
             titulos[i],
             style: estilo,
-            textAlign: aLaDerecha.contains(i) ? TextAlign.right : TextAlign.left,
+            textAlign:
+                aLaDerecha.contains(i) ? TextAlign.right : TextAlign.left,
           ),
       ],
     );

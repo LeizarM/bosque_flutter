@@ -41,20 +41,25 @@ class CatalogosArchivo extends ConsumerWidget {
               icono: Icons.category_outlined,
               semilla: TonosArchivo.archivos[1],
             ),
-            const TabBar(tabs: [Tab(text: 'Archivos'), Tab(text: 'Tipos de documento')]),
+            const TabBar(
+              tabs: [Tab(text: 'Archivos'), Tab(text: 'Tipos de documento')],
+            ),
             Expanded(
               child: TabBarView(
                 children: [
                   _Lista<ArchivoFisicoEntity>(
-                    items: [...estado.archivos]..sort((a, b) => a.nombre.compareTo(b.nombre)),
+                    items: [...estado.archivos]
+                      ..sort((a, b) => a.nombre.compareTo(b.nombre)),
                     nombre: (a) => a.nombre,
-                    detalle:
-                        (a) =>
-                            '${(a.nombreSucursal ?? '').isEmpty ? 'Sin sucursal' : a.nombreSucursal} · '
-                            '${a.cajas} cajas · ${documentosLegible(a.lineas)}\n'
-                            '${(a.nombreResponsable ?? '').isEmpty ? 'Sin responsable asignado' : 'Responsable: ${a.nombreResponsable}'}'
-                            '${(a.fechaAsignacion ?? '').isEmpty ? '' : ' (desde ${a.fechaAsignacion})'}',
-                    icono: (a) => IconoTono(Icons.warehouse_outlined, semillaDeArchivo(a.codArchivo, codigos)),
+                    detalle: (a) =>
+                        '${(a.nombreSucursal ?? '').isEmpty ? 'Sin sucursal' : a.nombreSucursal} · '
+                        '${a.cajas} cajas · ${documentosLegible(a.lineas)}\n'
+                        '${(a.nombreResponsable ?? '').isEmpty ? 'Sin responsable asignado' : 'Responsable: ${a.nombreResponsable}'}'
+                        '${(a.fechaAsignacion ?? '').isEmpty ? '' : ' (desde ${a.fechaAsignacion})'}',
+                    icono: (a) => IconoTono(
+                      Icons.warehouse_outlined,
+                      semillaDeArchivo(a.codArchivo, codigos),
+                    ),
                     activo: (a) => a.esActivo,
                     nuevo: 'Nuevo archivo',
                     semilla: TonosArchivo.archivos[1],
@@ -62,21 +67,34 @@ class CatalogosArchivo extends ConsumerWidget {
                     onEliminar: (a) => _eliminar(
                       context,
                       que: 'el archivo ${a.nombre}',
-                      eliminar: () => ref.read(archivoDocumentalProvider.notifier).eliminarArchivo(a.codArchivo),
-                      desactivar:
-                          a.esActivo
-                              ? () => ref
-                                  .read(archivoDocumentalProvider.notifier)
-                                  .guardarArchivo(a.copyWith(estado: ArchivoFisicoEntity.inactivo))
-                              : null,
+                      eliminar: () => ref
+                          .read(archivoDocumentalProvider.notifier)
+                          .eliminarArchivo(a.codArchivo),
+                      desactivar: a.esActivo
+                          ? () => ref
+                              .read(archivoDocumentalProvider.notifier)
+                              .guardarArchivo(
+                                a.copyWith(
+                                  estado: ArchivoFisicoEntity.inactivo,
+                                ),
+                              )
+                          : null,
                     ),
                   ),
                   _Lista<TipoDocumentoArchivoEntity>(
-                    items: [...estado.tipos]
-                      ..sort((a, b) => a.nombre.toLowerCase().compareTo(b.nombre.toLowerCase())),
+                    items: [...estado.tipos]..sort(
+                        (a, b) => a.nombre.toLowerCase().compareTo(
+                              b.nombre.toLowerCase(),
+                            ),
+                      ),
                     nombre: (t) => t.nombre,
-                    detalle: (t) => t.usos == 1 ? 'Lo usa 1 documento' : 'Lo usan ${t.usos} documentos',
-                    icono: (_) => const IconoTono(Icons.description_outlined, TonosArchivo.documentos),
+                    detalle: (t) => t.usos == 1
+                        ? 'Lo usa 1 documento'
+                        : 'Lo usan ${t.usos} documentos',
+                    icono: (_) => const IconoTono(
+                      Icons.description_outlined,
+                      TonosArchivo.documentos,
+                    ),
                     activo: (t) => t.esActivo,
                     nuevo: 'Nuevo tipo',
                     semilla: TonosArchivo.documentos,
@@ -84,13 +102,18 @@ class CatalogosArchivo extends ConsumerWidget {
                     onEliminar: (t) => _eliminar(
                       context,
                       que: 'el tipo ${t.nombre}',
-                      eliminar: () => ref.read(archivoDocumentalProvider.notifier).eliminarTipo(t.codTipoDocumento),
-                      desactivar:
-                          t.esActivo
-                              ? () => ref
-                                  .read(archivoDocumentalProvider.notifier)
-                                  .guardarTipo(t.copyWith(estado: TipoDocumentoArchivoEntity.inactivo))
-                              : null,
+                      eliminar: () => ref
+                          .read(archivoDocumentalProvider.notifier)
+                          .eliminarTipo(t.codTipoDocumento),
+                      desactivar: t.esActivo
+                          ? () => ref
+                              .read(archivoDocumentalProvider.notifier)
+                              .guardarTipo(
+                                t.copyWith(
+                                  estado: TipoDocumentoArchivoEntity.inactivo,
+                                ),
+                              )
+                          : null,
                     ),
                   ),
                 ],
@@ -102,53 +125,59 @@ class CatalogosArchivo extends ConsumerWidget {
     );
   }
 
-  Future<void> _editarArchivo(BuildContext context, WidgetRef ref, ArchivoFisicoEntity? a) =>
+  Future<void> _editarArchivo(
+    BuildContext context,
+    WidgetRef ref,
+    ArchivoFisicoEntity? a,
+  ) =>
       showDialog<void>(
         context: context,
-        builder:
-            (_) => _FichaCatalogo(
-              titulo: a == null ? 'Nuevo archivo' : 'Editar ${a.nombre}',
-              nombre: a?.nombre ?? '',
-              codEmpleado: a?.codEmpleado,
-              fechaAsignacion: a?.fechaAsignacion,
-              conResponsable: true,
-              conSucursal: true,
-              codSucursal: a?.codSucursal,
-              activo: a?.esActivo ?? true,
-              onGuardar:
-                  (nombre, codEmpleado, codSucursal, activo) => ref
-                      .read(archivoDocumentalProvider.notifier)
-                      .guardarArchivo(
-                        ArchivoFisicoEntity(
-                          codArchivo: a?.codArchivo ?? 0,
-                          nombre: nombre,
-                          codEmpleado: codEmpleado,
-                          codSucursal: codSucursal,
-                          estado: activo ? ArchivoFisicoEntity.activo : ArchivoFisicoEntity.inactivo,
-                        ),
-                      ),
-            ),
+        builder: (_) => _FichaCatalogo(
+          titulo: a == null ? 'Nuevo archivo' : 'Editar ${a.nombre}',
+          nombre: a?.nombre ?? '',
+          codEmpleado: a?.codEmpleado,
+          fechaAsignacion: a?.fechaAsignacion,
+          conResponsable: true,
+          conSucursal: true,
+          codSucursal: a?.codSucursal,
+          activo: a?.esActivo ?? true,
+          onGuardar: (nombre, codEmpleado, codSucursal, activo) =>
+              ref.read(archivoDocumentalProvider.notifier).guardarArchivo(
+                    ArchivoFisicoEntity(
+                      codArchivo: a?.codArchivo ?? 0,
+                      nombre: nombre,
+                      codEmpleado: codEmpleado,
+                      codSucursal: codSucursal,
+                      estado: activo
+                          ? ArchivoFisicoEntity.activo
+                          : ArchivoFisicoEntity.inactivo,
+                    ),
+                  ),
+        ),
       );
 
-  Future<void> _editarTipo(BuildContext context, WidgetRef ref, TipoDocumentoArchivoEntity? t) =>
+  Future<void> _editarTipo(
+    BuildContext context,
+    WidgetRef ref,
+    TipoDocumentoArchivoEntity? t,
+  ) =>
       showDialog<void>(
         context: context,
-        builder:
-            (_) => _FichaCatalogo(
-              titulo: t == null ? 'Nuevo tipo de documento' : 'Editar ${t.nombre}',
-              nombre: t?.nombre ?? '',
-              activo: t?.esActivo ?? true,
-              onGuardar:
-                  (nombre, _, __, activo) => ref
-                      .read(archivoDocumentalProvider.notifier)
-                      .guardarTipo(
-                        TipoDocumentoArchivoEntity(
-                          codTipoDocumento: t?.codTipoDocumento ?? 0,
-                          nombre: nombre,
-                          estado: activo ? TipoDocumentoArchivoEntity.activo : TipoDocumentoArchivoEntity.inactivo,
-                        ),
-                      ),
-            ),
+        builder: (_) => _FichaCatalogo(
+          titulo: t == null ? 'Nuevo tipo de documento' : 'Editar ${t.nombre}',
+          nombre: t?.nombre ?? '',
+          activo: t?.esActivo ?? true,
+          onGuardar: (nombre, _, __, activo) =>
+              ref.read(archivoDocumentalProvider.notifier).guardarTipo(
+                    TipoDocumentoArchivoEntity(
+                      codTipoDocumento: t?.codTipoDocumento ?? 0,
+                      nombre: nombre,
+                      estado: activo
+                          ? TipoDocumentoArchivoEntity.activo
+                          : TipoDocumentoArchivoEntity.inactivo,
+                    ),
+                  ),
+        ),
       );
 
   Future<void> _eliminar(
@@ -160,7 +189,8 @@ class CatalogosArchivo extends ConsumerWidget {
     final ok = await confirmar(
       context,
       titulo: 'Eliminar $que',
-      detalle: 'Solo se puede eliminar si nada lo usa. Si está en uso, puedes desactivarlo.',
+      detalle:
+          'Solo se puede eliminar si nada lo usa. Si está en uso, puedes desactivarlo.',
       textoConfirmar: 'Eliminar',
       destructiva: true,
     );
@@ -186,7 +216,8 @@ class CatalogosArchivo extends ConsumerWidget {
         await desactivar();
         if (context.mounted) avisar(context, 'Se desactivó $que.');
       } catch (e2) {
-        if (context.mounted) mostrarAviso(context, textoParaUsuario(e2), tono: TonoAviso.error);
+        if (context.mounted)
+          mostrarAviso(context, textoParaUsuario(e2), tono: TonoAviso.error);
       }
     }
   }
@@ -226,7 +257,12 @@ class _Lista<T> extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(Esp.l, Esp.m, Esp.l, Esp.s),
           child: Row(
             children: [
-              Expanded(child: Text('${items.length} registrados', style: context.apagado())),
+              Expanded(
+                child: Text(
+                  '${items.length} registrados',
+                  style: context.apagado(),
+                ),
+              ),
               FilledButton.tonalIcon(
                 style: estiloTonal(context, semilla),
                 onPressed: () => onEditar(null),
@@ -246,7 +282,9 @@ class _Lista<T> extends StatelessWidget {
                 leading: icono(it),
                 title: Text(
                   nombre(it),
-                  style: TextStyle(color: activo(it) ? null : cs.onSurfaceVariant),
+                  style: TextStyle(
+                    color: activo(it) ? null : cs.onSurfaceVariant,
+                  ),
                 ),
                 subtitle: Text(detalle(it)),
                 onTap: () => onEditar(it),
@@ -298,7 +336,12 @@ class _FichaCatalogo extends ConsumerStatefulWidget {
   final bool conSucursal;
   final int? codSucursal;
   final bool activo;
-  final Future<void> Function(String nombre, int? codEmpleado, int? codSucursal, bool activo) onGuardar;
+  final Future<void> Function(
+    String nombre,
+    int? codEmpleado,
+    int? codSucursal,
+    bool activo,
+  ) onGuardar;
 
   @override
   ConsumerState<_FichaCatalogo> createState() => _FichaCatalogoState();
@@ -306,7 +349,9 @@ class _FichaCatalogo extends ConsumerStatefulWidget {
 
 class _FichaCatalogoState extends ConsumerState<_FichaCatalogo> {
   final _formulario = GlobalKey<FormState>();
-  late final TextEditingController _nombre = TextEditingController(text: widget.nombre);
+  late final TextEditingController _nombre = TextEditingController(
+    text: widget.nombre,
+  );
   late int? _empleado = widget.codEmpleado;
   late bool _activo = widget.activo;
   late int? _sucursal = widget.codSucursal;
@@ -329,7 +374,12 @@ class _FichaCatalogoState extends ConsumerState<_FichaCatalogo> {
       _error = null;
     });
     try {
-      await widget.onGuardar(_nombre.text.trim(), _empleado, _sucursal, _activo);
+      await widget.onGuardar(
+        _nombre.text.trim(),
+        _empleado,
+        _sucursal,
+        _activo,
+      );
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       if (mounted) {
@@ -343,92 +393,108 @@ class _FichaCatalogoState extends ConsumerState<_FichaCatalogo> {
 
   @override
   Widget build(BuildContext context) => PopScope(
-    canPop: !_guardando,
-    child: AlertDialog(
-      title: Text(widget.titulo),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
-        child: Form(
-          key: _formulario,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: Esp.m),
-                  child: NotaDelDato(texto: _error!, tono: TonoNota.error),
-                ),
-              TextFormField(
-                controller: _nombre,
-                enabled: !_guardando,
-                maxLength: 60,
-                autofocus: true,
-                decoration: const InputDecoration(labelText: 'Nombre *', border: OutlineInputBorder()),
-                validator: (v) => (v?.trim().isEmpty ?? true) ? 'Escribe el nombre.' : null,
-              ),
-              if (widget.conResponsable) ...[
-                _comboResponsable(),
-                if (_intento && _empleado == null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: Esp.xs, left: Esp.m),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Elige al responsable del archivo.',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error),
-                      ),
+        canPop: !_guardando,
+        child: AlertDialog(
+          title: Text(widget.titulo),
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Form(
+              key: _formulario,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_error != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: Esp.m),
+                      child: NotaDelDato(texto: _error!, tono: TonoNota.error),
                     ),
+                  TextFormField(
+                    controller: _nombre,
+                    enabled: !_guardando,
+                    maxLength: 60,
+                    autofocus: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Nombre *',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (v) => (v?.trim().isEmpty ?? true)
+                        ? 'Escribe el nombre.'
+                        : null,
                   ),
-                const SizedBox(height: Esp.l),
-              ],
-              if (widget.conSucursal) ...[
-                _comboSucursal(),
-                const SizedBox(height: Esp.s),
-              ],
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Activo'),
-                subtitle: const Text('Inactivo no aparece al registrar, pero conserva lo ya guardado.'),
-                value: _activo,
-                onChanged: _guardando ? null : (v) => setState(() => _activo = v),
+                  if (widget.conResponsable) ...[
+                    _comboResponsable(),
+                    if (_intento && _empleado == null)
+                      Padding(
+                        padding:
+                            const EdgeInsets.only(top: Esp.xs, left: Esp.m),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            'Elige al responsable del archivo.',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: Esp.l),
+                  ],
+                  if (widget.conSucursal) ...[
+                    _comboSucursal(),
+                    const SizedBox(height: Esp.s),
+                  ],
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Activo'),
+                    subtitle: const Text(
+                      'Inactivo no aparece al registrar, pero conserva lo ya guardado.',
+                    ),
+                    value: _activo,
+                    onChanged:
+                        _guardando ? null : (v) => setState(() => _activo = v),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: _guardando ? null : () => Navigator.of(context).pop(),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: _guardando ? null : _guardar,
+              child: Text(_guardando ? 'Guardando…' : 'Guardar'),
+            ),
+          ],
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _guardando ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
-        ),
-        FilledButton(
-          onPressed: _guardando ? null : _guardar,
-          child: Text(_guardando ? 'Guardando…' : 'Guardar'),
-        ),
-      ],
-    ),
-  );
+      );
 
   /// Los empleados activos y, si ya no lo está, el responsable actual. La
   /// fecha de asignación la pone el servidor cuando el responsable cambia.
   Widget _comboResponsable() {
     final empleados = ref.watch(empleadosArchivoProvider);
     final asignado = (widget.fechaAsignacion ?? '').trim();
-    final ayuda =
-        _empleado != null && _empleado == widget.codEmpleado && asignado.isNotEmpty
-            ? 'Responsable desde el $asignado.'
-            : 'Se registra con la fecha y hora en que guardes.';
+    final ayuda = _empleado != null &&
+            _empleado == widget.codEmpleado &&
+            asignado.isNotEmpty
+        ? 'Responsable desde el $asignado.'
+        : 'Se registra con la fecha y hora en que guardes.';
     return empleados.when(
-      loading:
-          () => const InputDecorator(
-            decoration: InputDecoration(labelText: 'Responsable *', border: OutlineInputBorder()),
-            child: Text('Cargando empleados…'),
-          ),
-      error:
-          (e, _) => NotaDelDato(
-            texto: 'No se pudieron traer los empleados: ${textoParaUsuario(e)}',
-            tono: TonoNota.error,
-          ),
+      loading: () => const InputDecorator(
+        decoration: InputDecoration(
+          labelText: 'Responsable *',
+          border: OutlineInputBorder(),
+        ),
+        child: Text('Cargando empleados…'),
+      ),
+      error: (e, _) => NotaDelDato(
+        texto: 'No se pudieron traer los empleados: ${textoParaUsuario(e)}',
+        tono: TonoNota.error,
+      ),
       data: (lista) {
         final opciones = [
           for (final e in lista)
@@ -438,7 +504,10 @@ class _FichaCatalogoState extends ConsumerState<_FichaCatalogo> {
           etiqueta: 'Responsable *',
           valor: _empleado,
           ayuda: ayuda,
-          opciones: [for (final e in opciones) DropdownMenuEntry(value: e.codEmpleado, label: e.rotulo)],
+          opciones: [
+            for (final e in opciones)
+              DropdownMenuEntry(value: e.codEmpleado, label: e.rotulo),
+          ],
           onElegir: (v) => setState(() => _empleado = v),
         );
       },
@@ -449,29 +518,30 @@ class _FichaCatalogoState extends ConsumerState<_FichaCatalogo> {
   Widget _comboSucursal() {
     final sucursales = ref.watch(sucursalesArchivoProvider);
     return sucursales.when(
-      loading:
-          () => const InputDecorator(
-            decoration: InputDecoration(labelText: 'Sucursal', border: OutlineInputBorder()),
-            child: Text('Cargando sucursales…'),
-          ),
-      error:
-          (e, _) => NotaDelDato(
-            texto: 'No se pudieron traer las sucursales: ${textoParaUsuario(e)}',
-            tono: TonoNota.error,
-          ),
-      data:
-          (lista) => ComboBuscable<int?>(
-            etiqueta: 'Sucursal',
-            valor: _sucursal,
-            ayuda: 'Dónde está el archivo. Los reportes agrupan por ella.',
-            opciones: [
-              const DropdownMenuEntry<int?>(value: null, label: 'Sin sucursal'),
-              for (final s in [...lista]..sort((a, b) => a.rotulo.compareTo(b.rotulo)))
-                DropdownMenuEntry<int?>(value: s.codSucursal, label: s.rotulo),
-            ],
-            onElegir: (v) => setState(() => _sucursal = v),
-          ),
+      loading: () => const InputDecorator(
+        decoration: InputDecoration(
+          labelText: 'Sucursal',
+          border: OutlineInputBorder(),
+        ),
+        child: Text('Cargando sucursales…'),
+      ),
+      error: (e, _) => NotaDelDato(
+        texto: 'No se pudieron traer las sucursales: ${textoParaUsuario(e)}',
+        tono: TonoNota.error,
+      ),
+      data: (lista) => ComboBuscable<int?>(
+        etiqueta: 'Sucursal',
+        valor: _sucursal,
+        ayuda: 'Dónde está el archivo. Los reportes agrupan por ella.',
+        opciones: [
+          const DropdownMenuEntry<int?>(value: null, label: 'Sin sucursal'),
+          for (final s in [
+            ...lista
+          ]..sort((a, b) => a.rotulo.compareTo(b.rotulo)))
+            DropdownMenuEntry<int?>(value: s.codSucursal, label: s.rotulo),
+        ],
+        onElegir: (v) => setState(() => _sucursal = v),
+      ),
     );
   }
 }
-

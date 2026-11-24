@@ -49,12 +49,8 @@ class _FormularioTipoTelefonoState
   }
 
   Future<void> _guardar() async {
-    final r = await ref
-        .read(operacionesTipoTelefonoProvider.notifier)
-        .ejecutar(
-          () => ref
-              .read(tipoTelefonoRepositoryProvider)
-              .registrar(
+    final r = await ref.read(operacionesTipoTelefonoProvider.notifier).ejecutar(
+          () => ref.read(tipoTelefonoRepositoryProvider).registrar(
                 TipoTelefonoEntity(
                   codTipoTel: widget.existente?.codTipoTel ?? 0,
                   tipo: _tipo.text,
@@ -75,10 +71,9 @@ class _FormularioTipoTelefonoState
 
     return PanelParametro(
       titulo: _esAlta ? 'Nuevo tipo de teléfono' : 'Editar tipo de teléfono',
-      subtitulo:
-          _esAlta
-              ? 'Aparecerá al registrar el teléfono de un empleado.'
-              : 'Código ${e!.codTipoTel} · lo usan ${e.usos} teléfonos.',
+      subtitulo: _esAlta
+          ? 'Aparecerá al registrar el teléfono de un empleado.'
+          : 'Código ${e!.codTipoTel} · lo usan ${e.usos} teléfonos.',
       ocupado: estado.ocupado,
       errorServidor: estado.error,
       etiquetaGuardar: _esAlta ? 'Registrar' : 'Guardar cambios',
@@ -114,13 +109,12 @@ Future<void> eliminarTipoTelefono(
   return eliminarDeCatalogo(
     context,
     titulo: '¿Eliminar el tipo ${tipo.tipo}?',
-    detalle:
-        'Se elimina «${tipo.tipo}» (código ${tipo.codTipoTel}). '
+    detalle: 'Se elimina «${tipo.tipo}» (código ${tipo.codTipoTel}). '
         'Si algún teléfono lo usa, no se podrá eliminar.',
     textoConfirmar: 'Eliminar tipo',
     operaciones: ops,
     errorActual: () => ref.read(operacionesTipoTelefonoProvider).error,
-    eliminar:
-        () => ref.read(tipoTelefonoRepositoryProvider).eliminar(tipo.codTipoTel),
+    eliminar: () =>
+        ref.read(tipoTelefonoRepositoryProvider).eliminar(tipo.codTipoTel),
   );
 }

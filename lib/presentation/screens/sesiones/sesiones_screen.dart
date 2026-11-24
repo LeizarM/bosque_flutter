@@ -40,7 +40,11 @@ class SesionesScreen extends ConsumerWidget {
                     tabAlignment: TabAlignment.start,
                     tabs: [
                       // «Abiertas» y no «Conectados»: incluye las que están sin señal (app oculta).
-                      Tab(text: abiertas == null ? 'Abiertas' : 'Abiertas (${abiertas.length})'),
+                      Tab(
+                        text: abiertas == null
+                            ? 'Abiertas'
+                            : 'Abiertas (${abiertas.length})',
+                      ),
                       const Tab(text: 'Historial'),
                     ],
                   ),
@@ -81,7 +85,13 @@ class _Encabezado extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Sesiones', style: tt.titleLarge?.copyWith(fontWeight: Peso.dato, letterSpacing: -0.4)),
+                Text(
+                  'Sesiones',
+                  style: tt.titleLarge?.copyWith(
+                    fontWeight: Peso.dato,
+                    letterSpacing: -0.4,
+                  ),
+                ),
                 if (!aire.esChico)
                   Text(
                     'Quién tiene la app abierta, desde qué equipo y desde cuándo. '
@@ -117,7 +127,10 @@ class _Abiertas extends ConsumerWidget {
     return abiertas.when(
       skipLoadingOnRefresh: true,
       loading: () => const EsqueletoLista(filas: 6, altoFila: 56),
-      error: (e, _) => MensajeError(error: e, onReintentar: () => ref.invalidate(sesionesAbiertasProvider)),
+      error: (e, _) => MensajeError(
+        error: e,
+        onReintentar: () => ref.invalidate(sesionesAbiertasProvider),
+      ),
       data: (lista) {
         if (lista.isEmpty) {
           return const MensajeVacio(
@@ -131,13 +144,13 @@ class _Abiertas extends ConsumerWidget {
         final conectadas = lista.where((s) => s.conectada).length;
         // El resumen es también la leyenda de los puntos de cada fila.
         Widget dato(bool conectada, String texto) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            PuntoPresencia(conectada: conectada, abierta: true),
-            const SizedBox(width: Esp.s),
-            Flexible(child: Text(texto, style: context.apagado())),
-          ],
-        );
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                PuntoPresencia(conectada: conectada, abierta: true),
+                const SizedBox(width: Esp.s),
+                Flexible(child: Text(texto, style: context.apagado())),
+              ],
+            );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -148,11 +161,21 @@ class _Abiertas extends ConsumerWidget {
                 runSpacing: Esp.xs,
                 children: [
                   dato(true, '$conectadas con la app a la vista'),
-                  dato(false, '${lista.length - conectadas} sin señal reciente'),
+                  dato(
+                    false,
+                    '${lista.length - conectadas} sin señal reciente',
+                  ),
                 ],
               ),
             ),
-            Expanded(child: _Listado(lista: lista, aire: aire, margen: margen, historial: false)),
+            Expanded(
+              child: _Listado(
+                lista: lista,
+                aire: aire,
+                margen: margen,
+                historial: false,
+              ),
+            ),
           ],
         );
       },
@@ -180,7 +203,8 @@ class _HistorialState extends ConsumerState<_Historial> {
     final rango = await pedirRangoDeFechas(
       context,
       titulo: 'Historial de sesiones',
-      explicacion: 'Las sesiones que empezaron entre estas dos fechas, hasta 31 días.',
+      explicacion:
+          'Las sesiones que empezaron entre estas dos fechas, hasta 31 días.',
       desde: actual.desde,
       hasta: actual.hasta,
       textoAceptar: 'Ver sesiones',
@@ -196,17 +220,18 @@ class _HistorialState extends ConsumerState<_Historial> {
 
   bool _coincide(SesionEntity s) {
     final q = _busqueda.trim().toLowerCase();
-    return q.isEmpty || s.nombreCompleto.toLowerCase().contains(q) || s.login.toLowerCase().contains(q);
+    return q.isEmpty ||
+        s.nombreCompleto.toLowerCase().contains(q) ||
+        s.login.toLowerCase().contains(q);
   }
 
   @override
   Widget build(BuildContext context) {
     final rango = ref.watch(rangoHistorialSesionesProvider);
     final historial = ref.watch(historialSesionesProvider);
-    final textoRango =
-        rango.desde == rango.hasta
-            ? _fecha.format(rango.desde)
-            : '${_fecha.format(rango.desde)} – ${_fecha.format(rango.hasta)}';
+    final textoRango = rango.desde == rango.hasta
+        ? _fecha.format(rango.desde)
+        : '${_fecha.format(rango.desde)} – ${_fecha.format(rango.hasta)}';
 
     final fechas = OutlinedButton.icon(
       onPressed: _elegirRango,
@@ -224,54 +249,75 @@ class _HistorialState extends ConsumerState<_Historial> {
     );
 
     // En teléfono la búsqueda se despliega a pedido, para no quitarle alto a la lista.
-    final Widget filtros =
-        widget.aire.esChico
-            ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: Align(alignment: Alignment.centerLeft, child: fechas)),
-                    IconButton(
-                      tooltip: _buscando ? 'Ocultar la búsqueda' : 'Buscar persona o usuario',
-                      onPressed:
-                          () => setState(() {
-                            _buscando = !_buscando;
-                            if (!_buscando) _busqueda = '';
-                          }),
-                      icon: Icon(_buscando ? Icons.search_off : Icons.search),
+    final Widget filtros = widget.aire.esChico
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: fechas,
                     ),
-                  ],
+                  ),
+                  IconButton(
+                    tooltip: _buscando
+                        ? 'Ocultar la búsqueda'
+                        : 'Buscar persona o usuario',
+                    onPressed: () => setState(() {
+                      _buscando = !_buscando;
+                      if (!_buscando) _busqueda = '';
+                    }),
+                    icon: Icon(_buscando ? Icons.search_off : Icons.search),
+                  ),
+                ],
+              ),
+              if (_buscando)
+                Padding(
+                  padding: const EdgeInsets.only(top: Esp.s),
+                  child: buscador,
                 ),
-                if (_buscando) Padding(padding: const EdgeInsets.only(top: Esp.s), child: buscador),
-              ],
-            )
-            : Wrap(
-              spacing: Esp.m,
-              runSpacing: Esp.s,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [fechas, SizedBox(width: 320, child: buscador)],
-            );
+            ],
+          )
+        : Wrap(
+            spacing: Esp.m,
+            runSpacing: Esp.s,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [fechas, SizedBox(width: 320, child: buscador)],
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(padding: EdgeInsets.fromLTRB(widget.margen, Esp.m, widget.margen, Esp.s), child: filtros),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            widget.margen,
+            Esp.m,
+            widget.margen,
+            Esp.s,
+          ),
+          child: filtros,
+        ),
         Expanded(
           child: historial.when(
             skipLoadingOnRefresh: true,
             loading: () => const EsqueletoLista(filas: 6, altoFila: 56),
-            error: (e, _) => MensajeError(error: e, onReintentar: () => ref.invalidate(historialSesionesProvider)),
+            error: (e, _) => MensajeError(
+              error: e,
+              onReintentar: () => ref.invalidate(historialSesionesProvider),
+            ),
             data: (lista) {
               final visibles = lista.where(_coincide).toList();
               if (visibles.isEmpty) {
                 return MensajeVacio(
                   icono: Icons.history,
-                  titulo: lista.isEmpty ? 'No hubo sesiones en esas fechas' : 'Nadie coincide con la búsqueda',
-                  detalle:
-                      lista.isEmpty
-                          ? 'Elige otro rango con el botón de fechas.'
-                          : 'Revisa lo que escribiste o borra la búsqueda.',
+                  titulo: lista.isEmpty
+                      ? 'No hubo sesiones en esas fechas'
+                      : 'Nadie coincide con la búsqueda',
+                  detalle: lista.isEmpty
+                      ? 'Elige otro rango con el botón de fechas.'
+                      : 'Revisa lo que escribiste o borra la búsqueda.',
                 );
               }
               return _Listado(
@@ -318,9 +364,15 @@ class _ListadoState extends State<_Listado> {
     final lista = widget.lista;
     if (widget.aire.esChico) {
       return ListView.builder(
-        padding: EdgeInsets.fromLTRB(widget.margen, Esp.xs, widget.margen, Esp.xxl),
+        padding: EdgeInsets.fromLTRB(
+          widget.margen,
+          Esp.xs,
+          widget.margen,
+          Esp.xxl,
+        ),
         itemCount: lista.length,
-        itemBuilder: (_, i) => TarjetaSesion(sesion: lista[i], historial: widget.historial),
+        itemBuilder: (_, i) =>
+            TarjetaSesion(sesion: lista[i], historial: widget.historial),
       );
     }
 
@@ -342,11 +394,19 @@ class _ListadoState extends State<_Listado> {
         const Divider(height: 1),
         Expanded(
           child: ListView.separated(
-            padding: EdgeInsets.fromLTRB(widget.margen, 0, widget.margen, Esp.xl),
+            padding: EdgeInsets.fromLTRB(
+              widget.margen,
+              0,
+              widget.margen,
+              Esp.xl,
+            ),
             itemCount: pagina.length,
             separatorBuilder: (_, __) => const Divider(height: 1),
-            itemBuilder:
-                (_, i) => FilaTablaSesion(sesion: pagina[i], historial: widget.historial, amplio: amplio),
+            itemBuilder: (_, i) => FilaTablaSesion(
+              sesion: pagina[i],
+              historial: widget.historial,
+              amplio: amplio,
+            ),
           ),
         ),
         if (paginas > 1)
@@ -371,7 +431,8 @@ class _CabeceraTabla extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final estilo = context.apagado()?.copyWith(fontWeight: Peso.titulo);
-    Text t(String s) => Text(s, style: estilo, maxLines: 1, overflow: TextOverflow.ellipsis);
+    Text t(String s) =>
+        Text(s, style: estilo, maxLines: 1, overflow: TextOverflow.ellipsis);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Esp.s),
       child: Row(
@@ -380,8 +441,12 @@ class _CabeceraTabla extends StatelessWidget {
           Expanded(flex: 4, child: t('Persona')),
           const SizedBox(width: Esp.m),
           Expanded(flex: 3, child: t('Equipo')),
-          if (amplio) ...[const SizedBox(width: Esp.m), Expanded(flex: 2, child: t('IP'))],
-          if (amplio || historial) SizedBox(width: anchoEntradaSesion, child: t('Entró')),
+          if (amplio) ...[
+            const SizedBox(width: Esp.m),
+            Expanded(flex: 2, child: t('IP')),
+          ],
+          if (amplio || historial)
+            SizedBox(width: anchoEntradaSesion, child: t('Entró')),
           const SizedBox(width: Esp.m),
           Expanded(flex: 3, child: t(historial ? 'Terminó' : 'Última señal')),
           const SizedBox(width: anchoAccionSesion),

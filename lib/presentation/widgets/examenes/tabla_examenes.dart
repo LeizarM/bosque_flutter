@@ -11,7 +11,12 @@ import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
 import 'package:bosque_flutter/presentation/widgets/examenes/comun_examenes.dart';
 
 class ColumnaExamen<T> {
-  const ColumnaExamen(this.rotulo, this.celda, {this.flex = 2, this.alinear = Alignment.centerLeft});
+  const ColumnaExamen(
+    this.rotulo,
+    this.celda, {
+    this.flex = 2,
+    this.alinear = Alignment.centerLeft,
+  });
 
   final String rotulo;
   final Widget Function(T fila) celda;
@@ -40,7 +45,8 @@ class AccionExamen<T> {
   /// El color del icono; una destructiva va siempre en alerta.
   final TonoExamen tono;
 
-  Color colorEn(ColorScheme cs) => coloresDeTono(cs, destructiva ? TonoExamen.alerta : tono).acento;
+  Color colorEn(ColorScheme cs) =>
+      coloresDeTono(cs, destructiva ? TonoExamen.alerta : tono).acento;
 }
 
 class TablaExamenes<T> extends StatefulWidget {
@@ -110,9 +116,9 @@ class _TablaExamenesState<T> extends State<TablaExamenes<T>> {
   }
 
   List<AccionExamen<T>> _accionesDe(T fila) => [
-    for (final a in widget.acciones)
-      if (a.visible == null || a.visible!(fila)) a,
-  ];
+        for (final a in widget.acciones)
+          if (a.visible == null || a.visible!(fila)) a,
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -131,9 +137,20 @@ class _TablaExamenesState<T> extends State<TablaExamenes<T>> {
         final compacto = r.maxWidth < anchoTablaExamenes;
         return Column(
           children: [
-            Expanded(child: compacto ? _tarjetas(visibles) : _tabla(context, visibles)),
+            Expanded(
+              child: compacto ? _tarjetas(visibles) : _tabla(context, visibles),
+            ),
             // En el teléfono, una sola página no necesita paginación: las tarjetas ya se cuentan solas.
-            if (!compacto || paginas > 1) _paginacion(context, total, desde, hasta, pagina, paginas, compacto),
+            if (!compacto || paginas > 1)
+              _paginacion(
+                context,
+                total,
+                desde,
+                hasta,
+                pagina,
+                paginas,
+                compacto,
+              ),
           ],
         );
       },
@@ -142,15 +159,19 @@ class _TablaExamenesState<T> extends State<TablaExamenes<T>> {
 
   Widget _tabla(BuildContext context, List<T> visibles) {
     final cs = Theme.of(context).colorScheme;
-    final estilo = Theme.of(
-      context,
-    ).textTheme.labelSmall?.copyWith(color: cs.onPrimaryContainer, fontWeight: Peso.titulo, letterSpacing: 0.6);
+    final estilo = Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: cs.onPrimaryContainer,
+          fontWeight: Peso.titulo,
+          letterSpacing: 0.6,
+        );
     // Con franja, la cabecera reserva su ancho para que las columnas sigan alineadas.
     final conFranja = widget.tonoFila != null;
     final enLinea = math.min(widget.accionesEnLinea, widget.acciones.length);
     final hayMas = widget.acciones.length > enLinea;
     // 48 px por acción: el objetivo táctil mínimo, también con el mouse.
-    final anchoAcciones = widget.acciones.isEmpty ? 0.0 : (enLinea + (hayMas ? 1 : 0)) * 48.0 + Esp.s;
+    final anchoAcciones = widget.acciones.isEmpty
+        ? 0.0
+        : (enLinea + (hayMas ? 1 : 0)) * 48.0 + Esp.s;
 
     return Container(
       decoration: BoxDecoration(
@@ -165,10 +186,15 @@ class _TablaExamenesState<T> extends State<TablaExamenes<T>> {
             height: 40,
             padding: const EdgeInsets.symmetric(horizontal: Esp.s),
             decoration: BoxDecoration(
-              color: Color.alphaBlend(cs.primaryContainer.withValues(alpha: 0.7), cs.surface),
+              color: Color.alphaBlend(
+                cs.primaryContainer.withValues(alpha: 0.7),
+                cs.surface,
+              ),
               border: Border(
                 bottom: BorderSide(color: cs.primary.withValues(alpha: 0.3)),
-                left: conFranja ? const BorderSide(color: Colors.transparent, width: 4) : BorderSide.none,
+                left: conFranja
+                    ? const BorderSide(color: Colors.transparent, width: 4)
+                    : BorderSide.none,
               ),
             ),
             child: Row(
@@ -200,29 +226,42 @@ class _TablaExamenesState<T> extends State<TablaExamenes<T>> {
                 controller: _scrollTabla,
                 padding: EdgeInsets.zero,
                 itemCount: visibles.length,
-                separatorBuilder: (_, __) => Divider(height: 1, color: cs.outlineVariant),
+                separatorBuilder: (_, __) =>
+                    Divider(height: 1, color: cs.outlineVariant),
                 itemBuilder: (context, i) {
                   final fila = visibles[i];
                   final acciones = _accionesDe(fila);
                   return Semantics(
-                    key: widget.claveFila == null ? null : ValueKey(widget.claveFila!(fila)),
+                    key: widget.claveFila == null
+                        ? null
+                        : ValueKey(widget.claveFila!(fila)),
                     button: widget.alTocarFila != null,
                     child: InkWell(
-                      onTap: widget.alTocarFila == null ? null : () => widget.alTocarFila!(fila),
+                      onTap: widget.alTocarFila == null
+                          ? null
+                          : () => widget.alTocarFila!(fila),
                       hoverColor: cs.primary.withValues(alpha: 0.06),
                       child: Container(
                         constraints: const BoxConstraints(minHeight: 56),
                         decoration: BoxDecoration(border: _franja(cs, fila)),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: Esp.s, vertical: Esp.s),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Esp.s,
+                            vertical: Esp.s,
+                          ),
                           child: Row(
                             children: [
                               for (final c in widget.columnas)
                                 Expanded(
                                   flex: c.flex,
                                   child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: Esp.s),
-                                    child: Align(alignment: c.alinear, child: c.celda(fila)),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: Esp.s,
+                                    ),
+                                    child: Align(
+                                      alignment: c.alinear,
+                                      child: c.celda(fila),
+                                    ),
                                   ),
                                 ),
                               if (anchoAcciones > 0)
@@ -236,12 +275,22 @@ class _TablaExamenesState<T> extends State<TablaExamenes<T>> {
                                           tooltip: a.etiqueta,
                                           style: IconButton.styleFrom(
                                             foregroundColor: a.colorEn(cs),
-                                            hoverColor: a.colorEn(cs).withValues(alpha: 0.1),
+                                            hoverColor: a
+                                                .colorEn(cs)
+                                                .withValues(alpha: 0.1),
                                           ),
-                                          icon: Icon(a.icono, size: 20, color: a.colorEn(cs)),
+                                          icon: Icon(
+                                            a.icono,
+                                            size: 20,
+                                            color: a.colorEn(cs),
+                                          ),
                                           onPressed: () => a.alTocar(fila),
                                         ),
-                                      if (acciones.length > enLinea) _menu(acciones.skip(enLinea).toList(), fila),
+                                      if (acciones.length > enLinea)
+                                        _menu(
+                                          acciones.skip(enLinea).toList(),
+                                          fila,
+                                        ),
                                     ],
                                   ),
                                 ),
@@ -263,76 +312,100 @@ class _TablaExamenesState<T> extends State<TablaExamenes<T>> {
   // Al pie, el alto de la barra del sistema más el del botón flotante: la
   // última tarjeta nunca queda tapada.
   Widget _tarjetas(List<T> visibles) => Scrollbar(
-    controller: _scrollTarjetas,
-    child: ListView.separated(
-      controller: _scrollTarjetas,
-      padding: EdgeInsets.only(bottom: 88 + MediaQuery.viewPaddingOf(context).bottom),
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      itemCount: visibles.length,
-      separatorBuilder: (_, __) => const SizedBox(height: Esp.s),
-      itemBuilder: (context, i) {
-        final fila = visibles[i];
-        final acciones = _accionesDe(fila);
-        final cs = Theme.of(context).colorScheme;
-        return Semantics(
-          key: widget.claveFila == null ? null : ValueKey(widget.claveFila!(fila)),
-          button: widget.alTocarFila != null,
-          child: Card(
-            margin: EdgeInsets.zero,
-            elevation: 0,
-            color: cs.surfaceContainerLowest,
-            shape: contornoSuperficie(cs),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: widget.alTocarFila == null ? null : () => widget.alTocarFila!(fila),
-              child: Container(
-                decoration: BoxDecoration(border: _franja(cs, fila)),
-                padding: const EdgeInsets.fromLTRB(Esp.l, Esp.m, Esp.xs, Esp.m),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: widget.tarjeta(fila)),
-                    if (acciones.isNotEmpty) _menu(acciones, fila) else const SizedBox(width: Esp.m),
-                  ],
+        controller: _scrollTarjetas,
+        child: ListView.separated(
+          controller: _scrollTarjetas,
+          padding: EdgeInsets.only(
+            bottom: 88 + MediaQuery.viewPaddingOf(context).bottom,
+          ),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          itemCount: visibles.length,
+          separatorBuilder: (_, __) => const SizedBox(height: Esp.s),
+          itemBuilder: (context, i) {
+            final fila = visibles[i];
+            final acciones = _accionesDe(fila);
+            final cs = Theme.of(context).colorScheme;
+            return Semantics(
+              key: widget.claveFila == null
+                  ? null
+                  : ValueKey(widget.claveFila!(fila)),
+              button: widget.alTocarFila != null,
+              child: Card(
+                margin: EdgeInsets.zero,
+                elevation: 0,
+                color: cs.surfaceContainerLowest,
+                shape: contornoSuperficie(cs),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: widget.alTocarFila == null
+                      ? null
+                      : () => widget.alTocarFila!(fila),
+                  child: Container(
+                    decoration: BoxDecoration(border: _franja(cs, fila)),
+                    padding:
+                        const EdgeInsets.fromLTRB(Esp.l, Esp.m, Esp.xs, Esp.m),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: widget.tarjeta(fila)),
+                        if (acciones.isNotEmpty)
+                          _menu(acciones, fila)
+                        else
+                          const SizedBox(width: Esp.m),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-        );
-      },
-    ),
-  );
+            );
+          },
+        ),
+      );
 
   /// La franja izquierda de la fila con el acento de su tono; null sin [TablaExamenes.tonoFila].
   Border? _franja(ColorScheme cs, T fila) {
     if (widget.tonoFila == null) return null;
     final tono = widget.tonoFila!(fila);
-    final color = tono == null ? Colors.transparent : coloresDeTono(cs, tono).acento;
+    final color =
+        tono == null ? Colors.transparent : coloresDeTono(cs, tono).acento;
     return Border(left: BorderSide(color: color, width: 4));
   }
 
   Widget _menu(List<AccionExamen<T>> acciones, T fila) => PopupMenuButton<int>(
-    tooltip: 'Más acciones',
-    icon: const Icon(Icons.more_vert),
-    onSelected: (i) => acciones[i].alTocar(fila),
-    itemBuilder:
-        (context) => [
+        tooltip: 'Más acciones',
+        icon: const Icon(Icons.more_vert),
+        onSelected: (i) => acciones[i].alTocar(fila),
+        itemBuilder: (context) => [
           for (var i = 0; i < acciones.length; i++)
             PopupMenuItem(
               value: i,
               child: ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: Icon(acciones[i].icono, color: acciones[i].colorEn(Theme.of(context).colorScheme)),
+                leading: Icon(
+                  acciones[i].icono,
+                  color: acciones[i].colorEn(Theme.of(context).colorScheme),
+                ),
                 title: Text(acciones[i].etiqueta),
               ),
             ),
         ],
-  );
+      );
 
-  Widget _paginacion(BuildContext context, int total, int desde, int hasta, int pagina, int paginas, bool compacto) =>
+  Widget _paginacion(
+    BuildContext context,
+    int total,
+    int desde,
+    int hasta,
+    int pagina,
+    int paginas,
+    bool compacto,
+  ) =>
       Padding(
-        padding: EdgeInsets.only(top: Esp.s, bottom: compacto && widget.hayBotonFlotante ? 72 : 0),
+        padding: EdgeInsets.only(
+          top: Esp.s,
+          bottom: compacto && widget.hayBotonFlotante ? 72 : 0,
+        ),
         child: Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -350,7 +423,10 @@ class _TablaExamenesState<T> extends State<TablaExamenes<T>> {
                     value: _porPagina,
                     isDense: true,
                     underline: const SizedBox.shrink(),
-                    items: [for (final n in _tamanios) DropdownMenuItem(value: n, child: Text('$n'))],
+                    items: [
+                      for (final n in _tamanios)
+                        DropdownMenuItem(value: n, child: Text('$n')),
+                    ],
                     onChanged: (n) {
                       if (n != null) {
                         setState(() {
@@ -368,7 +444,10 @@ class _TablaExamenesState<T> extends State<TablaExamenes<T>> {
                   onPressed: pagina > 1 ? () => _irAPagina(pagina - 1) : null,
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: Esp.m, vertical: Esp.xs),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Esp.m,
+                    vertical: Esp.xs,
+                  ),
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(Esquina.pastilla),
@@ -376,14 +455,19 @@ class _TablaExamenesState<T> extends State<TablaExamenes<T>> {
                   child: Text(
                     '$pagina de $paginas',
                     style: context
-                        .numero(fuerte: true, color: Theme.of(context).colorScheme.onPrimaryContainer)
+                        .numero(
+                          fuerte: true,
+                          color:
+                              Theme.of(context).colorScheme.onPrimaryContainer,
+                        )
                         ?.copyWith(fontFamily: fuenteFija),
                   ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.chevron_right),
                   tooltip: 'Página siguiente',
-                  onPressed: pagina < paginas ? () => _irAPagina(pagina + 1) : null,
+                  onPressed:
+                      pagina < paginas ? () => _irAPagina(pagina + 1) : null,
                 ),
               ],
             ),
@@ -394,7 +478,13 @@ class _TablaExamenesState<T> extends State<TablaExamenes<T>> {
 
 /// Texto de celda: una línea, con puntos suspensivos.
 class CeldaTexto extends StatelessWidget {
-  const CeldaTexto(this.texto, {super.key, this.fuerte = false, this.apagado = false, this.lineas = 1});
+  const CeldaTexto(
+    this.texto, {
+    super.key,
+    this.fuerte = false,
+    this.apagado = false,
+    this.lineas = 1,
+  });
 
   final String? texto;
   final bool fuerte;
@@ -403,14 +493,15 @@ class CeldaTexto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-    (texto == null || texto!.trim().isEmpty) ? '--' : texto!,
-    maxLines: lineas,
-    overflow: TextOverflow.ellipsis,
-    style:
-        apagado
+        (texto == null || texto!.trim().isEmpty) ? '--' : texto!,
+        maxLines: lineas,
+        overflow: TextOverflow.ellipsis,
+        style: apagado
             ? context.apagado()
-            : Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: fuerte ? Peso.titulo : null),
-  );
+            : Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontWeight: fuerte ? Peso.titulo : null,
+                ),
+      );
 }
 
 /// Número de celda, con cifras tabulares.
@@ -422,5 +513,9 @@ class CeldaNumero extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) => Text(texto, maxLines: 1, style: context.numero(fuerte: fuerte, color: color));
+  Widget build(BuildContext context) => Text(
+        texto,
+        maxLines: 1,
+        style: context.numero(fuerte: fuerte, color: color),
+      );
 }

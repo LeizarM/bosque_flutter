@@ -16,6 +16,7 @@ import 'package:bosque_flutter/presentation/widgets/tareas-rutinarias/tabla_modu
 import 'package:bosque_flutter/presentation/widgets/tareas-rutinarias/copiar_a_cargos_dialog.dart';
 import 'package:bosque_flutter/presentation/widgets/tareas-rutinarias/elegir_tarea_del_catalogo_dialog.dart';
 import 'package:bosque_flutter/presentation/widgets/tareas-rutinarias/crear_tarea_por_cargo_sheet.dart';
+import 'package:bosque_flutter/presentation/widgets/tareas-rutinarias/selector_accion_tarea.dart';
 import 'package:bosque_flutter/core/theme/tareas_tema.dart';
 import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
 import 'package:bosque_flutter/presentation/widgets/tareas-rutinarias/franja_acento.dart';
@@ -38,13 +39,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Vive en un provider y no en un StatefulWidget para no convertir toda la
 /// pantalla: es estado de interfaz, se descarta al salir, y va por cargo
 /// porque abrir otro cargo no deberia heredar el filtro del anterior.
-final filtroFrecuenciaPorCargo =
-    StateProvider.autoDispose.family<int?, int>((ref, codCargo) => null);
+final filtroFrecuenciaPorCargo = StateProvider.autoDispose.family<int?, int>(
+  (ref, codCargo) => null,
+);
 
 /// Filtro por estado. `null` = todas, `true` solo activas, `false` solo
 /// inactivas.
-final filtroActivoPorCargo =
-    StateProvider.autoDispose.family<bool?, int>((ref, codCargo) => null);
+final filtroActivoPorCargo = StateProvider.autoDispose.family<bool?, int>(
+  (ref, codCargo) => null,
+);
 
 class TareasRutinariasPorCargoScreen extends ConsumerWidget {
   final CargoEntity cargo;
@@ -74,11 +77,10 @@ class TareasRutinariasPorCargoScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBarTareas(
           titulo: cargo.descripcion,
-          subtitulo:
-              state.items.isEmpty
-                  ? 'Tareas rutinarias del cargo'
-                  : 'Tareas rutinarias del cargo · '
-                      '${state.items.where((f) => ((f['estado'] as num?)?.toInt() ?? 1) == 1).length} activas',
+          subtitulo: state.items.isEmpty
+              ? 'Tareas rutinarias del cargo'
+              : 'Tareas rutinarias del cargo · '
+                  '${state.items.where((f) => ((f['estado'] as num?)?.toInt() ?? 1) == 1).length} activas',
           insignia: InsigniaTarea.modulo(context, Icons.badge_outlined),
           acciones: [
             IconButton(
@@ -92,13 +94,15 @@ class TareasRutinariasPorCargoScreen extends ConsumerWidget {
               onPressed: notifier.cargar,
             ),
           ],
-          bottom:
-              state.items.isEmpty
-                  ? null
-                  : PreferredSize(
-                    preferredSize: const Size.fromHeight(50),
-                    child: _BarraFiltros(codCargo: cargo.codCargo, items: state.items),
+          bottom: state.items.isEmpty
+              ? null
+              : PreferredSize(
+                  preferredSize: const Size.fromHeight(50),
+                  child: _BarraFiltros(
+                    codCargo: cargo.codCargo,
+                    items: state.items,
                   ),
+                ),
         ),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () {
@@ -115,9 +119,8 @@ class TareasRutinariasPorCargoScreen extends ConsumerWidget {
           // El ancho del cajón y no el de la ventana: el sidebar del
           // dashboard se come 260 px.
           child: AnchoDelCajon(
-            builder:
-                (context, cajon) =>
-                    _buildBody(context, ref, state, notifier, cajon.maxWidth),
+            builder: (context, cajon) =>
+                _buildBody(context, ref, state, notifier, cajon.maxWidth),
           ),
         ),
       ),
@@ -173,8 +176,7 @@ class TareasRutinariasPorCargoScreen extends ConsumerWidget {
       return EstadoTareas(
         key: const ValueKey('sinCoincidencias'),
         icono: Icons.filter_alt_off_outlined,
-        titulo:
-            'Ninguna de las ${state.items.length} tareas de este cargo '
+        titulo: 'Ninguna de las ${state.items.length} tareas de este cargo '
             'coincide con los filtros',
         accion: TextButton.icon(
           onPressed: () {
@@ -214,23 +216,20 @@ class TareasRutinariasPorCargoScreen extends ConsumerWidget {
                 Expanded(
                   child: ListView.builder(
                     itemCount: filas.length,
-                    itemBuilder:
-                        (context, i) => _FilaTablaTarea(
-                          fila: filas[i],
-                          guardando: state.guardando,
-                          onToggle: () {
-                            HapticFeedback.selectionClick();
-                            notifier.toggleEstado(filas[i]);
-                          },
-                          onEditar:
-                              () => _abrirEditarTarea(context, ref, filas[i]),
-                          onCopiar:
-                              () => _abrirCopiarACargos(context, ref, filas[i]),
-                          onResponsables:
-                              _esCierre(filas[i])
-                                  ? () => _abrirResponsables(context, filas[i])
-                                  : null,
-                        ),
+                    itemBuilder: (context, i) => _FilaTablaTarea(
+                      fila: filas[i],
+                      guardando: state.guardando,
+                      onToggle: () {
+                        HapticFeedback.selectionClick();
+                        notifier.toggleEstado(filas[i]);
+                      },
+                      onEditar: () => _abrirEditarTarea(context, ref, filas[i]),
+                      onCopiar: () =>
+                          _abrirCopiarACargos(context, ref, filas[i]),
+                      onResponsables: _esCierre(filas[i])
+                          ? () => _abrirResponsables(context, filas[i])
+                          : null,
+                    ),
                   ),
                 ),
               ],
@@ -255,14 +254,13 @@ class TareasRutinariasPorCargoScreen extends ConsumerWidget {
             tween: Tween(begin: 0, end: 1),
             duration: Duration(milliseconds: 220 + (i.clamp(0, 8) * 25)),
             curve: Curves.easeOut,
-            builder:
-                (context, t, child) => Opacity(
-                  opacity: t,
-                  child: Transform.translate(
-                    offset: Offset(0, (1 - t) * 8),
-                    child: child,
-                  ),
-                ),
+            builder: (context, t, child) => Opacity(
+              opacity: t,
+              child: Transform.translate(
+                offset: Offset(0, (1 - t) * 8),
+                child: child,
+              ),
+            ),
             // La franja con FranjaAcento y no con un Border de un solo lado:
             // un Border que no es uniforme junto con borderRadius lanza al
             // pintarse (ver arqueo_caja_screen.dart), y en un teléfono la
@@ -271,10 +269,9 @@ class TareasRutinariasPorCargoScreen extends ConsumerWidget {
               margin: const EdgeInsets.only(bottom: 8),
               clipBehavior: Clip.antiAlias,
               child: FranjaAcento(
-                color:
-                    estadoActivo
-                        ? TareasColors.realizadoTexto(context)
-                        : Theme.of(context).colorScheme.outlineVariant,
+                color: estadoActivo
+                    ? TareasColors.realizadoTexto(context)
+                    : Theme.of(context).colorScheme.outlineVariant,
                 child: ListTile(
                   title: Text(
                     (fila['descripcion'] as String?) ?? 'Sin descripción',
@@ -306,13 +303,12 @@ class TareasRutinariasPorCargoScreen extends ConsumerWidget {
                   ),
                   leading: Switch(
                     value: estadoActivo,
-                    onChanged:
-                        state.guardando
-                            ? null
-                            : (_) {
-                              HapticFeedback.selectionClick();
-                              notifier.toggleEstado(fila);
-                            },
+                    onChanged: state.guardando
+                        ? null
+                        : (_) {
+                            HapticFeedback.selectionClick();
+                            notifier.toggleEstado(fila);
+                          },
                   ),
                   trailing: PopupMenuButton<String>(
                     tooltip: 'Más acciones',
@@ -325,24 +321,23 @@ class TareasRutinariasPorCargoScreen extends ConsumerWidget {
                         _abrirResponsables(context, fila);
                       }
                     },
-                    itemBuilder:
-                        (context) => [
-                          const PopupMenuItem(
-                            value: 'editar',
-                            child: ListTile(
-                              leading: Icon(Icons.edit_outlined),
-                              title: Text('Editar'),
-                            ),
-                          ),
-                          const PopupMenuItem(
-                            value: 'copiar',
-                            child: ListTile(
-                              leading: Icon(Icons.copy_all_outlined),
-                              title: Text('Copiar a otros cargos'),
-                            ),
-                          ),
-                          if (_esCierre(fila)) _itemResponsables,
-                        ],
+                    itemBuilder: (context) => [
+                      const PopupMenuItem(
+                        value: 'editar',
+                        child: ListTile(
+                          leading: Icon(Icons.edit_outlined),
+                          title: Text('Editar'),
+                        ),
+                      ),
+                      const PopupMenuItem(
+                        value: 'copiar',
+                        child: ListTile(
+                          leading: Icon(Icons.copy_all_outlined),
+                          title: Text('Copiar a otros cargos'),
+                        ),
+                      ),
+                      if (_esCierre(fila)) _itemResponsables,
+                    ],
                   ),
                 ),
               ),
@@ -384,31 +379,28 @@ class TareasRutinariasPorCargoScreen extends ConsumerWidget {
   Future<void> _elegirComoAgregar(BuildContext context, WidgetRef ref) async {
     final delCatalogo = await showModalBottomSheet<bool>(
       context: context,
-      builder:
-          (ctx) => SafeArea(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.playlist_add_check),
-                  title: const Text('Elegir del catálogo'),
-                  subtitle: const Text(
-                    'Reusa una tarea que ya existe. No se ofrecen las que '
-                    'este cargo ya tiene.',
-                  ),
-                  onTap: () => Navigator.of(ctx).pop(true),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.note_add_outlined),
-                  title: const Text('Crear una tarea nueva'),
-                  subtitle: const Text(
-                    'Solo si de verdad no existe todavía.',
-                  ),
-                  onTap: () => Navigator.of(ctx).pop(false),
-                ),
-              ],
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.playlist_add_check),
+              title: const Text('Elegir del catálogo'),
+              subtitle: const Text(
+                'Reusa una tarea que ya existe. No se ofrecen las que '
+                'este cargo ya tiene.',
+              ),
+              onTap: () => Navigator.of(ctx).pop(true),
             ),
-          ),
+            ListTile(
+              leading: const Icon(Icons.note_add_outlined),
+              title: const Text('Crear una tarea nueva'),
+              subtitle: const Text('Solo si de verdad no existe todavía.'),
+              onTap: () => Navigator.of(ctx).pop(false),
+            ),
+          ],
+        ),
+      ),
     );
     if (delCatalogo == null || !context.mounted) return;
     if (delCatalogo) {
@@ -428,7 +420,8 @@ class TareasRutinariasPorCargoScreen extends ConsumerWidget {
     // el mismo par tarea/cargo, porque el índice único solo mira las
     // activas), pero el motivo es distinto y el diálogo lo dice.
     final yaAsignadas = <int, bool>{
-      for (final f in ref.read(tareasRutinariasPorCargoProvider(cargo.codCargo)).items)
+      for (final f
+          in ref.read(tareasRutinariasPorCargoProvider(cargo.codCargo)).items)
         if ((f['idTarRuti'] as num?) != null)
           (f['idTarRuti'] as num).toInt():
               ((f['estado'] as num?)?.toInt() ?? 1) == 1,
@@ -436,27 +429,26 @@ class TareasRutinariasPorCargoScreen extends ConsumerWidget {
 
     await showDialog<void>(
       context: context,
-      builder:
-          (ctx) => ElegirTareaDelCatalogoDialog(
-            yaAsignadas: yaAsignadas,
-            nombreCargo: cargo.descripcion,
-            onElegidas: (ids, desde) =>
-                notifier.asignarExistentes(ids, desde: desde),
-            // La misma operación que el interruptor de la lista: toggleEstado
-            // invierte el estado de la fila, y aquí solo se le pasan filas
-            // inactivas.
-            onReactivar: (idTarRuti) async {
-              final filas =
-                  ref.read(tareasRutinariasPorCargoProvider(cargo.codCargo)).items;
-              for (final f in filas) {
-                if ((f['idTarRuti'] as num?)?.toInt() == idTarRuti &&
-                    ((f['estado'] as num?)?.toInt() ?? 1) != 1) {
-                  return notifier.toggleEstado(f);
-                }
-              }
-              return false;
-            },
-          ),
+      builder: (ctx) => ElegirTareaDelCatalogoDialog(
+        yaAsignadas: yaAsignadas,
+        nombreCargo: cargo.descripcion,
+        onElegidas: (ids, desde) =>
+            notifier.asignarExistentes(ids, desde: desde),
+        // La misma operación que el interruptor de la lista: toggleEstado
+        // invierte el estado de la fila, y aquí solo se le pasan filas
+        // inactivas.
+        onReactivar: (idTarRuti) async {
+          final filas =
+              ref.read(tareasRutinariasPorCargoProvider(cargo.codCargo)).items;
+          for (final f in filas) {
+            if ((f['idTarRuti'] as num?)?.toInt() == idTarRuti &&
+                ((f['estado'] as num?)?.toInt() ?? 1) != 1) {
+              return notifier.toggleEstado(f);
+            }
+          }
+          return false;
+        },
+      ),
     );
   }
 
@@ -473,8 +465,8 @@ class TareasRutinariasPorCargoScreen extends ConsumerWidget {
     final creada = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      builder:
-          (context) => CrearTareaPorCargoSheet(codCargos: [cargo.codCargo]),
+      builder: (context) =>
+          CrearTareaPorCargoSheet(codCargos: [cargo.codCargo]),
     );
     if (creada == true && context.mounted) {
       HapticFeedback.mediumImpact();
@@ -492,19 +484,16 @@ class TareasRutinariasPorCargoScreen extends ConsumerWidget {
   ) {
     showDialog(
       context: context,
-      builder:
-          (context) => _EditarTareaDialog(
-            fila: fila,
-            onGuardado:
-                () =>
-                    ref
-                        .read(
-                          tareasRutinariasPorCargoProvider(
-                            cargo.codCargo,
-                          ).notifier,
-                        )
-                        .cargar(),
-          ),
+      builder: (context) => _EditarTareaDialog(
+        fila: fila,
+        onGuardado: () => ref
+            .read(
+              tareasRutinariasPorCargoProvider(
+                cargo.codCargo,
+              ).notifier,
+            )
+            .cargar(),
+      ),
     );
   }
 
@@ -516,29 +505,28 @@ class TareasRutinariasPorCargoScreen extends ConsumerWidget {
     final idTarRuti = (fila['idTarRuti'] as num).toInt();
     showDialog(
       context: context,
-      builder:
-          (context) => CopiarACargosDialog(
-            idTarRuti: idTarRuti,
-            nombreTarea: (fila['descripcion'] as String?) ?? 'esta tarea',
-            codEmpresa: cargo.codEmpresa,
-            onCopiado: (destinos) async {
-              final ok = await ref
-                  .read(
-                    tareasRutinariasPorCargoProvider(cargo.codCargo).notifier,
-                  )
-                  .copiarACargos(idTarRuti, destinos);
-              // Sin secciones en la matriz, la 39 no les llega (SQL 101).
-              if (ok && _esCierre(fila) && context.mounted) {
-                mostrarAviso(
-                  context,
-                  'Tarea copiada. Asígnales sus secciones en "Responsables del '
-                  'cierre": sin ellas no la reciben.',
-                  tono: TonoAviso.aviso,
-                );
-              }
-              return ok;
-            },
-          ),
+      builder: (context) => CopiarACargosDialog(
+        idTarRuti: idTarRuti,
+        nombreTarea: (fila['descripcion'] as String?) ?? 'esta tarea',
+        codEmpresa: cargo.codEmpresa,
+        onCopiado: (destinos) async {
+          final ok = await ref
+              .read(
+                tareasRutinariasPorCargoProvider(cargo.codCargo).notifier,
+              )
+              .copiarACargos(idTarRuti, destinos);
+          // Sin secciones en la matriz, la 39 no les llega (SQL 101).
+          if (ok && _esCierre(fila) && context.mounted) {
+            mostrarAviso(
+              context,
+              'Tarea copiada. Asígnales sus secciones en "Responsables del '
+              'cierre": sin ellas no la reciben.',
+              tono: TonoAviso.aviso,
+            );
+          }
+          return ok;
+        },
+      ),
     );
   }
 
@@ -549,13 +537,11 @@ class TareasRutinariasPorCargoScreen extends ConsumerWidget {
   void _abrirResponsables(BuildContext context, Map<String, dynamic> fila) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder:
-            (_) => ResponsablesCierreScreen(
-              idTarRuti: (fila['idTarRuti'] as num).toInt(),
-              nombreTarea:
-                  (fila['descripcion'] as String?) ??
-                  'Verificar Cierre de Operaciones',
-            ),
+        builder: (_) => ResponsablesCierreScreen(
+          idTarRuti: (fila['idTarRuti'] as num).toInt(),
+          nombreTarea: (fila['descripcion'] as String?) ??
+              'Verificar Cierre de Operaciones',
+        ),
       ),
     );
   }
@@ -586,8 +572,13 @@ class _EditarTareaDialog extends ConsumerStatefulWidget {
 class _EditarTareaDialogState extends ConsumerState<_EditarTareaDialog> {
   late final TextEditingController _descripcionCtrl;
   int? _idFrec;
+  int? _idATR;
   late DateTime _fechaPartida;
   bool _guardando = false;
+
+  /// Solo una tarea común (sin acción, o «Ninguna» = 1) puede recibir una
+  /// acción; las de arqueo, cierre, etc. tienen flujo propio y no se reasignan.
+  late final bool _puedeCambiarAccion;
 
   @override
   void initState() {
@@ -596,9 +587,12 @@ class _EditarTareaDialogState extends ConsumerState<_EditarTareaDialog> {
       text: (widget.fila['descripcion'] as String?) ?? '',
     );
     _idFrec = (widget.fila['idFrec'] as num?)?.toInt();
+    _idATR = (widget.fila['idATR'] as num?)?.toInt();
+    // Se decide con el valor que trae la fila, no con el que se elija luego.
+    _puedeCambiarAccion = _idATR == null || _idATR == 1;
     _fechaPartida =
         DateTime.tryParse((widget.fila['fechaPartida'] ?? '').toString()) ??
-        DateTime.now();
+            DateTime.now();
   }
 
   @override
@@ -631,14 +625,19 @@ class _EditarTareaDialogState extends ConsumerState<_EditarTareaDialog> {
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
-              children:
-                  frecuenciaState.items.map((f) {
-                    return ChoiceChip(
-                      selected: _idFrec == f.idFrec,
-                      onSelected: (_) => setState(() => _idFrec = f.idFrec),
-                      label: Text(f.descripcion ?? '—'),
-                    );
-                  }).toList(),
+              children: frecuenciaState.items.map((f) {
+                return ChoiceChip(
+                  selected: _idFrec == f.idFrec,
+                  onSelected: (_) => setState(() => _idFrec = f.idFrec),
+                  label: Text(f.descripcion ?? '—'),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 16),
+            SelectorAccionTarea(
+              valor: _idATR,
+              habilitado: _puedeCambiarAccion,
+              onChanged: (v) => setState(() => _idATR = v),
             ),
             const SizedBox(height: 16),
             Text(
@@ -668,57 +667,54 @@ class _EditarTareaDialogState extends ConsumerState<_EditarTareaDialog> {
           child: const Text('Cancelar'),
         ),
         FilledButton(
-          onPressed:
-              _guardando
-                  ? null
-                  : () async {
-                    final idTarRuti =
-                        (widget.fila['idTarRuti'] as num).toInt();
-                    setState(() => _guardando = true);
-                    try {
-                      final ok = await ref
-                          .read(tareaRutinariaProvider.notifier)
-                          .guardar(
-                            TareaRutinariaEntity(
-                              idTarRuti: idTarRuti,
-                              idFrec: _idFrec,
-                              idArea: (widget.fila['idArea'] as num?)?.toInt(),
-                              fechaPartida: _fechaPartida,
-                              idATR: (widget.fila['idATR'] as num?)?.toInt(),
-                              descripcion: _descripcionCtrl.text.trim(),
-                              audUsuario: 0,
-                            ),
-                          );
-                      if (!context.mounted) return;
-                      if (ok) {
-                        HapticFeedback.mediumImpact();
-                        // Si ya se cerró, el pop sería de otra ruta.
-                        if (ModalRoute.isCurrentOf(context) == true) {
-                          cerrarRuta(context);
-                        }
-                        widget.onGuardado();
-                        mostrarAviso(context, 'Tarea actualizada.');
-                      } else {
-                        // El motivo del servidor; el diálogo sigue abierto.
-                        mostrarAviso(
-                          context,
-                          ref.read(tareaRutinariaProvider).mensajeError ??
-                              'No se pudo actualizar la tarea.',
-                          tono: TonoAviso.error,
+          onPressed: _guardando
+              ? null
+              : () async {
+                  final idTarRuti = (widget.fila['idTarRuti'] as num).toInt();
+                  setState(() => _guardando = true);
+                  try {
+                    final ok = await ref
+                        .read(tareaRutinariaProvider.notifier)
+                        .guardar(
+                          TareaRutinariaEntity(
+                            idTarRuti: idTarRuti,
+                            idFrec: _idFrec,
+                            idArea: (widget.fila['idArea'] as num?)?.toInt(),
+                            fechaPartida: _fechaPartida,
+                            idATR: _idATR,
+                            descripcion: _descripcionCtrl.text.trim(),
+                            audUsuario: 0,
+                          ),
                         );
+                    if (!context.mounted) return;
+                    if (ok) {
+                      HapticFeedback.mediumImpact();
+                      // Si ya se cerró, el pop sería de otra ruta.
+                      if (ModalRoute.isCurrentOf(context) == true) {
+                        cerrarRuta(context);
                       }
-                    } finally {
-                      if (mounted) setState(() => _guardando = false);
+                      widget.onGuardado();
+                      mostrarAviso(context, 'Tarea actualizada.');
+                    } else {
+                      // El motivo del servidor; el diálogo sigue abierto.
+                      mostrarAviso(
+                        context,
+                        ref.read(tareaRutinariaProvider).mensajeError ??
+                            'No se pudo actualizar la tarea.',
+                        tono: TonoAviso.error,
+                      );
                     }
-                  },
-          child:
-              _guardando
-                  ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                  : const Text('Guardar'),
+                  } finally {
+                    if (mounted) setState(() => _guardando = false);
+                  }
+                },
+          child: _guardando
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Guardar'),
         ),
       ],
     );
@@ -802,40 +798,38 @@ class _AccionesTareaRutinariaDialogState
             ),
             const Divider(),
             Expanded(
-              child:
-                  state.cargando
-                      ? const Center(child: CircularProgressIndicator())
-                      : ListView.builder(
-                        itemCount: state.items.length,
-                        itemBuilder: (context, i) {
-                          final a = state.items[i];
-                          final activo = (a.estado ?? 1) == 1;
-                          return ListTile(
-                            dense: true,
-                            title: Text(
-                              a.descripcionAccion,
-                              style: TextStyle(
-                                decoration:
-                                    activo ? null : TextDecoration.lineThrough,
-                              ),
+              child: state.cargando
+                  ? const Center(child: CircularProgressIndicator())
+                  : ListView.builder(
+                      itemCount: state.items.length,
+                      itemBuilder: (context, i) {
+                        final a = state.items[i];
+                        final activo = (a.estado ?? 1) == 1;
+                        return ListTile(
+                          dense: true,
+                          title: Text(
+                            a.descripcionAccion,
+                            style: TextStyle(
+                              decoration:
+                                  activo ? null : TextDecoration.lineThrough,
                             ),
-                            trailing: Switch(
-                              value: activo,
-                              onChanged:
-                                  (_) => ref
-                                      .read(
-                                        accionTareaRutinariaProvider.notifier,
-                                      )
-                                      .guardar(
-                                        a.copyWith(
-                                          estado: activo ? 0 : 1,
-                                          audUsuario: codUsuario,
-                                        ),
-                                      ),
-                            ),
-                          );
-                        },
-                      ),
+                          ),
+                          trailing: Switch(
+                            value: activo,
+                            onChanged: (_) => ref
+                                .read(
+                                  accionTareaRutinariaProvider.notifier,
+                                )
+                                .guardar(
+                                  a.copyWith(
+                                    estado: activo ? 0 : 1,
+                                    audUsuario: codUsuario,
+                                  ),
+                                ),
+                          ),
+                        );
+                      },
+                    ),
             ),
           ],
         ),
@@ -849,7 +843,6 @@ class _AccionesTareaRutinariaDialogState
     );
   }
 }
-
 
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -894,8 +887,7 @@ class _BarraFiltros extends ConsumerWidget {
       if (id != null) {
         final actual = porFrecuencia[id];
         porFrecuencia[id] = (
-          nombre:
-              (f['descripcionFrecuencia'] as String?) ?? 'Frecuencia $id',
+          nombre: (f['descripcionFrecuencia'] as String?) ?? 'Frecuencia $id',
           cuantas: (actual?.cuantas ?? 0) + 1,
         );
       }
@@ -915,9 +907,9 @@ class _BarraFiltros extends ConsumerWidget {
               selected: activoSel == true,
               showCheckmark: false,
               avatar: const Icon(Icons.toggle_on_outlined, size: 18),
-              onSelected: (v) =>
-                  ref.read(filtroActivoPorCargo(codCargo).notifier).state =
-                      v ? true : null,
+              onSelected: (v) => ref
+                  .read(filtroActivoPorCargo(codCargo).notifier)
+                  .state = v ? true : null,
             ),
           ),
           const SizedBox(width: 8),
@@ -927,9 +919,9 @@ class _BarraFiltros extends ConsumerWidget {
               selected: activoSel == false,
               showCheckmark: false,
               avatar: const Icon(Icons.toggle_off_outlined, size: 18),
-              onSelected: (v) =>
-                  ref.read(filtroActivoPorCargo(codCargo).notifier).state =
-                      v ? false : null,
+              onSelected: (v) => ref
+                  .read(filtroActivoPorCargo(codCargo).notifier)
+                  .state = v ? false : null,
             ),
           ),
           if (porFrecuencia.length > 1) ...[
@@ -1000,10 +992,7 @@ class _FilaTablaTarea extends StatelessWidget {
     return FilaTabla(
       anchos: _anchosCargo,
       celdas: [
-        Switch(
-          value: activa,
-          onChanged: guardando ? null : (_) => onToggle(),
-        ),
+        Switch(value: activa, onChanged: guardando ? null : (_) => onToggle()),
         Text(
           (fila['descripcion'] as String?) ?? 'Sin descripción',
           // Tachada cuando esta inactiva: en una tabla, el interruptor de la
@@ -1031,7 +1020,9 @@ class _FilaTablaTarea extends StatelessWidget {
         Text(
           fila['fechaFin'] == null ? 'Permanente' : _fmt(fila['fechaFin']),
           style: fila['fechaFin'] == null
-              ? TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)
+              ? TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                )
               : null,
         ),
         PopupMenuButton<String>(

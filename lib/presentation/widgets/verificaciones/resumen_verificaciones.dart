@@ -85,10 +85,9 @@ class ResumenVerificaciones extends StatelessWidget {
         // Cero anuladas es lo normal: se queda en neutro y no se pinta de rojo.
         tono: r.anuladas > 0 ? SemanticaCheque.peligro : SemanticaCheque.neutro,
         valor: _Cifra('${r.anuladas}'),
-        pie:
-            r.anuladas == 0
-                ? (variasPaginas ? 'ninguna en esta página' : 'ninguna')
-                : (variasPaginas ? enPagina : 'dejaron de valer'),
+        pie: r.anuladas == 0
+            ? (variasPaginas ? 'ninguna en esta página' : 'ninguna')
+            : (variasPaginas ? enPagina : 'dejaron de valer'),
       ),
       _Recuadro(
         key: const ValueKey('resumen-monto'),
@@ -96,11 +95,12 @@ class ResumenVerificaciones extends StatelessWidget {
         rotulo: 'Monto verificado',
         tono: SemanticaCheque.info,
         valor: _Montos(r.montos),
-        pie: variasPaginas ? '$enPagina, solo válidas' : 'de las verificaciones válidas',
-        destacado:
-            r.sinMoneda > 0
-                ? '${r.sinMoneda} sin moneda conocida, no se ${r.sinMoneda == 1 ? 'suma' : 'suman'}'
-                : null,
+        pie: variasPaginas
+            ? '$enPagina, solo válidas'
+            : 'de las verificaciones válidas',
+        destacado: r.sinMoneda > 0
+            ? '${r.sinMoneda} sin moneda conocida, no se ${r.sinMoneda == 1 ? 'suma' : 'suman'}'
+            : null,
       ),
     ];
 
@@ -116,7 +116,8 @@ class ResumenVerificaciones extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: _anchoMaximoRecuadro * columnas + Esp.m * (columnas - 1),
+              maxWidth:
+                  _anchoMaximoRecuadro * columnas + Esp.m * (columnas - 1),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -132,10 +133,9 @@ class ResumenVerificaciones extends StatelessWidget {
                         for (var j = 0; j < columnas; j++) ...[
                           if (j > 0) const SizedBox(width: Esp.m),
                           Expanded(
-                            child:
-                                j < filasDeRecuadros[i].length
-                                    ? filasDeRecuadros[i][j]
-                                    : const SizedBox.shrink(),
+                            child: j < filasDeRecuadros[i].length
+                                ? filasDeRecuadros[i][j]
+                                : const SizedBox.shrink(),
                           ),
                         ],
                       ],
@@ -227,7 +227,10 @@ class _Recuadro extends StatelessWidget {
               const SizedBox(height: Esp.xs),
               valor,
               const SizedBox(height: 2),
-              Text(pie, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+              Text(
+                pie,
+                style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
               if (destacado != null) ...[
                 const SizedBox(height: 2),
                 Text(
@@ -254,10 +257,10 @@ class _Cifra extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FittedBox(
-    fit: BoxFit.scaleDown,
-    alignment: Alignment.centerLeft,
-    child: Text(texto, style: context.cifraCheque(fuerte: true, tam: 24)),
-  );
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(texto, style: context.cifraCheque(fuerte: true, tam: 24)),
+      );
 }
 
 /// El monto, una linea por moneda: «Bs 12,500.00» y «$us 800.00». Nunca las suma.

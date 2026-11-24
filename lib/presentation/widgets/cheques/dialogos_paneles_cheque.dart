@@ -57,17 +57,18 @@ List<Widget> _acciones(
   required bool ocupado,
   required String etiqueta,
   required VoidCallback guardar,
-}) => [
-  TextButton(
-    onPressed: ocupado ? null : () => Navigator.of(context).pop(),
-    child: const Text('Cancelar'),
-  ),
-  BotonGuardarCheque(
-    etiqueta: etiqueta,
-    ocupado: ocupado,
-    onPressed: ocupado ? null : guardar,
-  ),
-];
+}) =>
+    [
+      TextButton(
+        onPressed: ocupado ? null : () => Navigator.of(context).pop(),
+        child: const Text('Cancelar'),
+      ),
+      BotonGuardarCheque(
+        etiqueta: etiqueta,
+        ocupado: ocupado,
+        onPressed: ocupado ? null : guardar,
+      ),
+    ];
 
 String _subtituloDelCheque(ChequeFilaEntity c) =>
     'Cheque ${c.cheque.nrocheque} · ${c.datoCliente}';
@@ -81,7 +82,8 @@ String _subtituloDelCheque(ChequeFilaEntity c) =>
 Future<bool?> abrirNuevaNotaRemision(
   BuildContext context, {
   required ChequeFilaEntity cheque,
-}) => _abrir(context, dialogo: (_) => _DialogoNotaRemision(cheque: cheque));
+}) =>
+    _abrir(context, dialogo: (_) => _DialogoNotaRemision(cheque: cheque));
 
 class _DialogoNotaRemision extends ConsumerStatefulWidget {
   const _DialogoNotaRemision({required this.cheque});
@@ -206,11 +208,10 @@ class _DialogoNotaRemisionState extends ConsumerState<_DialogoNotaRemision> {
           onCambio: (f) => setState(() => _fecha = f),
           // Su mensaje explicito (el generico del campo dice solo «Indica la fecha»).
           obligatorio: false,
-          validar:
-              (f) => ReglasPanelesCheque.errorFechaRequerida(
-                f,
-                campo: 'la fecha de la factura',
-              ),
+          validar: (f) => ReglasPanelesCheque.errorFechaRequerida(
+            f,
+            campo: 'la fecha de la factura',
+          ),
         ),
       ],
     );
@@ -242,7 +243,8 @@ class _DialogoNotaRemisionState extends ConsumerState<_DialogoNotaRemision> {
 Future<bool?> abrirNuevaTransaccion(
   BuildContext context, {
   required ChequeFilaEntity cheque,
-}) => _abrir(context, dialogo: (_) => _DialogoTransaccion(cheque: cheque));
+}) =>
+    _abrir(context, dialogo: (_) => _DialogoTransaccion(cheque: cheque));
 
 class _DialogoTransaccion extends ConsumerStatefulWidget {
   const _DialogoTransaccion({required this.cheque});
@@ -350,7 +352,8 @@ class _DialogoTransaccionState extends ConsumerState<_DialogoTransaccion> {
                 child: Text(b.nombre, overflow: TextOverflow.ellipsis),
               ),
           ],
-          onChanged: bancos.isEmpty ? null : (v) => setState(() => _codBanco = v),
+          onChanged:
+              bancos.isEmpty ? null : (v) => setState(() => _codBanco = v),
           decoration: const InputDecoration(
             // El motivo del error va completo: los mensajes son largos a proposito.
             errorMaxLines: 6,
@@ -377,11 +380,10 @@ class _DialogoTransaccionState extends ConsumerState<_DialogoTransaccion> {
           onCambio: (f) => setState(() => _fecha = f),
           // Su mensaje explicito (el generico del campo dice solo «Indica la fecha»).
           obligatorio: false,
-          validar:
-              (f) => ReglasPanelesCheque.errorFechaRequerida(
-                f,
-                campo: 'la fecha de la transacción',
-              ),
+          validar: (f) => ReglasPanelesCheque.errorFechaRequerida(
+            f,
+            campo: 'la fecha de la transacción',
+          ),
         ),
       ],
     );
@@ -414,7 +416,8 @@ class _DialogoTransaccionState extends ConsumerState<_DialogoTransaccion> {
 Future<bool?> abrirNuevaPostergacion(
   BuildContext context, {
   required ChequeFilaEntity cheque,
-}) => _abrir(context, dialogo: (_) => _DialogoPostergacion(cheque: cheque));
+}) =>
+    _abrir(context, dialogo: (_) => _DialogoPostergacion(cheque: cheque));
 
 class _DialogoPostergacion extends ConsumerStatefulWidget {
   const _DialogoPostergacion({required this.cheque});
@@ -493,11 +496,10 @@ class _DialogoPostergacionState extends ConsumerState<_DialogoPostergacion> {
           onCambio: (f) => setState(() => _fecha = f),
           // Su mensaje explicito (el generico del campo dice solo «Indica la fecha»).
           obligatorio: false,
-          validar:
-              (f) => ReglasPanelesCheque.errorFechaRequerida(
-                f,
-                campo: 'la fecha de la postergación',
-              ),
+          validar: (f) => ReglasPanelesCheque.errorFechaRequerida(
+            f,
+            campo: 'la fecha de la postergación',
+          ),
         ),
         const SizedBox(height: Esp.l),
         TextFormField(

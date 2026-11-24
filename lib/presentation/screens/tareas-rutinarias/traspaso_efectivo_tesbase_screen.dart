@@ -112,28 +112,26 @@ class TraspasoEfectivoTesBaseScreen extends ConsumerWidget {
                   // El ancho del cajón, no el de la ventana: el sidebar del
                   // dashboard se come 260 px.
                   child: AnchoDelCajon(
-                    builder:
-                        (context, cajon) => _cuerpo(
-                          context,
-                          ref,
-                          state,
-                          cajon.maxWidth >= TareasBreakpoints.wideMax,
-                        ),
+                    builder: (context, cajon) => _cuerpo(
+                      context,
+                      ref,
+                      state,
+                      cajon.maxWidth >= TareasBreakpoints.wideMax,
+                    ),
                   ),
                 ),
               ),
             ],
           ),
         ),
-        bottomNavigationBar:
-            state.cargado
-                ? _BarraCierre(
-                  revisado: revisado,
-                  faltan: faltan,
-                  cerrandoDia: state.cerrandoDia,
-                  onSinPendientes: () => _darDiaPorRevisado(context, ref),
-                )
-                : null,
+        bottomNavigationBar: state.cargado
+            ? _BarraCierre(
+                revisado: revisado,
+                faltan: faltan,
+                cerrandoDia: state.cerrandoDia,
+                onSinPendientes: () => _darDiaPorRevisado(context, ref),
+              )
+            : null,
       ),
     );
   }
@@ -154,10 +152,10 @@ class TraspasoEfectivoTesBaseScreen extends ConsumerWidget {
       return state.cargando
           ? const Center(child: CircularProgressIndicator())
           : EstadoTareas.error(
-            titulo: 'No se pudo leer las transferencias.',
-            detalle: 'Hasta leerlas no se puede dar el día por revisado.',
-            onReintentar: notifier.cargar,
-          );
+              titulo: 'No se pudo leer las transferencias.',
+              detalle: 'Hasta leerlas no se puede dar el día por revisado.',
+              onReintentar: notifier.cargar,
+            );
     }
 
     final dia = state.dia!;
@@ -178,12 +176,11 @@ class TraspasoEfectivoTesBaseScreen extends ConsumerWidget {
         icono: listo ? Icons.task_alt : Icons.event_busy_outlined,
         tono: listo ? TonoEstadoTareas.listo : TonoEstadoTareas.neutro,
         titulo: 'No se registraron transferencias el ${_conDia(dia)}',
-        detalle:
-            listo
-                ? 'Aun así hay que dejar constancia de que revisaste. Sin '
-                    'eso, en la bitácora este día se ve igual que uno que '
-                    'nadie miró.'
-                : null,
+        detalle: listo
+            ? 'Aun así hay que dejar constancia de que revisaste. Sin '
+                'eso, en la bitácora este día se ve igual que uno que '
+                'nadie miró.'
+            : null,
       );
     }
 
@@ -210,8 +207,7 @@ class TraspasoEfectivoTesBaseScreen extends ConsumerWidget {
   }
 
   Future<void> _elegirDia(BuildContext context, WidgetRef ref) async {
-    final actual =
-        ref.read(traspasoEfectivoTesBaseProvider(idBitTarea)).dia ??
+    final actual = ref.read(traspasoEfectivoTesBaseProvider(idBitTarea)).dia ??
         DateTime.now();
     final hoy = DateTime.now();
     final elegido = await showDatePicker(
@@ -235,25 +231,24 @@ class TraspasoEfectivoTesBaseScreen extends ConsumerWidget {
   ) async {
     final confirmado = await showDialog<bool>(
       context: context,
-      builder:
-          (ctx) => AlertDialog(
-            title: const Text('Cerrar la transferencia'),
-            content: Text(
-              '${fila.cliente}\n\n'
-              'Confirma que verificaste que el efectivo pasó de un sistema al '
-              'otro. La transferencia deja de estar pendiente.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(false),
-                child: const Text('Cancelar'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.of(ctx).pop(true),
-                child: const Text('Sí, cerrar'),
-              ),
-            ],
+      builder: (ctx) => AlertDialog(
+        title: const Text('Cerrar la transferencia'),
+        content: Text(
+          '${fila.cliente}\n\n'
+          'Confirma que verificaste que el efectivo pasó de un sistema al '
+          'otro. La transferencia deja de estar pendiente.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancelar'),
           ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Sí, cerrar'),
+          ),
+        ],
+      ),
     );
     if (confirmado != true || !context.mounted) return;
     HapticFeedback.selectionClick();
@@ -265,37 +260,34 @@ class TraspasoEfectivoTesBaseScreen extends ConsumerWidget {
   Future<void> _darDiaPorRevisado(BuildContext context, WidgetRef ref) async {
     final revisado =
         ref.read(traspasoEfectivoTesBaseProvider(idBitTarea)).diaRevisado;
-    final hasta =
-        revisado == null
-            ? ''
-            : ' registradas hasta el ${_conDia(revisado.fechaRevisada)}';
+    final hasta = revisado == null
+        ? ''
+        : ' registradas hasta el ${_conDia(revisado.fechaRevisada)}';
     final confirmado = await showDialog<bool>(
       context: context,
-      builder:
-          (ctx) => AlertDialog(
-            title: const Text('Dar el día por revisado'),
-            content: Text(
-              'Se va a dejar constancia de que revisaste las transferencias'
-              '$hasta y no quedaba ninguna pendiente.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(false),
-                child: const Text('Cancelar'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.of(ctx).pop(true),
-                child: const Text('Sí, dar por revisado'),
-              ),
-            ],
+      builder: (ctx) => AlertDialog(
+        title: const Text('Dar el día por revisado'),
+        content: Text(
+          'Se va a dejar constancia de que revisaste las transferencias'
+          '$hasta y no quedaba ninguna pendiente.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancelar'),
           ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Sí, dar por revisado'),
+          ),
+        ],
+      ),
     );
     if (confirmado != true || !context.mounted) return;
 
-    final ok =
-        await ref
-            .read(traspasoEfectivoTesBaseProvider(idBitTarea).notifier)
-            .sinPendientes();
+    final ok = await ref
+        .read(traspasoEfectivoTesBaseProvider(idBitTarea).notifier)
+        .sinPendientes();
     if (ok && context.mounted) cerrarRuta(context, true);
   }
 }
@@ -476,7 +468,11 @@ class _Lista extends StatelessWidget {
     Widget item(BuildContext context, int i) {
       final x = items[i];
       if (x is _Seccion) {
-        return _EncabezadoSeccion(seccion: x, primera: i == 0, enTabla: enTabla);
+        return _EncabezadoSeccion(
+          seccion: x,
+          primera: i == 0,
+          enTabla: enTabla,
+        );
       }
       if (x is String) {
         return Padding(
@@ -493,14 +489,13 @@ class _Lista extends StatelessWidget {
       final fila = x as TraspasoEfectivoTesBaseEntity;
       final trabajando = cerrando == fila.codTes;
       final bloqueado = cerrando != null;
-      final accion =
-          fila.pendiente
-              ? _BotonCerrar(
-                trabajando: trabajando,
-                bloqueado: bloqueado,
-                onPressed: () => onCerrar(fila),
-              )
-              : _EstadoCerrada(fila: fila);
+      final accion = fila.pendiente
+          ? _BotonCerrar(
+              trabajando: trabajando,
+              bloqueado: bloqueado,
+              onPressed: () => onCerrar(fila),
+            )
+          : _EstadoCerrada(fila: fila);
 
       if (!enTabla) {
         return _Tarjeta(fila: fila, hoy: hoy, accion: accion);
@@ -555,10 +550,7 @@ class _Lista extends StatelessWidget {
             ],
           ),
           Expanded(
-            child: ListView.builder(
-              itemCount: items.length,
-              itemBuilder: item,
-            ),
+            child: ListView.builder(itemCount: items.length, itemBuilder: item),
           ),
         ],
       ),
@@ -579,10 +571,9 @@ class _EncabezadoSeccion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color =
-        seccion.atrasada
-            ? TareasColors.vencidoTexto(context)
-            : context.cs.onSurfaceVariant;
+    final color = seccion.atrasada
+        ? TareasColors.vencidoTexto(context)
+        : context.cs.onSurfaceVariant;
     final lado = enTabla ? Esp.m : Esp.xs;
     return Padding(
       padding: EdgeInsets.fromLTRB(lado, primera ? Esp.m : Esp.l, lado, Esp.s),
@@ -594,13 +585,16 @@ class _EncabezadoSeccion extends StatelessWidget {
             child: Text(
               seccion.titulo,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                color: color,
-                fontWeight: Peso.titulo,
-              ),
+                    color: color,
+                    fontWeight: Peso.titulo,
+                  ),
             ),
           ),
           if (seccion.filas.isNotEmpty)
-            Text('${seccion.filas.length}', style: context.numero(color: color)),
+            Text(
+              '${seccion.filas.length}',
+              style: context.numero(color: color),
+            ),
         ],
       ),
     );
@@ -631,7 +625,10 @@ class _Cliente extends StatelessWidget {
           ).textTheme.bodyMedium?.copyWith(fontWeight: Peso.titulo),
         ),
         if (nombre.isNotEmpty && codigo.isNotEmpty)
-          Text(codigo, style: context.numero(color: context.cs.onSurfaceVariant)),
+          Text(
+            codigo,
+            style: context.numero(color: context.cs.onSurfaceVariant),
+          ),
       ],
     );
   }
@@ -699,10 +696,9 @@ class _Antiguedad extends StatelessWidget {
     if (!fila.pendiente) return fecha;
 
     final dias = fila.diasPendiente(hoy) ?? 0;
-    final hace =
-        dias <= 0
-            ? 'hoy'
-            : dias == 1
+    final hace = dias <= 0
+        ? 'hoy'
+        : dias == 1
             ? 'hace 1 día'
             : 'hace $dias días';
 
@@ -714,12 +710,11 @@ class _Antiguedad extends StatelessWidget {
         Text(
           hace,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color:
-                dias > 1
+                color: dias > 1
                     ? TareasColors.vencidoTexto(context)
                     : context.cs.onSurfaceVariant,
-            fontWeight: dias > 1 ? Peso.titulo : null,
-          ),
+                fontWeight: dias > 1 ? Peso.titulo : null,
+              ),
         ),
       ],
     );
@@ -769,10 +764,9 @@ class _EstadoCerrada extends StatelessWidget {
   Widget build(BuildContext context) {
     final fin = fila.fechaFinalizacion;
     return PildoraTareas(
-      texto:
-          fin == null
-              ? fila.estadoTexto
-              : '${fila.estadoTexto} el ${FormatearFecha.formatearFecha(fin)}',
+      texto: fin == null
+          ? fila.estadoTexto
+          : '${fila.estadoTexto} el ${FormatearFecha.formatearFecha(fin)}',
       icono: Icons.check_circle_outline,
       fondo: TareasColors.realizado(context),
       color: TareasColors.realizadoTexto(context),
@@ -800,10 +794,9 @@ class _BarraCierre extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = revisado;
-    final hasta =
-        r == null
-            ? ''
-            : ' hasta el ${FormatearFecha.formatearFecha(r.fechaRevisada)}';
+    final hasta = r == null
+        ? ''
+        : ' hasta el ${FormatearFecha.formatearFecha(r.fechaRevisada)}';
     final listo = faltan == 0;
 
     return BarraAccionTareas(
@@ -812,10 +805,9 @@ class _BarraCierre extends StatelessWidget {
           Icon(
             listo ? Icons.check_circle_outline : Icons.pending_outlined,
             size: 18,
-            color:
-                listo
-                    ? TareasColors.realizadoTexto(context)
-                    : TareasColors.pendienteTexto(context),
+            color: listo
+                ? TareasColors.realizadoTexto(context)
+                : TareasColors.pendienteTexto(context),
           ),
           const SizedBox(width: Esp.s),
           Expanded(
@@ -823,27 +815,26 @@ class _BarraCierre extends StatelessWidget {
               listo
                   ? 'No queda ninguna pendiente$hasta.'
                   : faltan == 1
-                  ? 'Falta 1 por cerrar$hasta.'
-                  : 'Faltan $faltan por cerrar$hasta.',
+                      ? 'Falta 1 por cerrar$hasta.'
+                      : 'Faltan $faltan por cerrar$hasta.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
         ],
       ),
-      accion:
-          cerrandoDia
-              ? const Center(
-                child: SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              )
-              : FilledButton.icon(
-                onPressed: listo ? onSinPendientes : null,
-                icon: const Icon(Icons.done_all),
-                label: const Text('Sin pendientes'),
+      accion: cerrandoDia
+          ? const Center(
+              child: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2),
               ),
+            )
+          : FilledButton.icon(
+              onPressed: listo ? onSinPendientes : null,
+              icon: const Icon(Icons.done_all),
+              label: const Text('Sin pendientes'),
+            ),
     );
   }
 }

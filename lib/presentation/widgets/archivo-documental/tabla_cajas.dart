@@ -112,7 +112,9 @@ class _TablaCajasState extends State<TablaCajas> {
             runSpacing: Esp.s,
             children: [
               Text(
-                total == 0 ? 'Sin cajas para mostrar' : 'Mostrando ${desde + 1}-$hasta de $total cajas',
+                total == 0
+                    ? 'Sin cajas para mostrar'
+                    : 'Mostrando ${desde + 1}-$hasta de $total cajas',
                 style: context.apagado(),
               ),
               Row(
@@ -125,7 +127,8 @@ class _TablaCajasState extends State<TablaCajas> {
                     isDense: true,
                     underline: const SizedBox.shrink(),
                     items: [
-                      for (final n in _tamaniosPagina) DropdownMenuItem(value: n, child: Text('$n')),
+                      for (final n in _tamaniosPagina)
+                        DropdownMenuItem(value: n, child: Text('$n')),
                     ],
                     onChanged: (n) {
                       if (n != null) {
@@ -141,14 +144,21 @@ class _TablaCajasState extends State<TablaCajas> {
                     icon: const Icon(Icons.chevron_left),
                     tooltip: 'Página anterior',
                     visualDensity: VisualDensity.compact,
-                    onPressed: pagina > 1 ? () => setState(() => _pagina = pagina - 1) : null,
+                    onPressed: pagina > 1
+                        ? () => setState(() => _pagina = pagina - 1)
+                        : null,
                   ),
-                  Text('$pagina de $paginas', style: context.numero(fuerte: true)),
+                  Text(
+                    '$pagina de $paginas',
+                    style: context.numero(fuerte: true),
+                  ),
                   IconButton(
                     icon: const Icon(Icons.chevron_right),
                     tooltip: 'Página siguiente',
                     visualDensity: VisualDensity.compact,
-                    onPressed: pagina < paginas ? () => setState(() => _pagina = pagina + 1) : null,
+                    onPressed: pagina < paginas
+                        ? () => setState(() => _pagina = pagina + 1)
+                        : null,
                   ),
                 ],
               ),
@@ -170,10 +180,10 @@ class _TablaCajasState extends State<TablaCajas> {
   Widget _cabecera(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final estilo = Theme.of(context).textTheme.labelSmall?.copyWith(
-      color: cs.onSurfaceVariant,
-      fontWeight: Peso.titulo,
-      letterSpacing: 0.6,
-    );
+          color: cs.onSurfaceVariant,
+          fontWeight: Peso.titulo,
+          letterSpacing: 0.6,
+        );
     return Container(
       height: _altoCabecera,
       decoration: BoxDecoration(
@@ -182,7 +192,10 @@ class _TablaCajasState extends State<TablaCajas> {
       ),
       child: Row(
         children: [
-          SizedBox(width: _anchoEtiqueta, child: Center(child: Text('CAJA', style: estilo))),
+          SizedBox(
+            width: _anchoEtiqueta,
+            child: Center(child: Text('CAJA', style: estilo)),
+          ),
           for (final (rotulo, flex, alinear) in _columnas)
             Expanded(
               flex: flex,
@@ -190,11 +203,19 @@ class _TablaCajasState extends State<TablaCajas> {
                 padding: const EdgeInsets.symmetric(horizontal: Esp.s),
                 child: Align(
                   alignment: alinear,
-                  child: Text(rotulo, maxLines: 1, overflow: TextOverflow.ellipsis, style: estilo),
+                  child: Text(
+                    rotulo,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: estilo,
+                  ),
                 ),
               ),
             ),
-          SizedBox(width: _anchoAcciones, child: Center(child: Text('ACCIONES', style: estilo))),
+          SizedBox(
+            width: _anchoAcciones,
+            child: Center(child: Text('ACCIONES', style: estilo)),
+          ),
         ],
       ),
     );
@@ -207,12 +228,12 @@ class _TablaCajasState extends State<TablaCajas> {
     final semilla = semillaDeArchivo(c.codArchivo, widget.codigosArchivo);
 
     Widget celda(int i, Widget hijo) => Expanded(
-      flex: _columnas[i].$2,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Esp.s),
-        child: Align(alignment: _columnas[i].$3, child: hijo),
-      ),
-    );
+          flex: _columnas[i].$2,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Esp.s),
+            child: Align(alignment: _columnas[i].$3, child: hijo),
+          ),
+        );
 
     return InkWell(
       onTap: () => widget.onAccion(r, AccionCaja.abrir),
@@ -226,11 +247,17 @@ class _TablaCajasState extends State<TablaCajas> {
           children: [
             SizedBox(
               width: _anchoEtiqueta,
-              child: Center(child: EtiquetaCaja(caja: c, semilla: semilla, lado: 52)),
+              child: Center(
+                child: EtiquetaCaja(caja: c, semilla: semilla, lado: 52),
+              ),
             ),
             celda(
               0,
-              ChipTono(texto: oGuion(c.nombreArchivo), semilla: semilla, icono: Icons.warehouse_outlined),
+              ChipTono(
+                texto: oGuion(c.nombreArchivo),
+                semilla: semilla,
+                icono: Icons.warehouse_outlined,
+              ),
             ),
             celda(
               1,
@@ -248,21 +275,21 @@ class _TablaCajasState extends State<TablaCajas> {
               c.anioDesde == null
                   ? Text('--', style: context.apagado())
                   : ChipTono(
-                    texto: rangoAnios(c.anioDesde, c.anioHasta),
-                    semilla: TonosArchivo.gestion,
-                    icono: Icons.event_outlined,
-                  ),
+                      texto: rangoAnios(c.anioDesde, c.anioHasta),
+                      semilla: TonosArchivo.gestion,
+                      icono: Icons.event_outlined,
+                    ),
             ),
             celda(
               4,
               c.fotos == 0
                   ? Text('--', style: context.apagado())
                   : DatoTono(
-                    icono: Icons.photo_camera_outlined,
-                    semilla: TonosArchivo.fotos,
-                    rotulo: 'Fotos',
-                    valor: '${c.fotos}',
-                  ),
+                      icono: Icons.photo_camera_outlined,
+                      semilla: TonosArchivo.fotos,
+                      rotulo: 'Fotos',
+                      valor: '${c.fotos}',
+                    ),
             ),
             SizedBox(
               width: _anchoAcciones,
@@ -274,7 +301,9 @@ class _TablaCajasState extends State<TablaCajas> {
                     icon: const Icon(Icons.edit_outlined, size: 18),
                     tooltip: 'Editar la ${tituloCaja(c).toLowerCase()}',
                     visualDensity: VisualDensity.compact,
-                    onPressed: ocupado ? null : () => widget.onAccion(r, AccionCaja.editar),
+                    onPressed: ocupado
+                        ? null
+                        : () => widget.onAccion(r, AccionCaja.editar),
                   ),
                   const SizedBox(width: Esp.xs),
                   IconButton.filledTonal(
@@ -282,7 +311,9 @@ class _TablaCajasState extends State<TablaCajas> {
                     icon: const Icon(Icons.delete_outline, size: 18),
                     tooltip: 'Eliminar la ${tituloCaja(c).toLowerCase()}',
                     visualDensity: VisualDensity.compact,
-                    onPressed: ocupado ? null : () => widget.onAccion(r, AccionCaja.eliminar),
+                    onPressed: ocupado
+                        ? null
+                        : () => widget.onAccion(r, AccionCaja.eliminar),
                   ),
                 ],
               ),
@@ -318,7 +349,8 @@ class _Contenido extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           ChipTono(
-            texto: '${r.coincidencias.length} de ${documentosLegible(r.lineas.length)} coinciden',
+            texto:
+                '${r.coincidencias.length} de ${documentosLegible(r.lineas.length)} coinciden',
             semilla: TonosArchivo.ubicacion,
             icono: Icons.check_circle_outline,
           ),
@@ -326,7 +358,10 @@ class _Contenido extends StatelessWidget {
       );
     }
     if (r.lineas.isEmpty) {
-      return Text('Caja vacía', style: tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant));
+      return Text(
+        'Caja vacía',
+        style: tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant),
+      );
     }
     final tipos = tiposPorFrecuencia(r.lineas);
     final situacion = situacionDeCaja(r.caja);
@@ -355,7 +390,10 @@ class _Contenido extends StatelessWidget {
               if (situacion != null)
                 TextSpan(
                   text: '  ·  ${situacion.$1}',
-                  style: TextStyle(color: tonoDe(context, situacion.$2).fuerte, fontWeight: Peso.titulo),
+                  style: TextStyle(
+                    color: tonoDe(context, situacion.$2).fuerte,
+                    fontWeight: Peso.titulo,
+                  ),
                 ),
             ],
           ),
@@ -373,11 +411,16 @@ class _Contenido extends StatelessWidget {
   if (c.destruida) return ('Caja destruida', TonosArchivo.destruido);
   if (c.prestadaCompleta) return ('Prestada completa', TonosArchivo.prestamo);
   final partes = [
-    if (c.prestados > 0) c.prestados == 1 ? '1 prestado' : '${c.prestados} prestados',
-    if (c.destruidos > 0) c.destruidos == 1 ? '1 destruido' : '${c.destruidos} destruidos',
+    if (c.prestados > 0)
+      c.prestados == 1 ? '1 prestado' : '${c.prestados} prestados',
+    if (c.destruidos > 0)
+      c.destruidos == 1 ? '1 destruido' : '${c.destruidos} destruidos',
   ];
   if (partes.isEmpty) return null;
-  return (partes.join(' · '), c.prestados > 0 ? TonosArchivo.prestamo : TonosArchivo.destruido);
+  return (
+    partes.join(' · '),
+    c.prestados > 0 ? TonosArchivo.prestamo : TonosArchivo.destruido,
+  );
 }
 
 /// La caja vista desde un teléfono: su etiqueta a la izquierda, el archivo y
@@ -427,7 +470,9 @@ class TarjetaCaja extends StatelessWidget {
                     ),
                     const SizedBox(height: Esp.xs),
                     Text(
-                      coincide ? fila.coincidencias.first.detalle : resumenTipos(fila.lineas),
+                      coincide
+                          ? fila.coincidencias.first.detalle
+                          : resumenTipos(fila.lineas),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: tt.bodyMedium?.copyWith(fontWeight: Peso.titulo),
@@ -435,7 +480,8 @@ class TarjetaCaja extends StatelessWidget {
                     if (coincide) ...[
                       const SizedBox(height: Esp.xs),
                       ChipTono(
-                        texto: '${fila.coincidencias.length} de ${documentosLegible(fila.lineas.length)} coinciden',
+                        texto:
+                            '${fila.coincidencias.length} de ${documentosLegible(fila.lineas.length)} coinciden',
                         semilla: TonosArchivo.ubicacion,
                         icono: Icons.check_circle_outline,
                       ),
@@ -472,9 +518,15 @@ class TarjetaCaja extends StatelessWidget {
                             rotulo: 'Fotos y PDF',
                             valor: '${c.fotos}',
                           ),
-                        if (situacionDeCaja(c) case (final texto, final semilla))
+                        if (situacionDeCaja(c)
+                            case (
+                              final texto,
+                              final semilla,
+                            ))
                           DatoTono(
-                            icono: c.destruida ? Icons.delete_sweep_outlined : Icons.outbox_outlined,
+                            icono: c.destruida
+                                ? Icons.delete_sweep_outlined
+                                : Icons.outbox_outlined,
                             semilla: semilla,
                             rotulo: 'Situación',
                             valor: texto,
@@ -489,36 +541,50 @@ class TarjetaCaja extends StatelessWidget {
                 icon: Icon(Icons.more_vert, color: cs.onSurfaceVariant),
                 tooltip: 'Acciones de la ${tituloCaja(c).toLowerCase()}',
                 onSelected: onAccion,
-                itemBuilder:
-                    (_) => [
-                      PopupMenuItem(
-                        value: AccionCaja.abrir,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: IconoTono(Icons.inventory_2_outlined, semilla, lado: 28),
-                          title: const Text('Abrir'),
-                        ),
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: AccionCaja.abrir,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: IconoTono(
+                        Icons.inventory_2_outlined,
+                        semilla,
+                        lado: 28,
                       ),
-                      const PopupMenuItem(
-                        value: AccionCaja.editar,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: IconoTono(Icons.edit_outlined, TonosArchivo.documentos, lado: 28),
-                          title: Text('Editar caja'),
-                        ),
+                      title: const Text('Abrir'),
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: AccionCaja.editar,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: IconoTono(
+                        Icons.edit_outlined,
+                        TonosArchivo.documentos,
+                        lado: 28,
                       ),
-                      PopupMenuItem(
-                        value: AccionCaja.eliminar,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: const IconoTono(Icons.delete_outline, TonosArchivo.peligro, lado: 28),
-                          title: Text('Eliminar caja', style: TextStyle(color: cs.error)),
-                        ),
+                      title: Text('Editar caja'),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: AccionCaja.eliminar,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: const IconoTono(
+                        Icons.delete_outline,
+                        TonosArchivo.peligro,
+                        lado: 28,
                       ),
-                    ],
+                      title: Text(
+                        'Eliminar caja',
+                        style: TextStyle(color: cs.error),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

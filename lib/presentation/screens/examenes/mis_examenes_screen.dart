@@ -20,7 +20,6 @@ class MisExamenesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-
     final datos = ref.watch(tcpeMisExamenesProvider);
     return LayoutBuilder(
       builder: (context, r) {
@@ -28,7 +27,12 @@ class MisExamenesScreen extends ConsumerWidget {
         final margen = compacto ? Esp.l : Esp.xl;
         return Scaffold(
           body: Padding(
-            padding: EdgeInsets.fromLTRB(margen, Esp.l, margen, compacto ? 0 : Esp.l),
+            padding: EdgeInsets.fromLTRB(
+              margen,
+              Esp.l,
+              margen,
+              compacto ? 0 : Esp.l,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -36,7 +40,8 @@ class MisExamenesScreen extends ConsumerWidget {
                   ceja: 'Evaluaciones',
                   titulo: 'Mis exámenes',
                   icono: Icons.assignment_outlined,
-                  detalle: 'Los exámenes que te asignaron. Al empezar uno, el tiempo corre aunque salgas de la pantalla.',
+                  detalle:
+                      'Los exámenes que te asignaron. Al empezar uno, el tiempo corre aunque salgas de la pantalla.',
                   compacto: compacto,
                   acciones: [
                     IconButton(
@@ -52,15 +57,21 @@ class MisExamenesScreen extends ConsumerWidget {
                   child: datos.when(
                     skipLoadingOnReload: true,
                     loading: () => const EsqueletoLista(),
-                    error: (e, _) => MensajeError(error: e, onReintentar: () => ref.invalidate(tcpeMisExamenesProvider)),
-                    data:
-                        (lista) => ListaMisExamenes(
-                          examenes: lista,
-                          onAbrir: (e) {
-                            if (EstadoExamenTcpe.desde(e.estado) == EstadoExamenTcpe.desconocido) return;
-                            GoRouter.maybeOf(context)?.go(rutaRendirMiExamen(e.codExamen));
-                          },
-                        ),
+                    error: (e, _) => MensajeError(
+                      error: e,
+                      onReintentar: () =>
+                          ref.invalidate(tcpeMisExamenesProvider),
+                    ),
+                    data: (lista) => ListaMisExamenes(
+                      examenes: lista,
+                      onAbrir: (e) {
+                        if (EstadoExamenTcpe.desde(e.estado) ==
+                            EstadoExamenTcpe.desconocido) return;
+                        GoRouter.maybeOf(
+                          context,
+                        )?.go(rutaRendirMiExamen(e.codExamen));
+                      },
+                    ),
                   ),
                 ),
               ],

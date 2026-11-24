@@ -31,7 +31,9 @@ class FilaPrecioVigente {
 
   /// Lee una fila cruda. Las claves son las que documenta
   /// `PreciosRepository.obtenerPreciosTonPorFamilia`.
-  factory FilaPrecioVigente.desdeMapa(Map<String, dynamic> m) =>
+  factory FilaPrecioVigente.desdeMapa(
+    Map<String, dynamic> m,
+  ) =>
       FilaPrecioVigente(
         codigoFamilia: _entero(m['codigoFamilia']),
         codSucursal: _entero(m['codSucursal']),
@@ -122,19 +124,19 @@ class FamiliaPrecio {
   });
 
   factory FamiliaPrecio.desdeMapa(Map<String, dynamic> m) => FamiliaPrecio(
-    codigoFamilia: _entero(m['codigoFamilia']),
-    proveedorSap: _sinSentinela(_texto(m['proveedorSap'])),
-    grupoFamilia: _sinSentinela(_texto(m['grpFamilia'])),
-    presentacion: _texto(m['presentacion']),
-    tipo: _texto(m['tipo']),
-    rangoGramaje: _texto(m['rangoGramaje']),
-    gramaje: _texto(m['gramaje']),
-    formato: _texto(m['formato']),
-    color: _texto(m['color']),
-    estado: _entero(m['estado']),
-    costoTM: _decimal(m['costoTM']),
-    idPropuestaAprobada: _enteroNulo(m['idPropuestaAprobada']),
-  );
+        codigoFamilia: _entero(m['codigoFamilia']),
+        proveedorSap: _sinSentinela(_texto(m['proveedorSap'])),
+        grupoFamilia: _sinSentinela(_texto(m['grpFamilia'])),
+        presentacion: _texto(m['presentacion']),
+        tipo: _texto(m['tipo']),
+        rangoGramaje: _texto(m['rangoGramaje']),
+        gramaje: _texto(m['gramaje']),
+        formato: _texto(m['formato']),
+        color: _texto(m['color']),
+        estado: _entero(m['estado']),
+        costoTM: _decimal(m['costoTM']),
+        idPropuestaAprobada: _enteroNulo(m['idPropuestaAprobada']),
+      );
 
   final int codigoFamilia;
 
@@ -185,15 +187,15 @@ class FamiliaPrecio {
 
   /// Los atributos que se muestran en la ficha, ya sin los vacios.
   List<(String, String)> get atributos => <(String, String)>[
-    ('Grupo SAP', grupoFamilia.isEmpty ? 'Sin asignar' : grupoFamilia),
-    ('Proveedor SAP', proveedorSap.isEmpty ? 'Sin asignar' : proveedorSap),
-    if (presentacion.isNotEmpty) ('Presentación', presentacion),
-    if (tipo.isNotEmpty) ('Tipo', tipo),
-    if (gramaje.isNotEmpty) ('Gramaje', gramaje),
-    if (rangoGramaje.isNotEmpty) ('Rango', rangoGramaje),
-    if (formato.isNotEmpty) ('Formato', formato),
-    if (color.isNotEmpty) ('Color', color),
-  ];
+        ('Grupo SAP', grupoFamilia.isEmpty ? 'Sin asignar' : grupoFamilia),
+        ('Proveedor SAP', proveedorSap.isEmpty ? 'Sin asignar' : proveedorSap),
+        if (presentacion.isNotEmpty) ('Presentación', presentacion),
+        if (tipo.isNotEmpty) ('Tipo', tipo),
+        if (gramaje.isNotEmpty) ('Gramaje', gramaje),
+        if (rangoGramaje.isNotEmpty) ('Rango', rangoGramaje),
+        if (formato.isNotEmpty) ('Formato', formato),
+        if (color.isNotEmpty) ('Color', color),
+      ];
 }
 
 // Orden de la grilla
@@ -205,8 +207,8 @@ List<FilaPrecioVigente> ordenadasPorSucursal(List<FilaPrecioVigente> filas) {
   final copia = List<FilaPrecioVigente>.of(filas);
   copia.sort((a, b) {
     final porSucursal = a.sucursalLegible.toLowerCase().compareTo(
-      b.sucursalLegible.toLowerCase(),
-    );
+          b.sucursalLegible.toLowerCase(),
+        );
     if (porSucursal != 0) return porSucursal;
     return a.vpp.compareTo(b.vpp);
   });

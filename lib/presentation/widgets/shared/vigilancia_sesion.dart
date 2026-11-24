@@ -29,13 +29,19 @@ class _VigilanciaSesionState extends State<VigilanciaSesion> {
   @override
   void initState() {
     super.initState();
-    _ciclo = AppLifecycleListener(onShow: _reanudar, onHide: () => _reloj?.cancel());
+    _ciclo = AppLifecycleListener(
+      onShow: _reanudar,
+      onHide: () => _reloj?.cancel(),
+    );
     _programar();
   }
 
   void _programar() {
     _reloj?.cancel();
-    _reloj = Timer.periodic(VigilanciaSesion.intervalo, (_) => widget.verificar());
+    _reloj = Timer.periodic(
+      VigilanciaSesion.intervalo,
+      (_) => widget.verificar(),
+    );
   }
 
   void _reanudar() {

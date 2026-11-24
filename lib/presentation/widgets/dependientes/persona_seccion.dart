@@ -65,17 +65,14 @@ class _PersonaSectionState extends ConsumerState<PersonaSection> {
   }
 
   String _capitalizeWords(String text) {
-    return text
-        .split(' ')
-        .map((word) {
-          if (word.isEmpty) return word;
-          final especiales = ['s.a.', 's.r.l.', 'ipx', 'esppapel'];
-          if (especiales.contains(word.toLowerCase())) {
-            return word.toUpperCase();
-          }
-          return _capitalize(word);
-        })
-        .join(' ');
+    return text.split(' ').map((word) {
+      if (word.isEmpty) return word;
+      final especiales = ['s.a.', 's.r.l.', 'ipx', 'esppapel'];
+      if (especiales.contains(word.toLowerCase())) {
+        return word.toUpperCase();
+      }
+      return _capitalize(word);
+    }).join(' ');
   }
 
   String formatText(String text, bool isDesktop) {
@@ -107,8 +104,7 @@ class _PersonaSectionState extends ConsumerState<PersonaSection> {
     final isDesktop = ResponsiveUtilsBosque.isDesktop(context);
     final personaAsync = ref.watch(obtenerPersonaProvider(widget.codPersona));
     final currentUser = ref.watch(userProvider);
-    final bool canSeeDocs =
-        widget.habilitarEdicion ||
+    final bool canSeeDocs = widget.habilitarEdicion ||
         (currentUser != null &&
             _docsAllowedEmployees.contains(currentUser.codEmpleado));
 
@@ -123,8 +119,7 @@ class _PersonaSectionState extends ConsumerState<PersonaSection> {
 
     return personaAsync.when(
       data: (persona) {
-        final bool ciVencido =
-            persona.ciFechaVencimiento != null &&
+        final bool ciVencido = persona.ciFechaVencimiento != null &&
             persona.ciFechaVencimiento!.isBefore(DateTime.now());
         bool isLatLngDefecto(double? lat, double? lng) {
           const latDefecto = -16.516064;
@@ -262,26 +257,25 @@ class _PersonaSectionState extends ConsumerState<PersonaSection> {
             isDesktop,
           ),
           Consumer(
-            builder:
-                (context, ref, _) => _infoField(
-                  theme,
-                  'C.I EXPEDIDO',
-                  //widget.ocultarCamposSensibles? '*****':
-                  formatText(
-                    _getCiExpedido(ref, widget.empleado.persona),
-                    isDesktop,
-                  ),
-                  Icons.badge,
-                  isDesktop,
-                ),
+            builder: (context, ref, _) => _infoField(
+              theme,
+              'C.I EXPEDIDO',
+              //widget.ocultarCamposSensibles? '*****':
+              formatText(
+                _getCiExpedido(ref, widget.empleado.persona),
+                isDesktop,
+              ),
+              Icons.badge,
+              isDesktop,
+            ),
           ),
           _infoField(
             theme,
             'FECHA DE NACIMIENTO',
             widget.empleado.persona.fechaNacimiento != null
                 ? DateFormat(
-                  'dd-MM-yyyy',
-                ).format(widget.empleado.persona.fechaNacimiento!)
+                    'dd-MM-yyyy',
+                  ).format(widget.empleado.persona.fechaNacimiento!)
                 : 'NO AUTORIZADO',
             Icons.cake,
             isDesktop,
@@ -301,8 +295,8 @@ class _PersonaSectionState extends ConsumerState<PersonaSection> {
             'FECHA DE VENCIMIENTO C.I',
             widget.empleado.persona.ciFechaVencimiento != null
                 ? DateFormat(
-                  'dd-MM-yyyy',
-                ).format(widget.empleado.persona.ciFechaVencimiento!)
+                    'dd-MM-yyyy',
+                  ).format(widget.empleado.persona.ciFechaVencimiento!)
                 : 'NO AUTORIZADO',
             Icons.event,
             isDesktop,
@@ -310,27 +304,25 @@ class _PersonaSectionState extends ConsumerState<PersonaSection> {
                 ciVencido ? Colors.red : null, // <-- agrega este parámetro
           ),
           Consumer(
-            builder:
-                (context, ref, _) => _infoField(
-                  theme,
-                  'ESTADO CIVIL',
-                  formatText(
-                    _getEstadoCivil(ref, widget.empleado.persona),
-                    isDesktop,
-                  ),
-                  Icons.people,
-                  isDesktop,
-                ),
+            builder: (context, ref, _) => _infoField(
+              theme,
+              'ESTADO CIVIL',
+              formatText(
+                _getEstadoCivil(ref, widget.empleado.persona),
+                isDesktop,
+              ),
+              Icons.people,
+              isDesktop,
+            ),
           ),
           Consumer(
-            builder:
-                (context, ref, _) => _infoField(
-                  theme,
-                  'GÉNERO',
-                  formatText(_getGenero(ref, persona), isDesktop),
-                  Icons.wc,
-                  isDesktop,
-                ),
+            builder: (context, ref, _) => _infoField(
+              theme,
+              'GÉNERO',
+              formatText(_getGenero(ref, persona), isDesktop),
+              Icons.wc,
+              isDesktop,
+            ),
           ),
           _infoField(
             theme,
@@ -446,11 +438,11 @@ class _PersonaSectionState extends ConsumerState<PersonaSection> {
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                    onPressed:
-                                        () => _mostrarGaleriaTodosDocumentos(
-                                          context,
-                                          widget.codEmpleado,
-                                        ),
+                                    onPressed: () =>
+                                        _mostrarGaleriaTodosDocumentos(
+                                      context,
+                                      widget.codEmpleado,
+                                    ),
                                   )
                                 else // Si es móvil (isDesktop: false), usa IconButton con tooltip
                                   IconButton(
@@ -459,21 +451,20 @@ class _PersonaSectionState extends ConsumerState<PersonaSection> {
                                       Icons.folder_shared_rounded,
                                       color: theme.colorScheme.primary,
                                     ),
-                                    onPressed:
-                                        () => _mostrarGaleriaTodosDocumentos(
-                                          context,
-                                          widget.codEmpleado,
-                                        ),
+                                    onPressed: () =>
+                                        _mostrarGaleriaTodosDocumentos(
+                                      context,
+                                      widget.codEmpleado,
+                                    ),
                                   ),
                               CustomSpeedDial(
                                 visible: widget.habilitarEdicion,
                                 nombreSeccion: 'persona',
-                                onEditar:
-                                    () => _mostrarDialogoEditarPersona(
-                                      context,
-                                      persona,
-                                      ref,
-                                    ),
+                                onEditar: () => _mostrarDialogoEditarPersona(
+                                  context,
+                                  persona,
+                                  ref,
+                                ),
                                 updateOperation: widget.onUpdateOperation,
                                 operacionHabilitada: const ['editar'],
                                 selectedOperation: widget.selectedOperation,
@@ -590,9 +581,8 @@ class _PersonaSectionState extends ConsumerState<PersonaSection> {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error:
-          (error, stack) =>
-              Center(child: Text('Error al cargar los datos: $error')),
+      error: (error, stack) =>
+          Center(child: Text('Error al cargar los datos: $error')),
     );
   }
 
@@ -644,13 +634,12 @@ class _PersonaSectionState extends ConsumerState<PersonaSection> {
       data: (tipos) {
         final tipo = tipos.firstWhere(
           (t) => t.codTipos == persona.ciExpedido,
-          orElse:
-              () => CiExpedidoEntity(
-                codTipos: '',
-                nombre: widget.empleado.persona.ciExpedido,
-                codGrupo: 0,
-                listTipos: [],
-              ),
+          orElse: () => CiExpedidoEntity(
+            codTipos: '',
+            nombre: widget.empleado.persona.ciExpedido,
+            codGrupo: 0,
+            listTipos: [],
+          ),
         );
         return tipo.nombre.toUpperCase(); // Convertir a minúsculas
       },
@@ -665,13 +654,12 @@ class _PersonaSectionState extends ConsumerState<PersonaSection> {
       data: (tipos) {
         final tipo = tipos.firstWhere(
           (t) => t.codTipos == persona.estadoCivil,
-          orElse:
-              () => EstadoCivilEntity(
-                codTipos: '',
-                nombre: widget.empleado.persona.ciExpedido,
-                codGrupo: 0,
-                listTipos: [],
-              ),
+          orElse: () => EstadoCivilEntity(
+            codTipos: '',
+            nombre: widget.empleado.persona.ciExpedido,
+            codGrupo: 0,
+            listTipos: [],
+          ),
         );
         return tipo.nombre.toUpperCase(); // Convertir a minúsculas
       },
@@ -686,13 +674,12 @@ class _PersonaSectionState extends ConsumerState<PersonaSection> {
       data: (tipos) {
         final tipo = tipos.firstWhere(
           (t) => t.codTipos == persona.sexo,
-          orElse:
-              () => SexoEntity(
-                codTipos: '',
-                nombre: 'No encontrado',
-                codGrupo: 0,
-                listTipos: [],
-              ),
+          orElse: () => SexoEntity(
+            codTipos: '',
+            nombre: 'No encontrado',
+            codGrupo: 0,
+            listTipos: [],
+          ),
         );
         return tipo.nombre.toUpperCase(); // Convertir a minúsculas
       },
@@ -728,9 +715,9 @@ class _PersonaSectionState extends ConsumerState<PersonaSection> {
                 // Verifica si el CI ya no está vencido
                 final ciVencido =
                     personaActualizada.ciFechaVencimiento != null &&
-                    personaActualizada.ciFechaVencimiento!.isBefore(
-                      DateTime.now(),
-                    );
+                        personaActualizada.ciFechaVencimiento!.isBefore(
+                          DateTime.now(),
+                        );
 
                 // Verifica si la ubicación ya no es la de defecto
                 bool isLatLngDefecto(double? lat, double? lng) {
@@ -869,12 +856,11 @@ class _PersonaSectionState extends ConsumerState<PersonaSection> {
                       ),
                       decoration: BoxDecoration(
                         color: Colors.blue[50],
-                        borderRadius:
-                            advertenciaMensaje == null
-                                ? const BorderRadius.vertical(
-                                  top: Radius.circular(18),
-                                )
-                                : null,
+                        borderRadius: advertenciaMensaje == null
+                            ? const BorderRadius.vertical(
+                                top: Radius.circular(18),
+                              )
+                            : null,
                       ),
                       child: Row(
                         children: [
@@ -897,8 +883,8 @@ class _PersonaSectionState extends ConsumerState<PersonaSection> {
                           IconButton(
                             tooltip: 'Cerrar',
                             icon: const Icon(Icons.close, color: Colors.red),
-                            onPressed:
-                                () => Navigator.of(galleryDialogContext).pop(),
+                            onPressed: () =>
+                                Navigator.of(galleryDialogContext).pop(),
                           ),
                         ],
                       ),
@@ -919,163 +905,153 @@ class _PersonaSectionState extends ConsumerState<PersonaSection> {
                             // Creamos la lista de widgets iterando sobre TODOS los tipos posibles.
                             final widgetsDeDocumentos =
                                 todosLosTipos.entries.map((entry) {
-                                  final tipoClave = entry.key;
-                                  final tipoDisplay = entry.value;
+                              final tipoClave = entry.key;
+                              final tipoDisplay = entry.value;
 
-                                  // Obtenemos los archivos para este tipo, o una lista vacía si no existen.
-                                  final archivos =
-                                      mapaDeDocumentos[tipoClave] ?? [];
-                                  final tieneArchivos = archivos.isNotEmpty;
+                              // Obtenemos los archivos para este tipo, o una lista vacía si no existen.
+                              final archivos =
+                                  mapaDeDocumentos[tipoClave] ?? [];
+                              final tieneArchivos = archivos.isNotEmpty;
 
-                                  return Column(
-                                    key: ValueKey(
-                                      tipoClave,
-                                    ), // Key para evitar problemas de estado
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 10,
+                              return Column(
+                                key: ValueKey(
+                                  tipoClave,
+                                ), // Key para evitar problemas de estado
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 10,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.label_important,
+                                          color: Colors.blue[400],
+                                          size: 20,
                                         ),
-                                        child: Row(
-                                          children: [
-                                            Icon(
-                                              Icons.label_important,
-                                              color: Colors.blue[400],
-                                              size: 20,
-                                            ),
-                                            const SizedBox(width: 6),
-                                            Text(
-                                              tipoDisplay.toUpperCase(),
-                                              style: TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: isMobile ? 15 : 17,
-                                                color: Colors.blue[700],
-                                              ),
-                                            ),
-                                          ],
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          tipoDisplay.toUpperCase(),
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: isMobile ? 15 : 17,
+                                            color: Colors.blue[700],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  if (!tieneArchivos)
+                                    Padding(
+                                      padding: const EdgeInsets.only(
+                                        left: 26,
+                                        bottom: 12,
+                                      ),
+                                      child: Text(
+                                        'No hay documentos.',
+                                        style: TextStyle(
+                                          color: Colors.grey[600],
                                         ),
                                       ),
-                                      if (!tieneArchivos)
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            left: 26,
-                                            bottom: 12,
-                                          ),
-                                          child: Text(
-                                            'No hay documentos.',
-                                            style: TextStyle(
-                                              color: Colors.grey[600],
-                                            ),
-                                          ),
-                                        )
-                                      else
-                                        GridView.builder(
-                                          shrinkWrap: true,
-                                          physics:
-                                              const NeverScrollableScrollPhysics(),
-                                          gridDelegate:
-                                              SliverGridDelegateWithFixedCrossAxisCount(
-                                                crossAxisCount:
-                                                    isMobile ? 2 : 3,
-                                                mainAxisSpacing: 10,
-                                                crossAxisSpacing: 10,
-                                                childAspectRatio: 0.9,
-                                              ),
-                                          itemCount: archivos.length,
-                                          itemBuilder: (context, index) {
-                                            final nombreArchivo =
-                                                archivos[index];
-                                            final url =
-                                                '${AppConstants.baseUrl}${AppConstants.getDocImageUrl}$codEmpleado/$tipoClave/$nombreArchivo?ts=${DateTime.now().millisecondsSinceEpoch}';
-                                            final lado =
-                                                (archivos.length > 1)
-                                                    ? (index == 0
-                                                        ? 'Anverso'
-                                                        : 'Reverso')
-                                                    : 'Documento';
-                                            return _buildDocumentoItem(
-                                              context,
-                                              url,
-                                              nombreArchivo,
-                                              lado,
-                                            );
-                                          },
+                                    )
+                                  else
+                                    GridView.builder(
+                                      shrinkWrap: true,
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                      gridDelegate:
+                                          SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: isMobile ? 2 : 3,
+                                        mainAxisSpacing: 10,
+                                        crossAxisSpacing: 10,
+                                        childAspectRatio: 0.9,
+                                      ),
+                                      itemCount: archivos.length,
+                                      itemBuilder: (context, index) {
+                                        final nombreArchivo = archivos[index];
+                                        final url =
+                                            '${AppConstants.baseUrl}${AppConstants.getDocImageUrl}$codEmpleado/$tipoClave/$nombreArchivo?ts=${DateTime.now().millisecondsSinceEpoch}';
+                                        final lado = (archivos.length > 1)
+                                            ? (index == 0
+                                                ? 'Anverso'
+                                                : 'Reverso')
+                                            : 'Documento';
+                                        return _buildDocumentoItem(
+                                          context,
+                                          url,
+                                          nombreArchivo,
+                                          lado,
+                                        );
+                                      },
+                                    ),
+                                  const SizedBox(height: 12),
+                                  Center(
+                                    child: ElevatedButton.icon(
+                                      icon: const Icon(
+                                        Icons.add_photo_alternate_outlined,
+                                        size: 20,
+                                      ),
+                                      label: Text(
+                                        tieneArchivos
+                                            ? 'Añadir o Reemplazar'
+                                            : 'Subir $tipoDisplay',
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: tieneArchivos
+                                            ? Colors.green[700]
+                                            : Colors.blue[600],
+                                        foregroundColor: Colors.white,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
                                         ),
-                                      const SizedBox(height: 12),
-                                      Center(
-                                        child: ElevatedButton.icon(
-                                          icon: const Icon(
-                                            Icons.add_photo_alternate_outlined,
-                                            size: 20,
-                                          ),
-                                          label: Text(
-                                            tieneArchivos
-                                                ? 'Añadir o Reemplazar'
-                                                : 'Subir $tipoDisplay',
-                                          ),
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor:
-                                                tieneArchivos
-                                                    ? Colors.green[700]
-                                                    : Colors.blue[600],
-                                            foregroundColor: Colors.white,
+                                      ),
+                                      onPressed: () {
+                                        // 1. Cierra el diálogo de la galería.
+                                        Navigator.of(
+                                          galleryDialogContext,
+                                        ).pop();
+
+                                        // 2. Inmediatamente abre el diálogo de carga de archivos.
+                                        // Usamos el 'context' principal que es seguro.
+                                        showDialog(
+                                          context: context,
+                                          builder: (
+                                            uploadDialogContext,
+                                          ) =>
+                                              Dialog(
                                             shape: RoundedRectangleBorder(
                                               borderRadius:
-                                                  BorderRadius.circular(10),
+                                                  BorderRadius.circular(
+                                                16,
+                                              ),
+                                            ),
+                                            child: Padding(
+                                              padding: const EdgeInsets.all(
+                                                24,
+                                              ),
+                                              child: SizedBox(
+                                                width: isMobile
+                                                    ? double.infinity
+                                                    : 400,
+                                                child: SeccionFotoDocsDropdown(
+                                                  habilitarEdicion: true,
+                                                  codEmpleado: codEmpleado,
+                                                  tipoDocumentoPreseleccionado:
+                                                      tipoDisplay,
+                                                ),
+                                              ),
                                             ),
                                           ),
-                                          onPressed: () {
-                                            // 1. Cierra el diálogo de la galería.
-                                            Navigator.of(
-                                              galleryDialogContext,
-                                            ).pop();
-
-                                            // 2. Inmediatamente abre el diálogo de carga de archivos.
-                                            // Usamos el 'context' principal que es seguro.
-                                            showDialog(
-                                              context: context,
-                                              builder:
-                                                  (
-                                                    uploadDialogContext,
-                                                  ) => Dialog(
-                                                    shape: RoundedRectangleBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            16,
-                                                          ),
-                                                    ),
-                                                    child: Padding(
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                            24,
-                                                          ),
-                                                      child: SizedBox(
-                                                        width:
-                                                            isMobile
-                                                                ? double
-                                                                    .infinity
-                                                                : 400,
-                                                        child: SeccionFotoDocsDropdown(
-                                                          habilitarEdicion:
-                                                              true,
-                                                          codEmpleado:
-                                                              codEmpleado,
-                                                          tipoDocumentoPreseleccionado:
-                                                              tipoDisplay,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                            );
-                                          },
-                                        ),
-                                      ),
-                                      const Divider(height: 24, thickness: 1),
-                                    ],
-                                  );
-                                }).toList();
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                  const Divider(height: 24, thickness: 1),
+                                ],
+                              );
+                            }).toList();
 
                             return SingleChildScrollView(
                               child: Column(
@@ -1084,10 +1060,9 @@ class _PersonaSectionState extends ConsumerState<PersonaSection> {
                               ),
                             );
                           },
-                          loading:
-                              () => const Center(
-                                child: CircularProgressIndicator(),
-                              ),
+                          loading: () => const Center(
+                            child: CircularProgressIndicator(),
+                          ),
                           error: (e, _) => Center(child: Text('Error: $e')),
                         ),
                       ),
@@ -1165,7 +1140,11 @@ class _PersonaSectionState extends ConsumerState<PersonaSection> {
               maxScale: 4,
               child: Hero(
                 tag: tag,
-                child: Image.network(url, headers: DioClient.encabezadosImagen(), fit: BoxFit.contain),
+                child: Image.network(
+                  url,
+                  headers: DioClient.encabezadosImagen(),
+                  fit: BoxFit.contain,
+                ),
               ),
             ),
           ),

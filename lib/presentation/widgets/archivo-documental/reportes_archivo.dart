@@ -64,7 +64,8 @@ class _ReportesArchivoState extends State<ReportesArchivo> {
       final cod = a.codSucursal;
       if (cod != null) vistas[cod] = a.nombreSucursal ?? 'Sucursal $cod';
     }
-    return [for (final e in vistas.entries) (e.key, e.value)]..sort((a, b) => a.$2.compareTo(b.$2));
+    return [for (final e in vistas.entries) (e.key, e.value)]
+      ..sort((a, b) => a.$2.compareTo(b.$2));
   }();
 
   @override
@@ -92,7 +93,8 @@ class _ReportesArchivoState extends State<ReportesArchivo> {
     final h = _hasta.text.trim();
     final desde = int.tryParse(d);
     final hasta = int.tryParse(h);
-    if ((d.isNotEmpty && (d.length != 4 || desde == null)) || (h.isNotEmpty && (h.length != 4 || hasta == null))) {
+    if ((d.isNotEmpty && (d.length != 4 || desde == null)) ||
+        (h.isNotEmpty && (h.length != 4 || hasta == null))) {
       return 'Escribe los años con cuatro cifras, por ejemplo 2015.';
     }
     if (desde != null && hasta != null && desde > hasta) {
@@ -152,14 +154,16 @@ class _ReportesArchivoState extends State<ReportesArchivo> {
 
   @override
   Widget build(BuildContext context) {
-    final tipos = [...widget.tipos]
-      ..sort((a, b) => a.nombre.toLowerCase().compareTo(b.nombre.toLowerCase()));
+    final tipos = [
+      ...widget.tipos,
+    ]..sort((a, b) => a.nombre.toLowerCase().compareTo(b.nombre.toLowerCase()));
 
     return PopScope(
       canPop: !_generando,
       child: Padding(
         padding: EdgeInsets.only(
-          bottom: widget.mostrarAsa ? MediaQuery.viewInsetsOf(context).bottom : 0,
+          bottom:
+              widget.mostrarAsa ? MediaQuery.viewInsetsOf(context).bottom : 0,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -181,24 +185,36 @@ class _ReportesArchivoState extends State<ReportesArchivo> {
                     if (_error != null)
                       Padding(
                         padding: const EdgeInsets.only(bottom: Esp.m),
-                        child: NotaDelDato(texto: _error!, tono: TonoNota.error),
+                        child: NotaDelDato(
+                          texto: _error!,
+                          tono: TonoNota.error,
+                        ),
                       ),
                     Text('Qué quieres ver', style: context.tituloSeccion()),
                     const SizedBox(height: Esp.s),
                     // El de una caja se pide desde la caja abierta: aquí no hay caja que elegir.
-                    for (final r in ReporteArchivo.values.where((r) => r != ReporteArchivo.porCaja)) ...[
+                    for (final r in ReporteArchivo.values.where(
+                      (r) => r != ReporteArchivo.porCaja,
+                    )) ...[
                       _OpcionReporte(
                         reporte: r,
                         elegido: _reporte == r,
-                        onTap: _generando ? null : () => setState(() => _reporte = r),
+                        onTap: _generando
+                            ? null
+                            : () => setState(() => _reporte = r),
                       ),
                       const SizedBox(height: Esp.s),
                     ],
                     const SizedBox(height: Esp.m),
-                    Text('Filtros (opcionales)', style: context.tituloSeccion()),
+                    Text(
+                      'Filtros (opcionales)',
+                      style: context.tituloSeccion(),
+                    ),
                     const SizedBox(height: Esp.m),
                     DropdownButtonFormField<int?>(
-                      value: _sucursales.any((s) => s.$1 == _sucursal) ? _sucursal : null,
+                      value: _sucursales.any((s) => s.$1 == _sucursal)
+                          ? _sucursal
+                          : null,
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Sucursal',
@@ -206,29 +222,45 @@ class _ReportesArchivoState extends State<ReportesArchivo> {
                         border: OutlineInputBorder(),
                       ),
                       items: [
-                        const DropdownMenuItem<int?>(value: null, child: Text('Todas')),
+                        const DropdownMenuItem<int?>(
+                          value: null,
+                          child: Text('Todas'),
+                        ),
                         for (final (cod, nombre) in _sucursales)
-                          DropdownMenuItem<int?>(value: cod, child: Text(nombre)),
+                          DropdownMenuItem<int?>(
+                            value: cod,
+                            child: Text(nombre),
+                          ),
                       ],
-                      onChanged: _generando ? null : (v) => setState(() => _sucursal = v),
+                      onChanged: _generando
+                          ? null
+                          : (v) => setState(() => _sucursal = v),
                     ),
                     const SizedBox(height: Esp.l),
                     ComboBuscable<int?>(
                       etiqueta: 'Tipo de documento',
                       valor: _tipo,
                       opciones: [
-                        const DropdownMenuEntry<int?>(value: null, label: 'Todos'),
+                        const DropdownMenuEntry<int?>(
+                          value: null,
+                          label: 'Todos',
+                        ),
                         for (final t in tipos)
-                          DropdownMenuEntry<int?>(value: t.codTipoDocumento, label: t.nombre),
+                          DropdownMenuEntry<int?>(
+                            value: t.codTipoDocumento,
+                            label: t.nombre,
+                          ),
                       ],
                       onElegir: (v) => setState(() => _tipo = v),
                     ),
                     const SizedBox(height: Esp.l),
                     DropdownButtonFormField<int?>(
-                      value:
-                          _empresa == sinEmpresa || widget.empresas.any((e) => e.codEmpresa == _empresa)
-                              ? _empresa
-                              : null,
+                      value: _empresa == sinEmpresa ||
+                              widget.empresas.any(
+                                (e) => e.codEmpresa == _empresa,
+                              )
+                          ? _empresa
+                          : null,
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Empresa',
@@ -236,12 +268,23 @@ class _ReportesArchivoState extends State<ReportesArchivo> {
                         border: OutlineInputBorder(),
                       ),
                       items: [
-                        const DropdownMenuItem<int?>(value: null, child: Text('Todas')),
-                        const DropdownMenuItem<int?>(value: sinEmpresa, child: Text('Sin empresa (otros)')),
+                        const DropdownMenuItem<int?>(
+                          value: null,
+                          child: Text('Todas'),
+                        ),
+                        const DropdownMenuItem<int?>(
+                          value: sinEmpresa,
+                          child: Text('Sin empresa (otros)'),
+                        ),
                         for (final e in widget.empresas)
-                          DropdownMenuItem<int?>(value: e.codEmpresa, child: Text(e.nombre)),
+                          DropdownMenuItem<int?>(
+                            value: e.codEmpresa,
+                            child: Text(e.nombre),
+                          ),
                       ],
-                      onChanged: _generando ? null : (v) => setState(() => _empresa = v),
+                      onChanged: _generando
+                          ? null
+                          : (v) => setState(() => _empresa = v),
                     ),
                     const SizedBox(height: Esp.l),
                     Row(
@@ -273,23 +316,27 @@ class _ReportesArchivoState extends State<ReportesArchivo> {
   }
 
   Widget _campoAnio(TextEditingController c, String rotulo) => TextField(
-    controller: c,
-    enabled: !_generando,
-    keyboardType: TextInputType.number,
-    maxLength: 4,
-    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-    decoration: InputDecoration(
-      labelText: rotulo,
-      hintText: 'Ej. 2015',
-      prefixIcon: const Icon(Icons.event_outlined),
-      border: const OutlineInputBorder(),
-      counterText: '',
-    ),
-  );
+        controller: c,
+        enabled: !_generando,
+        keyboardType: TextInputType.number,
+        maxLength: 4,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        decoration: InputDecoration(
+          labelText: rotulo,
+          hintText: 'Ej. 2015',
+          prefixIcon: const Icon(Icons.event_outlined),
+          border: const OutlineInputBorder(),
+          counterText: '',
+        ),
+      );
 }
 
 class _OpcionReporte extends StatelessWidget {
-  const _OpcionReporte({required this.reporte, required this.elegido, required this.onTap});
+  const _OpcionReporte({
+    required this.reporte,
+    required this.elegido,
+    required this.onTap,
+  });
 
   final ReporteArchivo reporte;
   final bool elegido;
@@ -299,25 +346,25 @@ class _OpcionReporte extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icono, semilla, detalle) = switch (reporte) {
       ReporteArchivo.porSucursal => (
-        Icons.warehouse_outlined,
-        TonosArchivo.archivos[0],
-        'Qué tipos de documento hay en cada sucursal, cuántos y en qué cajas.',
-      ),
+          Icons.warehouse_outlined,
+          TonosArchivo.archivos[0],
+          'Qué tipos de documento hay en cada sucursal, cuántos y en qué cajas.',
+        ),
       ReporteArchivo.porTipo => (
-        Icons.manage_search_outlined,
-        TonosArchivo.archivos[2],
-        'Para cada tipo (por ejemplo Facturas): en qué sucursal y en qué cajas está.',
-      ),
+          Icons.manage_search_outlined,
+          TonosArchivo.archivos[2],
+          'Para cada tipo (por ejemplo Facturas): en qué sucursal y en qué cajas está.',
+        ),
       ReporteArchivo.detalle => (
-        Icons.list_alt_outlined,
-        TonosArchivo.documentos,
-        'Cada documento con su caja y su ubicación, caja por caja, para imprimir.',
-      ),
+          Icons.list_alt_outlined,
+          TonosArchivo.documentos,
+          'Cada documento con su caja y su ubicación, caja por caja, para imprimir.',
+        ),
       ReporteArchivo.porCaja => (
-        Icons.inventory_2_outlined,
-        TonosArchivo.caja,
-        'Lo que guarda una caja, con lo prestado y lo destruido.',
-      ),
+          Icons.inventory_2_outlined,
+          TonosArchivo.caja,
+          'Lo que guarda una caja, con lo prestado y lo destruido.',
+        ),
     };
     final t = tonoDe(context, semilla);
     final cs = Theme.of(context).colorScheme;
@@ -326,10 +373,14 @@ class _OpcionReporte extends StatelessWidget {
       selected: elegido,
       button: true,
       child: Material(
-        color: elegido ? t.fondo.withValues(alpha: 0.55) : cs.surfaceContainerLow,
+        color:
+            elegido ? t.fondo.withValues(alpha: 0.55) : cs.surfaceContainerLow,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Esquina.media),
-          side: BorderSide(color: elegido ? t.fuerte : cs.outlineVariant, width: elegido ? 2 : 1),
+          side: BorderSide(
+            color: elegido ? t.fuerte : cs.outlineVariant,
+            width: elegido ? 2 : 1,
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -346,14 +397,18 @@ class _OpcionReporte extends StatelessWidget {
                     children: [
                       Text(
                         reporte.titulo,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: Peso.dato),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.titleSmall?.copyWith(fontWeight: Peso.dato),
                       ),
                       Text(detalle, style: context.apagado()),
                     ],
                   ),
                 ),
                 Icon(
-                  elegido ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                  elegido
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
                   color: elegido ? t.fuerte : cs.onSurfaceVariant,
                 ),
               ],

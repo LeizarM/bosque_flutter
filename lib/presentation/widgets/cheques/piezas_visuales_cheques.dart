@@ -29,13 +29,13 @@ import 'package:bosque_flutter/domain/utils/situacion_cheque.dart';
 /// - por cobrar (1 a 7 dias): info (se acerca, sin urgir).
 /// - vigente y sin fecha: neutro (lo comun no se pinta).
 SemanticaCheque semanticaDeSituacion(SituacionCheque s) => switch (s) {
-  SituacionCheque.cerrado => SemanticaCheque.exito,
-  SituacionCheque.atrasado => SemanticaCheque.peligro,
-  SituacionCheque.cobraHoy => SemanticaCheque.aviso,
-  SituacionCheque.porCobrar => SemanticaCheque.info,
-  SituacionCheque.vigente => SemanticaCheque.neutro,
-  SituacionCheque.sinFecha => SemanticaCheque.neutro,
-};
+      SituacionCheque.cerrado => SemanticaCheque.exito,
+      SituacionCheque.atrasado => SemanticaCheque.peligro,
+      SituacionCheque.cobraHoy => SemanticaCheque.aviso,
+      SituacionCheque.porCobrar => SemanticaCheque.info,
+      SituacionCheque.vigente => SemanticaCheque.neutro,
+      SituacionCheque.sinFecha => SemanticaCheque.neutro,
+    };
 
 /// El color de la franja de una fila. Lo comun (vigente, sin fecha) va con el
 /// trazo tenue de las superficies para que lo importante sea lo que resalte.
@@ -64,39 +64,39 @@ Color colorFranjaCheque(BuildContext context, SituacionCheque s) {
 /// estado del *cheque* si es exito en cualquier cierre. Un codigo fuera del
 /// catalogo va en neutro.
 SemanticaCheque semanticaDeAccion(String estado) => switch (estado.trim()) {
-  'REC' || 'TRASP' || 'DPB' => SemanticaCheque.info,
-  'CUS' || 'VEN' || 'ADE' || 'PAP' => SemanticaCheque.aviso,
-  'DEV' || 'DPR' => SemanticaCheque.peligro,
-  'COB' || 'CEF' || 'CCH' || 'VER' => SemanticaCheque.exito,
-  _ => SemanticaCheque.neutro,
-};
+      'REC' || 'TRASP' || 'DPB' => SemanticaCheque.info,
+      'CUS' || 'VEN' || 'ADE' || 'PAP' => SemanticaCheque.aviso,
+      'DEV' || 'DPR' => SemanticaCheque.peligro,
+      'COB' || 'CEF' || 'CCH' || 'VER' => SemanticaCheque.exito,
+      _ => SemanticaCheque.neutro,
+    };
 
 /// El icono de cada estado de accion: asi dos estados del mismo color (`CUS` y
 /// `VEN`, por ejemplo) se distinguen sin mirar el texto.
 IconData iconoDeAccion(String estado) => switch (estado.trim()) {
-  'REC' => Icons.inbox_outlined,
-  'TRASP' => Icons.swap_horiz,
-  'CUS' => Icons.how_to_reg_outlined,
-  'DEV' => Icons.undo,
-  'VEN' => Icons.event_repeat_outlined,
-  'ADE' => Icons.event_available_outlined,
-  'COB' => Icons.task_alt,
-  'CEF' => Icons.payments_outlined,
-  'CCH' => Icons.receipt_long_outlined,
-  'PAP' => Icons.pie_chart_outline,
-  'DPR' => Icons.cancel_outlined,
-  'DPB' => Icons.account_balance_outlined,
-  'VER' => Icons.verified_outlined,
-  _ => Icons.circle_outlined,
-};
+      'REC' => Icons.inbox_outlined,
+      'TRASP' => Icons.swap_horiz,
+      'CUS' => Icons.how_to_reg_outlined,
+      'DEV' => Icons.undo,
+      'VEN' => Icons.event_repeat_outlined,
+      'ADE' => Icons.event_available_outlined,
+      'COB' => Icons.task_alt,
+      'CEF' => Icons.payments_outlined,
+      'CCH' => Icons.receipt_long_outlined,
+      'PAP' => Icons.pie_chart_outline,
+      'DPR' => Icons.cancel_outlined,
+      'DPB' => Icons.account_balance_outlined,
+      'VER' => Icons.verified_outlined,
+      _ => Icons.circle_outlined,
+    };
 
 IconData? _iconoDeSituacion(SituacionCheque s) => switch (s) {
-  SituacionCheque.atrasado => Icons.warning_amber_rounded,
-  SituacionCheque.cobraHoy => Icons.today_outlined,
-  SituacionCheque.porCobrar => Icons.schedule,
-  SituacionCheque.sinFecha => Icons.event_busy_outlined,
-  _ => null,
-};
+      SituacionCheque.atrasado => Icons.warning_amber_rounded,
+      SituacionCheque.cobraHoy => Icons.today_outlined,
+      SituacionCheque.porCobrar => Icons.schedule,
+      SituacionCheque.sinFecha => Icons.event_busy_outlined,
+      _ => null,
+    };
 
 // ═══════════════════════════════════════════════════════════════════════════
 // PASTILLA
@@ -122,21 +122,20 @@ class PastillaCheque extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fondo =
-        fuerte
-            ? ChequesColores.fondoFuerte(context, tono)
-            : ChequesColores.fondo(context, tono);
-    final letra =
-        fuerte
-            ? ChequesColores.textoFuerte(context, tono)
-            : ChequesColores.texto(context, tono);
+    final fondo = fuerte
+        ? ChequesColores.fondoFuerte(context, tono)
+        : ChequesColores.fondo(context, tono);
+    final letra = fuerte
+        ? ChequesColores.textoFuerte(context, tono)
+        : ChequesColores.texto(context, tono);
     final borde = ChequesColores.pleno(context, tono);
 
     return DecoratedBox(
       decoration: BoxDecoration(
         color: fondo,
         borderRadius: BorderRadius.circular(Esquina.pastilla),
-        border: fuerte ? null : Border.all(color: borde.withValues(alpha: 0.30)),
+        border:
+            fuerte ? null : Border.all(color: borde.withValues(alpha: 0.30)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Esp.s, vertical: 3),
@@ -163,11 +162,11 @@ class PastillaCheque extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: letra,
-                  fontWeight: Peso.dato,
-                  letterSpacing: 0.2,
-                  height: 1.15,
-                ),
+                      color: letra,
+                      fontWeight: Peso.dato,
+                      letterSpacing: 0.2,
+                      height: 1.15,
+                    ),
               ),
             ),
           ],
@@ -230,10 +229,10 @@ class TextoSituacionCheque extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: color,
-                fontWeight: situacion.esUrgente ? Peso.dato : Peso.titulo,
-                height: 1.15,
-              ),
+                    color: color,
+                    fontWeight: situacion.esUrgente ? Peso.dato : Peso.titulo,
+                    height: 1.15,
+                  ),
             ),
           ),
         ],
@@ -256,10 +255,10 @@ class PastillaAccionCheque extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PastillaCheque(
-    texto: nombre,
-    tono: semanticaDeAccion(estado),
-    icono: iconoDeAccion(estado),
-  );
+        texto: nombre,
+        tono: semanticaDeAccion(estado),
+        icono: iconoDeAccion(estado),
+      );
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -293,11 +292,11 @@ class PastillaMonedaCheque extends StatelessWidget {
           unidad,
           maxLines: 1,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: letra,
-            fontWeight: Peso.dato,
-            letterSpacing: 0.3,
-            height: 1.15,
-          ),
+                color: letra,
+                fontWeight: Peso.dato,
+                letterSpacing: 0.3,
+                height: 1.15,
+              ),
         ),
       ),
     );
@@ -375,14 +374,14 @@ const Set<String> _palabrasGenericas = {
 /// Las dos letras de un banco: las iniciales de sus dos primeras palabras con
 /// significado, o las dos primeras letras si solo hay una.
 String monogramaDeBanco(String nombre) {
-  final palabras =
-      nombre
-          .toUpperCase()
-          .replaceAll(RegExp(r'[^A-ZÁÉÍÓÚÑÜ0-9 ]'), ' ')
-          .split(RegExp(r'\s+'))
-          .where((p) => p.isNotEmpty)
-          .toList();
-  final utiles = palabras.where((p) => !_palabrasGenericas.contains(p)).toList();
+  final palabras = nombre
+      .toUpperCase()
+      .replaceAll(RegExp(r'[^A-ZÁÉÍÓÚÑÜ0-9 ]'), ' ')
+      .split(RegExp(r'\s+'))
+      .where((p) => p.isNotEmpty)
+      .toList();
+  final utiles =
+      palabras.where((p) => !_palabrasGenericas.contains(p)).toList();
   final fuente = utiles.isEmpty ? palabras : utiles;
   if (fuente.isEmpty) return '?';
   if (fuente.length == 1) {
@@ -538,8 +537,8 @@ class TipoCheque extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-      ),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
     );
   }
 }
@@ -563,12 +562,11 @@ class EntregadoPorCheque extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final delCliente =
-        cheque.cheque.loEntregoElCliente ||
+    final delCliente = cheque.cheque.loEntregoElCliente ||
         texto.toLowerCase().contains('cliente');
     final estilo = Theme.of(context).textTheme.bodyMedium?.copyWith(
-      color: delCliente ? cs.onSurfaceVariant : null,
-    );
+          color: delCliente ? cs.onSurfaceVariant : null,
+        );
     return Tooltip(
       message: texto,
       child: Row(
@@ -605,6 +603,7 @@ class FranjaCheque extends StatelessWidget {
   final double ancho;
 
   @override
-  Widget build(BuildContext context) =>
-      ExcludeSemantics(child: ColoredBox(color: color, child: SizedBox(width: ancho)));
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: ColoredBox(color: color, child: SizedBox(width: ancho)),
+      );
 }

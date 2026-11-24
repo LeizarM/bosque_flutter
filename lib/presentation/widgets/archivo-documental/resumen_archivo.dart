@@ -144,7 +144,10 @@ class _Cifra extends StatelessWidget {
                         ),
                         TextSpan(
                           text: '  $rotulo',
-                          style: tt.bodyMedium?.copyWith(color: t.texto, fontWeight: Peso.titulo),
+                          style: tt.bodyMedium?.copyWith(
+                            color: t.texto,
+                            fontWeight: Peso.titulo,
+                          ),
                         ),
                       ],
                     ),
@@ -155,7 +158,9 @@ class _Cifra extends StatelessWidget {
                     detalle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: tt.bodySmall?.copyWith(color: t.texto.withValues(alpha: 0.8)),
+                    style: tt.bodySmall?.copyWith(
+                      color: t.texto.withValues(alpha: 0.8),
+                    ),
                   ),
                 ],
               ),
@@ -220,7 +225,9 @@ class ChipsArchivo extends StatelessWidget {
           fontFeatures: cifrasTabulares,
         ),
         selectedColor: t?.fondo ?? cs.surfaceContainerHighest,
-        side: BorderSide(color: sel ? (t?.fuerte ?? cs.outline) : cs.outlineVariant),
+        side: BorderSide(
+          color: sel ? (t?.fuerte ?? cs.outline) : cs.outlineVariant,
+        ),
         onSelected: (_) => onTap(),
       );
       return ayuda == null ? c : Tooltip(message: ayuda, child: c);
@@ -246,7 +253,8 @@ class ChipsArchivo extends StatelessWidget {
               ayuda: (a.nombreSucursal ?? '').trim().isEmpty
                   ? 'Sin sucursal asignada'
                   : 'Sucursal: ${a.nombreSucursal}${(a.ciudadSucursal ?? '').isEmpty ? '' : ' · ${a.ciudadSucursal}'}',
-              onTap: () => onElegir(elegido == a.codArchivo ? null : a.codArchivo),
+              onTap: () =>
+                  onElegir(elegido == a.codArchivo ? null : a.codArchivo),
             ),
           ],
         ],
@@ -287,7 +295,11 @@ class EncabezadoArchivo extends StatelessWidget {
     final titulo = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconoTono(Icons.archive_outlined, TonosArchivo.caja, lado: compacto ? 40 : 48),
+        IconoTono(
+          Icons.archive_outlined,
+          TonosArchivo.caja,
+          lado: compacto ? 40 : 48,
+        ),
         const SizedBox(width: Esp.m),
         Flexible(
           child: Column(
@@ -298,12 +310,17 @@ class EncabezadoArchivo extends StatelessWidget {
                 'Almacenaje de documentos',
                 maxLines: compacto ? 2 : 1,
                 overflow: TextOverflow.ellipsis,
-                style: tt.titleLarge?.copyWith(fontWeight: Peso.dato, letterSpacing: -0.4),
+                style: tt.titleLarge?.copyWith(
+                  fontWeight: Peso.dato,
+                  letterSpacing: -0.4,
+                ),
               ),
               if (!compacto)
                 Text(
                   'Busca un documento y te dice en qué sucursal, caja y estante está.',
-                  style: tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant),
+                  style: tt.bodySmall?.copyWith(
+                    color: context.cs.onSurfaceVariant,
+                  ),
                 ),
             ],
           ),
@@ -317,10 +334,9 @@ class EncabezadoArchivo extends StatelessWidget {
       tooltip: 'Volver a traer el archivo',
     );
 
-    final ayudaPrestamos =
-        prestados == 0
-            ? 'Préstamos y destrucciones: no hay nada prestado'
-            : 'Préstamos y destrucciones: ${prestados == 1 ? '1 préstamo afuera' : '$prestados préstamos afuera'}';
+    final ayudaPrestamos = prestados == 0
+        ? 'Préstamos y destrucciones: no hay nada prestado'
+        : 'Préstamos y destrucciones: ${prestados == 1 ? '1 préstamo afuera' : '$prestados préstamos afuera'}';
 
     // En el teléfono quedan a la vista préstamos y reportes; refrescar y los
     // catálogos (de uso raro) van al menú: cuatro botones apretarían el título.
@@ -350,29 +366,36 @@ class EncabezadoArchivo extends StatelessWidget {
           PopupMenuButton<int>(
             tooltip: 'Más acciones',
             onSelected: (v) => v == 0 ? onCatalogos() : onRefrescar(),
-            itemBuilder:
-                (_) => [
-                  PopupMenuItem(
-                    value: 0,
-                    child: ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      leading: IconoTono(Icons.category_outlined, TonosArchivo.archivos[1], lado: 28),
-                      title: const Text('Catálogos'),
-                      subtitle: const Text('Archivos y tipos de documento'),
-                    ),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 0,
+                child: ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: IconoTono(
+                    Icons.category_outlined,
+                    TonosArchivo.archivos[1],
+                    lado: 28,
                   ),
-                  PopupMenuItem(
-                    value: 1,
-                    enabled: !cargando,
-                    child: const ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      leading: IconoTono(Icons.refresh, TonosArchivo.caja, lado: 28),
-                      title: Text('Volver a traer el archivo'),
-                    ),
+                  title: const Text('Catálogos'),
+                  subtitle: const Text('Archivos y tipos de documento'),
+                ),
+              ),
+              PopupMenuItem(
+                value: 1,
+                enabled: !cargando,
+                child: const ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: IconoTono(
+                    Icons.refresh,
+                    TonosArchivo.caja,
+                    lado: 28,
                   ),
-                ],
+                  title: Text('Volver a traer el archivo'),
+                ),
+              ),
+            ],
           ),
         ],
       );
@@ -403,7 +426,9 @@ class EncabezadoArchivo extends StatelessWidget {
                 style: estiloTonal(context, TonosArchivo.prestamo),
                 onPressed: onPrestamos,
                 icon: const Icon(Icons.outbox_outlined, size: 18),
-                label: Text(prestados == 0 ? 'Préstamos' : 'Préstamos ($prestados)'),
+                label: Text(
+                  prestados == 0 ? 'Préstamos' : 'Préstamos ($prestados)',
+                ),
               ),
             ),
             const SizedBox(width: Esp.s),

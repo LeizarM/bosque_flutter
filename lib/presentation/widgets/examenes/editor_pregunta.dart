@@ -42,8 +42,12 @@ Future<bool> editarPregunta(
 }
 
 class _Opcion {
-  _Opcion({required this.cod, String texto = '', this.valida = false, this.usada = false})
-    : texto = TextEditingController(text: texto);
+  _Opcion({
+    required this.cod,
+    String texto = '',
+    this.valida = false,
+    this.usada = false,
+  }) : texto = TextEditingController(text: texto);
 
   final BigInt cod;
   final TextEditingController texto;
@@ -71,9 +75,14 @@ class EditorPregunta extends ConsumerStatefulWidget {
 
 class _EditorPreguntaState extends ConsumerState<EditorPregunta> {
   final _form = GlobalKey<FormState>();
-  late final _texto = TextEditingController(text: widget.pregunta?.pregunta ?? '');
-  late final _respuesta = TextEditingController(text: widget.pregunta?.respuesta ?? '');
-  late BigInt? _codClasificacion = widget.pregunta?.codClasificacion ?? widget.codClasificacion;
+  late final _texto = TextEditingController(
+    text: widget.pregunta?.pregunta ?? '',
+  );
+  late final _respuesta = TextEditingController(
+    text: widget.pregunta?.respuesta ?? '',
+  );
+  late BigInt? _codClasificacion =
+      widget.pregunta?.codClasificacion ?? widget.codClasificacion;
   late bool _cerrada = widget.pregunta?.esCerrada ?? true;
   late bool _activo = widget.pregunta?.activo ?? true;
   final List<_Opcion> _opciones = [];
@@ -113,7 +122,12 @@ class _EditorPreguntaState extends ConsumerState<EditorPregunta> {
           ..clear()
           ..addAll([
             for (final o in lista)
-              _Opcion(cod: o.codRsptaOp, texto: o.opcionRspta ?? '', valida: o.esValido, usada: o.usadaEnExamenes),
+              _Opcion(
+                cod: o.codRsptaOp,
+                texto: o.opcionRspta ?? '',
+                valida: o.esValido,
+                usada: o.usadaEnExamenes,
+              ),
           ]);
         if (_opciones.length < 2) _opciones.add(_Opcion(cod: BigInt.zero));
         _cargandoOpciones = false;
@@ -138,7 +152,10 @@ class _EditorPreguntaState extends ConsumerState<EditorPregunta> {
       if (_duplicados.isNotEmpty) setState(() => _duplicados = const []);
       return;
     }
-    _pausaDuplicados = Timer(const Duration(milliseconds: 600), _buscarDuplicados);
+    _pausaDuplicados = Timer(
+      const Duration(milliseconds: 600),
+      _buscarDuplicados,
+    );
   }
 
   Future<void> _buscarDuplicados() async {
@@ -146,11 +163,18 @@ class _EditorPreguntaState extends ConsumerState<EditorPregunta> {
     if (cod == null) return;
     final id = ++_consultaDuplicados;
     try {
-      final lista = await ref.read(examenesRepositoryProvider).buscarDuplicados(cod, _texto.text.trim());
+      final lista = await ref
+          .read(examenesRepositoryProvider)
+          .buscarDuplicados(cod, _texto.text.trim());
       // Gana la última consulta: una respuesta vieja no pisa a la nueva.
       if (!mounted || id != _consultaDuplicados) return;
       final propia = widget.pregunta?.codPregunta;
-      setState(() => _duplicados = [for (final d in lista) if (d.codPregunta != propia) d]);
+      setState(
+        () => _duplicados = [
+          for (final d in lista)
+            if (d.codPregunta != propia) d,
+        ],
+      );
     } catch (_) {
       // El aviso es una ayuda: si falla, guardar sigue validando en el SP.
     }
@@ -158,7 +182,9 @@ class _EditorPreguntaState extends ConsumerState<EditorPregunta> {
 
   Future<void> _abrirExistente(BigInt cod) async {
     try {
-      final lista = await ref.read(examenesRepositoryProvider).listarPreguntas(codPregunta: cod);
+      final lista = await ref
+          .read(examenesRepositoryProvider)
+          .listarPreguntas(codPregunta: cod);
       final p = lista.where((x) => x.codPregunta == cod).firstOrNull;
       if (!mounted) return;
       if (p == null) {
@@ -184,22 +210,30 @@ class _EditorPreguntaState extends ConsumerState<EditorPregunta> {
     super.dispose();
   }
 
-  static String _normal(String t) => t.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  static String _normal(String t) =>
+      t.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
 
   /// Las reglas de `p_abm_tcpe_Banco`, antes de viajar.
   String? _validarOpciones() {
     if (!_cerrada) return null;
-    final llenas = _opciones.where((o) => o.texto.text.trim().isNotEmpty).toList();
-    if (llenas.length < 2) return 'Una pregunta cerrada necesita al menos 2 opciones.';
+    final llenas =
+        _opciones.where((o) => o.texto.text.trim().isNotEmpty).toList();
+    if (llenas.length < 2)
+      return 'Una pregunta cerrada necesita al menos 2 opciones.';
     // El tope sale de la configuración (`maxOpcionesPorPregunta`).
-    final maximo =
-        (ref.read(configExamenesProvider(OrigenRendicion.empleado)).valueOrNull ?? TcpeConfiguracion.respaldo)
-            .maxOpcionesPorPregunta;
-    if (llenas.length > maximo) return 'Una pregunta admite como máximo $maximo opciones.';
-    if (!llenas.any((o) => o.valida)) return 'Marca al menos una opción como válida.';
+    final maximo = (ref
+                .read(configExamenesProvider(OrigenRendicion.empleado))
+                .valueOrNull ??
+            TcpeConfiguracion.respaldo)
+        .maxOpcionesPorPregunta;
+    if (llenas.length > maximo)
+      return 'Una pregunta admite como máximo $maximo opciones.';
+    if (!llenas.any((o) => o.valida))
+      return 'Marca al menos una opción como válida.';
     final vistas = <String>{};
     for (final o in llenas) {
-      if (!vistas.add(_normal(o.texto.text))) return 'Hay opciones repetidas: «${o.texto.text.trim()}».';
+      if (!vistas.add(_normal(o.texto.text)))
+        return 'Hay opciones repetidas: «${o.texto.text.trim()}».';
     }
     return null;
   }
@@ -210,7 +244,8 @@ class _EditorPreguntaState extends ConsumerState<EditorPregunta> {
     setState(() => _errorOpciones = errorOpc);
     if (!okForm || errorOpc != null) return;
 
-    final base = widget.pregunta ?? TcpeBancoPreguntaEntity(codPregunta: BigInt.zero);
+    final base =
+        widget.pregunta ?? TcpeBancoPreguntaEntity(codPregunta: BigInt.zero);
     final pregunta = base.copyWith(
       codClasificacion: _codClasificacion,
       pregunta: _texto.text.trim(),
@@ -221,13 +256,22 @@ class _EditorPreguntaState extends ConsumerState<EditorPregunta> {
     final opciones = [
       for (final o in _opciones)
         if (o.texto.text.trim().isNotEmpty)
-          TcpeBancoOpcionEntity(codRsptaOp: o.cod, opcionRspta: o.texto.text.trim(), esValido: o.valida),
+          TcpeBancoOpcionEntity(
+            codRsptaOp: o.cod,
+            opcionRspta: o.texto.text.trim(),
+            esValido: o.valida,
+          ),
     ];
     setState(() => _guardando = true);
     try {
-      await ref.read(examenesRepositoryProvider).guardarPregunta(pregunta, opciones);
+      await ref
+          .read(examenesRepositoryProvider)
+          .guardarPregunta(pregunta, opciones);
       if (!mounted) return;
-      avisar(context, _esNueva ? 'Pregunta agregada al banco.' : 'Pregunta guardada.');
+      avisar(
+        context,
+        _esNueva ? 'Pregunta agregada al banco.' : 'Pregunta guardada.',
+      );
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
@@ -242,7 +286,10 @@ class _EditorPreguntaState extends ConsumerState<EditorPregunta> {
     final usada = widget.pregunta?.usada ?? false;
     final cs = Theme.of(context).colorScheme;
     // El tipo elegido tiñe su segmento: cerrada en principal, abierta en terciario.
-    final tipo = coloresDeTono(cs, _cerrada ? TonoExamen.principal : TonoExamen.terciario);
+    final tipo = coloresDeTono(
+      cs,
+      _cerrada ? TonoExamen.principal : TonoExamen.terciario,
+    );
     return MarcoFormulario(
       titulo: _esNueva ? 'Nueva pregunta' : 'Editar pregunta',
       icono: _esNueva ? Icons.post_add : Icons.edit_note,
@@ -264,14 +311,24 @@ class _EditorPreguntaState extends ConsumerState<EditorPregunta> {
                 ),
               ),
             DropdownButtonFormField<BigInt>(
-              value: widget.categorias.any((c) => c.codClasificacion == _codClasificacion) ? _codClasificacion : null,
+              value: widget.categorias.any(
+                (c) => c.codClasificacion == _codClasificacion,
+              )
+                  ? _codClasificacion
+                  : null,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Categoría', border: OutlineInputBorder()),
+              decoration: const InputDecoration(
+                labelText: 'Categoría',
+                border: OutlineInputBorder(),
+              ),
               items: [
                 for (final c in widget.categorias)
                   DropdownMenuItem(
                     value: c.codClasificacion,
-                    child: Text(c.nombre ?? '', overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      c.nombre ?? '',
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
               ],
               onChanged: (v) {
@@ -285,16 +342,23 @@ class _EditorPreguntaState extends ConsumerState<EditorPregunta> {
               controller: _texto,
               minLines: 2,
               maxLines: 6,
-              decoration: const InputDecoration(labelText: 'Pregunta', border: OutlineInputBorder(), alignLabelWithHint: true),
-              validator: (v) => (v ?? '').trim().isEmpty ? 'Escribe la pregunta' : null,
+              decoration: const InputDecoration(
+                labelText: 'Pregunta',
+                border: OutlineInputBorder(),
+                alignLabelWithHint: true,
+              ),
+              validator: (v) =>
+                  (v ?? '').trim().isEmpty ? 'Escribe la pregunta' : null,
             ),
             AnimatedSize(
               duration: duracionSuave(context),
               alignment: Alignment.topCenter,
-              child:
-                  _duplicados.isEmpty
-                      ? const SizedBox(width: double.infinity)
-                      : AvisoDuplicados(duplicados: _duplicados, onAbrir: _abrirExistente),
+              child: _duplicados.isEmpty
+                  ? const SizedBox(width: double.infinity)
+                  : AvisoDuplicados(
+                      duplicados: _duplicados,
+                      onAbrir: _abrirExistente,
+                    ),
             ),
             const SizedBox(height: Esp.m),
             Wrap(
@@ -308,8 +372,16 @@ class _EditorPreguntaState extends ConsumerState<EditorPregunta> {
                     selectedForegroundColor: tipo.letra,
                   ),
                   segments: const [
-                    ButtonSegment(value: true, label: Text('Cerrada'), icon: Icon(Icons.checklist)),
-                    ButtonSegment(value: false, label: Text('Abierta'), icon: Icon(Icons.notes)),
+                    ButtonSegment(
+                      value: true,
+                      label: Text('Cerrada'),
+                      icon: Icon(Icons.checklist),
+                    ),
+                    ButtonSegment(
+                      value: false,
+                      label: Text('Abierta'),
+                      icon: Icon(Icons.notes),
+                    ),
                   ],
                   selected: {_cerrada},
                   onSelectionChanged: (s) => setState(() {
@@ -319,11 +391,19 @@ class _EditorPreguntaState extends ConsumerState<EditorPregunta> {
                 ),
                 FilterChip(
                   label: Text(_activo ? 'Activa' : 'Inactiva'),
-                  avatar: _activo ? null : Icon(Icons.visibility_off_outlined, size: 18, color: cs.onSurfaceVariant),
+                  avatar: _activo
+                      ? null
+                      : Icon(
+                          Icons.visibility_off_outlined,
+                          size: 18,
+                          color: cs.onSurfaceVariant,
+                        ),
                   selected: _activo,
                   selectedColor: cs.primaryContainer,
                   checkmarkColor: cs.onPrimaryContainer,
-                  tooltip: _activo ? 'Entra en el sorteo de los exámenes' : 'No sale en exámenes nuevos',
+                  tooltip: _activo
+                      ? 'Entra en el sorteo de los exámenes'
+                      : 'No sale en exámenes nuevos',
                   onSelected: (v) => setState(() => _activo = v),
                 ),
               ],
@@ -334,7 +414,10 @@ class _EditorPreguntaState extends ConsumerState<EditorPregunta> {
         ),
       ),
       acciones: [
-        TextButton(onPressed: _guardando ? null : () => Navigator.pop(context, false), child: const Text('Cancelar')),
+        TextButton(
+          onPressed: _guardando ? null : () => Navigator.pop(context, false),
+          child: const Text('Cancelar'),
+        ),
         BotonAccion(
           etiqueta: 'Guardar pregunta',
           etiquetaOcupado: 'Guardando…',
@@ -347,37 +430,47 @@ class _EditorPreguntaState extends ConsumerState<EditorPregunta> {
   }
 
   Widget _seccionAbierta() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      const _TituloSeccion(icono: Icons.lightbulb_outline, texto: 'Lo que se espera', tono: TonoExamen.terciario),
-      const SizedBox(height: Esp.m),
-      _campoRespuesta(),
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const _TituloSeccion(
+            icono: Icons.lightbulb_outline,
+            texto: 'Lo que se espera',
+            tono: TonoExamen.terciario,
+          ),
+          const SizedBox(height: Esp.m),
+          _campoRespuesta(),
+        ],
+      );
 
   Widget _campoRespuesta() => TextFormField(
-    controller: _respuesta,
-    minLines: 3,
-    maxLines: 8,
-    decoration: const InputDecoration(
-      labelText: 'Respuesta modelo',
-      helperText: 'La ve el evaluador al revisar. Quien rinde nunca la ve.',
-      border: OutlineInputBorder(),
-      alignLabelWithHint: true,
-    ),
-    validator: (v) => !_cerrada && (v ?? '').trim().isEmpty ? 'Escribe la respuesta modelo' : null,
-  );
+        controller: _respuesta,
+        minLines: 3,
+        maxLines: 8,
+        decoration: const InputDecoration(
+          labelText: 'Respuesta modelo',
+          helperText: 'La ve el evaluador al revisar. Quien rinde nunca la ve.',
+          border: OutlineInputBorder(),
+          alignLabelWithHint: true,
+        ),
+        validator: (v) => !_cerrada && (v ?? '').trim().isEmpty
+            ? 'Escribe la respuesta modelo'
+            : null,
+      );
 
   List<Widget> _seccionOpciones(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     if (_cargandoOpciones) {
-      return const [SizedBox(height: 168, child: EsqueletoLista(filas: 3, altoFila: 40))];
+      return const [
+        SizedBox(height: 168, child: EsqueletoLista(filas: 3, altoFila: 40)),
+      ];
     }
     final validas = _opciones.where((o) => o.valida).length;
     return [
       Row(
         children: [
-          const Expanded(child: _TituloSeccion(icono: Icons.checklist, texto: 'Opciones')),
+          const Expanded(
+            child: _TituloSeccion(icono: Icons.checklist, texto: 'Opciones'),
+          ),
           if (validas > 0)
             PastillaExamen(
               texto: '$validas ${validas == 1 ? 'válida' : 'válidas'}',
@@ -398,7 +491,9 @@ class _EditorPreguntaState extends ConsumerState<EditorPregunta> {
               _BurbujaValida(
                 letra: String.fromCharCode(97 + i % 26),
                 valida: _opciones[i].valida,
-                onCambio: () => setState(() => _opciones[i].valida = !_opciones[i].valida),
+                onCambio: () => setState(
+                  () => _opciones[i].valida = !_opciones[i].valida,
+                ),
               ),
               const SizedBox(width: Esp.xs),
               Expanded(
@@ -411,24 +506,30 @@ class _EditorPreguntaState extends ConsumerState<EditorPregunta> {
                     hintText: 'Opción ${String.fromCharCode(97 + i % 26)}',
                     filled: _opciones[i].valida,
                     fillColor: cs.primaryContainer.withValues(alpha: 0.4),
-                    enabledBorder:
-                        _opciones[i].valida ? OutlineInputBorder(borderSide: BorderSide(color: cs.primary)) : null,
+                    enabledBorder: _opciones[i].valida
+                        ? OutlineInputBorder(
+                            borderSide: BorderSide(color: cs.primary),
+                          )
+                        : null,
                   ),
                 ),
               ),
               IconButton(
-                tooltip: _opciones[i].usada ? 'Ya salió en exámenes: no se puede quitar' : 'Quitar opción',
+                tooltip: _opciones[i].usada
+                    ? 'Ya salió en exámenes: no se puede quitar'
+                    : 'Quitar opción',
                 style: IconButton.styleFrom(foregroundColor: cs.error),
                 icon: const Icon(Icons.remove_circle_outline),
-                onPressed:
-                    _opciones[i].usada || _opciones.length <= 2
-                        ? null
-                        : () {
-                          final quitada = _opciones[i];
-                          setState(() => _opciones.removeAt(i));
-                          // Se libera cuando su TextField ya salió del árbol.
-                          WidgetsBinding.instance.addPostFrameCallback((_) => quitada.texto.dispose());
-                        },
+                onPressed: _opciones[i].usada || _opciones.length <= 2
+                    ? null
+                    : () {
+                        final quitada = _opciones[i];
+                        setState(() => _opciones.removeAt(i));
+                        // Se libera cuando su TextField ya salió del árbol.
+                        WidgetsBinding.instance.addPostFrameCallback(
+                          (_) => quitada.texto.dispose(),
+                        );
+                      },
               ),
             ],
           ),
@@ -436,19 +537,25 @@ class _EditorPreguntaState extends ConsumerState<EditorPregunta> {
       Align(
         alignment: Alignment.centerLeft,
         child: FilledButton.tonalIcon(
-          onPressed: () => setState(() => _opciones.add(_Opcion(cod: BigInt.zero))),
+          onPressed: () =>
+              setState(() => _opciones.add(_Opcion(cod: BigInt.zero))),
           icon: const Icon(Icons.add, size: 18),
           label: const Text('Agregar opción'),
         ),
       ),
-      if (_errorOpciones != null) NotaDelDato(texto: _errorOpciones!, tono: TonoNota.error),
+      if (_errorOpciones != null)
+        NotaDelDato(texto: _errorOpciones!, tono: TonoNota.error),
     ];
   }
 }
 
 /// El título de una sección del formulario, con su icono en el color del tono.
 class _TituloSeccion extends StatelessWidget {
-  const _TituloSeccion({required this.icono, required this.texto, this.tono = TonoExamen.principal});
+  const _TituloSeccion({
+    required this.icono,
+    required this.texto,
+    this.tono = TonoExamen.principal,
+  });
 
   final IconData icono;
   final String texto;
@@ -456,18 +563,26 @@ class _TituloSeccion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-    children: [
-      Icon(icono, size: 18, color: coloresDeTono(Theme.of(context).colorScheme, tono).acento),
-      const SizedBox(width: Esp.s),
-      Flexible(child: Text(texto, style: context.tituloSeccion())),
-    ],
-  );
+        children: [
+          Icon(
+            icono,
+            size: 18,
+            color: coloresDeTono(Theme.of(context).colorScheme, tono).acento,
+          ),
+          const SizedBox(width: Esp.s),
+          Flexible(child: Text(texto, style: context.tituloSeccion())),
+        ],
+      );
 }
 
 /// La letra de una opción como burbuja de la hoja: rellena si la opción es
 /// válida. Se marca tocándola, igual que con lápiz.
 class _BurbujaValida extends StatelessWidget {
-  const _BurbujaValida({required this.letra, required this.valida, required this.onCambio});
+  const _BurbujaValida({
+    required this.letra,
+    required this.valida,
+    required this.onCambio,
+  });
 
   final String letra;
   final bool valida;
@@ -475,32 +590,41 @@ class _BurbujaValida extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    button: true,
-    checked: valida,
-    label: 'Opción $letra válida',
-    excludeSemantics: true,
-    child: Tooltip(
-      message: valida ? 'Válida: toca para desmarcar' : 'Marcar como válida',
-      child: InkResponse(
-        onTap: onCambio,
-        radius: 24,
-        child: SizedBox(
-          width: 48,
-          height: 48,
-          child: Center(
-            child: BurbujaHoja(texto: letra, tamanio: 32, marca: valida ? MarcaBurbuja.marcada : MarcaBurbuja.vacia),
+        button: true,
+        checked: valida,
+        label: 'Opción $letra válida',
+        excludeSemantics: true,
+        child: Tooltip(
+          message:
+              valida ? 'Válida: toca para desmarcar' : 'Marcar como válida',
+          child: InkResponse(
+            onTap: onCambio,
+            radius: 24,
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: Center(
+                child: BurbujaHoja(
+                  texto: letra,
+                  tamanio: 32,
+                  marca: valida ? MarcaBurbuja.marcada : MarcaBurbuja.vacia,
+                ),
+              ),
+            ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 /// El aviso bajo el texto: una igual en la categoría (en alerta: no se puede
 /// guardar) o hasta cinco parecidas (en terciario: se puede guardar igual),
 /// cada una en su ficha con el botón para abrirla.
 class AvisoDuplicados extends StatelessWidget {
-  const AvisoDuplicados({super.key, required this.duplicados, required this.onAbrir});
+  const AvisoDuplicados({
+    super.key,
+    required this.duplicados,
+    required this.onAbrir,
+  });
 
   final List<TcpeDuplicadoPreguntaEntity> duplicados;
   final ValueChanged<BigInt> onAbrir;
@@ -511,7 +635,10 @@ class AvisoDuplicados extends StatelessWidget {
     final textos = Theme.of(context).textTheme;
     final igual = duplicados.where((d) => d.igual).firstOrNull;
     final parecidas = duplicados.where((d) => !d.igual).take(5).toList();
-    final c = coloresDeTono(cs, igual != null ? TonoExamen.alerta : TonoExamen.terciario);
+    final c = coloresDeTono(
+      cs,
+      igual != null ? TonoExamen.alerta : TonoExamen.terciario,
+    );
     final fichas = igual != null ? [igual] : parecidas;
     return EntradaSuave(
       child: Semantics(
@@ -521,7 +648,10 @@ class AvisoDuplicados extends StatelessWidget {
           margin: const EdgeInsets.only(top: Esp.s),
           padding: const EdgeInsets.all(Esp.m),
           decoration: BoxDecoration(
-            color: Color.alphaBlend(c.fondo.withValues(alpha: 0.55), cs.surface),
+            color: Color.alphaBlend(
+              c.fondo.withValues(alpha: 0.55),
+              cs.surface,
+            ),
             borderRadius: BorderRadius.circular(Esquina.media),
             border: Border.all(color: c.acento.withValues(alpha: 0.45)),
           ),
@@ -535,9 +665,14 @@ class AvisoDuplicados extends StatelessWidget {
                   Container(
                     width: 36,
                     height: 36,
-                    decoration: BoxDecoration(color: c.acento, shape: BoxShape.circle),
+                    decoration: BoxDecoration(
+                      color: c.acento,
+                      shape: BoxShape.circle,
+                    ),
                     child: Icon(
-                      igual != null ? Icons.content_copy_outlined : Icons.manage_search_outlined,
+                      igual != null
+                          ? Icons.content_copy_outlined
+                          : Icons.manage_search_outlined,
                       size: 20,
                       color: cs.surface,
                     ),
@@ -552,11 +687,19 @@ class AvisoDuplicados extends StatelessWidget {
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
-                              igual != null ? 'Ya existe una pregunta igual en esta categoría' : 'Hay preguntas parecidas',
-                              style: textos.titleSmall?.copyWith(color: c.letra, fontWeight: Peso.titulo),
+                              igual != null
+                                  ? 'Ya existe una pregunta igual en esta categoría'
+                                  : 'Hay preguntas parecidas',
+                              style: textos.titleSmall?.copyWith(
+                                color: c.letra,
+                                fontWeight: Peso.titulo,
+                              ),
                             ),
                             if (igual == null)
-                              PastillaExamen(texto: '${parecidas.length}', tono: TonoExamen.terciario),
+                              PastillaExamen(
+                                texto: '${parecidas.length}',
+                                tono: TonoExamen.terciario,
+                              ),
                           ],
                         ),
                         const SizedBox(height: 2),
@@ -574,7 +717,11 @@ class AvisoDuplicados extends StatelessWidget {
               const SizedBox(height: Esp.m),
               for (final (i, d) in fichas.indexed) ...[
                 if (i > 0) const SizedBox(height: Esp.s),
-                _FichaParecida(pregunta: d, acento: c.acento, onAbrir: () => onAbrir(d.codPregunta)),
+                _FichaParecida(
+                  pregunta: d,
+                  acento: c.acento,
+                  onAbrir: () => onAbrir(d.codPregunta),
+                ),
               ],
             ],
           ),
@@ -586,7 +733,11 @@ class AvisoDuplicados extends StatelessWidget {
 
 /// Una pregunta del banco dentro del aviso: su texto, si está inactiva y el botón para abrirla.
 class _FichaParecida extends StatelessWidget {
-  const _FichaParecida({required this.pregunta, required this.acento, required this.onAbrir});
+  const _FichaParecida({
+    required this.pregunta,
+    required this.acento,
+    required this.onAbrir,
+  });
 
   final TcpeDuplicadoPreguntaEntity pregunta;
   final Color acento;
@@ -620,7 +771,10 @@ class _FichaParecida extends StatelessWidget {
                   ),
                   if (!pregunta.activo) ...[
                     const SizedBox(height: 2),
-                    const PastillaExamen(texto: 'Inactiva', icono: Icons.visibility_off_outlined),
+                    const PastillaExamen(
+                      texto: 'Inactiva',
+                      icono: Icons.visibility_off_outlined,
+                    ),
                   ],
                 ],
               ),
@@ -628,7 +782,10 @@ class _FichaParecida extends StatelessWidget {
           ),
           const SizedBox(width: Esp.xs),
           TextButton.icon(
-            style: TextButton.styleFrom(foregroundColor: acento, minimumSize: const Size(48, 48)),
+            style: TextButton.styleFrom(
+              foregroundColor: acento,
+              minimumSize: const Size(48, 48),
+            ),
             onPressed: onAbrir,
             icon: const Icon(Icons.open_in_new, size: 16),
             label: const Text('Abrir'),

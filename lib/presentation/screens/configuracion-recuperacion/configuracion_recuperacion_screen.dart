@@ -27,7 +27,11 @@ class ConfiguracionRecuperacionScreen extends ConsumerWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Encabezado(aire: aire, margen: margen, parametros: parametros.valueOrNull),
+              _Encabezado(
+                aire: aire,
+                margen: margen,
+                parametros: parametros.valueOrNull,
+              ),
               // Dos píxeles siempre reservados: así la página no salta en cada recarga.
               if (parametros.isLoading && parametros.hasValue)
                 const LinearProgressIndicator(minHeight: 2)
@@ -36,21 +40,24 @@ class ConfiguracionRecuperacionScreen extends ConsumerWidget {
               Expanded(
                 child: parametros.when(
                   loading: () => const EsqueletoLista(filas: 8, altoFila: 56),
-                  error:
-                      (e, _) => MensajeError(
-                        error: e,
-                        onReintentar: () => ref.invalidate(configuracionRecuperacionProvider),
-                      ),
-                  data:
-                      (lista) =>
-                          lista.isEmpty
-                              ? const MensajeVacio(
-                                icono: Icons.settings_outlined,
-                                titulo: 'Todavía no hay parámetros',
-                                detalle:
-                                    'Se crean al correr el script 02 en la base de datos.',
-                              )
-                              : _Contenido(lista: lista, aire: aire, margen: margen),
+                  error: (e, _) => MensajeError(
+                    error: e,
+                    onReintentar: () => ref.invalidate(
+                      configuracionRecuperacionProvider,
+                    ),
+                  ),
+                  data: (lista) => lista.isEmpty
+                      ? const MensajeVacio(
+                          icono: Icons.settings_outlined,
+                          titulo: 'Todavía no hay parámetros',
+                          detalle:
+                              'Se crean al correr el script 02 en la base de datos.',
+                        )
+                      : _Contenido(
+                          lista: lista,
+                          aire: aire,
+                          margen: margen,
+                        ),
                 ),
               ),
             ],
@@ -62,7 +69,11 @@ class ConfiguracionRecuperacionScreen extends ConsumerWidget {
 }
 
 class _Encabezado extends ConsumerWidget {
-  const _Encabezado({required this.aire, required this.margen, required this.parametros});
+  const _Encabezado({
+    required this.aire,
+    required this.margen,
+    required this.parametros,
+  });
 
   final Aire aire;
   final double margen;
@@ -72,8 +83,10 @@ class _Encabezado extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tt = Theme.of(context).textTheme;
     // El remitente es el destino natural de la prueba: comprueba la casilla contra sí misma.
-    final remitente =
-        parametros?.where((p) => p.clave == 'remitente').map((p) => p.valor).firstOrNull;
+    final remitente = parametros
+        ?.where((p) => p.clave == 'remitente')
+        .map((p) => p.valor)
+        .firstOrNull;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(margen, Esp.l, margen, Esp.m),
@@ -86,7 +99,10 @@ class _Encabezado extends ConsumerWidget {
               children: [
                 Text(
                   'Recuperación de acceso',
-                  style: tt.titleLarge?.copyWith(fontWeight: Peso.dato, letterSpacing: -0.4),
+                  style: tt.titleLarge?.copyWith(
+                    fontWeight: Peso.dato,
+                    letterSpacing: -0.4,
+                  ),
                 ),
                 if (!aire.esChico)
                   Text(
@@ -100,12 +116,16 @@ class _Encabezado extends ConsumerWidget {
           if (aire.esChico)
             IconButton(
               tooltip: 'Enviar correo de prueba',
-              onPressed: parametros == null ? null : () => probarCorreo(context, remitente),
+              onPressed: parametros == null
+                  ? null
+                  : () => probarCorreo(context, remitente),
               icon: const Icon(Icons.send_outlined),
             )
           else
             FilledButton.tonalIcon(
-              onPressed: parametros == null ? null : () => probarCorreo(context, remitente),
+              onPressed: parametros == null
+                  ? null
+                  : () => probarCorreo(context, remitente),
               icon: const Icon(Icons.send_outlined, size: 18),
               label: const Text('Enviar correo de prueba'),
             ),
@@ -122,7 +142,11 @@ class _Encabezado extends ConsumerWidget {
 }
 
 class _Contenido extends StatelessWidget {
-  const _Contenido({required this.lista, required this.aire, required this.margen});
+  const _Contenido({
+    required this.lista,
+    required this.aire,
+    required this.margen,
+  });
 
   final List<ConfiguracionRecuperacionEntity> lista;
   final Aire aire;
@@ -160,20 +184,27 @@ class _Contenido extends StatelessWidget {
 
 /// Un grupo de parámetros: tabla con columnas cuando hay lugar, filas tocables en teléfono.
 class _Seccion extends ConsumerWidget {
-  const _Seccion({required this.grupo, required this.parametros, required this.aire});
+  const _Seccion({
+    required this.grupo,
+    required this.parametros,
+    required this.aire,
+  });
 
   final String grupo;
   final List<ConfiguracionRecuperacionEntity> parametros;
   final Aire aire;
 
   (IconData, String?) get _cabecera => switch (grupo) {
-    'Correo' => (
-      Icons.mail_outline,
-      'Servidor y casilla que envían los códigos, y qué correos cuentan como corporativos.',
-    ),
-    'Límites' => (Icons.tune, 'Cuánto vale un código y cuántas veces se puede pedir o intentar.'),
-    _ => (Icons.settings_outlined, null),
-  };
+        'Correo' => (
+            Icons.mail_outline,
+            'Servidor y casilla que envían los códigos, y qué correos cuentan como corporativos.',
+          ),
+        'Límites' => (
+            Icons.tune,
+            'Cuánto vale un código y cuántas veces se puede pedir o intentar.',
+          ),
+        _ => (Icons.settings_outlined, null),
+      };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -212,8 +243,16 @@ class _Seccion extends ConsumerWidget {
             for (var i = 0; i < parametros.length; i++) ...[
               if (i > 0 || !aire.esChico) const Divider(height: 1),
               aire.esChico
-                  ? _FilaCompacta(parametro: parametros[i], onEditar: () => editarParametro(context, ref, parametros[i]))
-                  : _FilaTabla(parametro: parametros[i], onEditar: () => editarParametro(context, ref, parametros[i])),
+                  ? _FilaCompacta(
+                      parametro: parametros[i],
+                      onEditar: () =>
+                          editarParametro(context, ref, parametros[i]),
+                    )
+                  : _FilaTabla(
+                      parametro: parametros[i],
+                      onEditar: () =>
+                          editarParametro(context, ref, parametros[i]),
+                    ),
             ],
           ],
         ),
@@ -238,7 +277,10 @@ class _CabeceraTabla extends StatelessWidget {
           Expanded(flex: 5, child: Text('Parámetro', style: estilo)),
           const SizedBox(width: Esp.m),
           Expanded(flex: 4, child: Text('Valor', style: estilo)),
-          SizedBox(width: _anchoModificado, child: Text('Modificado', style: estilo)),
+          SizedBox(
+            width: _anchoModificado,
+            child: Text('Modificado', style: estilo),
+          ),
           const SizedBox(width: _anchoAccion),
         ],
       ),
@@ -263,7 +305,10 @@ class _FilaTabla extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(parametro.nombre, style: const TextStyle(fontWeight: Peso.titulo)),
+                Text(
+                  parametro.nombre,
+                  style: const TextStyle(fontWeight: Peso.titulo),
+                ),
                 Text(parametro.descripcion, style: context.apagado()),
               ],
             ),
@@ -272,7 +317,10 @@ class _FilaTabla extends StatelessWidget {
           Expanded(flex: 4, child: _Valor(parametro: parametro)),
           SizedBox(
             width: _anchoModificado,
-            child: Text(fechaCorta(parametro.audFecha), style: context.apagado()),
+            child: Text(
+              fechaCorta(parametro.audFecha),
+              style: context.apagado(),
+            ),
           ),
           SizedBox(
             width: _anchoAccion,
@@ -309,7 +357,10 @@ class _FilaCompacta extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(parametro.nombre, style: const TextStyle(fontWeight: Peso.titulo)),
+                  Text(
+                    parametro.nombre,
+                    style: const TextStyle(fontWeight: Peso.titulo),
+                  ),
                   const SizedBox(height: Esp.xs),
                   _Valor(parametro: parametro),
                   const SizedBox(height: Esp.xs),
@@ -347,7 +398,10 @@ class _Valor extends StatelessWidget {
       );
     }
     final valor = parametro.valor;
-    if (valor == null || valor.isEmpty) return Text('--', style: context.apagado());
-    return Text(parametro.tipo == 'dominios' ? valor.replaceAll(',', ', ') : valor);
+    if (valor == null || valor.isEmpty)
+      return Text('--', style: context.apagado());
+    return Text(
+      parametro.tipo == 'dominios' ? valor.replaceAll(',', ', ') : valor,
+    );
   }
 }

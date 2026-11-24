@@ -132,14 +132,17 @@ class _DialogoCajaState extends State<DialogoCaja> {
       canPop: !_guardando,
       child: Padding(
         padding: EdgeInsets.only(
-          bottom: widget.mostrarAsa ? MediaQuery.viewInsetsOf(context).bottom : 0,
+          bottom:
+              widget.mostrarAsa ? MediaQuery.viewInsetsOf(context).bottom : 0,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             CabezaFicha(
-              titulo: _esAlta ? 'Nueva caja' : 'Editar ${tituloCaja(widget.editar!).toLowerCase()}',
+              titulo: _esAlta
+                  ? 'Nueva caja'
+                  : 'Editar ${tituloCaja(widget.editar!).toLowerCase()}',
               mostrarAsa: widget.mostrarAsa,
               ocupado: _guardando,
               icono: Icons.inventory_2_outlined,
@@ -155,10 +158,15 @@ class _DialogoCajaState extends State<DialogoCaja> {
                       if (_errorServidor != null)
                         Padding(
                           padding: const EdgeInsets.only(bottom: Esp.m),
-                          child: NotaDelDato(texto: _errorServidor!, tono: TonoNota.error),
+                          child: NotaDelDato(
+                            texto: _errorServidor!,
+                            tono: TonoNota.error,
+                          ),
                         ),
                       DropdownButtonFormField<int>(
-                        value: opciones.any((a) => a.codArchivo == _archivo) ? _archivo : null,
+                        value: opciones.any((a) => a.codArchivo == _archivo)
+                            ? _archivo
+                            : null,
                         isExpanded: true,
                         decoration: const InputDecoration(
                           labelText: 'Archivo *',
@@ -166,23 +174,28 @@ class _DialogoCajaState extends State<DialogoCaja> {
                         ),
                         items: [
                           for (final a in opciones)
-                            DropdownMenuItem(value: a.codArchivo, child: Text(a.nombre)),
+                            DropdownMenuItem(
+                              value: a.codArchivo,
+                              child: Text(a.nombre),
+                            ),
                         ],
-                        onChanged:
-                            _guardando
-                                ? null
-                                : (v) {
-                                  setState(() => _archivo = v);
-                                  if (_esAlta && v != null) _proponerNumero(v);
-                                },
-                        validator: (v) => v == null ? 'Elige el archivo.' : null,
+                        onChanged: _guardando
+                            ? null
+                            : (v) {
+                                setState(() => _archivo = v);
+                                if (_esAlta && v != null) _proponerNumero(v);
+                              },
+                        validator: (v) =>
+                            v == null ? 'Elige el archivo.' : null,
                       ),
                       const SizedBox(height: Esp.l),
                       TextFormField(
                         controller: _numero,
                         enabled: !_guardando,
                         keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
                         onChanged: (_) => _numeroTocado = true,
                         decoration: const InputDecoration(
                           labelText: 'Número de caja *',
@@ -191,7 +204,9 @@ class _DialogoCajaState extends State<DialogoCaja> {
                         ),
                         validator: (v) {
                           final n = int.tryParse(v?.trim() ?? '');
-                          return n == null || n <= 0 ? 'Escribe un número mayor que cero.' : null;
+                          return n == null || n <= 0
+                              ? 'Escribe un número mayor que cero.'
+                              : null;
                         },
                       ),
                       const SizedBox(height: Esp.l),
@@ -203,7 +218,10 @@ class _DialogoCajaState extends State<DialogoCaja> {
                         ],
                       ),
                       Padding(
-                        padding: const EdgeInsets.only(top: Esp.xs, bottom: Esp.l),
+                        padding: const EdgeInsets.only(
+                          top: Esp.xs,
+                          bottom: Esp.l,
+                        ),
                         child: Text(
                           'Opcional: no todas las cajas están en un estante.',
                           style: context.apagado(),
@@ -226,7 +244,12 @@ class _DialogoCajaState extends State<DialogoCaja> {
     );
   }
 
-  Widget _texto(TextEditingController c, String rotulo, int maximo, {int lineas = 1}) =>
+  Widget _texto(
+    TextEditingController c,
+    String rotulo,
+    int maximo, {
+    int lineas = 1,
+  }) =>
       TextFormField(
         controller: c,
         enabled: !_guardando,
@@ -351,12 +374,13 @@ class _DialogoContenidoState extends State<DialogoContenido> {
     final cs = Theme.of(context).colorScheme;
     final tipos = [
       for (final t in widget.tipos)
-        if (t.esActivo || t.codTipoDocumento == widget.editar?.codTipoDocumento) t,
+        if (t.esActivo || t.codTipoDocumento == widget.editar?.codTipoDocumento)
+          t,
     ]..sort((a, b) => a.nombre.toLowerCase().compareTo(b.nombre.toLowerCase()));
     final cajas = [...widget.cajas]..sort((a, b) {
-      final c = (a.nombreArchivo ?? '').compareTo(b.nombreArchivo ?? '');
-      return c != 0 ? c : a.numero.compareTo(b.numero);
-    });
+        final c = (a.nombreArchivo ?? '').compareTo(b.nombreArchivo ?? '');
+        return c != 0 ? c : a.numero.compareTo(b.numero);
+      });
     final desde = anioDeGestion(_gestion.text);
     final hasta = anioDeGestion(_gestion.text, mayor: true);
 
@@ -364,7 +388,8 @@ class _DialogoContenidoState extends State<DialogoContenido> {
       canPop: !_guardando,
       child: Padding(
         padding: EdgeInsets.only(
-          bottom: widget.mostrarAsa ? MediaQuery.viewInsetsOf(context).bottom : 0,
+          bottom:
+              widget.mostrarAsa ? MediaQuery.viewInsetsOf(context).bottom : 0,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -382,26 +407,32 @@ class _DialogoContenidoState extends State<DialogoContenido> {
                 padding: const EdgeInsets.all(Esp.xl),
                 child: Form(
                   key: _formulario,
-                  autovalidateMode:
-                      _intento ? AutovalidateMode.onUserInteraction : AutovalidateMode.disabled,
+                  autovalidateMode: _intento
+                      ? AutovalidateMode.onUserInteraction
+                      : AutovalidateMode.disabled,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (_errorServidor != null)
                         Padding(
                           padding: const EdgeInsets.only(bottom: Esp.m),
-                          child: NotaDelDato(texto: _errorServidor!, tono: TonoNota.error),
+                          child: NotaDelDato(
+                            texto: _errorServidor!,
+                            tono: TonoNota.error,
+                          ),
                         ),
                       if (!_esAlta) ...[
                         ComboBuscable<int>(
                           etiqueta: 'Caja',
                           valor: _caja,
-                          ayuda: 'Cámbiala para mover el documento a otra caja.',
+                          ayuda:
+                              'Cámbiala para mover el documento a otra caja.',
                           opciones: [
                             for (final c in cajas)
                               DropdownMenuEntry(
                                 value: c.codCaja,
-                                label: '${oGuion(c.nombreArchivo)} · ${tituloCaja(c)}',
+                                label:
+                                    '${oGuion(c.nombreArchivo)} · ${tituloCaja(c)}',
                               ),
                           ],
                           onElegir: (v) {
@@ -415,16 +446,24 @@ class _DialogoContenidoState extends State<DialogoContenido> {
                         valor: _tipo,
                         opciones: [
                           for (final t in tipos)
-                            DropdownMenuEntry(value: t.codTipoDocumento, label: t.nombre),
+                            DropdownMenuEntry(
+                              value: t.codTipoDocumento,
+                              label: t.nombre,
+                            ),
                         ],
                         onElegir: (v) => setState(() => _tipo = v),
                       ),
                       if (_intento && _tipo == null)
                         Padding(
-                          padding: const EdgeInsets.only(top: Esp.xs, left: Esp.m),
+                          padding: const EdgeInsets.only(
+                            top: Esp.xs,
+                            left: Esp.m,
+                          ),
                           child: Text(
                             'Elige el tipo de documento.',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.error),
+                            style: Theme.of(
+                              context,
+                            ).textTheme.bodySmall?.copyWith(color: cs.error),
                           ),
                         ),
                       const SizedBox(height: Esp.l),
@@ -440,7 +479,9 @@ class _DialogoContenidoState extends State<DialogoContenido> {
                           hintText: 'Facturas emisores septiembre 2016',
                           border: OutlineInputBorder(),
                         ),
-                        validator: (v) => (v?.trim().isEmpty ?? true) ? 'Escribe el detalle.' : null,
+                        validator: (v) => (v?.trim().isEmpty ?? true)
+                            ? 'Escribe el detalle.'
+                            : null,
                       ),
                       const SizedBox(height: Esp.m),
                       TextFormField(
@@ -451,10 +492,9 @@ class _DialogoContenidoState extends State<DialogoContenido> {
                         decoration: InputDecoration(
                           labelText: 'Gestión',
                           hintText: '2019 o 2018 - 2019',
-                          helperText:
-                              desde == null
-                                  ? 'Opcional. Se busca por los años que incluya.'
-                                  : 'Años que cubre: ${rangoAnios(desde, hasta)}',
+                          helperText: desde == null
+                              ? 'Opcional. Se busca por los años que incluya.'
+                              : 'Años que cubre: ${rangoAnios(desde, hasta)}',
                           border: const OutlineInputBorder(),
                           counterText: '',
                         ),
@@ -462,18 +502,29 @@ class _DialogoContenidoState extends State<DialogoContenido> {
                       ),
                       const SizedBox(height: Esp.l),
                       DropdownButtonFormField<int?>(
-                        value: widget.empresas.any((e) => e.codEmpresa == _empresa) ? _empresa : null,
+                        value:
+                            widget.empresas.any((e) => e.codEmpresa == _empresa)
+                                ? _empresa
+                                : null,
                         isExpanded: true,
                         decoration: const InputDecoration(
                           labelText: 'Empresa',
                           border: OutlineInputBorder(),
                         ),
                         items: [
-                          const DropdownMenuItem<int?>(value: null, child: Text('Sin empresa (otros)')),
+                          const DropdownMenuItem<int?>(
+                            value: null,
+                            child: Text('Sin empresa (otros)'),
+                          ),
                           for (final e in widget.empresas)
-                            DropdownMenuItem<int?>(value: e.codEmpresa, child: Text(e.nombre)),
+                            DropdownMenuItem<int?>(
+                              value: e.codEmpresa,
+                              child: Text(e.nombre),
+                            ),
                         ],
-                        onChanged: _guardando ? null : (v) => setState(() => _empresa = v),
+                        onChanged: _guardando
+                            ? null
+                            : (v) => setState(() => _empresa = v),
                       ),
                       const SizedBox(height: Esp.l),
                       TextFormField(

@@ -25,8 +25,10 @@ import 'package:bosque_flutter/presentation/widgets/examenes/lista_mis_examenes.
 import 'package:bosque_flutter/presentation/widgets/examenes/marco_publico.dart';
 
 /// La ruta de un examen con su código.
-String rutaRendir(BigInt codExamen) => AppConstants.rutaTcpeRendir.replaceFirst(':codExamen', '$codExamen');
-String rutaResultado(BigInt codExamen) => AppConstants.rutaTcpeResultado.replaceFirst(':codExamen', '$codExamen');
+String rutaRendir(BigInt codExamen) =>
+    AppConstants.rutaTcpeRendir.replaceFirst(':codExamen', '$codExamen');
+String rutaResultado(BigInt codExamen) =>
+    AppConstants.rutaTcpeResultado.replaceFirst(':codExamen', '$codExamen');
 
 class IngresoExamenScreen extends ConsumerWidget {
   const IngresoExamenScreen({super.key});
@@ -35,7 +37,9 @@ class IngresoExamenScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sesion = ref.watch(sesionPostulanteProvider);
     return sesion.when(
-      loading: () => const MarcoPublicoExamen(child: SizedBox(height: 240, child: EsqueletoLista(filas: 3))),
+      loading: () => const MarcoPublicoExamen(
+        child: SizedBox(height: 240, child: EsqueletoLista(filas: 3)),
+      ),
       error: (_, __) => const _FormIngreso(),
       data: (s) {
         if (s == null) return const _FormIngreso();
@@ -43,7 +47,9 @@ class IngresoExamenScreen extends ConsumerWidget {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (context.mounted) context.go(AppConstants.rutaTcpeRegistro);
           });
-          return const MarcoPublicoExamen(child: SizedBox(height: 240, child: EsqueletoLista(filas: 3)));
+          return const MarcoPublicoExamen(
+            child: SizedBox(height: 240, child: EsqueletoLista(filas: 3)),
+          );
         }
         return _MisExamenesPostulante(sesion: s);
       },
@@ -81,7 +87,9 @@ class _FormIngresoState extends ConsumerState<_FormIngreso> {
       _error = null;
     });
     try {
-      final s = await ref.read(postulanteExamenRepositoryProvider).ingresar(_usuario.text, _clave.text);
+      final s = await ref
+          .read(postulanteExamenRepositoryProvider)
+          .ingresar(_usuario.text, _clave.text);
       if (!mounted) return;
       if (!s.datosCompletos) {
         context.go(AppConstants.rutaTcpeRegistro);
@@ -100,8 +108,10 @@ class _FormIngresoState extends ConsumerState<_FormIngreso> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final cfg =
-        ref.watch(configExamenesProvider(OrigenRendicion.postulante)).valueOrNull ?? TcpeConfiguracion.respaldo;
+    final cfg = ref
+            .watch(configExamenesProvider(OrigenRendicion.postulante))
+            .valueOrNull ??
+        TcpeConfiguracion.respaldo;
     return MarcoPublicoExamen(
       child: Form(
         key: _form,
@@ -111,16 +121,18 @@ class _FormIngresoState extends ConsumerState<_FormIngreso> {
             Text(
               'EXAMEN DE EVALUACIÓN',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontFamily: fuenteFija,
-                color: cs.primary,
-                letterSpacing: 1.4,
-                fontWeight: Peso.titulo,
-              ),
+                    fontFamily: fuenteFija,
+                    color: cs.primary,
+                    letterSpacing: 1.4,
+                    fontWeight: Peso.titulo,
+                  ),
             ),
             const SizedBox(height: Esp.xs),
             Text(
               'Ingresa a tu examen',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: Peso.titulo),
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(fontWeight: Peso.titulo),
             ),
             const SizedBox(height: Esp.s),
             Text(cfg.ayudaIngreso, style: context.apagado()),
@@ -130,7 +142,10 @@ class _FormIngresoState extends ConsumerState<_FormIngreso> {
               autofocus: true,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.username],
-              inputFormatters: [LengthLimitingTextInputFormatter(50), FilteringTextInputFormatter.deny(RegExp(r'\s'))],
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(50),
+                FilteringTextInputFormatter.deny(RegExp(r'\s')),
+              ],
               style: const TextStyle(fontFamily: fuenteFija),
               decoration: const InputDecoration(
                 labelText: 'Usuario',
@@ -138,7 +153,8 @@ class _FormIngresoState extends ConsumerState<_FormIngreso> {
                 prefixIcon: Icon(Icons.person_outline),
                 border: OutlineInputBorder(),
               ),
-              validator: (v) => (v ?? '').trim().isEmpty ? 'Escribe tu usuario' : null,
+              validator: (v) =>
+                  (v ?? '').trim().isEmpty ? 'Escribe tu usuario' : null,
             ),
             const SizedBox(height: Esp.m),
             TextFormField(
@@ -154,7 +170,11 @@ class _FormIngresoState extends ConsumerState<_FormIngreso> {
                 border: const OutlineInputBorder(),
                 suffixIcon: IconButton(
                   tooltip: _verClave ? 'Ocultar clave' : 'Mostrar clave',
-                  icon: Icon(_verClave ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                  icon: Icon(
+                    _verClave
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                  ),
                   onPressed: () => setState(() => _verClave = !_verClave),
                 ),
               ),
@@ -162,7 +182,8 @@ class _FormIngresoState extends ConsumerState<_FormIngreso> {
               onFieldSubmitted: (_) => _ingresar(),
             ),
             // El motivo del backend tal cual (clave mala o credencial vencida).
-            if (_error != null) NotaDelDato(texto: _error!, tono: TonoNota.error),
+            if (_error != null)
+              NotaDelDato(texto: _error!, tono: TonoNota.error),
             const SizedBox(height: Esp.xl),
             SizedBox(
               height: 48,
@@ -189,7 +210,9 @@ class _MisExamenesPostulante extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final examenes = ref.watch(examenesPostulanteProvider);
-    final nombre = (sesion.nombres ?? '').trim().isNotEmpty ? sesion.nombres!.trim() : (sesion.login ?? '');
+    final nombre = (sesion.nombres ?? '').trim().isNotEmpty
+        ? sesion.nombres!.trim()
+        : (sesion.login ?? '');
     return MarcoPublicoExamen(
       centrado: false,
       acciones: [
@@ -198,7 +221,8 @@ class _MisExamenesPostulante extends ConsumerWidget {
             final ok = await confirmar(
               context,
               titulo: 'Salir',
-              detalle: 'Para volver a entrar necesitarás tu usuario y tu clave temporal.',
+              detalle:
+                  'Para volver a entrar necesitarás tu usuario y tu clave temporal.',
               textoConfirmar: 'Salir',
             );
             if (!ok) return;
@@ -221,12 +245,14 @@ class _MisExamenesPostulante extends ConsumerWidget {
                   ceja: 'Tus evaluaciones',
                   titulo: 'Hola, $nombre',
                   icono: Icons.assignment_outlined,
-                  detalle: 'Estos son tus exámenes. Al empezar uno, el tiempo corre aunque cierres la ventana.',
+                  detalle:
+                      'Estos son tus exámenes. Al empezar uno, el tiempo corre aunque cierres la ventana.',
                   compacto: r.maxWidth < anchoTablaExamenes,
                   acciones: [
                     IconButton(
                       tooltip: 'Actualizar',
-                      onPressed: () => ref.invalidate(examenesPostulanteProvider),
+                      onPressed: () =>
+                          ref.invalidate(examenesPostulanteProvider),
                       color: Theme.of(context).colorScheme.primary,
                       icon: const Icon(Icons.refresh),
                     ),
@@ -237,8 +263,15 @@ class _MisExamenesPostulante extends ConsumerWidget {
                   child: examenes.when(
                     skipLoadingOnReload: true,
                     loading: () => const EsqueletoLista(),
-                    error: (e, _) => MensajeError(error: e, onReintentar: () => ref.invalidate(examenesPostulanteProvider)),
-                    data: (lista) => ListaMisExamenes(examenes: lista, onAbrir: (e) => _abrir(context, e)),
+                    error: (e, _) => MensajeError(
+                      error: e,
+                      onReintentar: () =>
+                          ref.invalidate(examenesPostulanteProvider),
+                    ),
+                    data: (lista) => ListaMisExamenes(
+                      examenes: lista,
+                      onAbrir: (e) => _abrir(context, e),
+                    ),
                   ),
                 ),
               ],
@@ -251,7 +284,8 @@ class _MisExamenesPostulante extends ConsumerWidget {
 
   void _abrir(BuildContext context, TcpeEstadoRendicionEntity e) {
     final estado = EstadoExamenTcpe.desde(e.estado);
-    if (estado == EstadoExamenTcpe.sinIniciar || estado == EstadoExamenTcpe.enCurso) {
+    if (estado == EstadoExamenTcpe.sinIniciar ||
+        estado == EstadoExamenTcpe.enCurso) {
       context.go(rutaRendir(e.codExamen));
     } else {
       context.go(rutaResultado(e.codExamen));

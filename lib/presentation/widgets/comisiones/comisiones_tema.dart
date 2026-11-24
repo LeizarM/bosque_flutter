@@ -49,47 +49,48 @@ class ComisionesTema {
   /// Importe dentro de una celda de tabla. El tamanio de cuerpo del modulo.
   static TextStyle? numeroCelda(BuildContext context, {bool fuerte = false}) =>
       Theme.of(context).textTheme.bodyMedium?.copyWith(
-        fontFamily: fuenteMonto,
-        fontWeight: fuerte ? FontWeight.w700 : FontWeight.w400,
-        // La mono ya es de ancho fijo; el feature queda por si algun dia se
-        // cambia de familia.
-        fontFeatures: cifras,
-        fontSize: 13,
-        letterSpacing: 0,
-      );
+            fontFamily: fuenteMonto,
+            fontWeight: fuerte ? FontWeight.w700 : FontWeight.w400,
+            // La mono ya es de ancho fijo; el feature queda por si algun dia se
+            // cambia de familia.
+            fontFeatures: cifras,
+            fontSize: 13,
+            letterSpacing: 0,
+          );
 
   /// Importe que cierra un bloque (total de tabla o de tarjeta). Se queda en
   /// titleSmall a propósito: bajarlo al tamaño de celda unifica por lo bajo justo
   /// donde el ojo debe detenerse.
-  static TextStyle? numeroTotal(BuildContext context) =>
-      Theme.of(context).textTheme.titleSmall?.copyWith(
-        fontFamily: fuenteMonto,
-        fontWeight: FontWeight.w700,
-        fontFeatures: cifras,
-        // 14 clavado, no heredado: los títulos de sección suben a 15 y el importe es el
-        // dato, no el rótulo.
-        fontSize: 14,
-        letterSpacing: 0,
-      );
+  static TextStyle? numeroTotal(BuildContext context) => Theme.of(
+        context,
+      ).textTheme.titleSmall?.copyWith(
+            fontFamily: fuenteMonto,
+            fontWeight: FontWeight.w700,
+            fontFeatures: cifras,
+            // 14 clavado, no heredado: los títulos de sección suben a 15 y el importe es el
+            // dato, no el rótulo.
+            fontSize: 14,
+            letterSpacing: 0,
+          );
 
   /// Importe secundario: desgloses, subtotales de apoyo, cifras de contexto.
   static TextStyle? numeroApoyo(BuildContext context, {bool fuerte = false}) =>
       Theme.of(context).textTheme.bodySmall?.copyWith(
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-        fontFamily: fuenteMonto,
-        fontWeight: fuerte ? FontWeight.w700 : FontWeight.w400,
-        fontFeatures: cifras,
-        fontSize: 12,
-        letterSpacing: 0,
-      );
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            fontFamily: fuenteMonto,
+            fontWeight: fuerte ? FontWeight.w700 : FontWeight.w400,
+            fontFeatures: cifras,
+            fontSize: 12,
+            letterSpacing: 0,
+          );
 
   static TextStyle? numeroGrande(BuildContext context) =>
       Theme.of(context).textTheme.headlineSmall?.copyWith(
-        fontFamily: fuenteMonto,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -1,
-        fontFeatures: cifras,
-      );
+            fontFamily: fuenteMonto,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -1,
+            fontFeatures: cifras,
+          );
 
   /// Contenedor de datos: borde fino, sin sombra (no hay planos que separar, hay
   /// una tabla sobre un fondo).
@@ -129,8 +130,8 @@ class ComisionesTema {
   static const double anchoTabla = 1100;
 
   static EdgeInsets margenPagina(BuildContext context) => EdgeInsets.symmetric(
-    horizontal: ResponsiveUtilsBosque.getHorizontalPadding(context),
-  );
+        horizontal: ResponsiveUtilsBosque.getHorizontalPadding(context),
+      );
 
   static bool esMovil(BuildContext context) =>
       ResponsiveUtilsBosque.isMobile(context);
@@ -380,10 +381,10 @@ class ChipEstado extends StatelessWidget {
           Text(
             texto,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: tinta,
-              fontWeight: FontWeight.w600,
-              fontFeatures: ComisionesTema.cifras,
-            ),
+                  color: tinta,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: ComisionesTema.cifras,
+                ),
           ),
         ],
       ),

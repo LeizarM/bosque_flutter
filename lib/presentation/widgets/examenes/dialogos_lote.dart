@@ -25,7 +25,8 @@ import 'package:bosque_flutter/presentation/widgets/examenes/pdf_examenes.dart';
 
 /// La configuración de exámenes del lado del empleado, o la de respaldo.
 TcpeConfiguracion _config(WidgetRef ref) =>
-    ref.watch(configExamenesProvider(OrigenRendicion.empleado)).valueOrNull ?? TcpeConfiguracion.respaldo;
+    ref.watch(configExamenesProvider(OrigenRendicion.empleado)).valueOrNull ??
+    TcpeConfiguracion.respaldo;
 
 /// Ancho del formulario cuando muestra la grilla de personas.
 const double _anchoConPersonas = 820;
@@ -33,7 +34,13 @@ const double _anchoConPersonas = 820;
 /// Lo que devuelven generar y agregar: el resultado, lo que se pidió y con qué
 /// título y fecha imprimir las credenciales.
 class LoteRecienGenerado {
-  const LoteRecienGenerado(this.generado, this.titulo, this.fecha, {required this.esOnline, this.pedido});
+  const LoteRecienGenerado(
+    this.generado,
+    this.titulo,
+    this.fecha, {
+    required this.esOnline,
+    this.pedido,
+  });
   final TcpeLoteGeneradoEntity generado;
   final String titulo;
   final DateTime? fecha;
@@ -69,8 +76,14 @@ Future<void> avisarGenerados(BuildContext context, LoteRecienGenerado r) async {
 
 /// Genera un lote nuevo ([lote] null) o edita uno existente. Devuelve un
 /// [LoteRecienGenerado] al generar o true al editar.
-Future<Object?> abrirFormularioLote(BuildContext context, {TcpeLoteEntity? lote}) =>
-    mostrarFormulario<Object>(context, (completa) => FormularioLote(lote: lote, completa: completa));
+Future<Object?> abrirFormularioLote(
+  BuildContext context, {
+  TcpeLoteEntity? lote,
+}) =>
+    mostrarFormulario<Object>(
+      context,
+      (completa) => FormularioLote(lote: lote, completa: completa),
+    );
 
 class FormularioLote extends ConsumerStatefulWidget {
   const FormularioLote({super.key, this.lote, required this.completa});
@@ -86,19 +99,26 @@ class _FormularioLoteState extends ConsumerState<FormularioLote> {
   final _form = GlobalKey<FormState>();
   late final TcpeLoteEntity? _l = widget.lote;
   late final _titulo = TextEditingController(text: _l?.titulo ?? '');
-  late final _observaciones = TextEditingController(text: _l?.observaciones ?? '');
+  late final _observaciones = TextEditingController(
+    text: _l?.observaciones ?? '',
+  );
   late final _ubicacion = TextEditingController(text: _l?.ubicacion ?? '');
   late final _duracion = TextEditingController(text: _duracionInicial());
-  late final _cantidadPreg = TextEditingController(text: _l?.cantidadPreg?.toString() ?? '');
+  late final _cantidadPreg = TextEditingController(
+    text: _l?.cantidadPreg?.toString() ?? '',
+  );
   late final _notaAprobacion = TextEditingController(
-    text: nota(_l?.notaAprobacion ?? TcpeConfiguracion.respaldo.notaAprobacionDefecto),
+    text: nota(
+      _l?.notaAprobacion ?? TcpeConfiguracion.respaldo.notaAprobacionDefecto,
+    ),
   );
   bool _notaTocada = false;
   late bool _mostrarRespuestas = _l?.mostrarRespuestas ?? true;
   late BigInt? _codArea = _l?.codArea;
   late BigInt? _codClasificacion = _l?.codClasificacion;
   late String _modalidad = _l?.modalidad ?? 'O';
-  late bool _enHoras = (_l?.duracionMinutos ?? 0) >= 60 && (_l!.duracionMinutos! % 60 == 0);
+  late bool _enHoras =
+      (_l?.duracionMinutos ?? 0) >= 60 && (_l!.duracionMinutos! % 60 == 0);
   late DateTime? _fecha = _l?.fecha ?? DateTime.now();
   late TimeOfDay? _inicio = _hora(_l?.horaInicio);
   late TimeOfDay? _fin = _hora(_l?.horaFin);
@@ -124,15 +144,20 @@ class _FormularioLoteState extends ConsumerState<FormularioLote> {
     if (h == null) return null;
     final p = h.split(':');
     if (p.length < 2) return null;
-    return TimeOfDay(hour: int.tryParse(p[0]) ?? 0, minute: int.tryParse(p[1]) ?? 0);
+    return TimeOfDay(
+      hour: int.tryParse(p[0]) ?? 0,
+      minute: int.tryParse(p[1]) ?? 0,
+    );
   }
 
-  static String? _horaJson(TimeOfDay? t) =>
-      t == null ? null : '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}:00';
+  static String? _horaJson(TimeOfDay? t) => t == null
+      ? null
+      : '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}:00';
 
   /// Solo el ancho depende de los destinatarios; el selector se redibuja solo.
   void _alCambiarDestinatarios() {
-    if (_destinatarios.conPersonas != _conPersonas) setState(() => _conPersonas = _destinatarios.conPersonas);
+    if (_destinatarios.conPersonas != _conPersonas)
+      setState(() => _conPersonas = _destinatarios.conPersonas);
   }
 
   @override
@@ -142,15 +167,25 @@ class _FormularioLoteState extends ConsumerState<FormularioLote> {
     if (_codClasificacion != null && !_editando) _consultarDisponibles();
     // La nota por defecto de un lote nuevo sale de la configuración.
     if (!_editando) {
-      ref.read(configExamenesProvider(OrigenRendicion.empleado).future).then((c) {
-        if (mounted && !_notaTocada) _notaAprobacion.text = nota(c.notaAprobacionDefecto);
+      ref.read(configExamenesProvider(OrigenRendicion.empleado).future).then((
+        c,
+      ) {
+        if (mounted && !_notaTocada)
+          _notaAprobacion.text = nota(c.notaAprobacionDefecto);
       });
     }
   }
 
   @override
   void dispose() {
-    for (final c in [_titulo, _observaciones, _ubicacion, _duracion, _cantidadPreg, _notaAprobacion]) {
+    for (final c in [
+      _titulo,
+      _observaciones,
+      _ubicacion,
+      _duracion,
+      _cantidadPreg,
+      _notaAprobacion,
+    ]) {
       c.dispose();
     }
     _destinatarios
@@ -167,7 +202,8 @@ class _FormularioLoteState extends ConsumerState<FormularioLote> {
       _disponibles = null;
     });
     try {
-      final n = await ref.read(examenesRepositoryProvider).preguntasDisponibles(cod);
+      final n =
+          await ref.read(examenesRepositoryProvider).preguntasDisponibles(cod);
       if (!mounted || cod != _codClasificacion) return;
       setState(() {
         _disponibles = n;
@@ -209,7 +245,9 @@ class _FormularioLoteState extends ConsumerState<FormularioLote> {
       horaInicio: _horaJson(_inicio),
       horaFin: _horaJson(_fin),
       ubicacion: _ubicacion.text.trim(),
-      notaAprobacion: double.tryParse(_notaAprobacion.text.trim().replaceAll(',', '.')),
+      notaAprobacion: double.tryParse(
+        _notaAprobacion.text.trim().replaceAll(',', '.'),
+      ),
       mostrarRespuestas: _mostrarRespuestas,
     );
     setState(() => _guardando = true);
@@ -227,7 +265,13 @@ class _FormularioLoteState extends ConsumerState<FormularioLote> {
       if (!mounted) return;
       Navigator.pop(
         context,
-        LoteRecienGenerado(r, lote.titulo ?? '', lote.fecha, esOnline: _modalidad != 'E', pedido: pedido),
+        LoteRecienGenerado(
+          r,
+          lote.titulo ?? '',
+          lote.fecha,
+          esOnline: _modalidad != 'E',
+          pedido: pedido,
+        ),
       );
     } catch (e) {
       if (!mounted) return;
@@ -241,7 +285,9 @@ class _FormularioLoteState extends ConsumerState<FormularioLote> {
     final areas = ref.watch(tcpeAreasProvider).valueOrNull ?? const [];
     final categorias = [
       for (final c in ref.watch(tcpeCategoriasProvider).valueOrNull ?? const [])
-        if ((c.activo || c.codClasificacion == _codClasificacion) && (_codArea == null || c.codArea == _codArea)) c,
+        if ((c.activo || c.codClasificacion == _codClasificacion) &&
+            (_codArea == null || c.codArea == _codArea))
+          c,
     ];
     const borde = OutlineInputBorder();
     final cfg = _config(ref);
@@ -265,50 +311,78 @@ class _FormularioLoteState extends ConsumerState<FormularioLote> {
               Padding(
                 padding: const EdgeInsets.only(bottom: Esp.m),
                 child: NotaDelDato(
-                  texto:
-                      _fijo
-                          ? 'Ya hay exámenes empezados: la duración y la cantidad de preguntas no cambian.'
-                          : 'El lote ya tiene exámenes: la cantidad de preguntas no cambia.',
+                  texto: _fijo
+                      ? 'Ya hay exámenes empezados: la duración y la cantidad de preguntas no cambian.'
+                      : 'El lote ya tiene exámenes: la cantidad de preguntas no cambia.',
                   tono: TonoNota.aviso,
                 ),
               ),
             if (!_editando) ...[
-              _Fila(children: [
-                DropdownButtonFormField<BigInt?>(
-                  value: areas.any((a) => a.codArea == _codArea) ? _codArea : null,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Área', border: borde),
-                  items: [
-                    const DropdownMenuItem(value: null, child: Text('Todas')),
-                    for (final a in areas)
-                      DropdownMenuItem(value: a.codArea, child: Text(a.nombreArea ?? '', overflow: TextOverflow.ellipsis)),
-                  ],
-                  onChanged: (v) => setState(() {
-                    _codArea = v;
-                    _codClasificacion = null;
-                    _disponibles = null;
-                  }),
-                ),
-                DropdownButtonFormField<BigInt>(
-                  value: categorias.any((c) => c.codClasificacion == _codClasificacion) ? _codClasificacion : null,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Categoría', border: borde),
-                  items: [
-                    for (final c in categorias)
-                      DropdownMenuItem(value: c.codClasificacion, child: Text(c.nombre ?? '', overflow: TextOverflow.ellipsis)),
-                  ],
-                  onChanged: (v) {
-                    setState(() {
-                      _codClasificacion = v;
-                      final cat = categorias.where((c) => c.codClasificacion == v).firstOrNull;
-                      _codArea ??= cat?.codArea;
-                      if (cat?.modalidad == 'E' || cat?.modalidad == 'O') _modalidad = cat!.modalidad!;
-                    });
-                    _consultarDisponibles();
-                  },
-                  validator: (v) => v == null ? 'Elige la categoría' : null,
-                ),
-              ]),
+              _Fila(
+                children: [
+                  DropdownButtonFormField<BigInt?>(
+                    value: areas.any((a) => a.codArea == _codArea)
+                        ? _codArea
+                        : null,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Área',
+                      border: borde,
+                    ),
+                    items: [
+                      const DropdownMenuItem(value: null, child: Text('Todas')),
+                      for (final a in areas)
+                        DropdownMenuItem(
+                          value: a.codArea,
+                          child: Text(
+                            a.nombreArea ?? '',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: (v) => setState(() {
+                      _codArea = v;
+                      _codClasificacion = null;
+                      _disponibles = null;
+                    }),
+                  ),
+                  DropdownButtonFormField<BigInt>(
+                    value: categorias.any(
+                      (c) => c.codClasificacion == _codClasificacion,
+                    )
+                        ? _codClasificacion
+                        : null,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Categoría',
+                      border: borde,
+                    ),
+                    items: [
+                      for (final c in categorias)
+                        DropdownMenuItem(
+                          value: c.codClasificacion,
+                          child: Text(
+                            c.nombre ?? '',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: (v) {
+                      setState(() {
+                        _codClasificacion = v;
+                        final cat = categorias
+                            .where((c) => c.codClasificacion == v)
+                            .firstOrNull;
+                        _codArea ??= cat?.codArea;
+                        if (cat?.modalidad == 'E' || cat?.modalidad == 'O')
+                          _modalidad = cat!.modalidad!;
+                      });
+                      _consultarDisponibles();
+                    },
+                    validator: (v) => v == null ? 'Elige la categoría' : null,
+                  ),
+                ],
+              ),
               const SizedBox(height: Esp.xs),
               _disponiblesTexto(context),
               const SizedBox(height: Esp.m),
@@ -321,15 +395,23 @@ class _FormularioLoteState extends ConsumerState<FormularioLote> {
             ],
             TextFormField(
               controller: _titulo,
-              decoration: const InputDecoration(labelText: 'Título', border: borde),
+              decoration: const InputDecoration(
+                labelText: 'Título',
+                border: borde,
+              ),
               inputFormatters: [LengthLimitingTextInputFormatter(100)],
-              validator: (v) => (v ?? '').trim().isEmpty ? 'Escribe el título del lote' : null,
+              validator: (v) => (v ?? '').trim().isEmpty
+                  ? 'Escribe el título del lote'
+                  : null,
             ),
             const SizedBox(height: Esp.m),
             TextFormField(
               controller: _observaciones,
               maxLines: 2,
-              decoration: const InputDecoration(labelText: 'Observaciones (opcional)', border: borde),
+              decoration: const InputDecoration(
+                labelText: 'Observaciones (opcional)',
+                border: borde,
+              ),
               inputFormatters: [LengthLimitingTextInputFormatter(200)],
             ),
             const SizedBox(height: Esp.m),
@@ -338,66 +420,90 @@ class _FormularioLoteState extends ConsumerState<FormularioLote> {
               const SizedBox(height: Esp.xs),
               SegmentedButton<String>(
                 segments: const [
-                  ButtonSegment(value: 'O', label: Text('En línea'), icon: Icon(Icons.computer)),
-                  ButtonSegment(value: 'E', label: Text('Escrito'), icon: Icon(Icons.description_outlined)),
+                  ButtonSegment(
+                    value: 'O',
+                    label: Text('En línea'),
+                    icon: Icon(Icons.computer),
+                  ),
+                  ButtonSegment(
+                    value: 'E',
+                    label: Text('Escrito'),
+                    icon: Icon(Icons.description_outlined),
+                  ),
                 ],
                 selected: {_modalidad},
                 onSelectionChanged: (s) => setState(() => _modalidad = s.first),
               ),
               const SizedBox(height: Esp.m),
             ],
-            _Fila(children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _duracion,
-                      enabled: !_fijo,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(4)],
-                      decoration: const InputDecoration(labelText: 'Duración', border: borde),
-                      validator: (_) {
-                        final m = _duracionMinutos;
-                        if (m == null || m < 1) return 'Indica la duración';
-                        if (m > cfg.duracionMaxMinutos) return 'Máximo ${duracionTexto(cfg.duracionMaxMinutos)}';
-                        return null;
-                      },
+            _Fila(
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _duracion,
+                        enabled: !_fijo,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(4),
+                        ],
+                        decoration: const InputDecoration(
+                          labelText: 'Duración',
+                          border: borde,
+                        ),
+                        validator: (_) {
+                          final m = _duracionMinutos;
+                          if (m == null || m < 1) return 'Indica la duración';
+                          if (m > cfg.duracionMaxMinutos)
+                            return 'Máximo ${duracionTexto(cfg.duracionMaxMinutos)}';
+                          return null;
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: Esp.s),
-                  Padding(
-                    padding: const EdgeInsets.only(top: Esp.xs),
-                    child: SegmentedButton<bool>(
-                      showSelectedIcon: false,
-                      segments: const [
-                        ButtonSegment(value: false, label: Text('min')),
-                        ButtonSegment(value: true, label: Text('horas')),
-                      ],
-                      selected: {_enHoras},
-                      onSelectionChanged: _fijo ? null : (s) => setState(() => _enHoras = s.first),
+                    const SizedBox(width: Esp.s),
+                    Padding(
+                      padding: const EdgeInsets.only(top: Esp.xs),
+                      child: SegmentedButton<bool>(
+                        showSelectedIcon: false,
+                        segments: const [
+                          ButtonSegment(value: false, label: Text('min')),
+                          ButtonSegment(value: true, label: Text('horas')),
+                        ],
+                        selected: {_enHoras},
+                        onSelectionChanged: _fijo
+                            ? null
+                            : (s) => setState(() => _enHoras = s.first),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              TextFormField(
-                controller: _cantidadPreg,
-                enabled: !_cantidadFija,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
-                decoration: InputDecoration(
-                  labelText: 'Preguntas por examen',
-                  border: borde,
-                  helperText: _disponibles == null ? null : 'Máximo $_disponibles',
+                  ],
                 ),
-                validator: (v) {
-                  final n = int.tryParse((v ?? '').trim());
-                  if (n == null || n < 1) return 'Indica cuántas preguntas';
-                  if (_disponibles != null && n > _disponibles!) return 'Solo hay $_disponibles disponibles';
-                  return null;
-                },
-              ),
-            ]),
+                TextFormField(
+                  controller: _cantidadPreg,
+                  enabled: !_cantidadFija,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(3),
+                  ],
+                  decoration: InputDecoration(
+                    labelText: 'Preguntas por examen',
+                    border: borde,
+                    helperText:
+                        _disponibles == null ? null : 'Máximo $_disponibles',
+                  ),
+                  validator: (v) {
+                    final n = int.tryParse((v ?? '').trim());
+                    if (n == null || n < 1) return 'Indica cuántas preguntas';
+                    if (_disponibles != null && n > _disponibles!)
+                      return 'Solo hay $_disponibles disponibles';
+                    return null;
+                  },
+                ),
+              ],
+            ),
             const SizedBox(height: Esp.l),
             Text('Ventana para rendir', style: context.tituloSeccion()),
             const SizedBox(height: Esp.xs),
@@ -408,91 +514,121 @@ class _FormularioLoteState extends ConsumerState<FormularioLote> {
               style: context.apagado(),
             ),
             const SizedBox(height: Esp.s),
-            _Fila(children: [
-              _CampoSelector(
-                etiqueta: 'Fecha',
-                valor: _fecha == null ? '' : fechaCorta(_fecha),
-                icono: Icons.event_outlined,
-                onTap: () async {
-                  final f = await showDatePicker(
-                    context: context,
-                    initialDate: _fecha ?? DateTime.now(),
-                    firstDate: DateTime(2015),
-                    lastDate: DateTime.now().add(const Duration(days: 730)),
-                  );
-                  if (f != null) setState(() => _fecha = f);
-                },
-              ),
-              _CampoSelector(
-                etiqueta: 'Hora de inicio',
-                valor: _inicio?.format(context) ?? '',
-                icono: Icons.schedule,
-                onTap: () async {
-                  final t = await showTimePicker(context: context, initialTime: _inicio ?? const TimeOfDay(hour: 8, minute: 0));
-                  if (t != null) setState(() => _inicio = t);
-                },
-                onLimpiar: () => setState(() => _inicio = null),
-              ),
-              _CampoSelector(
-                etiqueta: 'Hora de fin',
-                valor: _fin?.format(context) ?? '',
-                icono: Icons.schedule,
-                onTap: () async {
-                  final t = await showTimePicker(context: context, initialTime: _fin ?? const TimeOfDay(hour: 12, minute: 0));
-                  if (t != null) setState(() => _fin = t);
-                },
-                onLimpiar: () => setState(() => _fin = null),
-              ),
-            ]),
+            _Fila(
+              children: [
+                _CampoSelector(
+                  etiqueta: 'Fecha',
+                  valor: _fecha == null ? '' : fechaCorta(_fecha),
+                  icono: Icons.event_outlined,
+                  onTap: () async {
+                    final f = await showDatePicker(
+                      context: context,
+                      initialDate: _fecha ?? DateTime.now(),
+                      firstDate: DateTime(2015),
+                      lastDate: DateTime.now().add(const Duration(days: 730)),
+                    );
+                    if (f != null) setState(() => _fecha = f);
+                  },
+                ),
+                _CampoSelector(
+                  etiqueta: 'Hora de inicio',
+                  valor: _inicio?.format(context) ?? '',
+                  icono: Icons.schedule,
+                  onTap: () async {
+                    final t = await showTimePicker(
+                      context: context,
+                      initialTime:
+                          _inicio ?? const TimeOfDay(hour: 8, minute: 0),
+                    );
+                    if (t != null) setState(() => _inicio = t);
+                  },
+                  onLimpiar: () => setState(() => _inicio = null),
+                ),
+                _CampoSelector(
+                  etiqueta: 'Hora de fin',
+                  valor: _fin?.format(context) ?? '',
+                  icono: Icons.schedule,
+                  onTap: () async {
+                    final t = await showTimePicker(
+                      context: context,
+                      initialTime: _fin ?? const TimeOfDay(hour: 12, minute: 0),
+                    );
+                    if (t != null) setState(() => _fin = t);
+                  },
+                  onLimpiar: () => setState(() => _fin = null),
+                ),
+              ],
+            ),
             if (_modalidad == 'O' && _fin == null)
               const NotaDelDato(
-                texto: 'Recomendado: indica la hora de fin. Sin ella, el examen se puede empezar en cualquier momento.',
+                texto:
+                    'Recomendado: indica la hora de fin. Sin ella, el examen se puede empezar en cualquier momento.',
                 tono: TonoNota.aviso,
               ),
             const SizedBox(height: Esp.m),
             TextFormField(
               controller: _ubicacion,
-              decoration: const InputDecoration(labelText: 'Lugar (opcional)', border: borde),
+              decoration: const InputDecoration(
+                labelText: 'Lugar (opcional)',
+                border: borde,
+              ),
               inputFormatters: [LengthLimitingTextInputFormatter(150)],
             ),
             const SizedBox(height: Esp.l),
             Text('Calificación', style: context.tituloSeccion()),
             const SizedBox(height: Esp.s),
-            _Fila(children: [
-              TextFormField(
-                controller: _notaAprobacion,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')), LengthLimitingTextInputFormatter(6)],
-                decoration: const InputDecoration(
-                  labelText: 'Nota mínima de aprobación',
-                  suffixText: '/ 100',
-                  helperText: 'Aprueba quien saca esta nota o más.',
-                  border: borde,
+            _Fila(
+              children: [
+                TextFormField(
+                  controller: _notaAprobacion,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                    LengthLimitingTextInputFormatter(6),
+                  ],
+                  decoration: const InputDecoration(
+                    labelText: 'Nota mínima de aprobación',
+                    suffixText: '/ 100',
+                    helperText: 'Aprueba quien saca esta nota o más.',
+                    border: borde,
+                  ),
+                  onChanged: (_) => _notaTocada = true,
+                  // Solo el formato: el rango lo valida p_abm_tcpe_Lote (V, I y U) con su mensaje.
+                  validator: (v) => double.tryParse(
+                            (v ?? '').trim().replaceAll(',', '.'),
+                          ) ==
+                          null
+                      ? 'Indica la nota mínima'
+                      : null,
                 ),
-                onChanged: (_) => _notaTocada = true,
-                // Solo el formato: el rango lo valida p_abm_tcpe_Lote (V, I y U) con su mensaje.
-                validator: (v) =>
-                    double.tryParse((v ?? '').trim().replaceAll(',', '.')) == null ? 'Indica la nota mínima' : null,
-              ),
-              CheckboxListTile(
-                value: _mostrarRespuestas,
-                onChanged: (v) => setState(() => _mostrarRespuestas = v ?? true),
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                title: const Text('Mostrar las respuestas correctas al terminar'),
-                subtitle: Text(
-                  _mostrarRespuestas
-                      ? 'Al terminar, cada uno ve cuáles eran las correctas.'
-                      : 'Al terminar, cada uno solo ve si acertó o falló.',
+                CheckboxListTile(
+                  value: _mostrarRespuestas,
+                  onChanged: (v) =>
+                      setState(() => _mostrarRespuestas = v ?? true),
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: const Text(
+                    'Mostrar las respuestas correctas al terminar',
+                  ),
+                  subtitle: Text(
+                    _mostrarRespuestas
+                        ? 'Al terminar, cada uno ve cuáles eran las correctas.'
+                        : 'Al terminar, cada uno solo ve si acertó o falló.',
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
             if (!_editando) ...[
               const SizedBox(height: Esp.l),
               Text('¿Quiénes rinden?', style: context.tituloSeccion()),
               const SizedBox(height: Esp.xs),
-              Text('Activa uno o los dos: externos y empleados pueden rendir en el mismo lote.', style: context.apagado()),
+              Text(
+                'Activa uno o los dos: externos y empleados pueden rendir en el mismo lote.',
+                style: context.apagado(),
+              ),
               const SizedBox(height: Esp.s),
               SelectorDestinatarios(
                 controlador: _destinatarios,
@@ -504,11 +640,16 @@ class _FormularioLoteState extends ConsumerState<FormularioLote> {
         ),
       ),
       acciones: [
-        TextButton(onPressed: _guardando ? null : () => Navigator.pop(context), child: const Text('Cancelar')),
+        TextButton(
+          onPressed: _guardando ? null : () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
         BotonAccion(
           etiqueta: _editando ? 'Guardar cambios' : 'Generar exámenes',
           etiquetaOcupado: _editando ? 'Guardando…' : 'Generando…',
-          icono: _editando ? Icons.save_outlined : Icons.auto_awesome_motion_outlined,
+          icono: _editando
+              ? Icons.save_outlined
+              : Icons.auto_awesome_motion_outlined,
           ocupado: _guardando,
           onPressed: _guardar,
         ),
@@ -518,17 +659,25 @@ class _FormularioLoteState extends ConsumerState<FormularioLote> {
 
   Widget _disponiblesTexto(BuildContext context) {
     if (_codClasificacion == null) {
-      return Text('Elige la categoría para ver cuántas preguntas hay para sortear.', style: context.apagado());
+      return Text(
+        'Elige la categoría para ver cuántas preguntas hay para sortear.',
+        style: context.apagado(),
+      );
     }
-    if (_consultando) return Text('Contando preguntas disponibles…', style: context.apagado());
+    if (_consultando)
+      return Text('Contando preguntas disponibles…', style: context.apagado());
     if (_disponibles == null) return const SizedBox.shrink();
     if (_disponibles == 0) {
       return const NotaDelDato(
-        texto: 'Esta categoría no tiene preguntas activas con respuesta: no se pueden generar exámenes.',
+        texto:
+            'Esta categoría no tiene preguntas activas con respuesta: no se pueden generar exámenes.',
         tono: TonoNota.error,
       );
     }
-    return Text('$_disponibles preguntas disponibles para sortear.', style: context.apagado());
+    return Text(
+      '$_disponibles preguntas disponibles para sortear.',
+      style: context.apagado(),
+    );
   }
 }
 
@@ -540,29 +689,29 @@ class _Fila extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, r) {
-      if (r.maxWidth < 480) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) const SizedBox(height: Esp.m),
-              children[i],
+        builder: (context, r) {
+          if (r.maxWidth < 480) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < children.length; i++) ...[
+                  if (i > 0) const SizedBox(height: Esp.m),
+                  children[i],
+                ],
+              ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0) const SizedBox(width: Esp.m),
+                Expanded(child: children[i]),
+              ],
             ],
-          ],
-        );
-      }
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const SizedBox(width: Esp.m),
-            Expanded(child: children[i]),
-          ],
-        ],
+          );
+        },
       );
-    },
-  );
 }
 
 class _CampoSelector extends StatelessWidget {
@@ -584,20 +733,23 @@ class _CampoSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(4),
-    child: InputDecorator(
-      decoration: InputDecoration(
-        labelText: etiqueta,
-        border: const OutlineInputBorder(),
-        suffixIcon:
-            onLimpiar != null && valor.isNotEmpty
-                ? IconButton(tooltip: 'Quitar', icon: const Icon(Icons.close, size: 18), onPressed: onLimpiar)
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(4),
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: etiqueta,
+            border: const OutlineInputBorder(),
+            suffixIcon: onLimpiar != null && valor.isNotEmpty
+                ? IconButton(
+                    tooltip: 'Quitar',
+                    icon: const Icon(Icons.close, size: 18),
+                    onPressed: onLimpiar,
+                  )
                 : Icon(icono, size: 20),
-      ),
-      child: Text(valor.isEmpty ? '--' : valor, maxLines: 1),
-    ),
-  );
+          ),
+          child: Text(valor.isEmpty ? '--' : valor, maxLines: 1),
+        ),
+      );
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -610,7 +762,9 @@ void guardarCredencialesSesion(WidgetRef ref, TcpeLoteGeneradoEntity r) {
   if (conClave.isEmpty) return;
   final actual = ref.read(tcpeCredencialesSesionProvider);
   final previas = actual[r.codRolExamen] ?? const <TcpeCredencialEntity>[];
-  final porLogin = {for (final c in [...previas, ...conClave]) c.login: c};
+  final porLogin = {
+    for (final c in [...previas, ...conClave]) c.login: c,
+  };
   ref.read(tcpeCredencialesSesionProvider.notifier).state = {
     ...actual,
     r.codRolExamen: porLogin.values.toList(),
@@ -618,8 +772,14 @@ void guardarCredencialesSesion(WidgetRef ref, TcpeLoteGeneradoEntity r) {
 }
 
 /// Agrega exámenes a [lote]: externos, empleados o ambos en el mismo paso.
-Future<LoteRecienGenerado?> agregarExamenes(BuildContext context, TcpeLoteEntity lote) =>
-    mostrarFormulario<LoteRecienGenerado>(context, (completa) => _AgregarExamenes(lote: lote, completa: completa));
+Future<LoteRecienGenerado?> agregarExamenes(
+  BuildContext context,
+  TcpeLoteEntity lote,
+) =>
+    mostrarFormulario<LoteRecienGenerado>(
+      context,
+      (completa) => _AgregarExamenes(lote: lote, completa: completa),
+    );
 
 class _AgregarExamenes extends ConsumerStatefulWidget {
   const _AgregarExamenes({required this.lote, required this.completa});
@@ -664,10 +824,21 @@ class _AgregarExamenesState extends ConsumerState<_AgregarExamenes> {
     final l = widget.lote;
     setState(() => _guardando = true);
     try {
-      final r = await ref.read(examenesRepositoryProvider).agregarExamenes(l.codRolExamen, pedido);
+      final r = await ref
+          .read(examenesRepositoryProvider)
+          .agregarExamenes(l.codRolExamen, pedido);
       guardarCredencialesSesion(ref, r);
       if (!mounted) return;
-      Navigator.pop(context, LoteRecienGenerado(r, l.titulo ?? '', l.fecha, esOnline: l.esOnline, pedido: pedido));
+      Navigator.pop(
+        context,
+        LoteRecienGenerado(
+          r,
+          l.titulo ?? '',
+          l.fecha,
+          esOnline: l.esOnline,
+          pedido: pedido,
+        ),
+      );
     } catch (e) {
       if (!mounted) return;
       setState(() => _guardando = false);
@@ -710,7 +881,10 @@ class _AgregarExamenesState extends ConsumerState<_AgregarExamenes> {
         ),
       ),
       acciones: [
-        TextButton(onPressed: _guardando ? null : () => Navigator.pop(context), child: const Text('Cancelar')),
+        TextButton(
+          onPressed: _guardando ? null : () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
         BotonAccion(
           etiqueta: 'Agregar',
           etiquetaOcupado: 'Generando…',
@@ -747,7 +921,8 @@ Future<void> mostrarCredenciales(
             children: [
               if (conClave.isEmpty)
                 const NotaDelDato(
-                  texto: 'Los empleados entran con su usuario de Bosque, en «Mis exámenes»: no reciben clave.',
+                  texto:
+                      'Los empleados entran con su usuario de Bosque, en «Mis exámenes»: no reciben clave.',
                 )
               else ...[
                 const NotaDelDato(
@@ -765,10 +940,9 @@ Future<void> mostrarCredenciales(
                 if (empleados > 0) ...[
                   const SizedBox(height: Esp.m),
                   NotaDelDato(
-                    texto:
-                        empleados == 1
-                            ? 'El empleado del lote entra con su usuario de Bosque, en «Mis exámenes»: no recibe clave.'
-                            : 'Los $empleados empleados del lote entran con su usuario de Bosque, en «Mis exámenes»: no reciben clave.',
+                    texto: empleados == 1
+                        ? 'El empleado del lote entra con su usuario de Bosque, en «Mis exámenes»: no recibe clave.'
+                        : 'Los $empleados empleados del lote entran con su usuario de Bosque, en «Mis exámenes»: no reciben clave.',
                   ),
                 ],
               ],
@@ -797,17 +971,30 @@ Future<void> mostrarCredenciales(
             FilledButton.icon(
               onPressed: () async {
                 try {
-                  final bytes = await pdfCredenciales(tituloLote: tituloLote, credenciales: conClave, fecha: fecha);
+                  final bytes = await pdfCredenciales(
+                    tituloLote: tituloLote,
+                    credenciales: conClave,
+                    fecha: fecha,
+                  );
                   if (!ctx.mounted) return;
-                  await mostrarPdf(ctx, bytes: bytes, titulo: 'Credenciales', nombreArchivo: 'credenciales_examen.pdf');
+                  await mostrarPdf(
+                    ctx,
+                    bytes: bytes,
+                    titulo: 'Credenciales',
+                    nombreArchivo: 'credenciales_examen.pdf',
+                  );
                 } catch (e) {
-                  if (ctx.mounted) avisar(ctx, textoParaUsuario(e), esError: true);
+                  if (ctx.mounted)
+                    avisar(ctx, textoParaUsuario(e), esError: true);
                 }
               },
               icon: const Icon(Icons.print_outlined, size: 18),
               label: const Text('Imprimir'),
             ),
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cerrar')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cerrar'),
+          ),
         ],
       );
     },
@@ -822,7 +1009,11 @@ class ListaCredenciales extends StatelessWidget {
   final List<TcpeCredencialEntity> credenciales;
 
   static const _fija = TextStyle(fontFamily: fuenteFija, fontSize: 15);
-  static const _clave = TextStyle(fontFamily: fuenteFija, fontSize: 15, fontWeight: FontWeight.w700);
+  static const _clave = TextStyle(
+    fontFamily: fuenteFija,
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -833,8 +1024,11 @@ class ListaCredenciales extends StatelessWidget {
         final lista = ListView.separated(
           shrinkWrap: true,
           itemCount: credenciales.length,
-          separatorBuilder: (_, __) => Divider(height: 1, color: cs.outlineVariant),
-          itemBuilder: (context, i) => tabla ? _fila(context, credenciales[i]) : _tarjeta(context, credenciales[i]),
+          separatorBuilder: (_, __) =>
+              Divider(height: 1, color: cs.outlineVariant),
+          itemBuilder: (context, i) => tabla
+              ? _fila(context, credenciales[i])
+              : _tarjeta(context, credenciales[i]),
         );
         if (!tabla) return lista;
         final estilo = context.apagado()?.copyWith(fontWeight: Peso.titulo);
@@ -862,41 +1056,49 @@ class ListaCredenciales extends StatelessWidget {
   }
 
   Widget _fila(BuildContext context, TcpeCredencialEntity c) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: Esp.s),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(flex: 2, child: SelectableText(c.login ?? '--', style: _fija)),
-        Expanded(flex: 4, child: Text(c.nombreCompleto ?? '--', maxLines: 2, overflow: TextOverflow.ellipsis)),
-        Expanded(flex: 2, child: SelectableText(c.ci ?? '--')),
-        Expanded(
-          flex: 3,
-          child: SelectableText(c.password ?? '', style: _clave),
+        padding: const EdgeInsets.symmetric(vertical: Esp.s),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+                flex: 2, child: SelectableText(c.login ?? '--', style: _fija)),
+            Expanded(
+              flex: 4,
+              child: Text(
+                c.nombreCompleto ?? '--',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Expanded(flex: 2, child: SelectableText(c.ci ?? '--')),
+            Expanded(
+              flex: 3,
+              child: SelectableText(c.password ?? '', style: _clave),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 
   Widget _tarjeta(BuildContext context, TcpeCredencialEntity c) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: Esp.s),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
+        padding: const EdgeInsets.symmetric(vertical: Esp.s),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: SelectableText(c.login ?? '--', style: _clave)),
+            Row(
+              children: [
+                Expanded(child: SelectableText(c.login ?? '--', style: _clave)),
+              ],
+            ),
+            if ((c.nombreCompleto ?? '').isNotEmpty) Text(c.nombreCompleto!),
+            Text('CI ${c.ci ?? '--'}', style: context.apagado()),
+            const SizedBox(height: Esp.xs),
+            Row(
+              children: [
+                Text('Clave  ', style: context.apagado()),
+                Flexible(child: SelectableText(c.password ?? '', style: _fija)),
+              ],
+            ),
           ],
         ),
-        if ((c.nombreCompleto ?? '').isNotEmpty) Text(c.nombreCompleto!),
-        Text('CI ${c.ci ?? '--'}', style: context.apagado()),
-        const SizedBox(height: Esp.xs),
-        Row(
-          children: [
-            Text('Clave  ', style: context.apagado()),
-            Flexible(child: SelectableText(c.password ?? '', style: _fija)),
-          ],
-        ),
-      ],
-    ),
-  );
+      );
 }

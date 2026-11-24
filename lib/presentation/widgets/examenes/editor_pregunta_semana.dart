@@ -18,10 +18,14 @@ import 'package:bosque_flutter/presentation/widgets/examenes/comun_examenes.dart
 import 'package:bosque_flutter/presentation/widgets/examenes/pregunta_semana_inicio.dart';
 
 /// Abre el editor; true si se guardó.
-Future<bool> abrirEditorPreguntaSemana(BuildContext context, {TcpePreguntaSemanaEntity? pregunta}) async =>
+Future<bool> abrirEditorPreguntaSemana(
+  BuildContext context, {
+  TcpePreguntaSemanaEntity? pregunta,
+}) async =>
     await mostrarFormulario<bool>(
       context,
-      (completa) => EditorPreguntaSemana(completa: completa, pregunta: pregunta),
+      (completa) =>
+          EditorPreguntaSemana(completa: completa, pregunta: pregunta),
     ) ??
     false;
 
@@ -31,7 +35,11 @@ DateTime _soloDia(DateTime f) => DateTime(f.year, f.month, f.day);
 const double _anchoEtiquetasJuntas = 480;
 
 class EditorPreguntaSemana extends ConsumerStatefulWidget {
-  const EditorPreguntaSemana({super.key, required this.completa, this.pregunta});
+  const EditorPreguntaSemana({
+    super.key,
+    required this.completa,
+    this.pregunta,
+  });
 
   final bool completa;
 
@@ -39,7 +47,8 @@ class EditorPreguntaSemana extends ConsumerStatefulWidget {
   final TcpePreguntaSemanaEntity? pregunta;
 
   @override
-  ConsumerState<EditorPreguntaSemana> createState() => _EditorPreguntaSemanaState();
+  ConsumerState<EditorPreguntaSemana> createState() =>
+      _EditorPreguntaSemanaState();
 }
 
 class _EditorPreguntaSemanaState extends ConsumerState<EditorPreguntaSemana> {
@@ -86,9 +95,11 @@ class _EditorPreguntaSemanaState extends ConsumerState<EditorPreguntaSemana> {
     super.dispose();
   }
 
-  DateTime _hastaDe(TcpeConfiguracion cfg) => _hasta ?? _desde.add(Duration(days: cfg.preguntaSemanaDias - 1));
+  DateTime _hastaDe(TcpeConfiguracion cfg) =>
+      _hasta ?? _desde.add(Duration(days: cfg.preguntaSemanaDias - 1));
 
-  int _minDe(TcpeConfiguracion cfg) => (_min ?? cfg.escalaMinSemana).clamp(0, cfg.escalaTopeSemana - 1);
+  int _minDe(TcpeConfiguracion cfg) =>
+      (_min ?? cfg.escalaMinSemana).clamp(0, cfg.escalaTopeSemana - 1);
 
   /// Siempre después del inicio y dentro del tope.
   int _maxDe(TcpeConfiguracion cfg) {
@@ -111,7 +122,8 @@ class _EditorPreguntaSemanaState extends ConsumerState<EditorPreguntaSemana> {
 
   Future<void> _guardar(TcpeConfiguracion cfg) async {
     setState(() => _guardando = true);
-    final base = widget.pregunta ?? TcpePreguntaSemanaEntity(codPreguntaSemana: BigInt.zero);
+    final base = widget.pregunta ??
+        TcpePreguntaSemanaEntity(codPreguntaSemana: BigInt.zero);
     final escala = _tipo == 'E';
     final pregunta = base.copyWith(
       pregunta: _pregunta.text.trim(),
@@ -125,7 +137,9 @@ class _EditorPreguntaSemanaState extends ConsumerState<EditorPreguntaSemana> {
       fechaFin: _hastaDe(cfg),
     );
     try {
-      final msg = await ref.read(examenesRepositoryProvider).guardarPreguntaSemana(pregunta);
+      final msg = await ref
+          .read(examenesRepositoryProvider)
+          .guardarPreguntaSemana(pregunta);
       if (!mounted) return;
       avisar(context, msg ?? 'Pregunta de la semana guardada.');
       Navigator.of(context).pop(true);
@@ -138,7 +152,10 @@ class _EditorPreguntaSemanaState extends ConsumerState<EditorPreguntaSemana> {
 
   @override
   Widget build(BuildContext context) {
-    final cfg = ref.watch(configExamenesProvider(OrigenRendicion.empleado)).valueOrNull ?? TcpeConfiguracion.respaldo;
+    final cfg = ref
+            .watch(configExamenesProvider(OrigenRendicion.empleado))
+            .valueOrNull ??
+        TcpeConfiguracion.respaldo;
     final respuestas = widget.pregunta?.respuestas ?? 0;
     final texto = _pregunta.text.trim();
     final titulo = _titulo.text.trim();
@@ -150,7 +167,9 @@ class _EditorPreguntaSemanaState extends ConsumerState<EditorPreguntaSemana> {
     const borde = OutlineInputBorder();
 
     return MarcoFormulario(
-      titulo: _editando ? 'Editar pregunta de la semana' : 'Nueva pregunta de la semana',
+      titulo: _editando
+          ? 'Editar pregunta de la semana'
+          : 'Nueva pregunta de la semana',
       icono: Icons.forum_outlined,
       completa: widget.completa,
       ancho: 640,
@@ -173,11 +192,16 @@ class _EditorPreguntaSemanaState extends ConsumerState<EditorPreguntaSemana> {
         children: [
           Text('Pregunta', style: context.tituloSeccion()),
           const SizedBox(height: Esp.xs),
-          Text('Cada empleado la ve en su inicio y, si quiere, la responde.', style: context.apagado()),
+          Text(
+            'Cada empleado la ve en su inicio y, si quiere, la responde.',
+            style: context.apagado(),
+          ),
           if (respuestas > 0) ...[
             const SizedBox(height: Esp.xs),
             Text(
-              respuestas == 1 ? 'Ya la respondió 1 persona.' : 'Ya la respondieron $respuestas personas.',
+              respuestas == 1
+                  ? 'Ya la respondió 1 persona.'
+                  : 'Ya la respondieron $respuestas personas.',
               style: context.apagado(),
             ),
           ],
@@ -191,8 +215,9 @@ class _EditorPreguntaSemanaState extends ConsumerState<EditorPreguntaSemana> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: 'Qué quieres preguntar',
-              hintText:
-                  escala ? 'Por ejemplo: ¿Cómo ves el ambiente laboral?' : 'Por ejemplo: ¿Qué tal tu día?',
+              hintText: escala
+                  ? 'Por ejemplo: ¿Cómo ves el ambiente laboral?'
+                  : 'Por ejemplo: ¿Qué tal tu día?',
               alignLabelWithHint: true,
               border: borde,
             ),
@@ -204,7 +229,8 @@ class _EditorPreguntaSemanaState extends ConsumerState<EditorPreguntaSemana> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: 'Título (opcional)',
-              helperText: 'Si lo dejas vacío, se muestra «${cfg.tituloPreguntaSemana}».',
+              helperText:
+                  'Si lo dejas vacío, se muestra «${cfg.tituloPreguntaSemana}».',
               border: borde,
             ),
           ),
@@ -213,20 +239,29 @@ class _EditorPreguntaSemanaState extends ConsumerState<EditorPreguntaSemana> {
           const SizedBox(height: Esp.s),
           SegmentedButton<String>(
             segments: const [
-              ButtonSegment(value: 'A', icon: Icon(Icons.notes), label: Text('Abierta')),
-              ButtonSegment(value: 'E', icon: Icon(Icons.linear_scale), label: Text('Escala')),
+              ButtonSegment(
+                value: 'A',
+                icon: Icon(Icons.notes),
+                label: Text('Abierta'),
+              ),
+              ButtonSegment(
+                value: 'E',
+                icon: Icon(Icons.linear_scale),
+                label: Text('Escala'),
+              ),
             ],
             selected: {_tipo},
             showSelectedIcon: false,
-            onSelectionChanged: bloqueado ? null : (s) => setState(() => _tipo = s.first),
+            onSelectionChanged:
+                bloqueado ? null : (s) => setState(() => _tipo = s.first),
           ),
           const SizedBox(height: Esp.xs),
           Text(
             bloqueado
                 ? 'Ya tiene respuestas: el tipo y la escala no cambian.'
                 : escala
-                ? 'Cada uno elige un número de la escala.'
-                : 'Cada uno escribe con sus palabras.',
+                    ? 'Cada uno elige un número de la escala.'
+                    : 'Cada uno escribe con sus palabras.',
             style: context.apagado(),
           ),
           if (escala) ...[
@@ -240,20 +275,23 @@ class _EditorPreguntaSemanaState extends ConsumerState<EditorPreguntaSemana> {
                   child: DropdownButtonFormField<int>(
                     key: ValueKey('desde-$min'),
                     value: min,
-                    decoration: const InputDecoration(labelText: 'Desde', border: borde),
+                    decoration: const InputDecoration(
+                      labelText: 'Desde',
+                      border: borde,
+                    ),
                     items: [
-                      for (var v = 0; v < cfg.escalaTopeSemana; v++) DropdownMenuItem(value: v, child: Text('$v')),
+                      for (var v = 0; v < cfg.escalaTopeSemana; v++)
+                        DropdownMenuItem(value: v, child: Text('$v')),
                     ],
-                    onChanged:
-                        bloqueado
-                            ? null
-                            : (v) {
-                              if (v == null) return;
-                              setState(() {
-                                _min = v;
-                                if (max <= v) _max = v + 1;
-                              });
-                            },
+                    onChanged: bloqueado
+                        ? null
+                        : (v) {
+                            if (v == null) return;
+                            setState(() {
+                              _min = v;
+                              if (max <= v) _max = v + 1;
+                            });
+                          },
                   ),
                 ),
                 SizedBox(
@@ -261,12 +299,16 @@ class _EditorPreguntaSemanaState extends ConsumerState<EditorPreguntaSemana> {
                   child: DropdownButtonFormField<int>(
                     key: ValueKey('hasta-$min-$max'),
                     value: max,
-                    decoration: const InputDecoration(labelText: 'Hasta', border: borde),
+                    decoration: const InputDecoration(
+                      labelText: 'Hasta',
+                      border: borde,
+                    ),
                     items: [
                       for (var v = min + 1; v <= cfg.escalaTopeSemana; v++)
                         DropdownMenuItem(value: v, child: Text('$v')),
                     ],
-                    onChanged: bloqueado ? null : (v) => setState(() => _max = v),
+                    onChanged:
+                        bloqueado ? null : (v) => setState(() => _max = v),
                   ),
                 ),
               ],
@@ -333,17 +375,24 @@ class _EditorPreguntaSemanaState extends ConsumerState<EditorPreguntaSemana> {
             ],
           ),
           const SizedBox(height: Esp.xs),
-          Text('Días completos: se puede responder el primer y el último día.', style: context.apagado()),
+          Text(
+            'Días completos: se puede responder el primer y el último día.',
+            style: context.apagado(),
+          ),
           const SizedBox(height: Esp.l),
           Text('Así se verá en el inicio', style: context.tituloSeccion()),
           const SizedBox(height: Esp.s),
           _VistaPrevia(
             titulo: titulo.isEmpty ? cfg.tituloPreguntaSemana : titulo,
             pregunta: texto,
-            escala:
-                escala
-                    ? (min: min, max: max, etiquetaMin: _etiquetaMin.text, etiquetaMax: _etiquetaMax.text)
-                    : null,
+            escala: escala
+                ? (
+                    min: min,
+                    max: max,
+                    etiquetaMin: _etiquetaMin.text,
+                    etiquetaMax: _etiquetaMax.text,
+                  )
+                : null,
           ),
         ],
       ),
@@ -353,7 +402,11 @@ class _EditorPreguntaSemanaState extends ConsumerState<EditorPreguntaSemana> {
 
 /// La tarjeta del inicio en chico, con lo que se va escribiendo.
 class _VistaPrevia extends StatelessWidget {
-  const _VistaPrevia({required this.titulo, required this.pregunta, this.escala});
+  const _VistaPrevia({
+    required this.titulo,
+    required this.pregunta,
+    this.escala,
+  });
 
   final String titulo;
   final String pregunta;
@@ -369,37 +422,41 @@ class _VistaPrevia extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(Esp.m),
         decoration: BoxDecoration(
-          color: Color.alphaBlend(cs.primaryContainer.withValues(alpha: 0.18), cs.surface),
+          color: Color.alphaBlend(
+            cs.primaryContainer.withValues(alpha: 0.18),
+            cs.surface,
+          ),
           borderRadius: BorderRadius.circular(Esquina.media),
           border: Border.all(color: cs.primary.withValues(alpha: 0.3)),
         ),
         child: LayoutBuilder(
-          builder:
-              (context, r) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    titulo,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.titleSmall?.copyWith(color: cs.primary, fontWeight: Peso.titulo),
-                  ),
-                  const SizedBox(height: Esp.s),
-                  GloboSemana(
-                    texto: pregunta.isEmpty ? 'Escribe la pregunta arriba.' : pregunta,
-                    ancho: r.maxWidth * 0.85,
-                  ),
-                  if (e != null) ...[
-                    const SizedBox(height: Esp.m),
-                    SelectorEscalaSemana(
-                      min: e.min,
-                      max: e.max,
-                      etiquetaMin: e.etiquetaMin,
-                      etiquetaMax: e.etiquetaMax,
+          builder: (context, r) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                titulo,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: cs.primary,
+                      fontWeight: Peso.titulo,
                     ),
-                  ],
-                ],
               ),
+              const SizedBox(height: Esp.s),
+              GloboSemana(
+                texto:
+                    pregunta.isEmpty ? 'Escribe la pregunta arriba.' : pregunta,
+                ancho: r.maxWidth * 0.85,
+              ),
+              if (e != null) ...[
+                const SizedBox(height: Esp.m),
+                SelectorEscalaSemana(
+                  min: e.min,
+                  max: e.max,
+                  etiquetaMin: e.etiquetaMin,
+                  etiquetaMax: e.etiquetaMax,
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );

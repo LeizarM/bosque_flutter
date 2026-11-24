@@ -61,19 +61,28 @@ String documentosLegible(int n) => n == 1 ? '1 documento' : '$n documentos';
 /// Botón lleno en el tono de su acción (Nueva caja en kraft, Reportes en cian).
 ButtonStyle estiloLleno(BuildContext context, Color semilla) {
   final t = tonoDe(context, semilla);
-  return FilledButton.styleFrom(backgroundColor: t.fuerte, foregroundColor: t.sobreFuerte);
+  return FilledButton.styleFrom(
+    backgroundColor: t.fuerte,
+    foregroundColor: t.sobreFuerte,
+  );
 }
 
 /// Botón tonal: el fondo suave del tono y la letra que contrasta con él.
 ButtonStyle estiloTonal(BuildContext context, Color semilla) {
   final t = tonoDe(context, semilla);
-  return FilledButton.styleFrom(backgroundColor: t.fondo, foregroundColor: t.texto);
+  return FilledButton.styleFrom(
+    backgroundColor: t.fondo,
+    foregroundColor: t.texto,
+  );
 }
 
 /// Lo mismo que [estiloTonal] para un `IconButton.filledTonal`.
 ButtonStyle estiloIconoTonal(BuildContext context, Color semilla) {
   final t = tonoDe(context, semilla);
-  return IconButton.styleFrom(backgroundColor: t.fondo, foregroundColor: t.texto);
+  return IconButton.styleFrom(
+    backgroundColor: t.fondo,
+    foregroundColor: t.texto,
+  );
 }
 
 /// Un ícono sobre un cuadrado de su color pleno: la seña de cada dato.
@@ -92,7 +101,9 @@ class IconoTono extends StatelessWidget {
       height: lado,
       decoration: BoxDecoration(
         color: t.fuerte,
-        borderRadius: BorderRadius.circular(lado >= 40 ? Esquina.media : Esquina.chica),
+        borderRadius: BorderRadius.circular(
+          lado >= 40 ? Esquina.media : Esquina.chica,
+        ),
       ),
       child: Icon(icono, size: lado * 0.56, color: t.sobreFuerte),
     );
@@ -120,10 +131,9 @@ class ChipTono extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = neutro ? tonoNeutro(context) : tonoDe(context, semilla);
-    final estilo = Theme.of(context).textTheme.labelMedium?.copyWith(
-      color: t.texto,
-      fontWeight: Peso.titulo,
-    );
+    final estilo = Theme.of(
+      context,
+    ).textTheme.labelMedium?.copyWith(color: t.texto, fontWeight: Peso.titulo);
     return Container(
       padding: EdgeInsets.fromLTRB(icono == null ? Esp.s : 6, 3, Esp.s, 3),
       decoration: BoxDecoration(
@@ -138,7 +148,12 @@ class ChipTono extends StatelessWidget {
             const SizedBox(width: Esp.xs),
           ],
           Flexible(
-            child: Text(texto, maxLines: 1, overflow: TextOverflow.ellipsis, style: estilo),
+            child: Text(
+              texto,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: estilo,
+            ),
           ),
         ],
       ),
@@ -176,7 +191,11 @@ class DatoTono extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icono, size: 16, color: apagado ? cs.onSurfaceVariant : t.fuerte),
+          Icon(
+            icono,
+            size: 16,
+            color: apagado ? cs.onSurfaceVariant : t.fuerte,
+          ),
           const SizedBox(width: Esp.xs),
           Flexible(
             child: Text(
@@ -184,9 +203,9 @@ class DatoTono extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: apagado ? cs.onSurfaceVariant : cs.onSurface,
-                fontFeatures: cifrasTabulares,
-              ),
+                    color: apagado ? cs.onSurfaceVariant : cs.onSurface,
+                    fontFeatures: cifrasTabulares,
+                  ),
             ),
           ),
         ],
@@ -220,16 +239,15 @@ Future<T?> abrirFicha<T>(
   }
   return showDialog<T>(
     context: context,
-    builder:
-        (_) => Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Esquina.media),
-          ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: anchoMaximo),
-            child: builder(false),
-          ),
-        ),
+    builder: (_) => Dialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Esquina.media),
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: anchoMaximo),
+        child: builder(false),
+      ),
+    ),
   );
 }
 
@@ -317,38 +335,37 @@ class PieFicha extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      const Divider(height: 1),
-      Padding(
-        padding: const EdgeInsets.all(Esp.l),
-        // Wrap y no Row: con letra grande en un teléfono el botón principal baja de línea en vez de desbordar.
-        child: Wrap(
-          alignment: WrapAlignment.end,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: Esp.s,
-          runSpacing: Esp.s,
-          children: [
-            TextButton(
-              onPressed: ocupado ? null : () => Navigator.of(context).pop(),
-              child: const Text('Cancelar'),
-            ),
-            FilledButton.icon(
-              style: estiloLleno(context, semilla),
-              onPressed: ocupado ? null : onGuardar,
-              icon:
-                  ocupado
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.all(Esp.l),
+            // Wrap y no Row: con letra grande en un teléfono el botón principal baja de línea en vez de desbordar.
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: Esp.s,
+              runSpacing: Esp.s,
+              children: [
+                TextButton(
+                  onPressed: ocupado ? null : () => Navigator.of(context).pop(),
+                  child: const Text('Cancelar'),
+                ),
+                FilledButton.icon(
+                  style: estiloLleno(context, semilla),
+                  onPressed: ocupado ? null : onGuardar,
+                  icon: ocupado
                       ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : const Icon(Icons.check, size: 18),
-              label: Text(etiqueta),
+                  label: Text(etiqueta),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
-    ],
-  );
+          ),
+        ],
+      );
 }

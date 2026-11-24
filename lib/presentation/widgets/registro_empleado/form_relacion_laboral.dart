@@ -47,10 +47,9 @@ class _FormRelacionLaboralState extends ConsumerState<FormRelacionLaboral> {
   void initState() {
     super.initState();
 
-    _selectedTipoRelacion =
-        widget.relacionInicial?.tipoRel.isNotEmpty == true
-            ? widget.relacionInicial!.tipoRel
-            : null;
+    _selectedTipoRelacion = widget.relacionInicial?.tipoRel.isNotEmpty == true
+        ? widget.relacionInicial!.tipoRel
+        : null;
 
     final initialMotivoFin = widget.relacionInicial?.motivoFin?.trim();
     _selectedMotivoFin =
@@ -241,9 +240,8 @@ class _FormRelacionLaboralState extends ConsumerState<FormRelacionLaboral> {
                 child: CustomDatePicker(
                   controller: _fechaInicioController,
                   label: 'Fecha de Inicio *',
-                  validator:
-                      (val) =>
-                          (val == null || val.isEmpty) ? 'Requerido' : null,
+                  validator: (val) =>
+                      (val == null || val.isEmpty) ? 'Requerido' : null,
                   lastDate: DateTime(2050),
                   firstDate: DateTime(1900),
                 ),
@@ -252,8 +250,8 @@ class _FormRelacionLaboralState extends ConsumerState<FormRelacionLaboral> {
             child: CustomDatePicker(
               controller: _fechaInicioController,
               label: 'Fecha de Inicio *',
-              validator:
-                  (val) => (val == null || val.isEmpty) ? 'Requerido' : null,
+              validator: (val) =>
+                  (val == null || val.isEmpty) ? 'Requerido' : null,
               lastDate: DateTime(2050),
               firstDate: DateTime(1900),
             ),
@@ -277,9 +275,8 @@ class _FormRelacionLaboralState extends ConsumerState<FormRelacionLaboral> {
                 child: CustomDatePicker(
                   controller: _fechaInicioController,
                   label: 'Fecha de Inicio *',
-                  validator:
-                      (val) =>
-                          (val == null || val.isEmpty) ? 'Requerido' : null,
+                  validator: (val) =>
+                      (val == null || val.isEmpty) ? 'Requerido' : null,
                   lastDate: DateTime(2050),
                   firstDate: DateTime(1900),
                 ),
@@ -288,8 +285,8 @@ class _FormRelacionLaboralState extends ConsumerState<FormRelacionLaboral> {
             child: CustomDatePicker(
               controller: _fechaInicioController,
               label: 'Fecha de Inicio *',
-              validator:
-                  (val) => (val == null || val.isEmpty) ? 'Requerido' : null,
+              validator: (val) =>
+                  (val == null || val.isEmpty) ? 'Requerido' : null,
               lastDate: DateTime(2050),
               firstDate: DateTime(1900),
             ),
@@ -331,18 +328,17 @@ class _FormRelacionLaboralState extends ConsumerState<FormRelacionLaboral> {
               ),
               Switch(
                 value: _esActivo,
-                onChanged:
-                    widget.forceInactivo
-                        ? null
-                        : (value) {
-                          setState(() {
-                            _esActivo = value;
-                            if (_esActivo) {
-                              _fechaFinController.clear();
-                              _selectedMotivoFin = null;
-                            }
-                          });
-                        },
+                onChanged: widget.forceInactivo
+                    ? null
+                    : (value) {
+                        setState(() {
+                          _esActivo = value;
+                          if (_esActivo) {
+                            _fechaFinController.clear();
+                            _selectedMotivoFin = null;
+                          }
+                        });
+                      },
                 activeColor: Colors.green,
                 inactiveThumbColor: Colors.red,
               ),
@@ -389,7 +385,8 @@ class _FormRelacionLaboralState extends ConsumerState<FormRelacionLaboral> {
             setState(() => _selectedMotivoFin = newValue);
           },
           getName: (e) => e.nombre,
-          getCode: (e) => e.nombre, // Guardar la DESCRIPCION (ej. "RETIRO VOLUNTARIO", "RETIRO FORZOSO")
+          getCode: (e) => e
+              .nombre, // Guardar la DESCRIPCION (ej. "RETIRO VOLUNTARIO", "RETIRO FORZOSO")
           validator: (val) {
             if (!_esActivo && (val == null || val.isEmpty)) {
               return 'Requerido';

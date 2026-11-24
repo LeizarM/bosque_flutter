@@ -20,10 +20,15 @@ import 'package:bosque_flutter/presentation/widgets/examenes/resultado_examen.da
 /// Cada cuánto se actualiza el espejo.
 const Duration kRefrescoEspejo = Duration(seconds: 3);
 
-Future<void> abrirEspejo(BuildContext context, {required BigInt codExamen, String? nombre}) =>
+Future<void> abrirEspejo(
+  BuildContext context, {
+  required BigInt codExamen,
+  String? nombre,
+}) =>
     mostrarFormulario<void>(
       context,
-      (completa) => EspejoExamen(codExamen: codExamen, nombre: nombre, completa: completa),
+      (completa) => EspejoExamen(
+          codExamen: codExamen, nombre: nombre, completa: completa),
     );
 
 /// El indicador de conexión del panel: pastilla con icono en el color del estado.
@@ -34,7 +39,8 @@ class IndicadorConexion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (tono, icono, texto) = switch ((conexion ?? '').trim().toUpperCase()) {
+    final (tono, icono, texto) =
+        switch ((conexion ?? '').trim().toUpperCase()) {
       'CONECTADO' => (TonoExamen.principal, Icons.wifi, 'Conectado'),
       'INACTIVO' => (TonoExamen.terciario, Icons.snooze, 'Inactivo'),
       'DESCONECTADO' => (TonoExamen.alerta, Icons.wifi_off, 'Desconectado'),
@@ -42,16 +48,20 @@ class IndicadorConexion extends StatelessWidget {
     };
     return Semantics(
       label: 'Conexión: $texto',
-      child:
-          tono == null
-              ? Text(texto, style: context.apagado())
-              : PastillaExamen(texto: texto, tono: tono, icono: icono),
+      child: tono == null
+          ? Text(texto, style: context.apagado())
+          : PastillaExamen(texto: texto, tono: tono, icono: icono),
     );
   }
 }
 
 class EspejoExamen extends ConsumerStatefulWidget {
-  const EspejoExamen({super.key, required this.codExamen, required this.completa, this.nombre});
+  const EspejoExamen({
+    super.key,
+    required this.codExamen,
+    required this.completa,
+    this.nombre,
+  });
 
   final BigInt codExamen;
   final bool completa;
@@ -61,8 +71,12 @@ class EspejoExamen extends ConsumerStatefulWidget {
   ConsumerState<EspejoExamen> createState() => _EspejoExamenState();
 }
 
-class _EspejoExamenState extends ConsumerState<EspejoExamen> with WidgetsBindingObserver {
-  late final SondeoPeriodico _sondeo = SondeoPeriodico(consultar: _consultar, intervalo: kRefrescoEspejo);
+class _EspejoExamenState extends ConsumerState<EspejoExamen>
+    with WidgetsBindingObserver {
+  late final SondeoPeriodico _sondeo = SondeoPeriodico(
+    consultar: _consultar,
+    intervalo: kRefrescoEspejo,
+  );
   List<TcpeEspejoItemEntity>? _filas;
   Object? _error;
   DateTime? _leido;
@@ -78,7 +92,8 @@ class _EspejoExamenState extends ConsumerState<EspejoExamen> with WidgetsBinding
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    _sondeo.visible = state == AppLifecycleState.resumed || state == AppLifecycleState.inactive;
+    _sondeo.visible = state == AppLifecycleState.resumed ||
+        state == AppLifecycleState.inactive;
   }
 
   @override
@@ -90,7 +105,8 @@ class _EspejoExamenState extends ConsumerState<EspejoExamen> with WidgetsBinding
 
   Future<void> _consultar() async {
     try {
-      final filas = await ref.read(examenesRepositoryProvider).espejo(widget.codExamen);
+      final filas =
+          await ref.read(examenesRepositoryProvider).espejo(widget.codExamen);
       if (!mounted) return;
       setState(() {
         _filas = filas;
@@ -104,23 +120,36 @@ class _EspejoExamenState extends ConsumerState<EspejoExamen> with WidgetsBinding
 
   @override
   Widget build(BuildContext context) => MarcoFormulario(
-    titulo: 'En vivo · ${widget.nombre ?? 'Examen N° ${widget.codExamen}'}',
-    icono: Icons.sensors,
-    completa: widget.completa,
-    ancho: 820,
-    cuerpo: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (_error != null) MensajeError(error: _error, compacto: true, onReintentar: _sondeo.ahora),
-        if (_filas == null && _error == null)
-          const SizedBox(height: 280, child: EsqueletoLista(filas: 4, altoFila: 52))
-        else if (_filas != null)
-          VistaEspejo(filas: _filas!, leido: _leido),
-      ],
-    ),
-    acciones: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cerrar'))],
-  );
+        titulo: 'En vivo · ${widget.nombre ?? 'Examen N° ${widget.codExamen}'}',
+        icono: Icons.sensors,
+        completa: widget.completa,
+        ancho: 820,
+        cuerpo: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_error != null)
+              MensajeError(
+                error: _error,
+                compacto: true,
+                onReintentar: _sondeo.ahora,
+              ),
+            if (_filas == null && _error == null)
+              const SizedBox(
+                height: 280,
+                child: EsqueletoLista(filas: 4, altoFila: 52),
+              )
+            else if (_filas != null)
+              VistaEspejo(filas: _filas!, leido: _leido),
+          ],
+        ),
+        acciones: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cerrar'),
+          ),
+        ],
+      );
 }
 
 /// Lo que se ve del evaluado: cabecera con su estado y la pregunta actual en
@@ -134,12 +163,16 @@ class VistaEspejo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (filas.isEmpty) {
-      return const NotaDelDato(texto: 'Este examen no está en curso: no hay nada que mostrar en vivo.');
+      return const NotaDelDato(
+        texto: 'Este examen no está en curso: no hay nada que mostrar en vivo.',
+      );
     }
     final f = filas.first;
     final pregunta = TcpeEspejoItemEntity.preguntaActualDe(filas);
-    final enCurso = EstadoExamenTcpe.desde(f.estado) == EstadoExamenTcpe.enCurso;
-    final pasados = leido == null ? 0 : DateTime.now().difference(leido!).inSeconds;
+    final enCurso =
+        EstadoExamenTcpe.desde(f.estado) == EstadoExamenTcpe.enCurso;
+    final pasados =
+        leido == null ? 0 : DateTime.now().difference(leido!).inSeconds;
     final quedan = (f.segundosRestantes - pasados).clamp(0, 1 << 31);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -152,12 +185,21 @@ class VistaEspejo extends StatelessWidget {
           children: [
             IndicadorConexion(f.conexion),
             EtiquetaEstadoExamen(EstadoExamenTcpe.desde(f.estado)),
-            if (enCurso) Text('Quedan ${CronometroExamen.formato(quedan)}', style: context.numero(fuerte: true)),
+            if (enCurso)
+              Text(
+                'Quedan ${CronometroExamen.formato(quedan)}',
+                style: context.numero(fuerte: true),
+              ),
             Text(
-              f.ordenActual == null ? 'Sin pregunta abierta' : 'Pregunta ${f.ordenActual} de ${f.totalPreguntas}',
+              f.ordenActual == null
+                  ? 'Sin pregunta abierta'
+                  : 'Pregunta ${f.ordenActual} de ${f.totalPreguntas}',
               style: context.numero(),
             ),
-            Text('${f.respondidas} de ${f.totalPreguntas} respondidas', style: context.apagado()),
+            Text(
+              '${f.respondidas} de ${f.totalPreguntas} respondidas',
+              style: context.apagado(),
+            ),
           ],
         ),
         const SizedBox(height: Esp.m),
@@ -166,7 +208,11 @@ class VistaEspejo extends StatelessWidget {
           alto: 6,
           tramos: [
             TramoTira(f.respondidas, 'respondidas', TonoTramo.hecho),
-            TramoTira((f.totalPreguntas - f.respondidas).clamp(0, f.totalPreguntas), 'sin responder', TonoTramo.pendiente),
+            TramoTira(
+              (f.totalPreguntas - f.respondidas).clamp(0, f.totalPreguntas),
+              'sin responder',
+              TonoTramo.pendiente,
+            ),
           ],
         ),
         const SizedBox(height: Esp.l),
@@ -176,10 +222,16 @@ class VistaEspejo extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(Esp.l),
             decoration: BoxDecoration(
-              border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+              border: Border.all(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
               borderRadius: BorderRadius.circular(Esquina.media),
             ),
-            child: CuerpoPreguntaDevuelta(pregunta: pregunta, columnas: 2, paraEvaluador: true),
+            child: CuerpoPreguntaDevuelta(
+              pregunta: pregunta,
+              columnas: 2,
+              paraEvaluador: true,
+            ),
           ),
       ],
     );

@@ -196,61 +196,60 @@ class IndemnizacionHistorialTable extends StatelessWidget {
                     ),
                   ),
                 ],
-                rows:
-                    items.map((e) {
-                      return DataRow(
-                        cells: [
-                          DataCell(Text('${e.nro ?? ''}')),
-                          DataCell(
-                            SizedBox(
-                              width: constraints.maxWidth * 0.35,
-                              child: Text(
-                                e.empleadoNombres ?? '',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w500,
-                                ),
+                rows: items.map((e) {
+                  return DataRow(
+                    cells: [
+                      DataCell(Text('${e.nro ?? ''}')),
+                      DataCell(
+                        SizedBox(
+                          width: constraints.maxWidth * 0.35,
+                          child: Text(
+                            e.empleadoNombres ?? '',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ),
+                      DataCell(
+                        Text(
+                          e.fechaIndemnizacion != null
+                              ? '${e.fechaIndemnizacion!.day.toString().padLeft(2, '0')}/${e.fechaIndemnizacion!.month.toString().padLeft(2, '0')}/${e.fechaIndemnizacion!.year}'
+                              : '',
+                        ),
+                      ),
+                      DataCell(
+                        Text(
+                          fmtMoneda.format(e.montoIndemnizacion ?? 0),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      DataCell(
+                        SizedBox(
+                          width: constraints.maxWidth * 0.20,
+                          child: Text(e.descripcion ?? ''),
+                        ),
+                      ),
+                      DataCell(
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            PermissionWidget(
+                              buttonName: 'btnEditarIndemnizacion',
+                              child: IconButton(
+                                icon: const Icon(Icons.edit, size: 20),
+                                color: cs.primary,
+                                onPressed: () => onEdit(e),
                               ),
                             ),
-                          ),
-                          DataCell(
-                            Text(
-                              e.fechaIndemnizacion != null
-                                  ? '${e.fechaIndemnizacion!.day.toString().padLeft(2, '0')}/${e.fechaIndemnizacion!.month.toString().padLeft(2, '0')}/${e.fechaIndemnizacion!.year}'
-                                  : '',
-                            ),
-                          ),
-                          DataCell(
-                            Text(
-                              fmtMoneda.format(e.montoIndemnizacion ?? 0),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          DataCell(
-                            SizedBox(
-                              width: constraints.maxWidth * 0.20,
-                              child: Text(e.descripcion ?? ''),
-                            ),
-                          ),
-                          DataCell(
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                PermissionWidget(
-                                  buttonName: 'btnEditarIndemnizacion',
-                                  child: IconButton(
-                                    icon: const Icon(Icons.edit, size: 20),
-                                    color: cs.primary,
-                                    onPressed: () => onEdit(e),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      );
-                    }).toList(),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+                }).toList(),
               ),
             ),
           ),
@@ -259,5 +258,3 @@ class IndemnizacionHistorialTable extends StatelessWidget {
     );
   }
 }
-
-

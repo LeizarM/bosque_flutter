@@ -257,23 +257,25 @@ class _SeccionFotoState extends ConsumerState<SeccionFoto> {
                       tag: 'empleado-imagen-${widget.codEmpleado}',
                       child: GestureDetector(
                         onTap: () => _mostrarImagenCompleta(context, photoSize),
-                        child:
-                            _imageBytes != null
-                                ? ClipOval(
-                                  child: Image.memory(
-                                    _imageBytes!,
-                                    fit: BoxFit.cover,
-                                    width: photoSize,
-                                    height: photoSize,
-                                  ),
-                                )
-                                : CircleAvatar(
-                                  radius: photoSize / 2,
-                                  backgroundImage: NetworkImage(_getImageUrl(), headers: DioClient.encabezadosImagen()),
-                                  onBackgroundImageError: (_, __) {
-                                    setState(() => _imageBytes = null);
-                                  },
+                        child: _imageBytes != null
+                            ? ClipOval(
+                                child: Image.memory(
+                                  _imageBytes!,
+                                  fit: BoxFit.cover,
+                                  width: photoSize,
+                                  height: photoSize,
                                 ),
+                              )
+                            : CircleAvatar(
+                                radius: photoSize / 2,
+                                backgroundImage: NetworkImage(
+                                  _getImageUrl(),
+                                  headers: DioClient.encabezadosImagen(),
+                                ),
+                                onBackgroundImageError: (_, __) {
+                                  setState(() => _imageBytes = null);
+                                },
+                              ),
                       ),
                     ),
 
@@ -376,11 +378,10 @@ class _SeccionFotoState extends ConsumerState<SeccionFoto> {
                               child: IconButton(
                                 icon: const Icon(Icons.close),
                                 color: Colors.white,
-                                onPressed:
-                                    () => setState(() {
-                                      _imageBytes = null;
-                                      imagenSeleccionada = null;
-                                    }),
+                                onPressed: () => setState(() {
+                                  _imageBytes = null;
+                                  imagenSeleccionada = null;
+                                }),
                                 tooltip: 'Cancelar',
                               ),
                             ),
@@ -415,10 +416,13 @@ class _SeccionFotoState extends ConsumerState<SeccionFoto> {
               maxScale: 4,
               child: Hero(
                 tag: 'empleado-imagen-${widget.codEmpleado}',
-                child:
-                    _imageBytes != null
-                        ? Image.memory(_imageBytes!, fit: BoxFit.contain)
-                        : Image.network(_getImageUrl(), headers: DioClient.encabezadosImagen(), fit: BoxFit.contain),
+                child: _imageBytes != null
+                    ? Image.memory(_imageBytes!, fit: BoxFit.contain)
+                    : Image.network(
+                        _getImageUrl(),
+                        headers: DioClient.encabezadosImagen(),
+                        fit: BoxFit.contain,
+                      ),
               ),
             ),
           ),

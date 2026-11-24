@@ -91,19 +91,23 @@ class _DialogoAccionChequeState extends ConsumerState<_DialogoAccionCheque> {
   }
 
   /// Los estados entre los que se elige, o null si el estado es fijo.
-  List<OpcionChequeEntity>? _opciones(CatalogosChequeEntity c) => switch (_tipo) {
-    TipoAccionCheque.fechaCobro => c.accionesFechaCobro,
-    TipoAccionCheque.cerrarSinVerificacion => c.accionesCierreSinVerificacion,
-    _ => null,
-  };
+  List<OpcionChequeEntity>? _opciones(
+    CatalogosChequeEntity c,
+  ) =>
+      switch (_tipo) {
+        TipoAccionCheque.fechaCobro => c.accionesFechaCobro,
+        TipoAccionCheque.cerrarSinVerificacion =>
+          c.accionesCierreSinVerificacion,
+        _ => null,
+      };
 
   /// El estado que fija el propio boton: DEV al devolver, COB al cerrar con
   /// verificacion.
   String? get _estadoFijo => switch (_tipo) {
-    TipoAccionCheque.devolver => AccionChequeEntity.devuelto,
-    TipoAccionCheque.cerrarConVerificacion => AccionChequeEntity.cobrado,
-    _ => null,
-  };
+        TipoAccionCheque.devolver => AccionChequeEntity.devuelto,
+        TipoAccionCheque.cerrarConVerificacion => AccionChequeEntity.cobrado,
+        _ => null,
+      };
 
   /// La nueva fecha de cobro no tiene tope con `btnEditar3CH` o siendo
   /// administrador; sin eso, +-28 dias de la fecha del cheque.
@@ -111,10 +115,9 @@ class _DialogoAccionChequeState extends ConsumerState<_DialogoAccionCheque> {
       ref.read(permisosChequeProvider).fechaCobroSinLimite ||
       widget.cheque.cheque.fechaCheque == null;
 
-  ({DateTime desde, DateTime hasta})? get _rango =>
-      _sinLimite
-          ? null
-          : ReglasCheque.rangoCobro(widget.cheque.cheque.fechaCheque!);
+  ({DateTime desde, DateTime hasta})? get _rango => _sinLimite
+      ? null
+      : ReglasCheque.rangoCobro(widget.cheque.cheque.fechaCheque!);
 
   Future<void> _guardar() async {
     setState(() => _intentado = true);
@@ -130,10 +133,10 @@ class _DialogoAccionChequeState extends ConsumerState<_DialogoAccionCheque> {
       estado: _estadoFijo ?? _estado,
       nroSap: _tipo.cierra ? _nroSap.text.trim() : null,
       observacion: obs.isEmpty ? null : obs,
-      conVerificacion: _tipo.cierra
-          ? _tipo == TipoAccionCheque.cerrarConVerificacion
-          : null,
-      nuevaFechaCobro: _tipo == TipoAccionCheque.fechaCobro ? _nuevaFechaCobro : null,
+      conVerificacion:
+          _tipo.cierra ? _tipo == TipoAccionCheque.cerrarConVerificacion : null,
+      nuevaFechaCobro:
+          _tipo == TipoAccionCheque.fechaCobro ? _nuevaFechaCobro : null,
     );
 
     final ops = ref.read(operacionesChequesProvider.notifier);
@@ -141,18 +144,18 @@ class _DialogoAccionChequeState extends ConsumerState<_DialogoAccionCheque> {
       TipoAccionCheque.fechaCobro => await ops.cambiarFechaCobro(pedido),
       TipoAccionCheque.devolver => await ops.devolver(pedido),
       TipoAccionCheque.cerrarConVerificacion ||
-      TipoAccionCheque.cerrarSinVerificacion => await ops.cerrar(pedido),
+      TipoAccionCheque.cerrarSinVerificacion =>
+        await ops.cerrar(pedido),
     };
     // El error, si lo hubo, queda en el estado y se dibuja en el dialogo.
     if (id == null || !mounted) return;
     avisar(
-      context,
-      switch (_tipo) {
-        TipoAccionCheque.fechaCobro => 'Fecha de cobro actualizada.',
-        TipoAccionCheque.devolver => 'Devolución registrada.',
-        _ => 'Cheque cerrado.',
-      },
-    );
+        context,
+        switch (_tipo) {
+          TipoAccionCheque.fechaCobro => 'Fecha de cobro actualizada.',
+          TipoAccionCheque.devolver => 'Devolución registrada.',
+          _ => 'Cheque cerrado.',
+        });
     Navigator.of(context).pop(true);
   }
 
@@ -164,8 +167,7 @@ class _DialogoAccionChequeState extends ConsumerState<_DialogoAccionCheque> {
     final errorServidor = ref.watch(
       operacionesChequesProvider.select((s) => s.error),
     );
-    final catalogos =
-        ref.watch(catalogosChequeProvider).valueOrNull ??
+    final catalogos = ref.watch(catalogosChequeProvider).valueOrNull ??
         CatalogosChequeEntity.vacio;
     final c = widget.cheque;
     final opciones = _opciones(catalogos);
@@ -178,19 +180,21 @@ class _DialogoAccionChequeState extends ConsumerState<_DialogoAccionCheque> {
           ErrorServidorCheque(errorServidor),
           const SizedBox(height: Esp.l),
         ],
-        Text(switch (_tipo) {
-          TipoAccionCheque.fechaCobro =>
-            'Cambia la fecha de cobro del cheque y deja constancia en el '
-                'historial. Fecha de cobro actual: '
-                '${textoFecha(c.cheque.fechaCobrar)}.',
-          TipoAccionCheque.devolver =>
-            'Registra que el cheque volvió de cobranza.',
-          TipoAccionCheque.cerrarConVerificacion =>
-            'Cierra el cheque como cobrado. Pide el nro. de SAP.',
-          TipoAccionCheque.cerrarSinVerificacion =>
-            'Cierra el cheque sin verificación de depósito: elige cómo se '
-                'resolvió. Pide el nro. de SAP.',
-        }, style: context.apagado()),
+        Text(
+            switch (_tipo) {
+              TipoAccionCheque.fechaCobro =>
+                'Cambia la fecha de cobro del cheque y deja constancia en el '
+                    'historial. Fecha de cobro actual: '
+                    '${textoFecha(c.cheque.fechaCobrar)}.',
+              TipoAccionCheque.devolver =>
+                'Registra que el cheque volvió de cobranza.',
+              TipoAccionCheque.cerrarConVerificacion =>
+                'Cierra el cheque como cobrado. Pide el nro. de SAP.',
+              TipoAccionCheque.cerrarSinVerificacion =>
+                'Cierra el cheque sin verificación de depósito: elige cómo se '
+                    'resolvió. Pide el nro. de SAP.',
+            },
+            style: context.apagado()),
         const SizedBox(height: Esp.l),
         CampoFechaCheque(
           etiqueta: 'Fecha de la acción',
@@ -198,11 +202,9 @@ class _DialogoAccionChequeState extends ConsumerState<_DialogoAccionCheque> {
           primera: _hoy,
           ultima: DateTime(_hoy.year + 2),
           onCambio: (f) => setState(() => _fecha = f),
-          validar:
-              (f) =>
-                  f != null && f.isBefore(_hoy)
-                      ? 'La fecha no puede ser anterior a hoy.'
-                      : null,
+          validar: (f) => f != null && f.isBefore(_hoy)
+              ? 'La fecha no puede ser anterior a hoy.'
+              : null,
         ),
         const SizedBox(height: Esp.l),
         if (opciones != null)
@@ -250,13 +252,12 @@ class _DialogoAccionChequeState extends ConsumerState<_DialogoAccionCheque> {
             valor: _nuevaFechaCobro,
             primera: rango?.desde,
             ultima: rango?.hasta,
-            ayuda:
-                rango == null
-                    ? null
-                    : 'Entre ${textoFecha(rango.desde)} y '
-                        '${textoFecha(rango.hasta)}: '
-                        '${ReglasCheque.diasToleranciaCobro} días a cada lado '
-                        'de la fecha del cheque.',
+            ayuda: rango == null
+                ? null
+                : 'Entre ${textoFecha(rango.desde)} y '
+                    '${textoFecha(rango.hasta)}: '
+                    '${ReglasCheque.diasToleranciaCobro} días a cada lado '
+                    'de la fecha del cheque.',
             onCambio: (f) => setState(() => _nuevaFechaCobro = f),
             validar: (f) {
               final cheque = c.cheque.fechaCheque;

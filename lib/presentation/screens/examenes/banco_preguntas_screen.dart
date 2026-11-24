@@ -40,7 +40,8 @@ class BancoPreguntasScreen extends ConsumerWidget {
         final compacto = r.maxWidth < anchoTablaExamenes;
         final margen = compacto ? Esp.l : Esp.xl;
         final filtro = ref.watch(_filtroProvider);
-        final categorias = ref.watch(tcpeCategoriasProvider).valueOrNull ?? const <TcpeClasificacionEntity>[];
+        final categorias = ref.watch(tcpeCategoriasProvider).valueOrNull ??
+            const <TcpeClasificacionEntity>[];
 
         void elegirCategoria(TcpeClasificacionEntity? c) =>
             ref.read(_filtroProvider.notifier).state = (
@@ -53,20 +54,37 @@ class BancoPreguntasScreen extends ConsumerWidget {
         final activas = categorias.where((c) => c.activo).toList();
 
         Future<void> nueva() async {
-          final ok = await editarPregunta(context, codClasificacion: filtro.codClasificacion, categorias: activas);
+          final ok = await editarPregunta(
+            context,
+            codClasificacion: filtro.codClasificacion,
+            categorias: activas,
+          );
           if (ok) ref.invalidate(tcpePreguntasProvider);
         }
 
         Future<void> importar() async {
-          final ok = await abrirImportacionPreguntas(context, codClasificacion: filtro.codClasificacion, categorias: activas);
+          final ok = await abrirImportacionPreguntas(
+            context,
+            codClasificacion: filtro.codClasificacion,
+            categorias: activas,
+          );
           if (ok) ref.invalidate(tcpePreguntasProvider);
         }
 
-        void limpiar() =>
-            ref.read(_filtroProvider.notifier).state = (codArea: null, codClasificacion: null, activo: true, texto: '');
+        void limpiar() => ref.read(_filtroProvider.notifier).state = (
+              codArea: null,
+              codClasificacion: null,
+              activo: true,
+              texto: '',
+            );
 
         final lista = Padding(
-          padding: EdgeInsets.fromLTRB(conPanel ? Esp.xl : margen, Esp.l, margen, compacto ? 0 : Esp.l),
+          padding: EdgeInsets.fromLTRB(
+            conPanel ? Esp.xl : margen,
+            Esp.l,
+            margen,
+            compacto ? 0 : Esp.l,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -74,7 +92,8 @@ class BancoPreguntasScreen extends ConsumerWidget {
                 ceja: 'Exámenes · Banco',
                 titulo: 'Banco de preguntas',
                 icono: Icons.quiz_outlined,
-                detalle: 'Cada examen sortea sus preguntas de aquí. Una pregunta ya usada se desactiva en vez de borrarse.',
+                detalle:
+                    'Cada examen sortea sus preguntas de aquí. Una pregunta ya usada se desactiva en vez de borrarse.',
                 compacto: compacto,
                 acciones: [
                   if (!conPanel)
@@ -113,34 +132,32 @@ class BancoPreguntasScreen extends ConsumerWidget {
         );
 
         return Scaffold(
-          floatingActionButton:
-              compacto
-                  ? FloatingActionButton.extended(
-                    onPressed: nueva,
-                    icon: const Icon(Icons.add),
-                    label: const Text('Nueva pregunta'),
-                  )
-                  : null,
-          body:
-              conPanel
-                  ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(
-                        width: 320,
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.all(Esp.l),
-                          child: CatalogoCategorias(
-                            elegida: filtro.codClasificacion,
-                            onElegir: elegirCategoria,
-                          ),
+          floatingActionButton: compacto
+              ? FloatingActionButton.extended(
+                  onPressed: nueva,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Nueva pregunta'),
+                )
+              : null,
+          body: conPanel
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      width: 320,
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(Esp.l),
+                        child: CatalogoCategorias(
+                          elegida: filtro.codClasificacion,
+                          onElegir: elegirCategoria,
                         ),
                       ),
-                      const VerticalDivider(width: 1),
-                      Expanded(child: lista),
-                    ],
-                  )
-                  : lista,
+                    ),
+                    const VerticalDivider(width: 1),
+                    Expanded(child: lista),
+                  ],
+                )
+              : lista,
         );
       },
     );
@@ -151,34 +168,37 @@ class BancoPreguntasScreen extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder:
-          (ctx) => DraggableScrollableSheet(
-            expand: false,
-            initialChildSize: 0.75,
-            maxChildSize: 0.95,
-            builder:
-                (ctx, scroll) => Consumer(
-                  builder: (ctx, ref, _) {
-                    final filtro = ref.watch(_filtroProvider);
-                    return SingleChildScrollView(
-                      controller: scroll,
-                      padding: const EdgeInsets.fromLTRB(Esp.l, 0, Esp.l, Esp.xl),
-                      child: CatalogoCategorias(
-                        elegida: filtro.codClasificacion,
-                        onElegir: (c) {
-                          ref.read(_filtroProvider.notifier).state = (
-                            codArea: c?.codArea ?? filtro.codArea,
-                            codClasificacion: c?.codClasificacion,
-                            activo: filtro.activo,
-                            texto: filtro.texto,
-                          );
-                          Navigator.pop(ctx);
-                        },
-                      ),
-                    );
-                  },
-                ),
-          ),
+      builder: (ctx) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.75,
+        maxChildSize: 0.95,
+        builder: (ctx, scroll) => Consumer(
+          builder: (ctx, ref, _) {
+            final filtro = ref.watch(_filtroProvider);
+            return SingleChildScrollView(
+              controller: scroll,
+              padding: const EdgeInsets.fromLTRB(
+                Esp.l,
+                0,
+                Esp.l,
+                Esp.xl,
+              ),
+              child: CatalogoCategorias(
+                elegida: filtro.codClasificacion,
+                onElegir: (c) {
+                  ref.read(_filtroProvider.notifier).state = (
+                    codArea: c?.codArea ?? filtro.codArea,
+                    codClasificacion: c?.codClasificacion,
+                    activo: filtro.activo,
+                    texto: filtro.texto,
+                  );
+                  Navigator.pop(ctx);
+                },
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 }
@@ -194,7 +214,9 @@ class _Filtros extends ConsumerStatefulWidget {
 }
 
 class _FiltrosState extends ConsumerState<_Filtros> {
-  late final _texto = TextEditingController(text: ref.read(_filtroProvider).texto);
+  late final _texto = TextEditingController(
+    text: ref.read(_filtroProvider).texto,
+  );
   Timer? _pausa;
 
   @override
@@ -204,14 +226,16 @@ class _FiltrosState extends ConsumerState<_Filtros> {
     super.dispose();
   }
 
-  void _cambiar(FiltroPreguntas f) => ref.read(_filtroProvider.notifier).state = f;
+  void _cambiar(FiltroPreguntas f) =>
+      ref.read(_filtroProvider.notifier).state = f;
 
   @override
   Widget build(BuildContext context) {
     final f = ref.watch(_filtroProvider);
     final areas = ref.watch(tcpeAreasProvider).valueOrNull ?? const [];
-    final activos =
-        (f.codArea != null ? 1 : 0) + (f.codClasificacion != null ? 1 : 0) + (f.activo != true ? 1 : 0);
+    final activos = (f.codArea != null ? 1 : 0) +
+        (f.codClasificacion != null ? 1 : 0) +
+        (f.activo != true ? 1 : 0);
     final categoriasDelArea = [
       for (final c in widget.categorias)
         if (f.codArea == null || c.codArea == f.codArea) c,
@@ -225,24 +249,33 @@ class _FiltrosState extends ConsumerState<_Filtros> {
           prefixIcon: const Icon(Icons.search, size: 20),
           hintText: 'Buscar en el texto de la pregunta',
           border: const OutlineInputBorder(),
-          suffixIcon:
-              _texto.text.isEmpty
-                  ? null
-                  : IconButton(
-                    tooltip: 'Borrar búsqueda',
-                    icon: const Icon(Icons.close, size: 18),
-                    onPressed: () {
-                      _texto.clear();
-                      _cambiar((codArea: f.codArea, codClasificacion: f.codClasificacion, activo: f.activo, texto: ''));
-                    },
-                  ),
+          suffixIcon: _texto.text.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: 'Borrar búsqueda',
+                  icon: const Icon(Icons.close, size: 18),
+                  onPressed: () {
+                    _texto.clear();
+                    _cambiar((
+                      codArea: f.codArea,
+                      codClasificacion: f.codClasificacion,
+                      activo: f.activo,
+                      texto: '',
+                    ));
+                  },
+                ),
         ),
         onChanged: (t) {
           setState(() {});
           _pausa?.cancel();
           _pausa = Timer(const Duration(milliseconds: 400), () {
             final ahora = ref.read(_filtroProvider);
-            _cambiar((codArea: ahora.codArea, codClasificacion: ahora.codClasificacion, activo: ahora.activo, texto: t.trim()));
+            _cambiar((
+              codArea: ahora.codArea,
+              codClasificacion: ahora.codClasificacion,
+              activo: ahora.activo,
+              texto: t.trim(),
+            ));
           });
         },
       ),
@@ -254,23 +287,43 @@ class _FiltrosState extends ConsumerState<_Filtros> {
         FiltrosExamenes(
           compacto: widget.compacto,
           activos: activos,
-          onLimpiar: () => _cambiar((codArea: null, codClasificacion: null, activo: true, texto: f.texto)),
+          onLimpiar: () => _cambiar((
+            codArea: null,
+            codClasificacion: null,
+            activo: true,
+            texto: f.texto,
+          )),
           campos: [
             if (!widget.compacto) busqueda,
             ComboFiltro<BigInt>(
               etiqueta: 'Área',
               valor: f.codArea,
               textoTodos: 'Todas',
-              opciones: [for (final a in areas) (a.codArea, a.nombreArea ?? '')],
-              onCambio: (v) => _cambiar((codArea: v, codClasificacion: null, activo: f.activo, texto: f.texto)),
+              opciones: [
+                for (final a in areas) (a.codArea, a.nombreArea ?? ''),
+              ],
+              onCambio: (v) => _cambiar((
+                codArea: v,
+                codClasificacion: null,
+                activo: f.activo,
+                texto: f.texto,
+              )),
             ),
             ComboFiltro<BigInt>(
               etiqueta: 'Categoría',
               valor: f.codClasificacion,
               textoTodos: 'Todas',
               ancho: 260,
-              opciones: [for (final c in categoriasDelArea) (c.codClasificacion, c.nombre ?? '')],
-              onCambio: (v) => _cambiar((codArea: f.codArea, codClasificacion: v, activo: f.activo, texto: f.texto)),
+              opciones: [
+                for (final c in categoriasDelArea)
+                  (c.codClasificacion, c.nombre ?? ''),
+              ],
+              onCambio: (v) => _cambiar((
+                codArea: f.codArea,
+                codClasificacion: v,
+                activo: f.activo,
+                texto: f.texto,
+              )),
             ),
             ComboFiltro<bool>(
               etiqueta: 'Estado',
@@ -278,7 +331,12 @@ class _FiltrosState extends ConsumerState<_Filtros> {
               textoTodos: 'Activas e inactivas',
               ancho: 200,
               opciones: const [(true, 'Activas'), (false, 'Inactivas')],
-              onCambio: (v) => _cambiar((codArea: f.codArea, codClasificacion: f.codClasificacion, activo: v, texto: f.texto)),
+              onCambio: (v) => _cambiar((
+                codArea: f.codArea,
+                codClasificacion: f.codClasificacion,
+                activo: v,
+                texto: f.texto,
+              )),
             ),
           ],
         ),
@@ -305,137 +363,203 @@ class _ListaPreguntas extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final datos = ref.watch(tcpePreguntasProvider(filtro));
-    final categoriaVacia = filtro.texto.isEmpty && filtro.codClasificacion != null && filtro.activo == true;
-    final sinFiltros = filtro.texto.isEmpty && filtro.codClasificacion == null && filtro.codArea == null;
+    final categoriaVacia = filtro.texto.isEmpty &&
+        filtro.codClasificacion != null &&
+        filtro.activo == true;
+    final sinFiltros = filtro.texto.isEmpty &&
+        filtro.codClasificacion == null &&
+        filtro.codArea == null;
     return datos.when(
       skipLoadingOnReload: true,
       loading: () => const EsqueletoLista(),
-      error: (e, _) => MensajeError(error: e, onReintentar: () => ref.invalidate(tcpePreguntasProvider)),
-      data:
-          (preguntas) => TablaExamenes<TcpeBancoPreguntaEntity>(
-            filas: preguntas,
-            claveFila: (p) => p.codPregunta,
-            hayBotonFlotante: true,
-            vacio:
-                categoriaVacia || sinFiltros
-                    ? VacioExamenes(
-                      icono: Icons.quiz_outlined,
-                      titulo: categoriaVacia ? 'Esta categoría todavía no tiene preguntas' : 'El banco está vacío',
-                      detalle:
-                          'Escribe la primera con «Nueva pregunta» o trae muchas de una vez desde Excel con la plantilla.',
-                      accion: 'Importar preguntas',
-                      iconoAccion: Icons.upload_file_outlined,
-                      onAccion: onImportar,
-                    )
-                    : VacioExamenes(
-                      icono: Icons.filter_alt_off_outlined,
-                      titulo: 'Ninguna pregunta coincide',
-                      detalle: 'Prueba con otra palabra o quita algún filtro para ver más.',
-                      accion: 'Quitar filtros',
-                      iconoAccion: Icons.filter_alt_off_outlined,
-                      onAccion: onLimpiar,
-                    ),
-            alTocarFila: (p) => _editar(context, ref, p),
-            // La franja dice el tipo: cerrada en principal, abierta en terciario; inactiva, gris.
-            tonoFila: (p) => !p.activo ? TonoExamen.neutro : (p.esCerrada ? TonoExamen.principal : TonoExamen.terciario),
-            columnas: [
-              ColumnaExamen('Pregunta', (p) => CeldaTexto(p.pregunta, lineas: 2), flex: 7),
-              ColumnaExamen(
-                'Categoría',
-                (p) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [CeldaTexto(p.nombreClasificacion), CeldaTexto(p.nombreArea, apagado: true)],
-                ),
-                flex: 3,
+      error: (e, _) => MensajeError(
+        error: e,
+        onReintentar: () => ref.invalidate(tcpePreguntasProvider),
+      ),
+      data: (preguntas) => TablaExamenes<TcpeBancoPreguntaEntity>(
+        filas: preguntas,
+        claveFila: (p) => p.codPregunta,
+        hayBotonFlotante: true,
+        vacio: categoriaVacia || sinFiltros
+            ? VacioExamenes(
+                icono: Icons.quiz_outlined,
+                titulo: categoriaVacia
+                    ? 'Esta categoría todavía no tiene preguntas'
+                    : 'El banco está vacío',
+                detalle:
+                    'Escribe la primera con «Nueva pregunta» o trae muchas de una vez desde Excel con la plantilla.',
+                accion: 'Importar preguntas',
+                iconoAccion: Icons.upload_file_outlined,
+                onAccion: onImportar,
+              )
+            : VacioExamenes(
+                icono: Icons.filter_alt_off_outlined,
+                titulo: 'Ninguna pregunta coincide',
+                detalle:
+                    'Prueba con otra palabra o quita algún filtro para ver más.',
+                accion: 'Quitar filtros',
+                iconoAccion: Icons.filter_alt_off_outlined,
+                onAccion: onLimpiar,
               ),
-              ColumnaExamen('Tipo', (p) => _TipoPregunta(p), flex: 3),
-              ColumnaExamen('Usos', (p) => _Usos(p.usadaEnExamenes), flex: 1, alinear: Alignment.center),
-              ColumnaExamen('Estado', (p) => _estado(p), flex: 2),
-            ],
-            acciones: [
-              AccionExamen('Editar', Icons.edit_outlined, (p) => _editar(context, ref, p)),
-              AccionExamen(
-                'Desactivar',
-                Icons.visibility_off_outlined,
-                (p) => _activar(context, ref, p, false),
-                visible: (p) => p.activo,
-                tono: TonoExamen.terciario,
-              ),
-              AccionExamen(
-                'Activar',
-                Icons.visibility_outlined,
-                (p) => _activar(context, ref, p, true),
-                visible: (p) => !p.activo,
-              ),
-              AccionExamen(
-                'Eliminar',
-                Icons.delete_outline,
-                (p) => _eliminar(context, ref, p),
-                destructiva: true,
-                visible: (p) => !p.usada,
-              ),
-            ],
-            tarjeta:
-                (p) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(p.pregunta ?? '', maxLines: 3, overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: Esp.xs),
-                    Text(
-                      oGuion(p.nombreClasificacion),
-                      style: context.apagado(),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: Esp.s),
-                    Wrap(spacing: Esp.s, runSpacing: Esp.xs, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                      _estado(p),
-                      _TipoPregunta(p, enLinea: true),
-                      if (p.usada)
-                        PastillaExamen(
-                          texto: 'En ${p.usadaEnExamenes} exámenes',
-                          tono: TonoExamen.secundario,
-                          icono: Icons.history_edu_outlined,
-                        ),
-                    ]),
-                  ],
-                ),
+        alTocarFila: (p) => _editar(context, ref, p),
+        // La franja dice el tipo: cerrada en principal, abierta en terciario; inactiva, gris.
+        tonoFila: (p) => !p.activo
+            ? TonoExamen.neutro
+            : (p.esCerrada ? TonoExamen.principal : TonoExamen.terciario),
+        columnas: [
+          ColumnaExamen(
+            'Pregunta',
+            (p) => CeldaTexto(p.pregunta, lineas: 2),
+            flex: 7,
           ),
+          ColumnaExamen(
+            'Categoría',
+            (p) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CeldaTexto(p.nombreClasificacion),
+                CeldaTexto(p.nombreArea, apagado: true),
+              ],
+            ),
+            flex: 3,
+          ),
+          ColumnaExamen('Tipo', (p) => _TipoPregunta(p), flex: 3),
+          ColumnaExamen(
+            'Usos',
+            (p) => _Usos(p.usadaEnExamenes),
+            flex: 1,
+            alinear: Alignment.center,
+          ),
+          ColumnaExamen('Estado', (p) => _estado(p), flex: 2),
+        ],
+        acciones: [
+          AccionExamen(
+            'Editar',
+            Icons.edit_outlined,
+            (p) => _editar(context, ref, p),
+          ),
+          AccionExamen(
+            'Desactivar',
+            Icons.visibility_off_outlined,
+            (p) => _activar(context, ref, p, false),
+            visible: (p) => p.activo,
+            tono: TonoExamen.terciario,
+          ),
+          AccionExamen(
+            'Activar',
+            Icons.visibility_outlined,
+            (p) => _activar(context, ref, p, true),
+            visible: (p) => !p.activo,
+          ),
+          AccionExamen(
+            'Eliminar',
+            Icons.delete_outline,
+            (p) => _eliminar(context, ref, p),
+            destructiva: true,
+            visible: (p) => !p.usada,
+          ),
+        ],
+        tarjeta: (p) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              p.pregunta ?? '',
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: Esp.xs),
+            Text(
+              oGuion(p.nombreClasificacion),
+              style: context.apagado(),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: Esp.s),
+            Wrap(
+              spacing: Esp.s,
+              runSpacing: Esp.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                _estado(p),
+                _TipoPregunta(p, enLinea: true),
+                if (p.usada)
+                  PastillaExamen(
+                    texto: 'En ${p.usadaEnExamenes} exámenes',
+                    tono: TonoExamen.secundario,
+                    icono: Icons.history_edu_outlined,
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 
-  static Widget _estado(TcpeBancoPreguntaEntity p) =>
-      p.activo
-          ? const PastillaExamen(texto: 'Activa', tono: TonoExamen.principal, icono: Icons.check_circle_outline)
-          : const PastillaExamen(texto: 'Inactiva', icono: Icons.visibility_off_outlined);
+  static Widget _estado(TcpeBancoPreguntaEntity p) => p.activo
+      ? const PastillaExamen(
+          texto: 'Activa',
+          tono: TonoExamen.principal,
+          icono: Icons.check_circle_outline,
+        )
+      : const PastillaExamen(
+          texto: 'Inactiva',
+          icono: Icons.visibility_off_outlined,
+        );
 
-  Future<void> _editar(BuildContext context, WidgetRef ref, TcpeBancoPreguntaEntity p) async {
-    final ok = await editarPregunta(context, pregunta: p, categorias: categorias);
+  Future<void> _editar(
+    BuildContext context,
+    WidgetRef ref,
+    TcpeBancoPreguntaEntity p,
+  ) async {
+    final ok = await editarPregunta(
+      context,
+      pregunta: p,
+      categorias: categorias,
+    );
     if (ok) ref.invalidate(tcpePreguntasProvider);
   }
 
-  Future<void> _activar(BuildContext context, WidgetRef ref, TcpeBancoPreguntaEntity p, bool activo) async {
+  Future<void> _activar(
+    BuildContext context,
+    WidgetRef ref,
+    TcpeBancoPreguntaEntity p,
+    bool activo,
+  ) async {
     try {
-      await ref.read(examenesRepositoryProvider).activarPregunta(p.codPregunta, activo);
+      await ref
+          .read(examenesRepositoryProvider)
+          .activarPregunta(p.codPregunta, activo);
       ref.invalidate(tcpePreguntasProvider);
-      if (context.mounted) avisar(context, activo ? 'Pregunta activada.' : 'Pregunta desactivada.');
+      if (context.mounted)
+        avisar(
+          context,
+          activo ? 'Pregunta activada.' : 'Pregunta desactivada.',
+        );
     } catch (e) {
       if (context.mounted) avisar(context, textoParaUsuario(e), esError: true);
     }
   }
 
-  Future<void> _eliminar(BuildContext context, WidgetRef ref, TcpeBancoPreguntaEntity p) async {
+  Future<void> _eliminar(
+    BuildContext context,
+    WidgetRef ref,
+    TcpeBancoPreguntaEntity p,
+  ) async {
     final ok = await confirmar(
       context,
       titulo: 'Eliminar pregunta',
-      detalle: 'Se borran la pregunta, su respuesta y sus opciones. No se puede deshacer.',
+      detalle:
+          'Se borran la pregunta, su respuesta y sus opciones. No se puede deshacer.',
       textoConfirmar: 'Eliminar',
       destructiva: true,
     );
     if (!ok || !context.mounted) return;
     try {
-      await ref.read(examenesRepositoryProvider).eliminarPregunta(p.codPregunta);
+      await ref
+          .read(examenesRepositoryProvider)
+          .eliminarPregunta(p.codPregunta);
       ref.invalidate(tcpePreguntasProvider);
       if (context.mounted) avisar(context, 'Pregunta eliminada.');
     } catch (e) {
@@ -455,15 +579,19 @@ class _TipoPregunta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final detalle = '${p.cantOpciones} opc. · ${p.cantValidas} ${p.cantValidas == 1 ? 'válida' : 'válidas'}';
-    final pastilla =
-        p.esCerrada
-            ? PastillaExamen(
-              texto: enLinea ? 'Cerrada · $detalle' : 'Cerrada',
-              tono: TonoExamen.principal,
-              icono: Icons.checklist,
-            )
-            : const PastillaExamen(texto: 'Abierta', tono: TonoExamen.terciario, icono: Icons.notes);
+    final detalle =
+        '${p.cantOpciones} opc. · ${p.cantValidas} ${p.cantValidas == 1 ? 'válida' : 'válidas'}';
+    final pastilla = p.esCerrada
+        ? PastillaExamen(
+            texto: enLinea ? 'Cerrada · $detalle' : 'Cerrada',
+            tono: TonoExamen.principal,
+            icono: Icons.checklist,
+          )
+        : const PastillaExamen(
+            texto: 'Abierta',
+            tono: TonoExamen.terciario,
+            icono: Icons.notes,
+          );
     if (enLinea || !p.esCerrada) return pastilla;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -471,7 +599,12 @@ class _TipoPregunta extends StatelessWidget {
       children: [
         pastilla,
         const SizedBox(height: 2),
-        Text(detalle, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.apagado()),
+        Text(
+          detalle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: context.apagado(),
+        ),
       ],
     );
   }
@@ -485,11 +618,13 @@ class _Usos extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Tooltip(
-    message: usos == 0 ? 'Todavía no salió en exámenes' : 'Salió en $usos ${usos == 1 ? 'examen' : 'exámenes'}',
-    child: BurbujaHoja(
-      texto: '$usos',
-      tamanio: 28,
-      marca: usos == 0 ? MarcaBurbuja.vacia : MarcaBurbuja.marcada,
-    ),
-  );
+        message: usos == 0
+            ? 'Todavía no salió en exámenes'
+            : 'Salió en $usos ${usos == 1 ? 'examen' : 'exámenes'}',
+        child: BurbujaHoja(
+          texto: '$usos',
+          tamanio: 28,
+          marca: usos == 0 ? MarcaBurbuja.vacia : MarcaBurbuja.marcada,
+        ),
+      );
 }

@@ -45,20 +45,21 @@ List<AccionCatalogo<T>> _acciones<T>(
   WidgetRef ref, {
   required void Function(T) editar,
   required void Function(T) eliminar,
-}) => [
-  if (tienePermisoDeBoton(ref, _btnEditar))
-    AccionCatalogo<T>(
-      etiqueta: 'Editar',
-      icono: Icons.edit_outlined,
-      alElegir: editar,
-    ),
-  if (tienePermisoDeBoton(ref, _btnEliminar))
-    AccionCatalogo<T>(
-      etiqueta: 'Eliminar',
-      icono: Icons.delete_outline,
-      alElegir: eliminar,
-    ),
-];
+}) =>
+    [
+      if (tienePermisoDeBoton(ref, _btnEditar))
+        AccionCatalogo<T>(
+          etiqueta: 'Editar',
+          icono: Icons.edit_outlined,
+          alElegir: editar,
+        ),
+      if (tienePermisoDeBoton(ref, _btnEliminar))
+        AccionCatalogo<T>(
+          etiqueta: 'Eliminar',
+          icono: Icons.delete_outline,
+          alElegir: eliminar,
+        ),
+    ];
 
 String _cuenta(int n, String uno, String varios) =>
     '$n ${n == 1 ? uno : varios}';
@@ -69,9 +70,10 @@ Widget _codigo(BuildContext c, int n) =>
     Text('$n', style: c.apagado()?.copyWith(fontFeatures: cifrasTabulares));
 
 Widget _nombre(BuildContext c, String t) => Text(
-  t,
-  style: Theme.of(c).textTheme.bodyMedium?.copyWith(fontWeight: Peso.titulo),
-);
+      t,
+      style:
+          Theme.of(c).textTheme.bodyMedium?.copyWith(fontWeight: Peso.titulo),
+    );
 
 /// Los tres niveles como pestañas que se eligen con chips.
 class _SelectorNivel extends ConsumerWidget {
@@ -93,8 +95,8 @@ class _SelectorNivel extends ConsumerWidget {
             avatar: Icon(icono, size: 18),
             label: Text(etiqueta),
             selected: nivel == n,
-            onSelected:
-                (_) => ref.read(nivelUbicacionProvider.notifier).state = n,
+            onSelected: (_) =>
+                ref.read(nivelUbicacionProvider.notifier).state = n,
           ),
       ],
     );
@@ -150,32 +152,32 @@ class _NivelPaises extends ConsumerWidget {
 
     return PantallaCatalogo<PaisEntity>(
       titulo: 'Ubicación geográfica',
-      subtitulo: 'Países, ciudades y zonas que usan las direcciones y sucursales',
+      subtitulo:
+          'Países, ciudades y zonas que usan las direcciones y sucursales',
       lectura: lectura,
       ocupado: ocupado,
       onRecargar: () => ref.invalidate(listaPaisesProvider),
       botonNuevo: _btnNuevo,
       etiquetaNuevo: 'Nuevo país',
       icono: Icons.public,
-      resumen:
-          (items) => [
-            DatoResumen('países', '${items.length}', icono: Icons.public),
-            DatoResumen(
-              'ciudades',
-              '${items.fold<int>(0, (s, p) => s + p.ciudades)}',
-              icono: Icons.location_city_outlined,
-              tono: TonoDato.terciario,
-            ),
-            DatoResumen(
-              'personas con nacionalidad',
-              '${items.fold<int>(0, (s, p) => s + p.personas)}',
-              icono: Icons.badge_outlined,
-              tono: TonoDato.neutro,
-            ),
-          ],
+      resumen: (items) => [
+        DatoResumen('países', '${items.length}', icono: Icons.public),
+        DatoResumen(
+          'ciudades',
+          '${items.fold<int>(0, (s, p) => s + p.ciudades)}',
+          icono: Icons.location_city_outlined,
+          tono: TonoDato.terciario,
+        ),
+        DatoResumen(
+          'personas con nacionalidad',
+          '${items.fold<int>(0, (s, p) => s + p.personas)}',
+          icono: Icons.badge_outlined,
+          tono: TonoDato.neutro,
+        ),
+      ],
       tituloRanking: 'Personas por nacionalidad',
-      ranking:
-          (items) => [for (final p in items) BarraResumen(p.pais, p.personas)],
+      ranking: (items) =>
+          [for (final p in items) BarraResumen(p.pais, p.personas)],
       onNuevo: () => abrirFormularioPais(context),
       encabezadoCuerpo: const _SelectorNivel(),
       vacio: const MensajeVacio(
@@ -183,62 +185,55 @@ class _NivelPaises extends ConsumerWidget {
         titulo: 'Todavía no hay países',
         detalle: 'Cuando se registre el primero aparecerá aquí.',
       ),
-      contenido:
-          (items) => ListaCatalogo<PaisEntity>(
-            items: items,
-            unidad: ('país', 'países'),
-            pistaBusqueda: 'Buscar país',
-            clave: (p) => 'pais-${p.codPais}',
-            acento:
-                (p) =>
-                    p.ciudades + p.personas > 0
-                        ? TonoDato.principal
-                        : TonoDato.neutro,
-            textoBusqueda: (p) => p.pais,
-            tituloTarjeta: (p) => p.pais,
-            detalleTarjeta:
-                (p) =>
-                    '${_cuenta(p.ciudades, 'ciudad', 'ciudades')} · '
-                    '${_cuenta(p.personas, 'persona', 'personas')}',
-            alTocar: (p) {
-              ref.read(paisElegidoProvider.notifier).state = p.codPais;
-              ref.read(nivelUbicacionProvider.notifier).state =
-                  NivelUbicacion.ciudades;
-            },
-            columnas: [
-              ColumnaCatalogo(
-                titulo: 'Código',
-                ancho: 80,
-                celda: (c, p) => _codigo(c, p.codPais),
-              ),
-              ColumnaCatalogo(
-                titulo: 'País',
-                flex: 3,
-                celda: (c, p) => _nombre(c, p.pais),
-              ),
-              ColumnaCatalogo(
-                titulo: 'Ciudades',
-                ancho: 96,
-                alineacion: Alignment.centerRight,
-                celda: (c, p) => _numero(c, p.ciudades),
-              ),
-              ColumnaCatalogo(
-                titulo: 'Nacionalidad de',
-                ancho: 130,
-                alineacion: Alignment.centerRight,
-                celda:
-                    (c, p) => Text(
-                      _cuenta(p.personas, 'persona', 'personas'),
-                      style: c.numero(),
-                    ),
-              ),
-            ],
-            acciones: _acciones<PaisEntity>(
-              ref,
-              editar: (p) => abrirFormularioPais(context, existente: p),
-              eliminar: (p) => eliminarPais(context, ref, p),
+      contenido: (items) => ListaCatalogo<PaisEntity>(
+        items: items,
+        unidad: ('país', 'países'),
+        pistaBusqueda: 'Buscar país',
+        clave: (p) => 'pais-${p.codPais}',
+        acento: (p) =>
+            p.ciudades + p.personas > 0 ? TonoDato.principal : TonoDato.neutro,
+        textoBusqueda: (p) => p.pais,
+        tituloTarjeta: (p) => p.pais,
+        detalleTarjeta: (p) => '${_cuenta(p.ciudades, 'ciudad', 'ciudades')} · '
+            '${_cuenta(p.personas, 'persona', 'personas')}',
+        alTocar: (p) {
+          ref.read(paisElegidoProvider.notifier).state = p.codPais;
+          ref.read(nivelUbicacionProvider.notifier).state =
+              NivelUbicacion.ciudades;
+        },
+        columnas: [
+          ColumnaCatalogo(
+            titulo: 'Código',
+            ancho: 80,
+            celda: (c, p) => _codigo(c, p.codPais),
+          ),
+          ColumnaCatalogo(
+            titulo: 'País',
+            flex: 3,
+            celda: (c, p) => _nombre(c, p.pais),
+          ),
+          ColumnaCatalogo(
+            titulo: 'Ciudades',
+            ancho: 96,
+            alineacion: Alignment.centerRight,
+            celda: (c, p) => _numero(c, p.ciudades),
+          ),
+          ColumnaCatalogo(
+            titulo: 'Nacionalidad de',
+            ancho: 130,
+            alineacion: Alignment.centerRight,
+            celda: (c, p) => Text(
+              _cuenta(p.personas, 'persona', 'personas'),
+              style: c.numero(),
             ),
           ),
+        ],
+        acciones: _acciones<PaisEntity>(
+          ref,
+          editar: (p) => abrirFormularioPais(context, existente: p),
+          eliminar: (p) => eliminarPais(context, ref, p),
+        ),
+      ),
     );
   }
 }
@@ -261,42 +256,41 @@ class _NivelCiudades extends ConsumerWidget {
 
     return PantallaCatalogo<CiudadEntity>(
       titulo: 'Ubicación geográfica',
-      subtitulo: 'Países, ciudades y zonas que usan las direcciones y sucursales',
+      subtitulo:
+          'Países, ciudades y zonas que usan las direcciones y sucursales',
       lectura: lectura,
       ocupado: ocupado,
       onRecargar: () => ref.invalidate(listaCiudadesProvider),
       botonNuevo: _btnNuevo,
       etiquetaNuevo: 'Nueva ciudad',
       icono: Icons.location_city_outlined,
-      resumen:
-          (items) => [
-            DatoResumen(
-              'ciudades',
-              '${items.length}',
-              icono: Icons.location_city_outlined,
-            ),
-            DatoResumen(
-              'zonas',
-              '${items.fold<int>(0, (s, c) => s + c.zonas)}',
-              icono: Icons.place_outlined,
-              tono: TonoDato.terciario,
-            ),
-            DatoResumen(
-              'sucursales',
-              '${items.fold<int>(0, (s, c) => s + c.sucursales)}',
-              icono: Icons.storefront_outlined,
-              tono: TonoDato.neutro,
-            ),
-          ],
+      resumen: (items) => [
+        DatoResumen(
+          'ciudades',
+          '${items.length}',
+          icono: Icons.location_city_outlined,
+        ),
+        DatoResumen(
+          'zonas',
+          '${items.fold<int>(0, (s, c) => s + c.zonas)}',
+          icono: Icons.place_outlined,
+          tono: TonoDato.terciario,
+        ),
+        DatoResumen(
+          'sucursales',
+          '${items.fold<int>(0, (s, c) => s + c.sucursales)}',
+          icono: Icons.storefront_outlined,
+          tono: TonoDato.neutro,
+        ),
+      ],
       tituloRanking: 'Zonas por ciudad',
-      ranking:
-          (items) => [for (final c in items) BarraResumen(c.ciudad, c.zonas)],
-      onNuevo:
-          () => abrirFormularioCiudad(
-            context,
-            paises: paises,
-            codPaisInicial: codPais,
-          ),
+      ranking: (items) =>
+          [for (final c in items) BarraResumen(c.ciudad, c.zonas)],
+      onNuevo: () => abrirFormularioCiudad(
+        context,
+        paises: paises,
+        codPaisInicial: codPais,
+      ),
       encabezadoCuerpo: const _SelectorNivel(),
       vacio: const MensajeVacio(
         icono: Icons.location_city_outlined,
@@ -304,10 +298,9 @@ class _NivelCiudades extends ConsumerWidget {
         detalle: 'Cuando se registre la primera aparecerá aquí.',
       ),
       contenido: (todas) {
-        final items =
-            codPais == null
-                ? todas
-                : todas.where((c) => c.codPais == codPais).toList();
+        final items = codPais == null
+            ? todas
+            : todas.where((c) => c.codPais == codPais).toList();
         return ListaCatalogo<CiudadEntity>(
           key: ValueKey('ciudades-$codPais'),
           items: items,
@@ -319,19 +312,17 @@ class _NivelCiudades extends ConsumerWidget {
               todos: 'Todos los países',
               valor: codPais,
               opciones: [for (final p in paises) (p.codPais, p.pais)],
-              onElegir:
-                  (v) => ref.read(paisElegidoProvider.notifier).state = v,
+              onElegir: (v) => ref.read(paisElegidoProvider.notifier).state = v,
             ),
           ],
           clave: (c) => 'ciudad-${c.codCiudad}',
-          acento:
-              (c) => c.sucursales > 0 ? TonoDato.terciario : TonoDato.principal,
+          acento: (c) =>
+              c.sucursales > 0 ? TonoDato.terciario : TonoDato.principal,
           textoBusqueda: (c) => '${c.ciudad} ${c.pais}',
           tituloTarjeta: (c) => c.ciudad,
-          detalleTarjeta:
-              (c) =>
-                  '${c.pais} · ${_cuenta(c.zonas, 'zona', 'zonas')} · '
-                  '${_cuenta(c.sucursales, 'sucursal', 'sucursales')}',
+          detalleTarjeta: (c) =>
+              '${c.pais} · ${_cuenta(c.zonas, 'zona', 'zonas')} · '
+              '${_cuenta(c.sucursales, 'sucursal', 'sucursales')}',
           alTocar: (c) {
             ref.read(ciudadElegidaProvider.notifier).state = c.codCiudad;
             ref.read(nivelUbicacionProvider.notifier).state =
@@ -368,12 +359,11 @@ class _NivelCiudades extends ConsumerWidget {
           ],
           acciones: _acciones<CiudadEntity>(
             ref,
-            editar:
-                (c) => abrirFormularioCiudad(
-                  context,
-                  paises: paises,
-                  existente: c,
-                ),
+            editar: (c) => abrirFormularioCiudad(
+              context,
+              paises: paises,
+              existente: c,
+            ),
             eliminar: (c) => eliminarCiudad(context, ref, c),
           ),
         );
@@ -400,38 +390,41 @@ class _NivelZonas extends ConsumerWidget {
 
     return PantallaCatalogo<ZonaEntity>(
       titulo: 'Ubicación geográfica',
-      subtitulo: 'Países, ciudades y zonas que usan las direcciones y sucursales',
+      subtitulo:
+          'Países, ciudades y zonas que usan las direcciones y sucursales',
       lectura: lectura,
       ocupado: ocupado,
       onRecargar: () => ref.invalidate(listaZonasProvider),
       botonNuevo: _btnNuevo,
       etiquetaNuevo: 'Nueva zona',
       icono: Icons.place_outlined,
-      resumen:
-          (items) => [
-            DatoResumen('zonas', '${items.length}', icono: Icons.place_outlined),
-            DatoResumen(
-              'personas con dirección',
-              '${items.fold<int>(0, (s, z) => s + z.personas)}',
-              icono: Icons.home_outlined,
-              tono: TonoDato.terciario,
-            ),
-            DatoResumen(
-              'zonas sin uso',
-              '${items.where((z) => z.personas == 0).length}',
-              icono: Icons.remove_circle_outline,
-              tono: TonoDato.neutro,
-            ),
-          ],
+      resumen: (items) => [
+        DatoResumen(
+          'zonas',
+          '${items.length}',
+          icono: Icons.place_outlined,
+        ),
+        DatoResumen(
+          'personas con dirección',
+          '${items.fold<int>(0, (s, z) => s + z.personas)}',
+          icono: Icons.home_outlined,
+          tono: TonoDato.terciario,
+        ),
+        DatoResumen(
+          'zonas sin uso',
+          '${items.where((z) => z.personas == 0).length}',
+          icono: Icons.remove_circle_outline,
+          tono: TonoDato.neutro,
+        ),
+      ],
       tituloRanking: 'Personas por zona',
-      ranking:
-          (items) => [for (final z in items) BarraResumen(z.zona, z.personas)],
-      onNuevo:
-          () => abrirFormularioZona(
-            context,
-            ciudades: ciudades,
-            codCiudadInicial: codCiudad,
-          ),
+      ranking: (items) =>
+          [for (final z in items) BarraResumen(z.zona, z.personas)],
+      onNuevo: () => abrirFormularioZona(
+        context,
+        ciudades: ciudades,
+        codCiudadInicial: codCiudad,
+      ),
       encabezadoCuerpo: const _SelectorNivel(),
       vacio: const MensajeVacio(
         icono: Icons.place_outlined,
@@ -439,10 +432,9 @@ class _NivelZonas extends ConsumerWidget {
         detalle: 'Cuando se registre la primera aparecerá aquí.',
       ),
       contenido: (todas) {
-        final items =
-            codCiudad == null
-                ? todas
-                : todas.where((z) => z.codCiudad == codCiudad).toList();
+        final items = codCiudad == null
+            ? todas
+            : todas.where((z) => z.codCiudad == codCiudad).toList();
         return ListaCatalogo<ZonaEntity>(
           key: ValueKey('zonas-$codCiudad'),
           items: items,
@@ -454,18 +446,16 @@ class _NivelZonas extends ConsumerWidget {
               todos: 'Todas las ciudades',
               valor: codCiudad,
               opciones: [for (final c in ciudades) (c.codCiudad, c.ciudad)],
-              onElegir:
-                  (v) => ref.read(ciudadElegidaProvider.notifier).state = v,
+              onElegir: (v) =>
+                  ref.read(ciudadElegidaProvider.notifier).state = v,
             ),
           ],
           clave: (z) => 'zona-${z.codZona}',
           acento: (z) => z.personas > 0 ? TonoDato.principal : TonoDato.neutro,
           textoBusqueda: (z) => '${z.zona} ${z.ciudad}',
           tituloTarjeta: (z) => z.zona,
-          detalleTarjeta:
-              (z) =>
-                  '${z.ciudad} · la tienen '
-                  '${_cuenta(z.personas, 'persona', 'personas')}',
+          detalleTarjeta: (z) => '${z.ciudad} · la tienen '
+              '${_cuenta(z.personas, 'persona', 'personas')}',
           columnas: [
             ColumnaCatalogo(
               titulo: 'Código',
@@ -491,12 +481,11 @@ class _NivelZonas extends ConsumerWidget {
           ],
           acciones: _acciones<ZonaEntity>(
             ref,
-            editar:
-                (z) => abrirFormularioZona(
-                  context,
-                  ciudades: ciudades,
-                  existente: z,
-                ),
+            editar: (z) => abrirFormularioZona(
+              context,
+              ciudades: ciudades,
+              existente: z,
+            ),
             eliminar: (z) => eliminarZona(context, ref, z),
           ),
         );

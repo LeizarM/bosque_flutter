@@ -25,8 +25,11 @@ final _activoProvider = StateProvider.autoDispose<bool?>((ref) => true);
 final _areaProvider = StateProvider.autoDispose<BigInt?>((ref) => null);
 final _enCursoProvider = StateProvider.autoDispose<Set<BigInt>>((ref) => {});
 
-String _nombre(TcpeUsuarioEntity u) =>
-    [u.nombres, u.apellidoPaterno, u.apellidoMaterno].where((p) => (p ?? '').trim().isNotEmpty).join(' ');
+String _nombre(TcpeUsuarioEntity u) => [
+      u.nombres,
+      u.apellidoPaterno,
+      u.apellidoMaterno,
+    ].where((p) => (p ?? '').trim().isNotEmpty).join(' ');
 
 class UsuariosExternosScreen extends ConsumerWidget {
   const UsuariosExternosScreen({super.key});
@@ -49,7 +52,12 @@ class UsuariosExternosScreen extends ConsumerWidget {
         final activos = (activo != true ? 1 : 0) + (codArea != null ? 1 : 0);
         return Scaffold(
           body: Padding(
-            padding: EdgeInsets.fromLTRB(margen, Esp.l, margen, compacto ? 0 : Esp.l),
+            padding: EdgeInsets.fromLTRB(
+              margen,
+              Esp.l,
+              margen,
+              compacto ? 0 : Esp.l,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -57,25 +65,33 @@ class UsuariosExternosScreen extends ConsumerWidget {
                   ceja: 'Exámenes · Usuarios externos',
                   titulo: 'Usuarios externos',
                   icono: Icons.badge_outlined,
-                  detalle: 'Postulantes que rinden con un usuario IPX. Desactivar uno le impide entrar a rendir.',
+                  detalle:
+                      'Postulantes que rinden con un usuario IPX. Desactivar uno le impide entrar a rendir.',
                   compacto: compacto,
                   acciones: [
                     IconButton(
                       tooltip: 'Actualizar',
-                      onPressed: () => ref.invalidate(tcpeUsuariosExternosProvider),
+                      onPressed: () =>
+                          ref.invalidate(tcpeUsuariosExternosProvider),
                       color: Theme.of(context).colorScheme.primary,
                       icon: const Icon(Icons.refresh),
                     ),
                     if (esAdmin)
                       OutlinedButton.icon(
                         onPressed: () => _migrar(context, ref),
-                        icon: const Icon(Icons.enhanced_encryption_outlined, size: 18),
+                        icon: const Icon(
+                          Icons.enhanced_encryption_outlined,
+                          size: 18,
+                        ),
                         label: const Text('Proteger claves antiguas'),
                       ),
                   ],
                 ),
                 const SizedBox(height: Esp.l),
-                if (compacto) ...[_busqueda(ref, compacto), const SizedBox(height: Esp.s)],
+                if (compacto) ...[
+                  _busqueda(ref, compacto),
+                  const SizedBox(height: Esp.s),
+                ],
                 FiltrosExamenes(
                   compacto: compacto,
                   activos: activos,
@@ -90,14 +106,18 @@ class UsuariosExternosScreen extends ConsumerWidget {
                       valor: activo,
                       textoTodos: 'Activos e inactivos',
                       opciones: const [(true, 'Activos'), (false, 'Inactivos')],
-                      onCambio: (v) => ref.read(_activoProvider.notifier).state = v,
+                      onCambio: (v) =>
+                          ref.read(_activoProvider.notifier).state = v,
                     ),
                     ComboFiltro<BigInt>(
                       etiqueta: 'Área',
                       valor: codArea,
                       textoTodos: 'Todas',
-                      opciones: [for (final a in areas) (a.codArea, a.nombreArea ?? '')],
-                      onCambio: (v) => ref.read(_areaProvider.notifier).state = v,
+                      opciones: [
+                        for (final a in areas) (a.codArea, a.nombreArea ?? ''),
+                      ],
+                      onCambio: (v) =>
+                          ref.read(_areaProvider.notifier).state = v,
                     ),
                   ],
                 ),
@@ -106,35 +126,74 @@ class UsuariosExternosScreen extends ConsumerWidget {
                   child: datos.when(
                     skipLoadingOnReload: true,
                     loading: () => const EsqueletoLista(),
-                    error: (e, _) => MensajeError(error: e, onReintentar: () => ref.invalidate(tcpeUsuariosExternosProvider)),
+                    error: (e, _) => MensajeError(
+                      error: e,
+                      onReintentar: () =>
+                          ref.invalidate(tcpeUsuariosExternosProvider),
+                    ),
                     data: (todos) {
                       final filas = [
                         for (final u in todos)
                           if ((activo == null || u.activo == activo) &&
                               (codArea == null || u.codArea == codArea) &&
-                              (buscar.isEmpty || '${u.login} ${_nombre(u)} ${u.ci}'.toLowerCase().contains(buscar)))
+                              (buscar.isEmpty ||
+                                  '${u.login} ${_nombre(u)} ${u.ci}'
+                                      .toLowerCase()
+                                      .contains(buscar)))
                             u,
                       ];
                       return TablaExamenes<TcpeUsuarioEntity>(
                         filas: filas,
                         claveFila: (u) => u.codUsuario,
-                        tonoFila: (u) => u.activo ? TonoExamen.principal : TonoExamen.neutro,
+                        tonoFila: (u) =>
+                            u.activo ? TonoExamen.principal : TonoExamen.neutro,
                         vacio: const VacioExamenes(
                           icono: Icons.person_off_outlined,
                           titulo: 'No hay usuarios con estos filtros',
-                          detalle: 'Los usuarios externos se crean al generar un lote para postulantes.',
+                          detalle:
+                              'Los usuarios externos se crean al generar un lote para postulantes.',
                         ),
                         columnas: [
                           ColumnaExamen(
                             'Usuario',
-                            (u) => Text(u.login ?? '--', style: const TextStyle(fontFamily: fuenteFija, fontWeight: FontWeight.w600)),
+                            (u) => Text(
+                              u.login ?? '--',
+                              style: const TextStyle(
+                                fontFamily: fuenteFija,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             flex: 2,
                           ),
-                          ColumnaExamen('Nombre', (u) => CeldaTexto(_nombre(u).isEmpty ? null : _nombre(u)), flex: 5),
+                          ColumnaExamen(
+                            'Nombre',
+                            (u) => CeldaTexto(
+                              _nombre(u).isEmpty ? null : _nombre(u),
+                            ),
+                            flex: 5,
+                          ),
                           ColumnaExamen('CI', (u) => CeldaTexto(u.ci), flex: 2),
-                          ColumnaExamen('Área', (u) => CeldaTexto(nombresArea[u.codArea], apagado: true), flex: 3),
-                          ColumnaExamen('Alta', (u) => CeldaTexto(fechaCorta(u.audFecha), apagado: true), flex: 2),
-                          ColumnaExamen('Estado', (u) => _estado(u, enCurso), flex: 2),
+                          ColumnaExamen(
+                            'Área',
+                            (u) => CeldaTexto(
+                              nombresArea[u.codArea],
+                              apagado: true,
+                            ),
+                            flex: 3,
+                          ),
+                          ColumnaExamen(
+                            'Alta',
+                            (u) => CeldaTexto(
+                              fechaCorta(u.audFecha),
+                              apagado: true,
+                            ),
+                            flex: 2,
+                          ),
+                          ColumnaExamen(
+                            'Estado',
+                            (u) => _estado(u, enCurso),
+                            flex: 2,
+                          ),
                         ],
                         acciones: [
                           AccionExamen(
@@ -157,28 +216,34 @@ class UsuariosExternosScreen extends ConsumerWidget {
                             visible: (u) => !u.activo,
                           ),
                         ],
-                        tarjeta:
-                            (u) => Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                        tarjeta: (u) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
                               children: [
-                                Row(
-                                  children: [
-                                    Text(
-                                      u.login ?? '--',
-                                      style: const TextStyle(fontFamily: fuenteFija, fontWeight: FontWeight.w700),
-                                    ),
-                                    const Spacer(),
-                                    _estado(u, enCurso),
-                                  ],
-                                ),
-                                const SizedBox(height: Esp.xs),
-                                Text(_nombre(u).isEmpty ? 'Todavía no completó sus datos' : _nombre(u)),
                                 Text(
-                                  'CI ${u.ci ?? '--'} · ${nombresArea[u.codArea] ?? 'Sin área'}',
-                                  style: context.apagado(),
+                                  u.login ?? '--',
+                                  style: const TextStyle(
+                                    fontFamily: fuenteFija,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
+                                const Spacer(),
+                                _estado(u, enCurso),
                               ],
                             ),
+                            const SizedBox(height: Esp.xs),
+                            Text(
+                              _nombre(u).isEmpty
+                                  ? 'Todavía no completó sus datos'
+                                  : _nombre(u),
+                            ),
+                            Text(
+                              'CI ${u.ci ?? '--'} · ${nombresArea[u.codArea] ?? 'Sin área'}',
+                              style: context.apagado(),
+                            ),
+                          ],
+                        ),
                       );
                     },
                   ),
@@ -192,23 +257,30 @@ class UsuariosExternosScreen extends ConsumerWidget {
   }
 
   Widget _busqueda(WidgetRef ref, bool compacto) => SizedBox(
-    width: compacto ? double.infinity : 300,
-    child: TextField(
-      decoration: const InputDecoration(
-        isDense: true,
-        prefixIcon: Icon(Icons.search, size: 20),
-        hintText: 'Buscar por usuario, nombre o CI',
-        border: OutlineInputBorder(),
-      ),
-      onChanged: (t) => ref.read(_buscarProvider.notifier).state = t.trim(),
-    ),
-  );
+        width: compacto ? double.infinity : 300,
+        child: TextField(
+          decoration: const InputDecoration(
+            isDense: true,
+            prefixIcon: Icon(Icons.search, size: 20),
+            hintText: 'Buscar por usuario, nombre o CI',
+            border: OutlineInputBorder(),
+          ),
+          onChanged: (t) => ref.read(_buscarProvider.notifier).state = t.trim(),
+        ),
+      );
 
   Widget _estado(TcpeUsuarioEntity u, Set<BigInt> enCurso) {
     if (enCurso.contains(u.codUsuario)) {
-      return const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2));
+      return const SizedBox(
+        width: 16,
+        height: 16,
+        child: CircularProgressIndicator(strokeWidth: 2),
+      );
     }
-    return Etiqueta(texto: u.activo ? 'Activo' : 'Inactivo', tono: u.activo ? TonoEtiqueta.exito : TonoEtiqueta.neutro);
+    return Etiqueta(
+      texto: u.activo ? 'Activo' : 'Inactivo',
+      tono: u.activo ? TonoEtiqueta.exito : TonoEtiqueta.neutro,
+    );
   }
 
   void _marcar(WidgetRef ref, BigInt cod, bool en) {
@@ -217,12 +289,17 @@ class UsuariosExternosScreen extends ConsumerWidget {
     ref.read(_enCursoProvider.notifier).state = s;
   }
 
-  Future<void> _alternar(BuildContext context, WidgetRef ref, TcpeUsuarioEntity u) async {
+  Future<void> _alternar(
+    BuildContext context,
+    WidgetRef ref,
+    TcpeUsuarioEntity u,
+  ) async {
     if (u.activo) {
       final ok = await confirmar(
         context,
         titulo: 'Desactivar ${u.login ?? ''}',
-        detalle: 'No podrá entrar a rendir hasta que lo actives de nuevo. Sus resultados se conservan.',
+        detalle:
+            'No podrá entrar a rendir hasta que lo actives de nuevo. Sus resultados se conservan.',
         textoConfirmar: 'Desactivar',
         destructiva: true,
       );
@@ -230,9 +307,15 @@ class UsuariosExternosScreen extends ConsumerWidget {
     }
     _marcar(ref, u.codUsuario, true);
     try {
-      await ref.read(examenesRepositoryProvider).guardarCatalogo(TcpeCatalogo.usuario, u.copyWith(activo: !u.activo));
+      await ref
+          .read(examenesRepositoryProvider)
+          .guardarCatalogo(TcpeCatalogo.usuario, u.copyWith(activo: !u.activo));
       ref.invalidate(tcpeUsuariosExternosProvider);
-      if (context.mounted) avisar(context, u.activo ? 'Usuario desactivado.' : 'Usuario activado.');
+      if (context.mounted)
+        avisar(
+          context,
+          u.activo ? 'Usuario desactivado.' : 'Usuario activado.',
+        );
     } catch (e) {
       if (context.mounted) avisar(context, textoParaUsuario(e), esError: true);
     } finally {
@@ -241,7 +324,11 @@ class UsuariosExternosScreen extends ConsumerWidget {
   }
 
   /// Clave temporal nueva, al azar: la anterior deja de servir.
-  Future<void> _regenerar(BuildContext context, WidgetRef ref, TcpeUsuarioEntity u) async {
+  Future<void> _regenerar(
+    BuildContext context,
+    WidgetRef ref,
+    TcpeUsuarioEntity u,
+  ) async {
     final ok = await confirmar(
       context,
       titulo: 'Regenerar clave de ${u.login ?? ''}',
@@ -252,7 +339,9 @@ class UsuariosExternosScreen extends ConsumerWidget {
     if (!ok || !context.mounted) return;
     _marcar(ref, u.codUsuario, true);
     try {
-      final c = await ref.read(examenesRepositoryProvider).regenerarClave(u.codUsuario);
+      final c = await ref
+          .read(examenesRepositoryProvider)
+          .regenerarClave(u.codUsuario);
       if (!context.mounted) return;
       await mostrarCredenciales(
         context,
@@ -261,7 +350,8 @@ class UsuariosExternosScreen extends ConsumerWidget {
           c.copyWith(
             login: c.login ?? u.login,
             ci: c.ci ?? u.ci,
-            nombreCompleto: c.nombreCompleto ?? (_nombre(u).isEmpty ? null : _nombre(u)),
+            nombreCompleto:
+                c.nombreCompleto ?? (_nombre(u).isEmpty ? null : _nombre(u)),
           ),
         ],
         titulo: 'Clave nueva',
@@ -285,7 +375,11 @@ class UsuariosExternosScreen extends ConsumerWidget {
     if (!ok || !context.mounted) return;
     try {
       final n = await ref.read(examenesRepositoryProvider).migrarClaves();
-      if (context.mounted) avisar(context, n == 0 ? 'No había claves por proteger.' : '$n claves protegidas.');
+      if (context.mounted)
+        avisar(
+          context,
+          n == 0 ? 'No había claves por proteger.' : '$n claves protegidas.',
+        );
     } catch (e) {
       if (context.mounted) avisar(context, textoParaUsuario(e), esError: true);
     }

@@ -90,7 +90,8 @@ bool campoEditableCheque(
     'monto' ||
     'moneda' ||
     'aOrdenDe' ||
-    'fechaCheque' => esAlta || admin,
+    'fechaCheque' =>
+      esAlta || admin,
     _ => false,
   };
 }
@@ -130,13 +131,12 @@ Future<BigInt?> abrirFormularioCheque(
   ).read(operacionesChequesProvider.notifier).limpiarError();
   return abrirPanelCheque<BigInt>(
     context,
-    contenido:
-        (_) => _FormularioCheque(
-          modo: modo,
-          codSucursal: codSucursal,
-          existente: existente,
-          avisoCobroFueraDeRango: avisoCobroFueraDeRango,
-        ),
+    contenido: (_) => _FormularioCheque(
+      modo: modo,
+      codSucursal: codSucursal,
+      existente: existente,
+      avisoCobroFueraDeRango: avisoCobroFueraDeRango,
+    ),
   );
 }
 
@@ -204,10 +204,8 @@ class _FormularioChequeState extends ConsumerState<_FormularioCheque> {
   void initState() {
     super.initState();
     _comprobador = ComprobadorTalonarioCheque(
-      consultar:
-          (codEmpresa, talonario, recibo) => ref
-              .read(chequesRepositoryProvider)
-              .validarTalonario(
+      consultar: (codEmpresa, talonario, recibo) =>
+          ref.read(chequesRepositoryProvider).validarTalonario(
                 codEmpresa: codEmpresa,
                 nroTalonario: talonario,
                 reciboManual: recibo,
@@ -225,12 +223,10 @@ class _FormularioChequeState extends ConsumerState<_FormularioCheque> {
     _monto.text = c.monto == null ? '' : c.monto!.toStringAsFixed(2);
     _fechaCheque = c.fechaCheque;
     _fechaCobrar = c.fechaCobrar;
-    _talonario.text = (c.nroTalonario ?? '').trim().isEmpty
-        ? '0'
-        : c.nroTalonario!.trim();
-    _recibo.text = (c.reciboManual ?? '').trim().isEmpty
-        ? '0'
-        : c.reciboManual!.trim();
+    _talonario.text =
+        (c.nroTalonario ?? '').trim().isEmpty ? '0' : c.nroTalonario!.trim();
+    _recibo.text =
+        (c.reciboManual ?? '').trim().isEmpty ? '0' : c.reciboManual!.trim();
     _observacion.text = e.observacion ?? '';
   }
 
@@ -239,7 +235,14 @@ class _FormularioChequeState extends ConsumerState<_FormularioCheque> {
     // Cancela la espera pendiente y descarta la respuesta de una consulta en
     // vuelo: nada llama a `setState` despues de esto.
     _comprobador.dispose();
-    for (final c in [_nro, _monto, _aOrden, _talonario, _recibo, _observacion]) {
+    for (final c in [
+      _nro,
+      _monto,
+      _aOrden,
+      _talonario,
+      _recibo,
+      _observacion,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -311,9 +314,8 @@ class _FormularioChequeState extends ConsumerState<_FormularioCheque> {
     }
 
     final registro = _armar(catalogos);
-    final id = await ref
-        .read(operacionesChequesProvider.notifier)
-        .registrar(registro);
+    final id =
+        await ref.read(operacionesChequesProvider.notifier).registrar(registro);
     // El error, si lo hubo, queda en el estado y se dibuja junto al formulario.
     if (id == null || !mounted) return;
     avisar(
@@ -453,13 +455,11 @@ class _FormularioChequeState extends ConsumerState<_FormularioCheque> {
     });
 
     final codSucursalCheque = e?.cheque.codSucursal ?? widget.codSucursal;
-    final sucursales =
-        codEmpresa == null
-            ? const <SucursalChequeEntity>[]
-            : ref.watch(sucursalesChequeProvider(codEmpresa)).valueOrNull ??
-                const <SucursalChequeEntity>[];
-    final nombreSucursal =
-        sucursales
+    final sucursales = codEmpresa == null
+        ? const <SucursalChequeEntity>[]
+        : ref.watch(sucursalesChequeProvider(codEmpresa)).valueOrNull ??
+            const <SucursalChequeEntity>[];
+    final nombreSucursal = sucursales
             .where((s) => s.codSucursal == codSucursalCheque)
             .map((s) => s.nombre)
             .firstOrNull ??
@@ -470,8 +470,7 @@ class _FormularioChequeState extends ConsumerState<_FormularioCheque> {
 
     // Cuando la base trae un tipo que no se puede resolver, se avisa por que el
     // combo aparece sin seleccion.
-    final tipoInvalido =
-        !_esAlta &&
+    final tipoInvalido = !_esAlta &&
         _puede('tipo') &&
         _tipo == null &&
         tipoSel == null &&
@@ -487,8 +486,7 @@ class _FormularioChequeState extends ConsumerState<_FormularioCheque> {
         if (widget.avisoCobroFueraDeRango) ...[
           NotaDelDato(
             key: claveAvisoCobroFueraDeRango,
-            texto:
-                'La fecha de cobro de este cheque está fuera de '
+            texto: 'La fecha de cobro de este cheque está fuera de '
                 '±${ReglasCheque.diasToleranciaCobro} días de la fecha del '
                 'cheque: solo se pueden corregir el talonario y el recibo.',
           ),
@@ -501,8 +499,7 @@ class _FormularioChequeState extends ConsumerState<_FormularioCheque> {
         if (asyncCatalogos.hasError) ...[
           NotaDelDato(
             tono: TonoNota.error,
-            texto:
-                'No se pudieron cargar los tipos y monedas: '
+            texto: 'No se pudieron cargar los tipos y monedas: '
                 '${mensajeDeErrorCheque(asyncCatalogos.error!)}',
             accion: TextButton(
               onPressed: () => ref.invalidate(catalogosChequeProvider),
@@ -534,61 +531,55 @@ class _FormularioChequeState extends ConsumerState<_FormularioCheque> {
             'tipo',
             etiqueta: 'Tipo',
             bloqueado: e == null ? null : textoTipoCheque(e),
-            editable:
-                () => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _desplegable<String>(
-                      etiqueta: 'Tipo',
-                      valor: tipoSel,
-                      opciones: [
-                        for (final o in catalogos.tiposCheque)
-                          (o.codigo, o.nombre),
-                      ],
-                      alElegir: (v) {
-                        setState(() => _tipo = v);
-                        _marcar();
-                      },
-                      vacio: 'Elige el tipo.',
-                    ),
-                    if (tipoInvalido)
-                      const NotaDelDato(
-                        tono: TonoNota.aviso,
-                        texto:
-                            'El tipo guardado de este cheque no es válido. '
-                            'Elige Pago o Respaldo para poder guardar.',
-                      ),
+            editable: () => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _desplegable<String>(
+                  etiqueta: 'Tipo',
+                  valor: tipoSel,
+                  opciones: [
+                    for (final o in catalogos.tiposCheque) (o.codigo, o.nombre),
                   ],
+                  alElegir: (v) {
+                    setState(() => _tipo = v);
+                    _marcar();
+                  },
+                  vacio: 'Elige el tipo.',
                 ),
+                if (tipoInvalido)
+                  const NotaDelDato(
+                    tono: TonoNota.aviso,
+                    texto: 'El tipo guardado de este cheque no es válido. '
+                        'Elige Pago o Respaldo para poder guardar.',
+                  ),
+              ],
+            ),
           ),
           _celda(
             'cliente',
             etiqueta: 'Cliente',
             bloqueado: e?.datoCliente,
             completa: true,
-            editable:
-                () => ComboClienteCheque(
-                  codEmpresa: codEmpresa,
-                  eligio: _codCliente != null,
-                  textoInicial: _textoCliente,
-                  alElegir: (c) {
-                    setState(() {
-                      _codCliente = c.codCliente;
-                      _textoCliente = etiquetaCliente(c);
-                    });
-                    _marcar();
-                  },
-                  alEscribir: () {
-                    // Escribir de nuevo invalida la eleccion anterior.
-                    if (_codCliente != null) setState(() => _codCliente = null);
-                    _marcar();
-                  },
-                  validar:
-                      (_) =>
-                          (_codCliente ?? '').isEmpty
-                              ? 'Elige un cliente de la lista.'
-                              : null,
-                ),
+            editable: () => ComboClienteCheque(
+              codEmpresa: codEmpresa,
+              eligio: _codCliente != null,
+              textoInicial: _textoCliente,
+              alElegir: (c) {
+                setState(() {
+                  _codCliente = c.codCliente;
+                  _textoCliente = etiquetaCliente(c);
+                });
+                _marcar();
+              },
+              alEscribir: () {
+                // Escribir de nuevo invalida la eleccion anterior.
+                if (_codCliente != null) setState(() => _codCliente = null);
+                _marcar();
+              },
+              validar: (_) => (_codCliente ?? '').isEmpty
+                  ? 'Elige un cliente de la lista.'
+                  : null,
+            ),
           ),
           _celda(
             'banco',
@@ -600,182 +591,174 @@ class _FormularioChequeState extends ConsumerState<_FormularioCheque> {
             'nroCheque',
             etiqueta: 'Nro. de cheque',
             bloqueado: e?.cheque.nrocheque,
-            editable:
-                () => TextFormField(
-                  controller: _nro,
-                  inputFormatters: [LengthLimitingTextInputFormatter(45)],
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Nro. de cheque',
-                    isDense: true,
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (t) {
-                    final v = (t ?? '').trim();
-                    if (v.isEmpty) return 'Ingresa el nro. de cheque.';
-                    if (RegExp(r'^0+$').hasMatch(v)) {
-                      return 'El nro. de cheque no puede ser solo ceros.';
-                    }
-                    return ReglasCheque.errorNroCheque(v);
-                  },
-                ),
+            editable: () => TextFormField(
+              controller: _nro,
+              inputFormatters: [LengthLimitingTextInputFormatter(45)],
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(
+                labelText: 'Nro. de cheque',
+                isDense: true,
+                border: OutlineInputBorder(),
+              ),
+              validator: (t) {
+                final v = (t ?? '').trim();
+                if (v.isEmpty) return 'Ingresa el nro. de cheque.';
+                if (RegExp(r'^0+$').hasMatch(v)) {
+                  return 'El nro. de cheque no puede ser solo ceros.';
+                }
+                return ReglasCheque.errorNroCheque(v);
+              },
+            ),
           ),
           _celda(
             'monto',
             etiqueta: 'Monto',
             bloqueado: e == null ? null : textoMontoSinMoneda(e),
-            editable:
-                () => TextFormField(
-                  controller: _monto,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                    LengthLimitingTextInputFormatter(14),
-                  ],
-                  textAlign: TextAlign.end,
-                  style: const TextStyle(fontFeatures: cifrasTabulares),
-                  decoration: const InputDecoration(
-                    labelText: 'Monto',
-                    isDense: true,
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (t) {
-                    if ((t ?? '').trim().isEmpty) {
-                      return 'Ingresa el monto del cheque.';
-                    }
-                    return ReglasCheque.leerMonto(t) == null
-                        ? 'El monto no es un número válido.'
-                        : null;
-                  },
-                ),
+            editable: () => TextFormField(
+              controller: _monto,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                LengthLimitingTextInputFormatter(14),
+              ],
+              textAlign: TextAlign.end,
+              style: const TextStyle(fontFeatures: cifrasTabulares),
+              decoration: const InputDecoration(
+                labelText: 'Monto',
+                isDense: true,
+                border: OutlineInputBorder(),
+              ),
+              validator: (t) {
+                if ((t ?? '').trim().isEmpty) {
+                  return 'Ingresa el monto del cheque.';
+                }
+                return ReglasCheque.leerMonto(t) == null
+                    ? 'El monto no es un número válido.'
+                    : null;
+              },
+            ),
           ),
           _celda(
             'moneda',
             etiqueta: 'Moneda',
-            bloqueado:
-                e == null
-                    ? null
-                    : (e.descMoneda.trim().isNotEmpty
-                        ? e.descMoneda
-                        : e.cheque.moneda),
-            editable:
-                () => _desplegable<String>(
-                  etiqueta: 'Moneda',
-                  valor: monedaSel,
-                  opciones: [
-                    for (final o in catalogos.monedas) (o.codigo, o.nombre),
-                  ],
-                  alElegir: (v) {
-                    setState(() => _moneda = v);
-                    _marcar();
-                  },
-                  vacio: 'Elige la moneda.',
-                ),
+            bloqueado: e == null
+                ? null
+                : (e.descMoneda.trim().isNotEmpty
+                    ? e.descMoneda
+                    : e.cheque.moneda),
+            editable: () => _desplegable<String>(
+              etiqueta: 'Moneda',
+              valor: monedaSel,
+              opciones: [
+                for (final o in catalogos.monedas) (o.codigo, o.nombre),
+              ],
+              alElegir: (v) {
+                setState(() => _moneda = v);
+                _marcar();
+              },
+              vacio: 'Elige la moneda.',
+            ),
           ),
           _celda(
             'aOrdenDe',
             etiqueta: 'A la orden de',
             bloqueado: e?.cheque.aOrdenDe,
             completa: true,
-            editable:
-                () => TextFormField(
-                  controller: _aOrden,
-                  inputFormatters: [LengthLimitingTextInputFormatter(50)],
-                  textInputAction: TextInputAction.next,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(
-                    labelText: 'A la orden de',
-                    isDense: true,
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (t) {
-                    final v = (t ?? '').trim();
-                    if (v.isEmpty) {
-                      return 'Ingresa a la orden de quién está el cheque.';
-                    }
-                    return ReglasCheque.errorAOrdenDe(v);
-                  },
-                ),
+            editable: () => TextFormField(
+              controller: _aOrden,
+              inputFormatters: [LengthLimitingTextInputFormatter(50)],
+              textInputAction: TextInputAction.next,
+              textCapitalization: TextCapitalization.characters,
+              decoration: const InputDecoration(
+                labelText: 'A la orden de',
+                isDense: true,
+                border: OutlineInputBorder(),
+              ),
+              validator: (t) {
+                final v = (t ?? '').trim();
+                if (v.isEmpty) {
+                  return 'Ingresa a la orden de quién está el cheque.';
+                }
+                return ReglasCheque.errorAOrdenDe(v);
+              },
+            ),
           ),
           _celda(
             'fechaCheque',
             etiqueta: 'Fecha del cheque',
             bloqueado: textoFecha(_fechaCheque),
-            editable:
-                () => CampoFechaCheque(
-                  etiqueta: 'Fecha del cheque',
-                  valor: _fechaCheque,
-                  ultima: DateTime(DateTime.now().year + 5),
-                  onCambio: _alElegirFechaCheque,
-                ),
+            editable: () => CampoFechaCheque(
+              etiqueta: 'Fecha del cheque',
+              valor: _fechaCheque,
+              ultima: DateTime(DateTime.now().year + 5),
+              onCambio: _alElegirFechaCheque,
+            ),
           ),
           _celda(
             'fechaCobrar',
             etiqueta: 'Fecha de cobro',
             bloqueado: textoFecha(_esAlta ? _fechaCheque : _fechaCobrar),
-            ayudaBloqueado:
-                _esAlta
-                    ? 'Es la fecha del cheque.'
-                    : 'Solo cambia con la acción «Fecha de cobro».',
+            ayudaBloqueado: _esAlta
+                ? 'Es la fecha del cheque.'
+                : 'Solo cambia con la acción «Fecha de cobro».',
             editable: _fechaCobrarEditable,
           ),
           _celda(
             'talonario',
             etiqueta: 'Talonario manual',
-            editable:
-                () => TextFormField(
-                  controller: _talonario,
-                  inputFormatters: [LengthLimitingTextInputFormatter(20)],
-                  textInputAction: TextInputAction.next,
-                  onChanged: (_) => _alEditarTalonarioORecibo(),
-                  decoration: const InputDecoration(
-                    labelText: 'Talonario manual',
-                    helperText: 'Del talonario asignado. Si no hay, 0.',
-                    helperMaxLines: 2,
-                    isDense: true,
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (t) {
-                    final v = (t ?? '').trim();
-                    if (v.isEmpty) return 'Ingresa el talonario manual (0 si no hay).';
-                    final f = ReglasCheque.errorNroTalonario(v);
-                    if (f != null) return f;
-                    return ReglasCheque.errorTalonarioSegunRecibo(
-                      reciboManual: _recibo.text.trim(),
-                      nroTalonario: v,
-                    );
-                  },
-                ),
+            editable: () => TextFormField(
+              controller: _talonario,
+              inputFormatters: [LengthLimitingTextInputFormatter(20)],
+              textInputAction: TextInputAction.next,
+              onChanged: (_) => _alEditarTalonarioORecibo(),
+              decoration: const InputDecoration(
+                labelText: 'Talonario manual',
+                helperText: 'Del talonario asignado. Si no hay, 0.',
+                helperMaxLines: 2,
+                isDense: true,
+                border: OutlineInputBorder(),
+              ),
+              validator: (t) {
+                final v = (t ?? '').trim();
+                if (v.isEmpty)
+                  return 'Ingresa el talonario manual (0 si no hay).';
+                final f = ReglasCheque.errorNroTalonario(v);
+                if (f != null) return f;
+                return ReglasCheque.errorTalonarioSegunRecibo(
+                  reciboManual: _recibo.text.trim(),
+                  nroTalonario: v,
+                );
+              },
+            ),
           ),
           _celda(
             'recibo',
             etiqueta: 'Recibo manual',
-            editable:
-                () => TextFormField(
-                  controller: _recibo,
-                  inputFormatters: [LengthLimitingTextInputFormatter(20)],
-                  textInputAction: TextInputAction.next,
-                  onChanged: (_) => _alEditarTalonarioORecibo(),
-                  decoration: const InputDecoration(
-                    labelText: 'Recibo manual',
-                    helperText: 'Del talonario asignado. Si lo dejó el cliente, 0.',
-                    helperMaxLines: 2,
-                    isDense: true,
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (t) {
-                    final v = (t ?? '').trim();
-                    if (v.isEmpty) return 'Ingresa el recibo manual (0 si no hay).';
-                    final f = ReglasCheque.errorReciboManual(v);
-                    if (f != null) return f;
-                    return ReglasCheque.errorReciboSegunEntrega(
-                      codEmpleado: _codEmpleado,
-                      reciboManual: v,
-                    );
-                  },
-                ),
+            editable: () => TextFormField(
+              controller: _recibo,
+              inputFormatters: [LengthLimitingTextInputFormatter(20)],
+              textInputAction: TextInputAction.next,
+              onChanged: (_) => _alEditarTalonarioORecibo(),
+              decoration: const InputDecoration(
+                labelText: 'Recibo manual',
+                helperText: 'Del talonario asignado. Si lo dejó el cliente, 0.',
+                helperMaxLines: 2,
+                isDense: true,
+                border: OutlineInputBorder(),
+              ),
+              validator: (t) {
+                final v = (t ?? '').trim();
+                if (v.isEmpty) return 'Ingresa el recibo manual (0 si no hay).';
+                final f = ReglasCheque.errorReciboManual(v);
+                if (f != null) return f;
+                return ReglasCheque.errorReciboSegunEntrega(
+                  codEmpleado: _codEmpleado,
+                  reciboManual: v,
+                );
+              },
+            ),
           ),
           // Debajo de los dos campos, a todo el ancho de su fila. Sin nada que
           // decir no ocupa lugar (ni su espacio entre filas).
@@ -792,18 +775,17 @@ class _FormularioChequeState extends ConsumerState<_FormularioCheque> {
             etiqueta: 'Observación',
             bloqueado: e?.observacion,
             completa: true,
-            editable:
-                () => TextFormField(
-                  controller: _observacion,
-                  maxLength: 200,
-                  minLines: 2,
-                  maxLines: 4,
-                  decoration: const InputDecoration(
-                    labelText: 'Observación',
-                    helperText: 'Opcional. Queda en la acción de recepción.',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
+            editable: () => TextFormField(
+              controller: _observacion,
+              maxLength: 200,
+              minLines: 2,
+              maxLines: 4,
+              decoration: const InputDecoration(
+                labelText: 'Observación',
+                helperText: 'Opcional. Queda en la acción de recepción.',
+                border: OutlineInputBorder(),
+              ),
+            ),
           ),
         ]),
       ],
@@ -813,9 +795,7 @@ class _FormularioChequeState extends ConsumerState<_FormularioCheque> {
       key: _form,
       onChanged: _marcar,
       autovalidateMode:
-          _intentado
-              ? AutovalidateMode.always
-              : AutovalidateMode.disabled,
+          _intentado ? AutovalidateMode.always : AutovalidateMode.disabled,
       child: MarcoPanelCheque(
         titulo: _titulo,
         subtitulo: _subtitulo,
@@ -830,7 +810,8 @@ class _FormularioChequeState extends ConsumerState<_FormularioCheque> {
             etiqueta: _esAlta ? 'Registrar cheque' : 'Guardar cambios',
             ocupado: ocupado,
             // Sin empresa el cheque no tendria donde quedar.
-            onPressed: (ocupado || sinEmpresa) ? null : () => _guardar(catalogos),
+            onPressed:
+                (ocupado || sinEmpresa) ? null : () => _guardar(catalogos),
           ),
         ],
       ),
@@ -905,8 +886,7 @@ class _FormularioChequeState extends ConsumerState<_FormularioCheque> {
     if (async.hasError && !async.isLoading) {
       return NotaDelDato(
         tono: TonoNota.error,
-        texto:
-            'No se pudo cargar la empresa: '
+        texto: 'No se pudo cargar la empresa: '
             '${mensajeDeErrorCheque(async.error!)}',
         accion: TextButton(
           onPressed: () => ref.invalidate(empresasChequeProvider),
@@ -983,11 +963,11 @@ class _FormularioChequeState extends ConsumerState<_FormularioCheque> {
         if (async.hasError)
           NotaDelDato(
             tono: TonoNota.aviso,
-            texto:
-                'No se pudo cargar el personal: '
+            texto: 'No se pudo cargar el personal: '
                 '${mensajeDeErrorCheque(async.error!)}',
             accion: TextButton(
-              onPressed: () => ref.invalidate(personalEntreganProvider(codSucursal)),
+              onPressed: () =>
+                  ref.invalidate(personalEntreganProvider(codSucursal)),
               child: const Text('Reintentar'),
             ),
           ),
@@ -1056,11 +1036,10 @@ class _FormularioChequeState extends ConsumerState<_FormularioCheque> {
       valor: _fechaCobrar,
       primera: rango?.desde,
       ultima: rango?.hasta,
-      ayuda:
-          rango == null
-              ? 'Elige primero la fecha del cheque.'
-              : 'Hasta ${ReglasCheque.diasToleranciaCobro} días antes o después '
-                  'de la fecha del cheque.',
+      ayuda: rango == null
+          ? 'Elige primero la fecha del cheque.'
+          : 'Hasta ${ReglasCheque.diasToleranciaCobro} días antes o después '
+              'de la fecha del cheque.',
       onCambio: (f) {
         setState(() => _fechaCobrar = f);
         _marcar();

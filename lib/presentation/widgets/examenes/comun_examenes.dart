@@ -34,7 +34,9 @@ String horaCorta(String? hora) {
 
 String nota(double? valor) {
   if (valor == null) return '--';
-  return valor == valor.roundToDouble() ? valor.toInt().toString() : valor.toStringAsFixed(2);
+  return valor == valor.roundToDouble()
+      ? valor.toInt().toString()
+      : valor.toStringAsFixed(2);
 }
 
 /// Un porcentaje de 0 a 100 con un decimal: `87.5` → `87,5 %`, `75` → `75 %`.
@@ -55,24 +57,29 @@ String ventanaTexto(TcpeLoteEntity l) {
   final ventana = ventanaHorario(l.inicioVentana, l.finVentana);
   if (ventana != null) return ventana;
   if (l.fecha == null) return '--';
-  final horas = [l.horaInicio, l.horaFin].whereType<String>().map(horaCorta).join('–');
+  final horas = [
+    l.horaInicio,
+    l.horaFin,
+  ].whereType<String>().map(horaCorta).join('–');
   return horas.isEmpty ? fechaCorta(l.fecha) : '${fechaCorta(l.fecha)} $horas';
 }
 
 /// `inicioVentana` y `finVentana` como texto; null si el lote no tiene horario.
 String? ventanaHorario(DateTime? inicio, DateTime? fin) {
-  String hora(DateTime f) => '${f.hour.toString().padLeft(2, '0')}:${f.minute.toString().padLeft(2, '0')}';
-  if (inicio != null && fin != null) return '${fechaCorta(inicio)} ${hora(inicio)}–${hora(fin)}';
+  String hora(DateTime f) =>
+      '${f.hour.toString().padLeft(2, '0')}:${f.minute.toString().padLeft(2, '0')}';
+  if (inicio != null && fin != null)
+    return '${fechaCorta(inicio)} ${hora(inicio)}–${hora(fin)}';
   if (inicio != null) return 'Desde ${fechaHora(inicio)}';
   if (fin != null) return 'Hasta ${fechaHora(fin)}';
   return null;
 }
 
 String modalidadTexto(String? modalidad) => switch (modalidad) {
-  'O' => 'En línea',
-  'E' => 'Escrito',
-  _ => '--',
-};
+      'O' => 'En línea',
+      'E' => 'Escrito',
+      _ => '--',
+    };
 
 // ═══════════════════════════════════════════════════════════════════════════
 // COLOR CON SIGNIFICADO
@@ -98,17 +105,46 @@ enum TonoExamen {
 }
 
 /// El fondo, la letra y el acento (icono, franja) de un tono.
-({Color fondo, Color letra, Color acento}) coloresDeTono(ColorScheme cs, TonoExamen t) => switch (t) {
-  TonoExamen.principal => (fondo: cs.primaryContainer, letra: cs.onPrimaryContainer, acento: cs.primary),
-  TonoExamen.secundario => (fondo: cs.secondaryContainer, letra: cs.onSecondaryContainer, acento: cs.secondary),
-  TonoExamen.terciario => (fondo: cs.tertiaryContainer, letra: cs.onTertiaryContainer, acento: cs.tertiary),
-  TonoExamen.alerta => (fondo: cs.errorContainer, letra: cs.onErrorContainer, acento: cs.error),
-  TonoExamen.neutro => (fondo: cs.surfaceContainerHighest, letra: cs.onSurfaceVariant, acento: cs.outline),
-};
+({Color fondo, Color letra, Color acento}) coloresDeTono(
+  ColorScheme cs,
+  TonoExamen t,
+) =>
+    switch (t) {
+      TonoExamen.principal => (
+          fondo: cs.primaryContainer,
+          letra: cs.onPrimaryContainer,
+          acento: cs.primary,
+        ),
+      TonoExamen.secundario => (
+          fondo: cs.secondaryContainer,
+          letra: cs.onSecondaryContainer,
+          acento: cs.secondary,
+        ),
+      TonoExamen.terciario => (
+          fondo: cs.tertiaryContainer,
+          letra: cs.onTertiaryContainer,
+          acento: cs.tertiary,
+        ),
+      TonoExamen.alerta => (
+          fondo: cs.errorContainer,
+          letra: cs.onErrorContainer,
+          acento: cs.error,
+        ),
+      TonoExamen.neutro => (
+          fondo: cs.surfaceContainerHighest,
+          letra: cs.onSurfaceVariant,
+          acento: cs.outline,
+        ),
+    };
 
 /// Una pastilla con icono: el estado de algo en una palabra y un color.
 class PastillaExamen extends StatelessWidget {
-  const PastillaExamen({super.key, required this.texto, this.tono = TonoExamen.neutro, this.icono});
+  const PastillaExamen({
+    super.key,
+    required this.texto,
+    this.tono = TonoExamen.neutro,
+    this.icono,
+  });
 
   final String texto;
   final TonoExamen tono;
@@ -119,17 +155,26 @@ class PastillaExamen extends StatelessWidget {
     final c = coloresDeTono(Theme.of(context).colorScheme, tono);
     return Container(
       padding: EdgeInsets.fromLTRB(icono == null ? Esp.s : 6, 3, Esp.s + 2, 3),
-      decoration: BoxDecoration(color: c.fondo, borderRadius: BorderRadius.circular(Esquina.pastilla)),
+      decoration: BoxDecoration(
+        color: c.fondo,
+        borderRadius: BorderRadius.circular(Esquina.pastilla),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icono != null) ...[Icon(icono, size: 14, color: c.letra), const SizedBox(width: Esp.xs)],
+          if (icono != null) ...[
+            Icon(icono, size: 14, color: c.letra),
+            const SizedBox(width: Esp.xs),
+          ],
           Flexible(
             child: Text(
               texto,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(color: c.letra, fontWeight: Peso.titulo),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: c.letra,
+                    fontWeight: Peso.titulo,
+                  ),
             ),
           ),
         ],
@@ -141,7 +186,12 @@ class PastillaExamen extends StatelessWidget {
 /// El sello del membrete y de los diálogos: el icono de la pantalla sobre su
 /// color, como el timbre de una hoja de examen.
 class SelloExamen extends StatelessWidget {
-  const SelloExamen({super.key, required this.icono, this.tono = TonoExamen.principal, this.tamanio = 44});
+  const SelloExamen({
+    super.key,
+    required this.icono,
+    this.tono = TonoExamen.principal,
+    this.tamanio = 44,
+  });
 
   final IconData icono;
   final TonoExamen tono;
@@ -166,15 +216,27 @@ class SelloExamen extends StatelessWidget {
 }
 
 /// El tono y el icono de cada estado de un examen.
-(TonoExamen, IconData) aspectoDeEstado(EstadoExamenTcpe estado) => switch (estado) {
-  EstadoExamenTcpe.calificado => (TonoExamen.principal, Icons.verified_outlined),
-  EstadoExamenTcpe.porRevisar => (TonoExamen.terciario, Icons.rate_review_outlined),
-  EstadoExamenTcpe.enCurso => (TonoExamen.secundario, Icons.timelapse),
-  EstadoExamenTcpe.vencido => (TonoExamen.alerta, Icons.timer_off_outlined),
-  EstadoExamenTcpe.ausente => (TonoExamen.alerta, Icons.person_off_outlined),
-  EstadoExamenTcpe.sinIniciar => (TonoExamen.neutro, Icons.schedule),
-  EstadoExamenTcpe.desconocido => (TonoExamen.neutro, Icons.help_outline),
-};
+(TonoExamen, IconData) aspectoDeEstado(
+  EstadoExamenTcpe estado,
+) =>
+    switch (estado) {
+      EstadoExamenTcpe.calificado => (
+          TonoExamen.principal,
+          Icons.verified_outlined,
+        ),
+      EstadoExamenTcpe.porRevisar => (
+          TonoExamen.terciario,
+          Icons.rate_review_outlined,
+        ),
+      EstadoExamenTcpe.enCurso => (TonoExamen.secundario, Icons.timelapse),
+      EstadoExamenTcpe.vencido => (TonoExamen.alerta, Icons.timer_off_outlined),
+      EstadoExamenTcpe.ausente => (
+          TonoExamen.alerta,
+          Icons.person_off_outlined
+        ),
+      EstadoExamenTcpe.sinIniciar => (TonoExamen.neutro, Icons.schedule),
+      EstadoExamenTcpe.desconocido => (TonoExamen.neutro, Icons.help_outline),
+    };
 
 /// El estado de un examen como etiqueta: el tono codifica qué hay que hacer.
 class EtiquetaEstadoExamen extends StatelessWidget {
@@ -217,13 +279,20 @@ class EtiquetaAprobacion extends StatelessWidget {
               texto,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color, fontWeight: Peso.titulo),
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: color,
+                    fontWeight: Peso.titulo,
+                  ),
             ),
           ),
         ],
       );
     }
-    return PastillaExamen(texto: texto, tono: a ? TonoExamen.principal : TonoExamen.alerta, icono: icono);
+    return PastillaExamen(
+      texto: texto,
+      tono: a ? TonoExamen.principal : TonoExamen.alerta,
+      icono: icono,
+    );
   }
 }
 
@@ -235,10 +304,18 @@ class PastillaModalidad extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (modalidad) {
-    'O' => PastillaExamen(texto: modalidadTexto(modalidad), tono: TonoExamen.principal, icono: Icons.wifi),
-    'E' => PastillaExamen(texto: modalidadTexto(modalidad), tono: TonoExamen.terciario, icono: Icons.description_outlined),
-    _ => Text('--', style: context.apagado()),
-  };
+        'O' => PastillaExamen(
+            texto: modalidadTexto(modalidad),
+            tono: TonoExamen.principal,
+            icono: Icons.wifi,
+          ),
+        'E' => PastillaExamen(
+            texto: modalidadTexto(modalidad),
+            tono: TonoExamen.terciario,
+            icono: Icons.description_outlined,
+          ),
+        _ => Text('--', style: context.apagado()),
+      };
 }
 
 /// Una nota coloreada contra la mínima: en principal si alcanza, en alerta si no.
@@ -253,8 +330,13 @@ class CeldaNota extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final v = valor;
     final m = minima;
-    final color = v == null || m == null ? null : (v >= m ? cs.primary : cs.error);
-    return Text(nota(v), maxLines: 1, style: context.numero(fuerte: true, color: color));
+    final color =
+        v == null || m == null ? null : (v >= m ? cs.primary : cs.error);
+    return Text(
+      nota(v),
+      maxLines: 1,
+      style: context.numero(fuerte: true, color: color),
+    );
   }
 }
 
@@ -297,42 +379,48 @@ class EncabezadoExamenes extends StatelessWidget {
         Text(
           ceja.toUpperCase(),
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            fontFamily: fuenteFija,
-            letterSpacing: 1.4,
-            fontWeight: Peso.titulo,
-            color: cs.primary,
-          ),
+                fontFamily: fuenteFija,
+                letterSpacing: 1.4,
+                fontWeight: Peso.titulo,
+                color: cs.primary,
+              ),
         ),
         const SizedBox(height: Esp.xs),
         Semantics(
           header: true,
           child: Text(
             titulo,
-            style: (compacto ? Theme.of(context).textTheme.titleLarge : Theme.of(context).textTheme.headlineSmall)
+            style: (compacto
+                    ? Theme.of(context).textTheme.titleLarge
+                    : Theme.of(context).textTheme.headlineSmall)
                 ?.copyWith(fontWeight: Peso.titulo, letterSpacing: -0.2),
           ),
         ),
         const SizedBox(height: Esp.xs),
         Text(
           detalle,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
         ),
       ],
     );
-    final textos =
-        icono == null
-            ? soloTextos
-            : Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: SelloExamen(icono: icono!, tamanio: compacto ? 40 : 52),
+    final textos = icono == null
+        ? soloTextos
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: SelloExamen(
+                  icono: icono!,
+                  tamanio: compacto ? 40 : 52,
                 ),
-                SizedBox(width: compacto ? Esp.m : Esp.l),
-                Expanded(child: soloTextos),
-              ],
-            );
+              ),
+              SizedBox(width: compacto ? Esp.m : Esp.l),
+              Expanded(child: soloTextos),
+            ],
+          );
     if (compacto || acciones.isEmpty) {
       // En el teléfono los iconos (actualizar) quedan junto al título y el resto debajo.
       final iconos = acciones.whereType<IconButton>().toList();
@@ -340,7 +428,10 @@ class EncabezadoExamenes extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: textos), ...iconos]),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [Expanded(child: textos), ...iconos],
+          ),
           if (otras.isNotEmpty) ...[
             const SizedBox(height: Esp.m),
             Wrap(spacing: Esp.s, runSpacing: Esp.s, children: otras),
@@ -384,14 +475,13 @@ class _FiltrosExamenesState extends State<FiltrosExamenes> {
 
   @override
   Widget build(BuildContext context) {
-    final limpiar =
-        widget.activos > 0 && widget.onLimpiar != null
-            ? TextButton.icon(
-              onPressed: widget.onLimpiar,
-              icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
-              label: const Text('Quitar filtros'),
-            )
-            : null;
+    final limpiar = widget.activos > 0 && widget.onLimpiar != null
+        ? TextButton.icon(
+            onPressed: widget.onLimpiar,
+            icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
+            label: const Text('Quitar filtros'),
+          )
+        : null;
     if (!widget.compacto) {
       return Wrap(
         spacing: Esp.m,
@@ -409,9 +499,14 @@ class _FiltrosExamenesState extends State<FiltrosExamenes> {
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
                 onPressed: () => setState(() => _abiertos = !_abiertos),
-                icon: Icon(_abiertos ? Icons.expand_less : Icons.tune, size: 18),
+                icon: Icon(
+                  _abiertos ? Icons.expand_less : Icons.tune,
+                  size: 18,
+                ),
                 label: Text(
-                  widget.activos == 0 ? 'Filtros' : 'Filtros (${widget.activos})',
+                  widget.activos == 0
+                      ? 'Filtros'
+                      : 'Filtros (${widget.activos})',
                 ),
               ),
             ),
@@ -421,19 +516,21 @@ class _FiltrosExamenesState extends State<FiltrosExamenes> {
         AnimatedSize(
           duration: const Duration(milliseconds: 180),
           alignment: Alignment.topCenter,
-          child:
-              _abiertos
-                  ? Padding(
-                    padding: const EdgeInsets.only(top: Esp.m),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final c in widget.campos)
-                          Padding(padding: const EdgeInsets.only(bottom: Esp.s), child: c),
-                      ],
-                    ),
-                  )
-                  : const SizedBox(width: double.infinity),
+          child: _abiertos
+              ? Padding(
+                  padding: const EdgeInsets.only(top: Esp.m),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final c in widget.campos)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: Esp.s),
+                          child: c,
+                        ),
+                    ],
+                  ),
+                )
+              : const SizedBox(width: double.infinity),
         ),
       ],
     );
@@ -474,8 +571,12 @@ class ComboFiltro<T> extends StatelessWidget {
         border: const OutlineInputBorder(),
         filled: puesto,
         fillColor: cs.primaryContainer.withValues(alpha: 0.45),
-        enabledBorder: puesto ? OutlineInputBorder(borderSide: BorderSide(color: cs.primary)) : null,
-        labelStyle: puesto ? TextStyle(color: cs.primary, fontWeight: Peso.titulo) : null,
+        enabledBorder: puesto
+            ? OutlineInputBorder(borderSide: BorderSide(color: cs.primary))
+            : null,
+        labelStyle: puesto
+            ? TextStyle(color: cs.primary, fontWeight: Peso.titulo)
+            : null,
       ),
       items: [
         DropdownMenuItem<T?>(value: null, child: Text(textoTodos)),
@@ -488,11 +589,10 @@ class ComboFiltro<T> extends StatelessWidget {
       onChanged: onCambio,
     );
     return LayoutBuilder(
-      builder:
-          (context, r) => SizedBox(
-            width: r.maxWidth.isFinite && r.maxWidth < ancho ? r.maxWidth : ancho,
-            child: combo,
-          ),
+      builder: (context, r) => SizedBox(
+        width: r.maxWidth.isFinite && r.maxWidth < ancho ? r.maxWidth : ancho,
+        child: combo,
+      ),
     );
   }
 }
@@ -500,7 +600,13 @@ class ComboFiltro<T> extends StatelessWidget {
 /// Una cifra con su rótulo, para las cabeceras de detalle. Con [icono], va
 /// en una ficha teñida del [tono]: la cifra se lee en su color.
 class CifraExamen extends StatelessWidget {
-  const CifraExamen({super.key, required this.valor, required this.rotulo, this.icono, this.tono = TonoExamen.neutro});
+  const CifraExamen({
+    super.key,
+    required this.valor,
+    required this.rotulo,
+    this.icono,
+    this.tono = TonoExamen.neutro,
+  });
 
   final String valor;
   final String rotulo;
@@ -518,10 +624,12 @@ class CifraExamen extends StatelessWidget {
         Text(
           valor,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: Peso.dato,
-            fontFeatures: cifrasTabulares,
-            color: icono == null || tono == TonoExamen.neutro ? null : c.acento,
-          ),
+                fontWeight: Peso.dato,
+                fontFeatures: cifrasTabulares,
+                color: icono == null || tono == TonoExamen.neutro
+                    ? null
+                    : c.acento,
+              ),
         ),
         Text(rotulo, style: context.apagado()),
       ],
@@ -592,16 +700,15 @@ class MarcoFormulario extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!completa) {
       return AlertDialog(
-        title:
-            icono == null
-                ? Text(titulo)
-                : Row(
-                  children: [
-                    SelloExamen(icono: icono!, tamanio: 40),
-                    const SizedBox(width: Esp.m),
-                    Expanded(child: Text(titulo)),
-                  ],
-                ),
+        title: icono == null
+            ? Text(titulo)
+            : Row(
+                children: [
+                  SelloExamen(icono: icono!, tamanio: 40),
+                  const SizedBox(width: Esp.m),
+                  Expanded(child: Text(titulo)),
+                ],
+              ),
         // Aire arriba: la etiqueta flotante del primer campo sobresale de su
         // borde y el desplazamiento la recortaba.
         content: SizedBox(
@@ -619,7 +726,10 @@ class MarcoFormulario extends StatelessWidget {
       appBar: AppBar(
         title: Row(
           children: [
-            if (icono != null) ...[SelloExamen(icono: icono!, tamanio: 32), const SizedBox(width: Esp.m)],
+            if (icono != null) ...[
+              SelloExamen(icono: icono!, tamanio: 32),
+              const SizedBox(width: Esp.m),
+            ],
             Expanded(child: Text(titulo, overflow: TextOverflow.ellipsis)),
           ],
         ),
@@ -630,7 +740,8 @@ class MarcoFormulario extends StatelessWidget {
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(Esp.l),
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 child: cuerpo,
               ),
             ),

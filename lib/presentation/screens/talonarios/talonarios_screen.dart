@@ -95,7 +95,8 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
     // chips, cinco parpadeos de pantalla completa y el scroll perdido.
     final async = ref.watch(talonariosProvider(_filtroServidor));
     final datos = async.valueOrNull;
-    final visibles = datos == null ? const <TalonarioEntity>[] : _filtrar(datos);
+    final visibles =
+        datos == null ? const <TalonarioEntity>[] : _filtrar(datos);
 
     return LayoutBuilder(
       builder: (context, cajon) {
@@ -104,17 +105,16 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
         final aire = Aire.de(cajon.maxWidth);
 
         return Scaffold(
-          floatingActionButton:
-              aire.esChico
-                  ? PermissionWidget(
-                    buttonName: TalonariosBotones.nuevo,
-                    child: FloatingActionButton.extended(
-                      onPressed: _abrirAltaLote,
-                      icon: const Icon(Icons.add),
-                      label: const Text('Nuevo lote'),
-                    ),
-                  )
-                  : null,
+          floatingActionButton: aire.esChico
+              ? PermissionWidget(
+                  buttonName: TalonariosBotones.nuevo,
+                  child: FloatingActionButton.extended(
+                    onPressed: _abrirAltaLote,
+                    icon: const Icon(Icons.add),
+                    label: const Text('Nuevo lote'),
+                  ),
+                )
+              : null,
           body: SafeArea(
             child: Column(
               children: [
@@ -138,14 +138,14 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
   /// viajaron. Lo único que queda del lado del cliente es la búsqueda por
   /// texto, que es incremental y no justifica una vuelta por tecla.
   FiltroTalonarios get _filtroServidor => (
-    codTipoRecibo: null,
-    codEmpresa: _codEmpresa == null ? null : BigInt.from(_codEmpresa!),
-    codGrupo: null,
-    codEstadoActual: _estadoFiltro,
-    desde: _periodo?.start,
-    hasta: _periodo?.end,
-    incluirCerrados: _incluirCerrados,
-  );
+        codTipoRecibo: null,
+        codEmpresa: _codEmpresa == null ? null : BigInt.from(_codEmpresa!),
+        codGrupo: null,
+        codEstadoActual: _estadoFiltro,
+        desde: _periodo?.start,
+        hasta: _periodo?.end,
+        incluirCerrados: _incluirCerrados,
+      );
 
   // ── Cabecera ──────────────────────────────────────────────────────────────
 
@@ -211,11 +211,10 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
                 child: IconButton(
                   tooltip: 'Reportes',
                   icon: const Icon(Icons.summarize_outlined),
-                  onPressed:
-                      () => mostrarReportesTalonarios(
-                        context,
-                        talonarios: datos ?? const [],
-                      ),
+                  onPressed: () => mostrarReportesTalonarios(
+                    context,
+                    talonarios: datos ?? const [],
+                  ),
                 ),
               ),
               // Cambiar la empresa de varios a la vez: se filtra, se tilda y se
@@ -223,10 +222,9 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
               PermissionWidget(
                 buttonName: TalonariosBotones.editar,
                 child: IconButton(
-                  tooltip:
-                      _seleccionando
-                          ? 'Salir de la selección'
-                          : 'Seleccionar varios para cambiarles la empresa',
+                  tooltip: _seleccionando
+                      ? 'Salir de la selección'
+                      : 'Seleccionar varios para cambiarles la empresa',
                   icon: Icon(_seleccionando ? Icons.close : Icons.checklist),
                   onPressed: _alternarSeleccion,
                 ),
@@ -253,8 +251,8 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
               hintText: 'Buscar por número, tipo o destinatario',
               border: OutlineInputBorder(),
             ),
-            onChanged:
-                (v) => setState(() => _busqueda = v.trim().toLowerCase()),
+            onChanged: (v) =>
+                setState(() => _busqueda = v.trim().toLowerCase()),
           ),
         ],
       ),
@@ -289,14 +287,13 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
           avatar:
               cerradosNoCargados ? const Icon(Icons.download, size: 15) : null,
           selected: _estadoFiltro == estado,
-          onSelected:
-              (sel) => setState(() {
-                _estadoFiltro = sel ? estado : null;
-                // Pedir "Cerrado" trae los cerrados del servidor. Al soltarlo
-                // no se descartan: ya viajaron, sacarlos obligaría a otra
-                // vuelta para nada.
-                if (sel && estado == 4) _incluirCerrados = true;
-              }),
+          onSelected: (sel) => setState(() {
+            _estadoFiltro = sel ? estado : null;
+            // Pedir "Cerrado" trae los cerrados del servidor. Al soltarlo
+            // no se descartan: ya viajaron, sacarlos obligaría a otra
+            // vuelta para nada.
+            if (sel && estado == 4) _incluirCerrados = true;
+          }),
         ),
       );
     }
@@ -317,14 +314,14 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
     // entra sin apilar cinco filas.
     return aire.esChico
         ? SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: pad,
-          child: Row(children: chips),
-        )
+            scrollDirection: Axis.horizontal,
+            padding: pad,
+            child: Row(children: chips),
+          )
         : Padding(
-          padding: pad,
-          child: Wrap(runSpacing: Esp.s, children: chips),
-        );
+            padding: pad,
+            child: Wrap(runSpacing: Esp.s, children: chips),
+          );
   }
 
   /// Rango de **alta**, resuelto en el servidor.
@@ -371,17 +368,16 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
           }
           final elegida = await showDialog<int>(
             context: context,
-            builder:
-                (ctx) => SimpleDialog(
-                  title: const Text('Filtrar por empresa'),
-                  children: [
-                    for (final e in lista)
-                      SimpleDialogOption(
-                        onPressed: () => Navigator.pop(ctx, e.codEmpresa),
-                        child: Text(e.nombre),
-                      ),
-                  ],
-                ),
+            builder: (ctx) => SimpleDialog(
+              title: const Text('Filtrar por empresa'),
+              children: [
+                for (final e in lista)
+                  SimpleDialogOption(
+                    onPressed: () => Navigator.pop(ctx, e.codEmpresa),
+                    child: Text(e.nombre),
+                  ),
+              ],
+            ),
           );
           if (elegida != null && mounted) {
             setState(() => _codEmpresa = elegida);
@@ -433,12 +429,10 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
       // Esqueleto y no spinner: reserva el lugar de las filas para que al
       // llegar los datos la página no salte.
       loading: () => const EsqueletoLista(),
-      error:
-          (e, _) => MensajeError(
-            error: e,
-            onReintentar:
-                () => ref.invalidate(talonariosProvider(_filtroServidor)),
-          ),
+      error: (e, _) => MensajeError(
+        error: e,
+        onReintentar: () => ref.invalidate(talonariosProvider(_filtroServidor)),
+      ),
       data: (todos) {
         final lista = _filtrar(todos);
 
@@ -446,8 +440,7 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
           // El período cuenta como filtro: es el que está puesto por
           // defecto, y sin nombrarlo el mensaje «todavía no hay talonarios»
           // haría pensar que el módulo está vacío cuando solo está acotado.
-          final hayFiltro =
-              _estadoFiltro != null ||
+          final hayFiltro = _estadoFiltro != null ||
               _busqueda.isNotEmpty ||
               _codEmpresa != null ||
               _periodo != null;
@@ -458,18 +451,15 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
                 SizedBox(
                   height: 320,
                   child: MensajeVacio(
-                    icono:
-                        hayFiltro
-                            ? Icons.search_off
-                            : Icons.receipt_long_outlined,
-                    titulo:
-                        hayFiltro
-                            ? 'Ningún talonario coincide'
-                            : 'Todavía no hay talonarios',
-                    detalle:
-                        hayFiltro
-                            ? 'Prueba con otro estado o borra lo que escribiste en la búsqueda.'
-                            : 'Los talonarios se dan de alta en lote, desde «Nuevo lote».',
+                    icono: hayFiltro
+                        ? Icons.search_off
+                        : Icons.receipt_long_outlined,
+                    titulo: hayFiltro
+                        ? 'Ningún talonario coincide'
+                        : 'Todavía no hay talonarios',
+                    detalle: hayFiltro
+                        ? 'Prueba con otro estado o borra lo que escribiste en la búsqueda.'
+                        : 'Los talonarios se dan de alta en lote, desde «Nuevo lote».',
                   ),
                 ),
               ],
@@ -501,10 +491,9 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
                         par: i.isEven,
                         onTap: _alAbrir(t),
                         acciones: _seleccionando ? null : _acciones(t),
-                        seleccionado:
-                            _seleccionando
-                                ? _seleccion.contains(t.codTalonario)
-                                : null,
+                        seleccionado: _seleccionando
+                            ? _seleccion.contains(t.codTalonario)
+                            : null,
                       );
                     },
                   ),
@@ -558,19 +547,18 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
   // ── Selección para cambiar la empresa ─────────────────────────────────────
 
   void _alternarSeleccion() => setState(() {
-    _seleccionando = !_seleccionando;
-    _seleccion.clear();
-  });
+        _seleccionando = !_seleccionando;
+        _seleccion.clear();
+      });
 
   /// Un toque abre el historial, salvo en modo selección, donde tilda la fila.
-  VoidCallback _alAbrir(TalonarioEntity t) =>
-      _seleccionando
-          ? () => setState(() {
+  VoidCallback _alAbrir(TalonarioEntity t) => _seleccionando
+      ? () => setState(() {
             if (!_seleccion.remove(t.codTalonario)) {
               _seleccion.add(t.codTalonario);
             }
           })
-          : () => _verHistorial(t);
+      : () => _verHistorial(t);
 
   /// Cuenta y actúa solo sobre lo que se ve: si tras elegir se cambió un
   /// filtro, lo tildado que quedó fuera de la lista no se toca.
@@ -596,14 +584,13 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
                 ? '1 seleccionado'
                 : '${elegidos.length} seleccionados',
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: context.cs.onSecondaryContainer,
-            ),
+                  color: context.cs.onSecondaryContainer,
+                ),
           ),
           TextButton(
-            onPressed:
-                visibles.isEmpty
-                    ? null
-                    : () => setState(() {
+            onPressed: visibles.isEmpty
+                ? null
+                : () => setState(() {
                       final ids = visibles.map((t) => t.codTalonario);
                       if (todos) {
                         _seleccion.removeAll(ids);
@@ -618,7 +605,8 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
             ),
           ),
           FilledButton.icon(
-            onPressed: elegidos.isEmpty ? null : () => _cambiarEmpresa(elegidos),
+            onPressed:
+                elegidos.isEmpty ? null : () => _cambiarEmpresa(elegidos),
             icon: const Icon(Icons.business_outlined, size: 18),
             label: const Text('Cambiar empresa'),
           ),
@@ -673,20 +661,19 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
     // corregirle ni la observación.
     return PermissionWidget(
       buttonName: TalonariosBotones.editar,
-      placeholder:
-          t.estaCerrado
-              ? Tooltip(
-                message: 'Cerrado: no admite más movimientos',
-                child: Padding(
-                  padding: const EdgeInsets.all(Esp.m),
-                  child: Icon(
-                    Icons.lock_outline,
-                    size: 18,
-                    color: Theme.of(context).disabledColor,
-                  ),
+      placeholder: t.estaCerrado
+          ? Tooltip(
+              message: 'Cerrado: no admite más movimientos',
+              child: Padding(
+                padding: const EdgeInsets.all(Esp.m),
+                child: Icon(
+                  Icons.lock_outline,
+                  size: 18,
+                  color: Theme.of(context).disabledColor,
                 ),
-              )
-              : const SizedBox.shrink(),
+              ),
+            )
+          : const SizedBox.shrink(),
       child: PopupMenuButton<String>(
         tooltip: 'Acciones',
         onSelected: (opcion) {
@@ -699,37 +686,36 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
               _registrarEvento(t, 4);
           }
         },
-        itemBuilder:
-            (_) => [
-              const PopupMenuItem(
-                value: 'editar',
-                child: ListTile(
-                  leading: Icon(Icons.edit_outlined),
-                  title: Text('Editar datos'),
-                  contentPadding: EdgeInsets.zero,
-                ),
+        itemBuilder: (_) => [
+          const PopupMenuItem(
+            value: 'editar',
+            child: ListTile(
+              leading: Icon(Icons.edit_outlined),
+              title: Text('Editar datos'),
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+          if (t.puedeDevolver || t.puedeCerrar) const PopupMenuDivider(),
+          if (t.puedeDevolver)
+            const PopupMenuItem(
+              value: 'devolver',
+              child: ListTile(
+                leading: Icon(Icons.assignment_return_outlined),
+                title: Text('Devolver'),
+                contentPadding: EdgeInsets.zero,
               ),
-              if (t.puedeDevolver || t.puedeCerrar) const PopupMenuDivider(),
-              if (t.puedeDevolver)
-                const PopupMenuItem(
-                  value: 'devolver',
-                  child: ListTile(
-                    leading: Icon(Icons.assignment_return_outlined),
-                    title: Text('Devolver'),
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                ),
-              if (t.puedeCerrar)
-                const PopupMenuItem(
-                  value: 'cerrar',
-                  child: ListTile(
-                    leading: Icon(Icons.lock_outline),
-                    title: Text('Cerrar'),
-                    subtitle: Text('Definitivo'),
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                ),
-            ],
+            ),
+          if (t.puedeCerrar)
+            const PopupMenuItem(
+              value: 'cerrar',
+              child: ListTile(
+                leading: Icon(Icons.lock_outline),
+                title: Text('Cerrar'),
+                subtitle: Text('Definitivo'),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -749,15 +735,13 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
     // «¿Está seguro?» que nadie lee.
     final sigue = await confirmar(
       context,
-      titulo:
-          cierre
-              ? '¿Cerrar el talonario ${t.nroTalonario}?'
-              : '¿Devolver el talonario ${t.nroTalonario}?',
-      detalle:
-          cierre
-              ? 'El cierre es definitivo: después no admite entrega, devolución '
-                  'ni ningún otro movimiento.'
-              : 'Vuelve a quedar disponible para entregarse de nuevo.',
+      titulo: cierre
+          ? '¿Cerrar el talonario ${t.nroTalonario}?'
+          : '¿Devolver el talonario ${t.nroTalonario}?',
+      detalle: cierre
+          ? 'El cierre es definitivo: después no admite entrega, devolución '
+              'ni ningún otro movimiento.'
+          : 'Vuelve a quedar disponible para entregarse de nuevo.',
       textoConfirmar: cierre ? 'Cerrar definitivamente' : 'Devolver',
       destructiva: cierre,
     );
@@ -766,43 +750,40 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder:
-          (_) => _HojaEvento(
-            talonario: t,
-            codEstado: codEstado,
-            onEscribir: (fecha, observacion) async {
-              setState(() => _enCurso.add(t.codTalonario));
-              try {
-                await ref
-                    .read(talonariosRepositoryProvider)
-                    .registrarEvento(
-                      TalonarioDetalleEntity(
-                        codDetalle: BigInt.zero,
-                        codTalonario: t.codTalonario,
-                        codEstado: codEstado,
-                        fechaEvento: fecha,
-                        codSucursal: BigInt.zero,
-                        codEmpleado: BigInt.zero,
-                        observacion: observacion,
-                        audUsuario: BigInt.from(
-                          ref.read(userProvider)?.codUsuario ?? 0,
-                        ),
-                      ),
-                    );
-              } finally {
-                if (mounted) setState(() => _enCurso.remove(t.codTalonario));
-              }
-            },
-            alTerminar: () {
-              refrescarTalonarios(ref);
-              mostrarAviso(
-                context,
-                cierre
-                    ? 'Talonario ${t.nroTalonario} cerrado'
-                    : 'Talonario ${t.nroTalonario} devuelto',
-              );
-            },
-          ),
+      builder: (_) => _HojaEvento(
+        talonario: t,
+        codEstado: codEstado,
+        onEscribir: (fecha, observacion) async {
+          setState(() => _enCurso.add(t.codTalonario));
+          try {
+            await ref.read(talonariosRepositoryProvider).registrarEvento(
+                  TalonarioDetalleEntity(
+                    codDetalle: BigInt.zero,
+                    codTalonario: t.codTalonario,
+                    codEstado: codEstado,
+                    fechaEvento: fecha,
+                    codSucursal: BigInt.zero,
+                    codEmpleado: BigInt.zero,
+                    observacion: observacion,
+                    audUsuario: BigInt.from(
+                      ref.read(userProvider)?.codUsuario ?? 0,
+                    ),
+                  ),
+                );
+          } finally {
+            if (mounted) setState(() => _enCurso.remove(t.codTalonario));
+          }
+        },
+        alTerminar: () {
+          refrescarTalonarios(ref);
+          mostrarAviso(
+            context,
+            cierre
+                ? 'Talonario ${t.nroTalonario} cerrado'
+                : 'Talonario ${t.nroTalonario} devuelto',
+          );
+        },
+      ),
     );
   }
 
@@ -813,98 +794,86 @@ class _TalonariosScreenState extends ConsumerState<TalonariosScreen> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder:
-          (_) => DraggableScrollableSheet(
-            expand: false,
-            initialChildSize: 0.6,
-            maxChildSize: 0.92,
-            builder:
-                (ctx, scroll) => Consumer(
-                  builder: (context, ref, __) {
-                    final eventos = ref.watch(
-                      eventosTalonarioProvider(t.codTalonario),
-                    );
-                    return Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            Esp.l,
-                            0,
-                            Esp.s,
-                            Esp.s,
-                          ),
-                          child: Row(
+      builder: (_) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.6,
+        maxChildSize: 0.92,
+        builder: (ctx, scroll) => Consumer(
+          builder: (context, ref, __) {
+            final eventos = ref.watch(
+              eventosTalonarioProvider(t.codTalonario),
+            );
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Esp.l,
+                    0,
+                    Esp.s,
+                    Esp.s,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Historial de ${t.nroTalonario}',
+                          style: context.tituloSeccion(),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Cerrar',
+                        icon: const Icon(Icons.close),
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1),
+                Expanded(
+                  child: eventos.when(
+                    loading: () => const EsqueletoLista(
+                      filas: 3,
+                      altoFila: 56,
+                    ),
+                    error: (e, _) => MensajeError(
+                      error: e,
+                      onReintentar: () => ref.invalidate(
+                        eventosTalonarioProvider(
+                          t.codTalonario,
+                        ),
+                      ),
+                    ),
+                    data: (lista) => lista.isEmpty
+                        // Antes esto pintaba una hoja
+                        // completamente en blanco.
+                        ? const MensajeVacio(
+                            icono: Icons.history,
+                            titulo: 'Sin movimientos',
+                            detalle:
+                                'Este talonario todavía no registra eventos.',
+                          )
+                        : ListView(
+                            controller: scroll,
+                            padding: const EdgeInsets.all(Esp.m),
                             children: [
-                              Expanded(
-                                child: Text(
-                                  'Historial de ${t.nroTalonario}',
-                                  style: context.tituloSeccion(),
-                                ),
+                              // Archivo SQL 93: en qué egreso
+                              // de caja chica se usó cada vale.
+                              UsoEnCajaChica(
+                                codTalonario: t.codTalonario,
                               ),
-                              IconButton(
-                                tooltip: 'Cerrar',
-                                icon: const Icon(Icons.close),
-                                onPressed: () => Navigator.pop(ctx),
-                              ),
+                              for (var i = 0; i < lista.length; i++) ...[
+                                if (i > 0) const SizedBox(height: Esp.s),
+                                _filaEvento(lista[i]),
+                              ],
                             ],
                           ),
-                        ),
-                        const Divider(height: 1),
-                        Expanded(
-                          child: eventos.when(
-                            loading:
-                                () => const EsqueletoLista(
-                                  filas: 3,
-                                  altoFila: 56,
-                                ),
-                            error:
-                                (e, _) => MensajeError(
-                                  error: e,
-                                  onReintentar:
-                                      () => ref.invalidate(
-                                        eventosTalonarioProvider(
-                                          t.codTalonario,
-                                        ),
-                                      ),
-                                ),
-                            data:
-                                (lista) =>
-                                    lista.isEmpty
-                                        // Antes esto pintaba una hoja
-                                        // completamente en blanco.
-                                        ? const MensajeVacio(
-                                          icono: Icons.history,
-                                          titulo: 'Sin movimientos',
-                                          detalle:
-                                              'Este talonario todavía no registra eventos.',
-                                        )
-                                        : ListView(
-                                          controller: scroll,
-                                          padding: const EdgeInsets.all(Esp.m),
-                                          children: [
-                                            // Archivo SQL 93: en qué egreso
-                                            // de caja chica se usó cada vale.
-                                            UsoEnCajaChica(
-                                              codTalonario: t.codTalonario,
-                                            ),
-                                            for (
-                                              var i = 0;
-                                              i < lista.length;
-                                              i++
-                                            ) ...[
-                                              if (i > 0)
-                                                const SizedBox(height: Esp.s),
-                                              _filaEvento(lista[i]),
-                                            ],
-                                          ],
-                                        ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
+                  ),
                 ),
-          ),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 
@@ -1051,50 +1020,50 @@ class _HojaEventoState extends State<_HojaEvento> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text('$_accion ${widget.talonario.nroTalonario}'),
-    content: SingleChildScrollView(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (_error != null) MensajeError(error: _error, compacto: true),
-            if (_error != null) const SizedBox(height: Esp.m),
-            CampoFecha(
-              etiqueta: 'Fecha del evento',
-              valor: _fecha,
-              habilitado: !_ocupado,
-              onElegir: (f) => setState(() => _fecha = f),
+        title: Text('$_accion ${widget.talonario.nroTalonario}'),
+        content: SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_error != null) MensajeError(error: _error, compacto: true),
+                if (_error != null) const SizedBox(height: Esp.m),
+                CampoFecha(
+                  etiqueta: 'Fecha del evento',
+                  valor: _fecha,
+                  habilitado: !_ocupado,
+                  onElegir: (f) => setState(() => _fecha = f),
+                ),
+                const SizedBox(height: Esp.m),
+                TextField(
+                  controller: _observacion,
+                  enabled: !_ocupado,
+                  maxLength: 250,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'Observación',
+                    helperText: 'Opcional',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: Esp.m),
-            TextField(
-              controller: _observacion,
-              enabled: !_ocupado,
-              maxLength: 250,
-              maxLines: 2,
-              decoration: const InputDecoration(
-                labelText: 'Observación',
-                helperText: 'Opcional',
-                border: OutlineInputBorder(),
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
-    ),
-    actions: [
-      TextButton(
-        onPressed: _ocupado ? null : () => Navigator.pop(context),
-        child: const Text('Cancelar'),
-      ),
-      BotonAccion(
-        etiqueta: _accion,
-        etiquetaOcupado: 'Guardando…',
-        ocupado: _ocupado,
-        destructiva: widget.codEstado == 4,
-        onPressed: _guardar,
-      ),
-    ],
-  );
+        actions: [
+          TextButton(
+            onPressed: _ocupado ? null : () => Navigator.pop(context),
+            child: const Text('Cancelar'),
+          ),
+          BotonAccion(
+            etiqueta: _accion,
+            etiquetaOcupado: 'Guardando…',
+            ocupado: _ocupado,
+            destructiva: widget.codEstado == 4,
+            onPressed: _guardar,
+          ),
+        ],
+      );
 }

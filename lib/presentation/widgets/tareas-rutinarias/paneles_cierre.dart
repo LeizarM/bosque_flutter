@@ -255,19 +255,18 @@ class _InterruptorRevisado extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FilterChip(
-    avatar: Icon(
-      revisada ? Icons.check_circle : Icons.radio_button_unchecked,
-      size: 18,
-      color:
-          revisada
+        avatar: Icon(
+          revisada ? Icons.check_circle : Icons.radio_button_unchecked,
+          size: 18,
+          color: revisada
               ? TareasColors.realizadoTexto(context)
               : TareasColors.pendienteTexto(context),
-    ),
-    label: const Text('Revisado'),
-    selected: revisada,
-    showCheckmark: false,
-    onSelected: onCambio,
-  );
+        ),
+        label: const Text('Revisado'),
+        selected: revisada,
+        showCheckmark: false,
+        onSelected: onCambio,
+      );
 }
 
 /// Una lectura que falló, dentro de la sección: el resto de la revisión sigue.
@@ -337,16 +336,14 @@ class ContadorPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PildoraTareas(
-    texto: texto,
-    fondo:
-        completo
+        texto: texto,
+        fondo: completo
             ? TareasColors.realizado(context)
             : TareasColors.pendiente(context),
-    color:
-        completo
+        color: completo
             ? TareasColors.realizadoTexto(context)
             : TareasColors.pendienteTexto(context),
-  );
+      );
 }
 
 /// El avance de los arqueos: revisados de los registrados. Si nadie registró
@@ -409,11 +406,11 @@ Widget _marcaDeConsulta(
 ) =>
     marcada
         ? PildoraTareas(
-          texto: si,
-          icono: Icons.check,
-          fondo: TareasColors.realizado(context),
-          color: TareasColors.realizadoTexto(context),
-        )
+            texto: si,
+            icono: Icons.check,
+            fondo: TareasColors.realizado(context),
+            color: TareasColors.realizadoTexto(context),
+          )
         : Text(no, style: context.apagado());
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -495,22 +492,22 @@ class ContenidoArqueos extends StatelessWidget {
   Widget _sinHacer(BuildContext context, ArqueoDelCierre a) =>
       switch (a.fueRealizado) {
         0 => PildoraTareas(
-          texto: 'No se hizo',
-          icono: Icons.close,
-          fondo: TareasColors.vencido(context),
-          color: TareasColors.vencidoTexto(context),
-        ),
+            texto: 'No se hizo',
+            icono: Icons.close,
+            fondo: TareasColors.vencido(context),
+            color: TareasColors.vencidoTexto(context),
+          ),
         14 => PildoraTareas(
-          texto: 'No aplica',
-          fondo: TareasColors.noAplica(context),
-          color: TareasColors.noAplicaTexto(context),
-        ),
+            texto: 'No aplica',
+            fondo: TareasColors.noAplica(context),
+            color: TareasColors.noAplicaTexto(context),
+          ),
         _ => PildoraTareas(
-          texto: 'Sin hacer',
-          icono: Icons.schedule,
-          fondo: TareasColors.pendiente(context),
-          color: TareasColors.pendienteTexto(context),
-        ),
+            texto: 'Sin hacer',
+            icono: Icons.schedule,
+            fondo: TareasColors.pendiente(context),
+            color: TareasColors.pendienteTexto(context),
+          ),
       };
 
   Widget _estado(BuildContext context, ArqueoDelCierre a) {
@@ -546,180 +543,181 @@ class ContenidoArqueos extends StatelessWidget {
   }
 
   Widget _diferencia(BuildContext context, ArqueoDelCierre a) => Text(
-    a.cuadra ? 'Cuadra' : FormatoMoneda.bs(a.diferencia),
-    textAlign: TextAlign.right,
-    style: context.numero(
-      fuerte: true,
-      color:
-          a.cuadra
+        a.cuadra ? 'Cuadra' : FormatoMoneda.bs(a.diferencia),
+        textAlign: TextAlign.right,
+        style: context.numero(
+          fuerte: true,
+          color: a.cuadra
               ? TareasColors.cuadradoTexto(context)
               : TareasColors.descuadradoTexto(context),
-    ),
-  );
+        ),
+      );
 
   @override
   Widget build(BuildContext context) => AnchoDelCajon(
-    builder: (context, cajon) {
-      if (cajon.maxWidth < _anchoDeTabla) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [for (final a in filas) _tarjeta(context, a)],
-        );
-      }
-      final numero = context.numero();
-      final guion = Text(
-        '—',
-        textAlign: TextAlign.right,
-        style: context.apagado(),
+        builder: (context, cajon) {
+          if (cajon.maxWidth < _anchoDeTabla) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final a in filas) _tarjeta(context, a)],
+            );
+          }
+          final numero = context.numero();
+          final guion = Text(
+            '—',
+            textAlign: TextAlign.right,
+            style: context.apagado(),
+          );
+          return TablaCierre(
+            anchos: _anchosArqueos,
+            aLaDerecha: const {3, 4, 5},
+            titulos: const [
+              'Encargado',
+              'Sucursal',
+              'Hora',
+              'Saldo SAP',
+              'Total',
+              'Diferencia',
+              'Observación',
+              '',
+              '¿Revisado?',
+            ],
+            filas: [
+              for (final a in filas)
+                if (!a.hecho)
+                  FilaTabla(
+                    anchos: _anchosArqueos,
+                    celdas: [
+                      _encargado(context, a),
+                      Text(
+                        a.sucursal ?? '—',
+                        overflow: TextOverflow.ellipsis,
+                        style: context.apagado(),
+                      ),
+                      Text('—', style: context.apagado()),
+                      guion,
+                      guion,
+                      guion,
+                      Text(
+                        a.obs ?? 'No registró el arqueo.',
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 2,
+                        style: context.apagado(),
+                      ),
+                      const SizedBox.shrink(),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: _sinHacer(context, a),
+                      ),
+                    ],
+                  )
+                else
+                  FilaTabla(
+                    anchos: _anchosArqueos,
+                    celdas: [
+                      Text(
+                        a.encargado,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: Peso.titulo),
+                      ),
+                      Text(
+                        a.sucursal ?? '—',
+                        overflow: TextOverflow.ellipsis,
+                        style: context.apagado(),
+                      ),
+                      Text(a.hora ?? '—', style: numero),
+                      Text(
+                        FormatoMoneda.bs(a.saldoSap),
+                        textAlign: TextAlign.right,
+                        style: numero,
+                      ),
+                      Text(
+                        FormatoMoneda.bs(a.total),
+                        textAlign: TextAlign.right,
+                        style: numero,
+                      ),
+                      _diferencia(context, a),
+                      Text(
+                        a.obs ?? '',
+                        overflow: TextOverflow.ellipsis,
+                        style: context.apagado(),
+                      ),
+                      IconButton(
+                        icon:
+                            const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                        tooltip: 'Ver el PDF del arqueo',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => onPdf(a.idAC),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: _estado(context, a),
+                      ),
+                    ],
+                  ),
+            ],
+          );
+        },
       );
-      return TablaCierre(
-        anchos: _anchosArqueos,
-        aLaDerecha: const {3, 4, 5},
-        titulos: const [
-          'Encargado',
-          'Sucursal',
-          'Hora',
-          'Saldo SAP',
-          'Total',
-          'Diferencia',
-          'Observación',
-          '',
-          '¿Revisado?',
-        ],
-        filas: [
-          for (final a in filas)
-            if (!a.hecho)
-              FilaTabla(
-                anchos: _anchosArqueos,
-                celdas: [
-                  _encargado(context, a),
-                  Text(
-                    a.sucursal ?? '—',
-                    overflow: TextOverflow.ellipsis,
-                    style: context.apagado(),
-                  ),
-                  Text('—', style: context.apagado()),
-                  guion,
-                  guion,
-                  guion,
-                  Text(
-                    a.obs ?? 'No registró el arqueo.',
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: 2,
-                    style: context.apagado(),
-                  ),
-                  const SizedBox.shrink(),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: _sinHacer(context, a),
-                  ),
-                ],
-              )
-            else
-              FilaTabla(
-                anchos: _anchosArqueos,
-                celdas: [
-                  Text(
-                    a.encargado,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: Peso.titulo),
-                  ),
-                  Text(
-                    a.sucursal ?? '—',
-                    overflow: TextOverflow.ellipsis,
-                    style: context.apagado(),
-                  ),
-                  Text(a.hora ?? '—', style: numero),
-                  Text(
-                    FormatoMoneda.bs(a.saldoSap),
-                    textAlign: TextAlign.right,
-                    style: numero,
-                  ),
-                  Text(
-                    FormatoMoneda.bs(a.total),
-                    textAlign: TextAlign.right,
-                    style: numero,
-                  ),
-                  _diferencia(context, a),
-                  Text(
-                    a.obs ?? '',
-                    overflow: TextOverflow.ellipsis,
-                    style: context.apagado(),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-                    tooltip: 'Ver el PDF del arqueo',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => onPdf(a.idAC),
-                  ),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: _estado(context, a),
-                  ),
-                ],
-              ),
-        ],
-      );
-    },
-  );
 
   /// Quién debía hacerlo y su cargo.
   Widget _encargado(BuildContext context, ArqueoDelCierre a) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        a.encargado,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontWeight: Peso.titulo),
-      ),
-      if (a.cargo != null)
-        Text(
-          a.cargo!,
-          overflow: TextOverflow.ellipsis,
-          style: context.apagado(),
-        ),
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            a.encargado,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: Peso.titulo),
+          ),
+          if (a.cargo != null)
+            Text(
+              a.cargo!,
+              overflow: TextOverflow.ellipsis,
+              style: context.apagado(),
+            ),
+        ],
+      );
 
   Widget _tarjetaSinHacer(BuildContext context, ArqueoDelCierre a) => Padding(
-    padding: const EdgeInsets.only(bottom: Esp.s),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
+        padding: const EdgeInsets.only(bottom: Esp.s),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    a.encargado,
-                    style: const TextStyle(fontWeight: Peso.titulo),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        a.encargado,
+                        style: const TextStyle(fontWeight: Peso.titulo),
+                      ),
+                      Text(
+                        _junto([a.sucursal, a.cargo, a.tarea]),
+                        style: context.apagado(),
+                      ),
+                    ],
                   ),
-                  Text(
-                    _junto([a.sucursal, a.cargo, a.tarea]),
-                    style: context.apagado(),
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(width: Esp.s),
+                _sinHacer(context, a),
+              ],
             ),
-            const SizedBox(width: Esp.s),
-            _sinHacer(context, a),
+            if (a.obs != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  'Obs.: ${a.obs}',
+                  style:
+                      context.apagado()?.copyWith(fontStyle: FontStyle.italic),
+                ),
+              ),
+            const Divider(height: Esp.m),
           ],
         ),
-        if (a.obs != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Text(
-              'Obs.: ${a.obs}',
-              style: context.apagado()?.copyWith(fontStyle: FontStyle.italic),
-            ),
-          ),
-        const Divider(height: Esp.m),
-      ],
-    ),
-  );
+      );
 
   Widget _tarjeta(BuildContext context, ArqueoDelCierre a) {
     if (!a.hecho) return _tarjetaSinHacer(context, a);
@@ -727,79 +725,79 @@ class ContenidoArqueos extends StatelessWidget {
   }
 
   Widget _tarjetaHecho(BuildContext context, ArqueoDelCierre a) => Padding(
-    padding: const EdgeInsets.only(bottom: Esp.s),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
+        padding: const EdgeInsets.only(bottom: Esp.s),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    a.encargado,
-                    style: const TextStyle(fontWeight: Peso.titulo),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        a.encargado,
+                        style: const TextStyle(fontWeight: Peso.titulo),
+                      ),
+                      Text(
+                        _junto([a.sucursal, a.tarea, a.hora]),
+                        style: context.apagado(),
+                      ),
+                    ],
                   ),
-                  Text(
-                    _junto([a.sucursal, a.tarea, a.hora]),
-                    style: context.apagado(),
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(width: Esp.s),
+                _estado(context, a),
+              ],
             ),
-            const SizedBox(width: Esp.s),
-            _estado(context, a),
-          ],
-        ),
-        const SizedBox(height: Esp.xs),
-        Wrap(
-          spacing: Esp.m,
-          runSpacing: 2,
-          children: [
-            Text(
-              'Saldo SAP: ${FormatoMoneda.bs(a.saldoSap)}',
-              style: context.numero(),
-            ),
-            Text(
-              'Total: ${FormatoMoneda.bs(a.total)}',
-              style: context.numero(),
-            ),
-            Text(
-              a.cuadra
-                  ? 'Cuadra'
-                  : 'Diferencia: ${FormatoMoneda.bs(a.diferencia)}',
-              style: context.numero(
-                fuerte: true,
-                color:
-                    a.cuadra
+            const SizedBox(height: Esp.xs),
+            Wrap(
+              spacing: Esp.m,
+              runSpacing: 2,
+              children: [
+                Text(
+                  'Saldo SAP: ${FormatoMoneda.bs(a.saldoSap)}',
+                  style: context.numero(),
+                ),
+                Text(
+                  'Total: ${FormatoMoneda.bs(a.total)}',
+                  style: context.numero(),
+                ),
+                Text(
+                  a.cuadra
+                      ? 'Cuadra'
+                      : 'Diferencia: ${FormatoMoneda.bs(a.diferencia)}',
+                  style: context.numero(
+                    fuerte: true,
+                    color: a.cuadra
                         ? TareasColors.cuadradoTexto(context)
                         : TareasColors.descuadradoTexto(context),
+                  ),
+                ),
+              ],
+            ),
+            if (a.obs != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  'Obs.: ${a.obs}',
+                  style:
+                      context.apagado()?.copyWith(fontStyle: FontStyle.italic),
+                ),
+              ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => onPdf(a.idAC),
+                icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                label: const Text('Ver PDF'),
               ),
             ),
+            const Divider(height: Esp.m),
           ],
         ),
-        if (a.obs != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Text(
-              'Obs.: ${a.obs}',
-              style: context.apagado()?.copyWith(fontStyle: FontStyle.italic),
-            ),
-          ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            onPressed: () => onPdf(a.idAC),
-            icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-            label: const Text('Ver PDF'),
-          ),
-        ),
-        const Divider(height: Esp.m),
-      ],
-    ),
-  );
+      );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -858,72 +856,72 @@ class ContenidoTraspasos extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnchoDelCajon(
-    builder: (context, cajon) {
-      if (cajon.maxWidth < _anchoDeTabla) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [for (final t in filas) _tarjeta(context, t)],
-        );
-      }
-      final numero = context.numero();
-      return TablaCierre(
-        anchos: _anchosTraspasos,
-        aLaDerecha: const {5, 6},
-        titulos: const [
-          'Sistema',
-          'Cuenta',
-          'Contra cuenta',
-          'Nombre de la cuenta',
-          'Tipo',
-          'Dólares',
-          'Bolivianos',
-          '¿Cuadra?',
-        ],
-        filas: [
-          for (final t in filas)
-            Column(
+        builder: (context, cajon) {
+          if (cajon.maxWidth < _anchoDeTabla) {
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                FilaTabla(
-                  anchos: _anchosTraspasos,
-                  celdas: [
-                    _sistema(context, t),
-                    Text(t.account ?? '—', style: numero),
-                    Text(t.contraAct ?? '—', style: numero),
-                    Text(
-                      t.acctName ?? '—',
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: Peso.titulo),
+              children: [for (final t in filas) _tarjeta(context, t)],
+            );
+          }
+          final numero = context.numero();
+          return TablaCierre(
+            anchos: _anchosTraspasos,
+            aLaDerecha: const {5, 6},
+            titulos: const [
+              'Sistema',
+              'Cuenta',
+              'Contra cuenta',
+              'Nombre de la cuenta',
+              'Tipo',
+              'Dólares',
+              'Bolivianos',
+              '¿Cuadra?',
+            ],
+            filas: [
+              for (final t in filas)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FilaTabla(
+                      anchos: _anchosTraspasos,
+                      celdas: [
+                        _sistema(context, t),
+                        Text(t.account ?? '—', style: numero),
+                        Text(t.contraAct ?? '—', style: numero),
+                        Text(
+                          t.acctName ?? '—',
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: Peso.titulo),
+                        ),
+                        Text(
+                          t.tipoTransaccion ?? '—',
+                          overflow: TextOverflow.ellipsis,
+                          style: context.apagado(),
+                        ),
+                        Text(
+                          _importe(t.dolares, r'$us'),
+                          textAlign: TextAlign.right,
+                          style: numero,
+                        ),
+                        Text(
+                          _importe(t.bs, 'Bs'),
+                          textAlign: TextAlign.right,
+                          style: numero,
+                        ),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: _estado(context, t),
+                        ),
+                      ],
                     ),
-                    Text(
-                      t.tipoTransaccion ?? '—',
-                      overflow: TextOverflow.ellipsis,
-                      style: context.apagado(),
-                    ),
-                    Text(
-                      _importe(t.dolares, r'$us'),
-                      textAlign: TextAlign.right,
-                      style: numero,
-                    ),
-                    Text(
-                      _importe(t.bs, 'Bs'),
-                      textAlign: TextAlign.right,
-                      style: numero,
-                    ),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: _estado(context, t),
-                    ),
+                    if ((t.obs ?? '').trim().isNotEmpty)
+                      _Observacion(texto: t.obs!.trim()),
                   ],
                 ),
-                if ((t.obs ?? '').trim().isNotEmpty)
-                  _Observacion(texto: t.obs!.trim()),
-              ],
-            ),
-        ],
+            ],
+          );
+        },
       );
-    },
-  );
 
   Widget _tarjeta(BuildContext context, TraspasoMovCajaEntity t) {
     final montos = [
@@ -968,27 +966,28 @@ class _Observacion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(left: Esp.m, right: Esp.m, bottom: Esp.xs),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          Icons.subdirectory_arrow_right,
-          size: 16,
-          color: context.cs.onSurfaceVariant,
-        ),
-        const SizedBox(width: Esp.xs),
-        Expanded(
-          child: Text(
-            texto,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: TareasColors.descuadradoTexto(context),
+        padding:
+            const EdgeInsets.only(left: Esp.m, right: Esp.m, bottom: Esp.xs),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.subdirectory_arrow_right,
+              size: 16,
+              color: context.cs.onSurfaceVariant,
             ),
-          ),
+            const SizedBox(width: Esp.xs),
+            Expanded(
+              child: Text(
+                texto,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: TareasColors.descuadradoTexto(context),
+                    ),
+              ),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1048,10 +1047,9 @@ class ContenidoCajaFuerte extends StatelessWidget {
     if (l.verificada) {
       return _ConDeshacer(
         tooltip: 'Quitar la marca de verificada',
-        onDeshacer:
-            onQuitarVerificada == null
-                ? null
-                : () => onQuitarVerificada!(l.idRp),
+        onDeshacer: onQuitarVerificada == null
+            ? null
+            : () => onQuitarVerificada!(l.idRp),
         pildora: PildoraTareas(
           texto: 'Verificada',
           icono: Icons.check,
@@ -1069,112 +1067,112 @@ class ContenidoCajaFuerte extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnchoDelCajon(
-    builder: (context, cajon) {
-      if (cajon.maxWidth < _anchoDeTabla) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [for (final l in filas) _tarjeta(context, l)],
-        );
-      }
-      final numero = context.numero();
-      return TablaCierre(
-        anchos: _anchosCajaFuerte,
-        aLaDerecha: const {3},
-        titulos: const [
-          'Cliente',
-          'Persona',
-          'Sucursal',
-          'Importe',
-          'Destino',
-          'Hora',
-          'Tipo',
-          '¿Verificada?',
-        ],
-        filas: [
-          for (final l in filas)
-            FilaTabla(
-              anchos: _anchosCajaFuerte,
-              celdas: [
-                Text(
-                  l.cliente ?? '—',
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: Peso.titulo),
+        builder: (context, cajon) {
+          if (cajon.maxWidth < _anchoDeTabla) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final l in filas) _tarjeta(context, l)],
+            );
+          }
+          final numero = context.numero();
+          return TablaCierre(
+            anchos: _anchosCajaFuerte,
+            aLaDerecha: const {3},
+            titulos: const [
+              'Cliente',
+              'Persona',
+              'Sucursal',
+              'Importe',
+              'Destino',
+              'Hora',
+              'Tipo',
+              '¿Verificada?',
+            ],
+            filas: [
+              for (final l in filas)
+                FilaTabla(
+                  anchos: _anchosCajaFuerte,
+                  celdas: [
+                    Text(
+                      l.cliente ?? '—',
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: Peso.titulo),
+                    ),
+                    Text(l.persona ?? '—', overflow: TextOverflow.ellipsis),
+                    Text(
+                      l.sucursal ?? '—',
+                      overflow: TextOverflow.ellipsis,
+                      style: context.apagado(),
+                    ),
+                    Text(
+                      FormatoMoneda.conUnidad(l.moneda, l.importe),
+                      textAlign: TextAlign.right,
+                      style: context.numero(fuerte: true),
+                    ),
+                    Text(
+                      l.destino ?? '—',
+                      overflow: TextOverflow.ellipsis,
+                      style: context.apagado(),
+                    ),
+                    Text(_hora(l.hora), style: numero),
+                    Text(l.tipo ?? '—', overflow: TextOverflow.ellipsis),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: _estado(context, l),
+                    ),
+                  ],
                 ),
-                Text(l.persona ?? '—', overflow: TextOverflow.ellipsis),
-                Text(
-                  l.sucursal ?? '—',
-                  overflow: TextOverflow.ellipsis,
-                  style: context.apagado(),
-                ),
-                Text(
-                  FormatoMoneda.conUnidad(l.moneda, l.importe),
-                  textAlign: TextAlign.right,
-                  style: context.numero(fuerte: true),
-                ),
-                Text(
-                  l.destino ?? '—',
-                  overflow: TextOverflow.ellipsis,
-                  style: context.apagado(),
-                ),
-                Text(_hora(l.hora), style: numero),
-                Text(l.tipo ?? '—', overflow: TextOverflow.ellipsis),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: _estado(context, l),
-                ),
-              ],
-            ),
-        ],
+            ],
+          );
+        },
       );
-    },
-  );
 
   Widget _tarjeta(BuildContext context, LlegadaDelCierre l) => Padding(
-    padding: const EdgeInsets.only(bottom: Esp.s),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
+        padding: const EdgeInsets.only(bottom: Esp.s),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l.cliente ?? l.persona ?? 'Llegada',
-                    style: const TextStyle(fontWeight: Peso.titulo),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l.cliente ?? l.persona ?? 'Llegada',
+                        style: const TextStyle(fontWeight: Peso.titulo),
+                      ),
+                      Text(
+                        _junto([l.sucursal, l.tipo, _hora(l.hora)]),
+                        style: context.apagado(),
+                      ),
+                    ],
                   ),
-                  Text(
-                    _junto([l.sucursal, l.tipo, _hora(l.hora)]),
-                    style: context.apagado(),
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(width: Esp.s),
+                _estado(context, l),
+              ],
             ),
-            const SizedBox(width: Esp.s),
-            _estado(context, l),
+            const SizedBox(height: Esp.xs),
+            Wrap(
+              spacing: Esp.m,
+              runSpacing: 2,
+              children: [
+                Text(
+                  FormatoMoneda.conUnidad(l.moneda, l.importe),
+                  style: context.numero(fuerte: true),
+                ),
+                if (l.persona != null)
+                  Text('Persona: ${l.persona}', style: context.apagado()),
+                if (l.destino != null)
+                  Text('Destino: ${l.destino}', style: context.apagado()),
+              ],
+            ),
+            const Divider(height: Esp.m),
           ],
         ),
-        const SizedBox(height: Esp.xs),
-        Wrap(
-          spacing: Esp.m,
-          runSpacing: 2,
-          children: [
-            Text(
-              FormatoMoneda.conUnidad(l.moneda, l.importe),
-              style: context.numero(fuerte: true),
-            ),
-            if (l.persona != null)
-              Text('Persona: ${l.persona}', style: context.apagado()),
-            if (l.destino != null)
-              Text('Destino: ${l.destino}', style: context.apagado()),
-          ],
-        ),
-        const Divider(height: Esp.m),
-      ],
-    ),
-  );
+      );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1197,34 +1195,34 @@ class ContenidoCheques extends StatelessWidget {
   ({Color fondo, Color texto}) _tono(BuildContext context, ResultadoCheque r) =>
       switch (r) {
         ResultadoCheque.cobrado => (
-          fondo: TareasColors.realizado(context),
-          texto: TareasColors.realizadoTexto(context),
-        ),
+            fondo: TareasColors.realizado(context),
+            texto: TareasColors.realizadoTexto(context),
+          ),
         // Está cobrado, pero no el día que se revisa: hay algo que mirar.
         ResultadoCheque.otraFecha ||
         ResultadoCheque.salidaAnterior ||
-        ResultadoCheque.sinCobrar => (
-          fondo: TareasColors.pendiente(context),
-          texto: TareasColors.pendienteTexto(context),
-        ),
+        ResultadoCheque.sinCobrar =>
+          (
+            fondo: TareasColors.pendiente(context),
+            texto: TareasColors.pendienteTexto(context),
+          ),
         // SAP lo cobró y en Bosque no está: eso no se explica solo.
         ResultadoCheque.sinRegistro => (
-          fondo: TareasColors.vencido(context),
-          texto: TareasColors.vencidoTexto(context),
-        ),
+            fondo: TareasColors.vencido(context),
+            texto: TareasColors.vencidoTexto(context),
+          ),
         ResultadoCheque.otro => (
-          fondo: TareasColors.noAplica(context),
-          texto: TareasColors.noAplicaTexto(context),
-        ),
+            fondo: TareasColors.noAplica(context),
+            texto: TareasColors.noAplicaTexto(context),
+          ),
       };
 
   Widget _resultado(BuildContext context, ChequeDelCierre c) {
     final tono = _tono(context, c.resultado);
     return PildoraTareas(
-      texto:
-          c.resultado == ResultadoCheque.otro
-              ? (c.textoResultado ?? '—')
-              : c.resultado.etiqueta,
+      texto: c.resultado == ResultadoCheque.otro
+          ? (c.textoResultado ?? '—')
+          : c.resultado.etiqueta,
       fondo: tono.fondo,
       color: tono.texto,
     );
@@ -1232,90 +1230,90 @@ class ContenidoCheques extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnchoDelCajon(
-    builder: (context, cajon) {
-      if (cajon.maxWidth < TareasBreakpoints.mediumMax) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [for (final c in filas) _tarjeta(context, c)],
-        );
-      }
-      return TablaCierre(
-        anchos: _anchosCheques,
-        aLaDerecha: const {2},
-        titulos: const [
-          'Nº de cheque',
-          'Cliente',
-          'Monto',
-          'Empresa',
-          'Resultado',
-        ],
-        filas: [
-          for (final c in filas)
-            FilaTabla(
-              anchos: _anchosCheques,
-              celdas: [
-                Text(c.nroCheque, style: context.numero()),
-                Text(
-                  _junto([c.cliente, c.codCliente]),
-                  overflow: TextOverflow.ellipsis,
+        builder: (context, cajon) {
+          if (cajon.maxWidth < TareasBreakpoints.mediumMax) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final c in filas) _tarjeta(context, c)],
+            );
+          }
+          return TablaCierre(
+            anchos: _anchosCheques,
+            aLaDerecha: const {2},
+            titulos: const [
+              'Nº de cheque',
+              'Cliente',
+              'Monto',
+              'Empresa',
+              'Resultado',
+            ],
+            filas: [
+              for (final c in filas)
+                FilaTabla(
+                  anchos: _anchosCheques,
+                  celdas: [
+                    Text(c.nroCheque, style: context.numero()),
+                    Text(
+                      _junto([c.cliente, c.codCliente]),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      FormatoMoneda.conUnidad(c.moneda, c.monto),
+                      textAlign: TextAlign.right,
+                      style: context.numero(fuerte: true),
+                    ),
+                    Text(
+                      c.empresa ?? '—',
+                      overflow: TextOverflow.ellipsis,
+                      style: context.apagado(),
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: _resultado(context, c),
+                    ),
+                  ],
                 ),
-                Text(
-                  FormatoMoneda.conUnidad(c.moneda, c.monto),
-                  textAlign: TextAlign.right,
-                  style: context.numero(fuerte: true),
-                ),
-                Text(
-                  c.empresa ?? '—',
-                  overflow: TextOverflow.ellipsis,
-                  style: context.apagado(),
-                ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: _resultado(context, c),
-                ),
-              ],
-            ),
-        ],
+            ],
+          );
+        },
       );
-    },
-  );
 
   Widget _tarjeta(BuildContext context, ChequeDelCierre c) => Padding(
-    padding: const EdgeInsets.only(bottom: Esp.s),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
+        padding: const EdgeInsets.only(bottom: Esp.s),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    c.cliente ?? 'Cheque ${c.nroCheque}',
-                    style: const TextStyle(fontWeight: Peso.titulo),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        c.cliente ?? 'Cheque ${c.nroCheque}',
+                        style: const TextStyle(fontWeight: Peso.titulo),
+                      ),
+                      Text(
+                        _junto(['Nº ${c.nroCheque}', c.empresa]),
+                        style: context.apagado(),
+                      ),
+                    ],
                   ),
-                  Text(
-                    _junto(['Nº ${c.nroCheque}', c.empresa]),
-                    style: context.apagado(),
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(width: Esp.s),
+                _resultado(context, c),
+              ],
             ),
-            const SizedBox(width: Esp.s),
-            _resultado(context, c),
+            const SizedBox(height: Esp.xs),
+            Text(
+              FormatoMoneda.conUnidad(c.moneda, c.monto),
+              style: context.numero(fuerte: true),
+            ),
+            const Divider(height: Esp.m),
           ],
         ),
-        const SizedBox(height: Esp.xs),
-        Text(
-          FormatoMoneda.conUnidad(c.moneda, c.monto),
-          style: context.numero(fuerte: true),
-        ),
-        const Divider(height: Esp.m),
-      ],
-    ),
-  );
+      );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1474,8 +1472,8 @@ class _ContenidoTareasState extends State<ContenidoTareas> {
                 child: Text(
                   'Obs.: ${t.obs!.trim()}',
                   style: context.apagado()?.copyWith(
-                    fontStyle: FontStyle.italic,
-                  ),
+                        fontStyle: FontStyle.italic,
+                      ),
                 ),
               ),
             const Divider(height: Esp.m),
@@ -1547,126 +1545,127 @@ class ContenidoFilasSeccion extends StatelessWidget {
     );
   }
 
-  Widget _hallazgo(BuildContext context, FilaSeccion f) =>
-      f.hallazgo
-          ? Align(
-            alignment: Alignment.centerLeft,
-            child: _EtiquetaHallazgo(texto: f.motivo ?? 'Hallazgo'),
-          )
-          : Text('—', style: context.apagado());
+  Widget _hallazgo(BuildContext context, FilaSeccion f) => f.hallazgo
+      ? Align(
+          alignment: Alignment.centerLeft,
+          child: _EtiquetaHallazgo(texto: f.motivo ?? 'Hallazgo'),
+        )
+      : Text('—', style: context.apagado());
 
   Widget _titulo(BuildContext context, FilaSeccion f) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        f.titulo,
-        overflow: TextOverflow.ellipsis,
-        maxLines: 2,
-        style: const TextStyle(fontWeight: Peso.titulo),
-      ),
-      if (f.detalle != null)
-        Text(
-          f.detalle!,
-          overflow: TextOverflow.ellipsis,
-          maxLines: 2,
-          style: context.apagado(),
-        ),
-    ],
-  );
-
-  @override
-  Widget build(BuildContext context) => AnchoDelCajon(
-    builder: (context, cajon) {
-      if (cajon.maxWidth < _anchoDeTabla) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [for (final f in filas) _tarjeta(context, f)],
-        );
-      }
-      final anchos = <AnchoCol>[
-        const AnchoCol.flexible(3),
-        if (_conSucursal) const AnchoCol.fijo(140),
-        if (_conMonto) const AnchoCol.fijo(120),
-        const AnchoCol.flexible(2),
-        if (marcaPorFila) const AnchoCol.fijo(190),
-      ];
-      return TablaCierre(
-        anchos: anchos,
-        aLaDerecha: {if (_conMonto) _conSucursal ? 2 : 1},
-        titulos: [
-          'Qué',
-          if (_conSucursal) 'Sucursal',
-          if (_conMonto) 'Monto',
-          'Hallazgo',
-          if (marcaPorFila) '¿Revisado?',
-        ],
-        filas: [
-          for (final f in filas)
-            FilaTabla(
-              anchos: anchos,
-              celdas: [
-                _titulo(context, f),
-                if (_conSucursal)
-                  Text(
-                    f.nombreSucursal ?? '—',
-                    overflow: TextOverflow.ellipsis,
-                    style: context.apagado(),
-                  ),
-                if (_conMonto)
-                  Text(
-                    f.monto == null ? '—' : FormatoMoneda.monto.format(f.monto),
-                    textAlign: TextAlign.right,
-                    style: context.numero(),
-                  ),
-                _hallazgo(context, f),
-                if (marcaPorFila)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: _estado(context, f),
-                  ),
-              ],
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            f.titulo,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
+            style: const TextStyle(fontWeight: Peso.titulo),
+          ),
+          if (f.detalle != null)
+            Text(
+              f.detalle!,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 2,
+              style: context.apagado(),
             ),
         ],
       );
-    },
-  );
+
+  @override
+  Widget build(BuildContext context) => AnchoDelCajon(
+        builder: (context, cajon) {
+          if (cajon.maxWidth < _anchoDeTabla) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final f in filas) _tarjeta(context, f)],
+            );
+          }
+          final anchos = <AnchoCol>[
+            const AnchoCol.flexible(3),
+            if (_conSucursal) const AnchoCol.fijo(140),
+            if (_conMonto) const AnchoCol.fijo(120),
+            const AnchoCol.flexible(2),
+            if (marcaPorFila) const AnchoCol.fijo(190),
+          ];
+          return TablaCierre(
+            anchos: anchos,
+            aLaDerecha: {if (_conMonto) _conSucursal ? 2 : 1},
+            titulos: [
+              'Qué',
+              if (_conSucursal) 'Sucursal',
+              if (_conMonto) 'Monto',
+              'Hallazgo',
+              if (marcaPorFila) '¿Revisado?',
+            ],
+            filas: [
+              for (final f in filas)
+                FilaTabla(
+                  anchos: anchos,
+                  celdas: [
+                    _titulo(context, f),
+                    if (_conSucursal)
+                      Text(
+                        f.nombreSucursal ?? '—',
+                        overflow: TextOverflow.ellipsis,
+                        style: context.apagado(),
+                      ),
+                    if (_conMonto)
+                      Text(
+                        f.monto == null
+                            ? '—'
+                            : FormatoMoneda.monto.format(f.monto),
+                        textAlign: TextAlign.right,
+                        style: context.numero(),
+                      ),
+                    _hallazgo(context, f),
+                    if (marcaPorFila)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: _estado(context, f),
+                      ),
+                  ],
+                ),
+            ],
+          );
+        },
+      );
 
   Widget _tarjeta(BuildContext context, FilaSeccion f) => Padding(
-    padding: const EdgeInsets.only(bottom: Esp.s),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
+        padding: const EdgeInsets.only(bottom: Esp.s),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: _titulo(context, f)),
-            if (marcaPorFila) ...[
-              const SizedBox(width: Esp.s),
-              _estado(context, f),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: _titulo(context, f)),
+                if (marcaPorFila) ...[
+                  const SizedBox(width: Esp.s),
+                  _estado(context, f),
+                ],
+              ],
+            ),
+            if (f.nombreSucursal != null || f.monto != null || f.hallazgo) ...[
+              const SizedBox(height: Esp.xs),
+              Wrap(
+                spacing: Esp.m,
+                runSpacing: Esp.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (f.nombreSucursal != null)
+                    Text(f.nombreSucursal!, style: context.apagado()),
+                  if (f.monto != null)
+                    Text(
+                      FormatoMoneda.monto.format(f.monto),
+                      style: context.numero(),
+                    ),
+                  if (f.hallazgo) _hallazgo(context, f),
+                ],
+              ),
             ],
           ],
         ),
-        if (f.nombreSucursal != null || f.monto != null || f.hallazgo) ...[
-          const SizedBox(height: Esp.xs),
-          Wrap(
-            spacing: Esp.m,
-            runSpacing: Esp.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (f.nombreSucursal != null)
-                Text(f.nombreSucursal!, style: context.apagado()),
-              if (f.monto != null)
-                Text(
-                  FormatoMoneda.monto.format(f.monto),
-                  style: context.numero(),
-                ),
-              if (f.hallazgo) _hallazgo(context, f),
-            ],
-          ),
-        ],
-      ],
-    ),
-  );
+      );
 }
 
 /// El motivo de un hallazgo, entero: lo escribe la fuente y puede ser largo,
@@ -1701,9 +1700,9 @@ class _EtiquetaHallazgo extends StatelessWidget {
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: color,
-                  fontWeight: Peso.titulo,
-                ),
+                      color: color,
+                      fontWeight: Peso.titulo,
+                    ),
               ),
             ),
           ],

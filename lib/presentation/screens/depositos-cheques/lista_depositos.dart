@@ -18,17 +18,17 @@ const double anchoMinimoTarjeta = 340;
 
 /// Construye las acciones de una fila. `compacto` reduce el área táctil de los
 /// botones (tabla con mouse); en tarjetas se dejan al tamaño táctil completo.
-typedef ConstructorAcciones =
-    Widget Function(DepositoChequeEntity deposito, {required bool compacto});
+typedef ConstructorAcciones = Widget Function(DepositoChequeEntity deposito,
+    {required bool compacto});
 
 /// Fondo suave de una fila rechazada. En oscuro el contenedor de error es un
 /// granate profundo: con la misma intensidad que en claro pesaría demasiado.
 Color _tinteRechazado(ColorScheme cs) => Color.alphaBlend(
-  cs.errorContainer.withValues(
-    alpha: cs.brightness == Brightness.dark ? 0.12 : 0.25,
-  ),
-  cs.surface,
-);
+      cs.errorContainer.withValues(
+        alpha: cs.brightness == Brightness.dark ? 0.12 : 0.25,
+      ),
+      cs.surface,
+    );
 
 bool depositoRechazado(DepositoChequeEntity d) =>
     d.esPendiente.trim().toLowerCase() == 'rechazado';
@@ -158,9 +158,9 @@ class _TablaDepositosState extends State<_TablaDepositos> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final estiloCabecera = Theme.of(context).textTheme.labelLarge?.copyWith(
-      fontWeight: Peso.titulo,
-      color: cs.onSurfaceVariant,
-    );
+          fontWeight: Peso.titulo,
+          color: cs.onSurfaceVariant,
+        );
 
     final cuerpo = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -272,11 +272,11 @@ class _FilaDeposito extends StatelessWidget {
         d.nombreVendedor.isEmpty
             ? const _SinDato()
             : _Dato(
-              Icons.person_outline,
-              d.nombreVendedor,
-              destacado: true,
-              lineas: 3,
-            ),
+                Icons.person_outline,
+                d.nombreVendedor,
+                destacado: true,
+                lineas: 3,
+              ),
         _Importe(d, mostrarUnidad: false),
         _MonedaChip(d.moneda),
         _Fecha(d.fechaI),
@@ -299,9 +299,9 @@ class _SinDato extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-    '—',
-    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-  );
+        '—',
+        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      );
 }
 
 /// La moneda en su propia columna: una etiqueta neutra, sin competir con los
@@ -326,9 +326,9 @@ class _MonedaChip extends StatelessWidget {
           child: Text(
             FormatoMoneda.unidad(moneda),
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              fontWeight: Peso.dato,
-              color: cs.onSurface,
-            ),
+                  fontWeight: Peso.dato,
+                  color: cs.onSurface,
+                ),
           ),
         ),
       ),
@@ -416,10 +416,7 @@ class _TarjetaDeposito extends StatelessWidget {
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: contornoSuperficie(cs),
-      color:
-          rechazado
-              ? _tinteRechazado(cs)
-              : null,
+      color: rechazado ? _tinteRechazado(cs) : null,
       child: Padding(
         padding: const EdgeInsets.all(Esp.l),
         child: Column(
@@ -441,10 +438,7 @@ class _TarjetaDeposito extends StatelessWidget {
               lineas: 2,
             ),
             const SizedBox(height: Esp.xs),
-            _Dato(
-                  Icons.account_balance_outlined,
-                  d.nombreBanco,
-                ),
+            _Dato(Icons.account_balance_outlined, d.nombreBanco),
             const SizedBox(height: Esp.m),
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -481,13 +475,12 @@ class _TarjetaDeposito extends StatelessWidget {
               alignment: Alignment.centerRight,
               child: Padding(
                 padding: const EdgeInsets.only(top: Esp.xs),
-                child:
-                    rechazado
-                        ? const Padding(
-                          padding: EdgeInsets.symmetric(vertical: Esp.m),
-                          child: _NoDisponible(),
-                        )
-                        : acciones(d, compacto: false),
+                child: rechazado
+                    ? const Padding(
+                        padding: EdgeInsets.symmetric(vertical: Esp.m),
+                        child: _NoDisponible(),
+                      )
+                    : acciones(d, compacto: false),
               ),
             ),
           ],
@@ -514,20 +507,20 @@ class EstadoDepositoChip extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final (fondo, texto, icono) = switch (estado.trim().toLowerCase()) {
       'verificado' => (
-        cs.primaryContainer,
-        cs.onPrimaryContainer,
-        Icons.check_circle_outline,
-      ),
+          cs.primaryContainer,
+          cs.onPrimaryContainer,
+          Icons.check_circle_outline,
+        ),
       'rechazado' => (
-        cs.errorContainer,
-        cs.onErrorContainer,
-        Icons.cancel_outlined,
-      ),
+          cs.errorContainer,
+          cs.onErrorContainer,
+          Icons.cancel_outlined,
+        ),
       _ => (
-        cs.tertiaryContainer,
-        cs.onTertiaryContainer,
-        Icons.hourglass_empty,
-      ),
+          cs.tertiaryContainer,
+          cs.onTertiaryContainer,
+          Icons.hourglass_empty,
+        ),
     };
 
     final chip = DecoratedBox(
@@ -536,7 +529,10 @@ class EstadoDepositoChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(Esquina.pastilla),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Esp.s, vertical: Esp.xs),
+        padding: const EdgeInsets.symmetric(
+          horizontal: Esp.s,
+          vertical: Esp.xs,
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -545,9 +541,9 @@ class EstadoDepositoChip extends StatelessWidget {
             Text(
               estado.isEmpty ? 'Pendiente' : estado,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                fontWeight: Peso.titulo,
-                color: texto,
-              ),
+                    fontWeight: Peso.titulo,
+                    color: texto,
+                  ),
             ),
           ],
         ),
@@ -583,10 +579,10 @@ class _Insignia extends StatelessWidget {
           child: Text(
             texto,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              fontWeight: Peso.titulo,
-              color: cs.onSurfaceVariant,
-              fontFeatures: cifrasTabulares,
-            ),
+                  fontWeight: Peso.titulo,
+                  color: cs.onSurfaceVariant,
+                  fontFeatures: cifrasTabulares,
+                ),
           ),
         ),
       ),
@@ -622,7 +618,12 @@ class _Texto extends StatelessWidget {
 /// terciario del tema, que se ve aun en una lista densa sin competir con el
 /// color de los estados (los de estado son de fondo pleno).
 class _Dato extends StatelessWidget {
-  const _Dato(this.icono, this.texto, {this.destacado = false, this.lineas = 1});
+  const _Dato(
+    this.icono,
+    this.texto, {
+    this.destacado = false,
+    this.lineas = 1,
+  });
 
   final IconData icono;
   final String texto;
@@ -635,10 +636,10 @@ class _Dato extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final estilo = Theme.of(context).textTheme.bodySmall?.copyWith(
-      fontSize: 13,
-      fontWeight: destacado ? Peso.dato : FontWeight.w500,
-      color: cs.onSurface,
-    );
+          fontSize: 13,
+          fontWeight: destacado ? Peso.dato : FontWeight.w500,
+          color: cs.onSurface,
+        );
 
     if (!destacado) {
       return Row(
@@ -706,17 +707,14 @@ class _Campo extends StatelessWidget {
         children: [
           SizedBox(width: 112, child: Text(etiqueta, style: context.apagado())),
           Expanded(
-            child:
-                destacado
-                    ? _Dato(Icons.person_outline, valor, destacado: true)
-                    : _Texto(
-                      valor.isEmpty ? '—' : valor,
-                      estilo:
-                          resaltado
-                              ? _estiloTransaccion(context)
-                              : t.bodyMedium,
-                      lineas: 2,
-                    ),
+            child: destacado
+                ? _Dato(Icons.person_outline, valor, destacado: true)
+                : _Texto(
+                    valor.isEmpty ? '—' : valor,
+                    estilo:
+                        resaltado ? _estiloTransaccion(context) : t.bodyMedium,
+                    lineas: 2,
+                  ),
           ),
         ],
       ),
@@ -743,9 +741,9 @@ class _Importe extends StatelessWidget {
             ? FormatoMoneda.conUnidad(deposito.moneda, deposito.importe)
             : FormatoMoneda.monto.format(deposito.importe),
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          fontWeight: Peso.dato,
-          fontFeatures: cifrasTabulares,
-        ),
+              fontWeight: Peso.dato,
+              fontFeatures: cifrasTabulares,
+            ),
       ),
     );
   }
@@ -778,9 +776,9 @@ class _Fecha extends StatelessWidget {
           const SizedBox(width: Esp.xs),
           Text(
             FormatearFecha.formatearFecha(fecha!),
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontFeatures: cifrasTabulares,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(fontFeatures: cifrasTabulares),
           ),
         ],
       ),
