@@ -2,12 +2,16 @@ import 'package:bosque_flutter/core/state/articulo_almacen_provider.dart';
 import 'package:bosque_flutter/core/state/articulo_ciudad_provider.dart';
 import 'package:bosque_flutter/core/utils/busqueda_articulos.dart';
 import 'package:bosque_flutter/core/utils/console_log.dart';
+import 'package:bosque_flutter/core/utils/formato_moneda.dart';
+import 'package:bosque_flutter/core/utils/precio_tonelada.dart';
 import 'package:bosque_flutter/core/utils/responsive_utils_bosque.dart';
 import 'package:bosque_flutter/domain/entities/articulos_almacen_entity.dart';
 import 'package:bosque_flutter/domain/entities/articulos_ciudad_entity.dart';
 import 'package:bosque_flutter/domain/entities/ciudad_venta_entity.dart';
+import 'package:bosque_flutter/domain/entities/tipo_cambio_comision_entity.dart';
 import 'package:bosque_flutter/presentation/screens/ventas/ciudades_por_usuario_screen.dart';
 import 'package:bosque_flutter/core/state/ventas_ciudades_provider.dart';
+import 'package:bosque_flutter/core/state/ventas_tipo_cambio_provider.dart';
 import 'package:bosque_flutter/presentation/widgets/shared/aviso.dart';
 import 'package:bosque_flutter/presentation/widgets/shared/permission_widget.dart';
 import 'dart:async';
@@ -61,6 +65,14 @@ class _VentasArticulosViewState extends ConsumerState<VentasArticulosView>
   bool get _enTodas => _codCiudad == CiudadesPermitidasEntity.todasLasCiudades;
 
   Timer? _autoRefresco;
+
+  // La hoja de detalle entrega UN controller (el que la arrastra). TabBarView
+  // construye las dos pestañas al deslizar y, con la barra de scroll de
+  // escritorio/web, un controller en dos posiciones lanza "attached to more than
+  // one ScrollPosition". Sólo la pestaña activa recibe el de la hoja; la otra,
+  // uno propio.
+  final _scrollPestanaPrecios = ScrollController();
+  final _scrollPestanaStock = ScrollController();
 
   // Búsqueda: el campo escribe sin redibujar la pantalla; el filtro se aplica
   // cuando se deja de teclear un momento.
@@ -272,6 +284,8 @@ class _VentasArticulosViewState extends ConsumerState<VentasArticulosView>
     _esperaBusqueda?.cancel();
     _searchController.dispose();
     _searchFocusNode.dispose();
+    _scrollPestanaPrecios.dispose();
+    _scrollPestanaStock.dispose();
     super.dispose();
   }
 
@@ -279,6 +293,8 @@ class _VentasArticulosViewState extends ConsumerState<VentasArticulosView>
   Widget build(BuildContext context) {
     final articulosAsyncValue = ref.watch(articulosCiudadProvider(_codCiudad));
     final cargando = articulosAsyncValue.isLoading;
+    // Se observa aquí (no sólo en la hoja) para que el TC esté siempre a la vista.
+    final tcAsync = ref.watch(tipoCambioVentaProvider);
 
     ref.listen<AsyncValue<List<ArticulosxCiudadEntity>>>(
       articulosCiudadProvider(_codCiudad),
@@ -340,10 +356,20 @@ class _VentasArticulosViewState extends ConsumerState<VentasArticulosView>
                       conError: articulosAsyncValue.hasError,
                       cambiosRecientes: _cambios.length,
                     ),
+                    // En celular no cabe al lado de los botones: va debajo.
+                    if (isMobile)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: _tcDelDia(tcAsync, compacto: true),
+                      ),
                   ],
                 ),
               ),
               const SizedBox(width: 12),
+              if (!isMobile) ...[
+                _tcDelDia(tcAsync, compacto: false),
+                const SizedBox(width: 12),
+              ],
               // ROLE_ADM siempre; el resto, con el botón del ACL en la BD.
               PermissionWidget(
                 buttonName: btnCiudadesUsuario,
@@ -435,6 +461,123 @@ class _VentasArticulosViewState extends ConsumerState<VentasArticulosView>
     ('precio', 'Precio'),
     ('disponible', 'Stock'),
   ];
+
+  // TC de SAP del día, a la vista en el encabezado: es la base del precio por
+  // tonelada en USD y el vendedor tiene que ver de qué día es. Una cotización
+  // vieja se pinta como error; sin TC se dice, no se esconde.
+  Widget _tcDelDia(
+    AsyncValue<TipoCambioComisionEntity?> tcAsync, {
+    required bool compacto,
+  }) {
+    final cs = Theme.of(context).colorScheme;
+    final tc = tcAsync.valueOrNull;
+    if (tc == null && tcAsync.isLoading) return const SizedBox.shrink();
+
+    final dias = tc?.diasDeAntiguedad;
+    final viejo = (dias ?? 0) > 0;
+    final Color fondo;
+    final Color texto;
+    if (tc == null) {
+      fondo = cs.surfaceContainerHigh;
+      texto = cs.onSurfaceVariant;
+    } else if (viejo) {
+      fondo = cs.errorContainer;
+      texto = cs.onErrorContainer;
+    } else {
+      fondo = cs.secondaryContainer;
+      texto = cs.onSecondaryContainer;
+    }
+    final etiqueta =
+        tc == null
+            ? 'TC SAP no disponible'
+            : dias == null
+            ? 'TC SAP'
+            : viejo
+            ? 'TC SAP · hace $dias ${dias == 1 ? 'día' : 'días'}'
+            : 'TC SAP · hoy';
+    final valor = tc == null ? null : FormatoMoneda.tipoCambio.format(tc.tipoCambio);
+
+    final Widget contenido;
+    if (valor == null) {
+      contenido = Text(
+        etiqueta,
+        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: texto),
+      );
+    } else if (compacto) {
+      contenido = Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: valor,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                fontFeatures: _tabular,
+              ),
+            ),
+            TextSpan(
+              text: '  ${etiqueta.replaceFirst('TC SAP · ', '')}',
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+        style: TextStyle(color: texto),
+      );
+    } else {
+      contenido = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            etiqueta,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: texto,
+            ),
+          ),
+          Text(
+            valor,
+            style: TextStyle(
+              fontSize: 20,
+              height: 1.1,
+              fontWeight: FontWeight.w800,
+              fontFeatures: _tabular,
+              color: texto,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Tooltip(
+      message:
+          'Tipo de cambio de SAP. Con él se calcula el precio por tonelada '
+          'en USD de cada artículo.',
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: compacto ? 10 : 14,
+          vertical: compacto ? 6 : 8,
+        ),
+        decoration: BoxDecoration(
+          color: fondo,
+          borderRadius: BorderRadius.circular(compacto ? 10 : 12),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.currency_exchange_rounded,
+              size: compacto ? 16 : 20,
+              color: texto,
+            ),
+            SizedBox(width: compacto ? 8 : 10),
+            Flexible(child: contenido),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _buildBotonActualizar(bool cargando, {required bool compacto}) {
     final icono =
@@ -1961,11 +2104,32 @@ class _VentasArticulosViewState extends ConsumerState<VentasArticulosView>
             ),
 
             Expanded(
-              child: TabBarView(
-                children: [
-                  _buildPreciosTab(context, variantes, scrollController),
-                  _buildDisponibilidadTab(context, a, scrollController),
-                ],
+              child: Builder(
+                builder: (context) {
+                  final tabs = DefaultTabController.of(context);
+                  return AnimatedBuilder(
+                    animation: tabs,
+                    builder:
+                        (context, _) => TabBarView(
+                          children: [
+                            _buildPreciosTab(
+                              context,
+                              variantes,
+                              tabs.index == 0
+                                  ? scrollController
+                                  : _scrollPestanaPrecios,
+                            ),
+                            _buildDisponibilidadTab(
+                              context,
+                              a,
+                              tabs.index == 1
+                                  ? scrollController
+                                  : _scrollPestanaStock,
+                            ),
+                          ],
+                        ),
+                  );
+                },
               ),
             ),
           ],
@@ -2241,10 +2405,15 @@ class _VentasArticulosViewState extends ConsumerState<VentasArticulosView>
     final cs = Theme.of(context).colorScheme;
     final todos = _preciosOrdenados(variantesPorDbYLista);
 
+    // Por ciudad: el precio más alto; si hay empate (precios planos), la lista
+    // mayor. Medio centavo de tolerancia: los precios llegan como float.
     final recomendado = <int, ArticulosxCiudadEntity>{};
     for (final v in todos) {
       final actual = recomendado[v.codCiudad];
-      if (actual == null || v.precio > actual.precio) {
+      final dif = actual == null ? 1.0 : v.precio - actual.precio;
+      if (actual == null ||
+          dif > 0.005 ||
+          (dif.abs() <= 0.005 && v.listaPrecio > actual.listaPrecio)) {
         recomendado[v.codCiudad] = v;
       }
     }
@@ -2260,31 +2429,271 @@ class _VentasArticulosViewState extends ConsumerState<VentasArticulosView>
       g.sort((x, y) => x.listaPrecio.compareTo(y.listaPrecio));
     }
 
-    return ListView(
-      controller: scrollController,
-      padding: const EdgeInsets.fromLTRB(_margenHoja, 16, _margenHoja, 28),
-      children: [
-        for (final g in grupos.values) ...[
-          _encabezadoPrecios(
-            cs,
-            g.first.db,
-            variasCiudades ? g.first.codCiudad : null,
-            g.length,
-          ),
-          _bloque(
-            cs,
-            [
-              for (final v in g)
-                _filaPrecio(cs, v, identical(v, recomendado[v.codCiudad])),
+    return Consumer(
+      builder: (context, ref, _) {
+        // Si el TC falla o aún no llega, la vista por tonelada queda apagada.
+        final tcAsync = ref.watch(tipoCambioVentaProvider);
+        final tcDia = tcAsync.valueOrNull;
+        final tc = tcDia?.tipoCambio;
+        // La UTM es del artículo: la misma en todas sus filas.
+        final utm = todos
+            .map((v) => v.utm)
+            .firstWhere((u) => u > 0, orElse: () => 0.0);
+        final hayConversion = utm > 0;
+        final porTonelada =
+            ref.watch(precioPorToneladaProvider) && hayConversion && tc != null;
+
+        return ListView(
+          controller: scrollController,
+          padding: const EdgeInsets.fromLTRB(_margenHoja, 16, _margenHoja, 28),
+          children: [
+            if (hayConversion) ...[
+              _selectorVistaPrecio(
+                cs,
+                ref,
+                porTonelada: porTonelada,
+                hayTc: tc != null,
+                cargando: tcAsync.isLoading && tc == null,
+              ),
+              _calculoTonelada(cs, utm, tcDia, visible: porTonelada),
+              const SizedBox(height: 18),
             ],
-            acento:
-                variasCiudades
-                    ? _colorCiudad(g.first.codCiudad)
-                    : _colorDb(g.first.db),
+            for (final g in grupos.values) ...[
+              _encabezadoPrecios(
+                cs,
+                g.first.db,
+                variasCiudades ? g.first.codCiudad : null,
+                g.length,
+              ),
+              // AnimatedSize por FUERA del bloque: adentro hay un IntrinsicHeight.
+              AnimatedSize(
+                duration: _duracionAnim(200),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: _bloque(
+                  cs,
+                  [
+                    for (final v in g)
+                      _filaPrecio(
+                        cs,
+                        v,
+                        identical(v, recomendado[v.codCiudad]),
+                        tc,
+                        porTonelada,
+                      ),
+                  ],
+                  acento:
+                      variasCiudades
+                          ? _colorCiudad(g.first.codCiudad)
+                          : _colorDb(g.first.db),
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
+          ],
+        );
+      },
+    );
+  }
+
+  Duration _duracionAnim(int ms) =>
+      MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : Duration(milliseconds: ms);
+
+  // Conmutador de la pestaña Precios: por unidad (Bs) o por tonelada (USD). Va
+  // en el color primario para leerse como un modo de ver, no como otra pestaña.
+  Widget _selectorVistaPrecio(
+    ColorScheme cs,
+    WidgetRef ref, {
+    required bool porTonelada,
+    required bool hayTc,
+    required bool cargando,
+  }) {
+    final compacto = MediaQuery.sizeOf(context).width < 520;
+    Widget? icono(IconData i) => compacto ? null : Icon(i, size: 18);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SegmentedButton<bool>(
+          showSelectedIcon: false,
+          expandedInsets: EdgeInsets.zero,
+          style: SegmentedButton.styleFrom(
+            minimumSize: const Size(0, 44),
+            backgroundColor: cs.surfaceContainerLow,
+            foregroundColor: cs.onSurfaceVariant,
+            selectedBackgroundColor: cs.primaryContainer,
+            selectedForegroundColor: cs.onPrimaryContainer,
+            side: BorderSide(color: cs.outlineVariant),
+            // Del tema: un TextStyle suelto no hereda la fuente de la app.
+            textStyle: Theme.of(context).textTheme.titleSmall?.copyWith(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-          const SizedBox(height: 20),
-        ],
+          segments: [
+            ButtonSegment(
+              value: false,
+              icon: icono(Icons.inventory_2_rounded),
+              label: const Text('Por unidad · Bs'),
+            ),
+            ButtonSegment(
+              value: true,
+              enabled: hayTc,
+              icon: icono(Icons.scale_rounded),
+              label: const Text('Por tonelada · USD'),
+            ),
+          ],
+          selected: {porTonelada},
+          onSelectionChanged: (s) {
+            HapticFeedback.selectionClick();
+            ref.read(precioPorToneladaProvider.notifier).state = s.first;
+          },
+        ),
+        // Sin TC no se inventa cifra: se dice por qué la opción está apagada.
+        if (!hayTc && !cargando)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.info_outline_rounded,
+                  size: 16,
+                  color: cs.onSurfaceVariant,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Tipo de cambio de SAP no disponible: por ahora sólo se '
+                    'muestra el precio por unidad.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.3,
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
       ],
+    );
+  }
+
+  // La cuenta a la vista: con qué UTM y TC salió cada cifra. UTM lleva el mismo
+  // color que en la franja de resumen de la hoja.
+  Widget _calculoTonelada(
+    ColorScheme cs,
+    double utm,
+    TipoCambioComisionEntity? tc, {
+    required bool visible,
+  }) {
+    final dias = tc?.diasDeAntiguedad ?? 0;
+    TextStyle numero(Color c) => TextStyle(
+      fontWeight: FontWeight.w800,
+      color: c,
+      fontFeatures: _tabular,
+    );
+
+    return AnimatedSize(
+      duration: _duracionAnim(220),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child:
+          !visible || tc == null
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: cs.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: cs.outlineVariant.withValues(alpha: 0.5),
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.functions_rounded,
+                        size: 18,
+                        color: cs.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Cada operador va pegado a su dato, así la fórmula
+                            // nunca corta un "÷" huérfano al final de línea.
+                            DefaultTextStyle.merge(
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                height: 1.35,
+                                color: cs.onSurfaceVariant,
+                              ),
+                              child: Wrap(
+                                spacing: 10,
+                                runSpacing: 2,
+                                children: [
+                                  const Text('USD por tonelada = precio en Bs'),
+                                  Text.rich(
+                                    TextSpan(
+                                      children: [
+                                        const TextSpan(text: '× '),
+                                        TextSpan(
+                                          text:
+                                              'UTM ${_decimalCorto.format(utm)}',
+                                          style: numero(_legible(cs.tertiary)),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Text.rich(
+                                    TextSpan(
+                                      children: [
+                                        const TextSpan(text: '÷ '),
+                                        TextSpan(
+                                          text:
+                                              'TC SAP '
+                                              '${FormatoMoneda.tipoCambio.format(tc.tipoCambio)}',
+                                          style: numero(_legible(cs.secondary)),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            // Una cotización vieja es un riesgo: se destaca.
+                            if (dias > 0)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Text(
+                                  'Cotización de hace $dias '
+                                  '${dias == 1 ? 'día' : 'días'}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: cs.error,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
     );
   }
 
@@ -2292,6 +2701,8 @@ class _VentasArticulosViewState extends ConsumerState<VentasArticulosView>
     ColorScheme cs,
     ArticulosxCiudadEntity v,
     bool recomendado,
+    double? tipoCambio,
+    bool porTonelada,
   ) {
     // En celular la etiqueta va debajo de la condición, para no aplastarla.
     final compacto = MediaQuery.sizeOf(context).width < 520;
@@ -2310,12 +2721,20 @@ class _VentasArticulosViewState extends ConsumerState<VentasArticulosView>
             color: cs.onPrimaryContainer,
           ),
           const SizedBox(width: 4),
-          Text(
-            'Precio recomendado',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: cs.onPrimaryContainer,
+          // Flexible: en 320 px el hueco bajo la condición es más chico que
+          // la etiqueta; así se recorta en vez de desbordar.
+          Flexible(
+            child: Text(
+              MediaQuery.sizeOf(context).width < 360
+                  ? 'Recomendado'
+                  : 'Precio recomendado',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: cs.onPrimaryContainer,
+              ),
             ),
           ),
         ],
@@ -2328,6 +2747,59 @@ class _VentasArticulosViewState extends ConsumerState<VentasArticulosView>
       style: TextStyle(fontSize: 14, color: cs.onSurface),
     );
 
+    final colorPrecio = recomendado ? cs.primary : cs.onSurface;
+    final moneda = v.moneda ?? 'BS';
+    // Una fila que no se puede convertir (moneda rara) se queda en su moneda.
+    final usd =
+        porTonelada
+            ? precioToneladaUsd(
+              precio: v.precio,
+              utm: v.utm,
+              moneda: v.moneda,
+              tipoCambio: tipoCambio,
+            )
+            : null;
+    final precio = AnimatedSwitcher(
+      duration: _duracionAnim(200),
+      switchInCurve: Curves.easeOutCubic,
+      layoutBuilder:
+          (actual, anteriores) => Stack(
+            alignment: Alignment.centerRight,
+            children: [...anteriores, if (actual != null) actual],
+          ),
+      child:
+          usd == null
+              ? Text(
+                '$moneda ${_priceFormatter.format(v.precio)}',
+                key: const ValueKey('unidad'),
+                style: _cifra(15, color: colorPrecio),
+              )
+              : Column(
+                key: const ValueKey('tonelada'),
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    'USD ${_priceFormatter.format(usd)}',
+                    style: _cifra(16, color: colorPrecio),
+                  ),
+                  const SizedBox(height: 2),
+                  // El precio de lista queda a la vista para cotejar.
+                  Text(
+                    '$moneda ${_priceFormatter.format(v.precio)} c/u',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: cs.onSurfaceVariant,
+                      fontFeatures: _tabular,
+                    ),
+                  ),
+                ],
+              ),
+    );
+
+    // Sin AnimatedSize aquí: el bloque de filas va dentro de un IntrinsicHeight
+    // (`_bloque`) y una fila que cambia de alto en plena animación lo desfasa y
+    // desborda la columna. La animación de altura está afuera, en la pestaña.
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
@@ -2359,10 +2831,7 @@ class _VentasArticulosViewState extends ConsumerState<VentasArticulosView>
           ),
           if (recomendado && !compacto)
             Padding(padding: const EdgeInsets.only(right: 12), child: etiqueta),
-          Text(
-            '${v.moneda ?? 'BS'} ${_priceFormatter.format(v.precio)}',
-            style: _cifra(15, color: recomendado ? cs.primary : cs.onSurface),
-          ),
+          precio,
         ],
       ),
     );

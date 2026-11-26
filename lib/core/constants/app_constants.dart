@@ -72,6 +72,8 @@ class AppConstants {
   // (admin: todas; con excepciones: las asignadas; resto: la del login).
   static const String ventasCiudadesPermitidas =
       '/paginaXApp/ciudadesPermitidas';
+  // TC del día de SAP, para el precio por tonelada en USD de la hoja de detalle.
+  static const String ventasTipoCambioDia = '/paginaXApp/tipoCambioDia';
   // Gestión de excepciones por usuario (solo ROLE_ADM).
   static const String ventasUsuarioCiudadCiudadesVenta =
       '/paginaXApp/usuarioCiudad/ciudadesVenta';

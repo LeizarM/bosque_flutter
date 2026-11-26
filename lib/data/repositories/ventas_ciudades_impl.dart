@@ -1,11 +1,24 @@
 import 'package:bosque_flutter/core/constants/app_constants.dart';
 import 'package:bosque_flutter/core/network/base_api_repository.dart';
 import 'package:bosque_flutter/data/models/ciudad_venta_model.dart';
+import 'package:bosque_flutter/data/models/tipo_cambio_comision_model.dart';
 import 'package:bosque_flutter/domain/entities/ciudad_venta_entity.dart';
+import 'package:bosque_flutter/domain/entities/tipo_cambio_comision_entity.dart';
 import 'package:bosque_flutter/domain/repositories/ventas_ciudades_repository.dart';
 
 class VentasCiudadesImpl extends BaseApiRepository
     implements VentasCiudadesRepository {
+  @override
+  Future<TipoCambioComisionEntity?> tipoCambioDia() async {
+    final model = await postAndReturnObject<TipoCambioComisionModel>(
+      endpoint: AppConstants.ventasTipoCambioDia,
+      data: const {},
+      fromJson: TipoCambioComisionModel.fromJson,
+      errorMessage: 'No se pudo obtener el tipo de cambio',
+    );
+    return model?.toEntity();
+  }
+
   @override
   Future<CiudadesPermitidasEntity> ciudadesPermitidas() async {
     final model = await postAndReturnObject<CiudadesPermitidasModel>(
