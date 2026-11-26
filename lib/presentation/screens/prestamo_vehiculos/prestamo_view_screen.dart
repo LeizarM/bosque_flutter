@@ -246,6 +246,12 @@ class _PrestamoViewScreenState extends ConsumerState<PrestamoViewScreen> {
                             children: [
                               CeldaTexto(s.solicitante),
                               CeldaTexto(s.cargo, apagado: true, maxLines: 1),
+                              if (s.registradoPor.isNotEmpty)
+                                CeldaTexto(
+                                  'Registrada por ${s.registradoPor}',
+                                  apagado: true,
+                                  maxLines: 1,
+                                ),
                             ],
                           ),
                           CeldaTexto(s.coche),
@@ -301,6 +307,7 @@ class _PrestamoViewScreenState extends ConsumerState<PrestamoViewScreen> {
       datos: [
         ('Solicitante', s.solicitante),
         ('Cargo', s.cargo),
+        if (s.registradoPor.isNotEmpty) ('Registrada por', s.registradoPor),
         ('Fecha', _fecha(s.fechaSolicitud)),
         ('Motivo', s.motivo),
         ('Chofer', s.requiereChofer == 1 ? 'Sí' : 'No'),

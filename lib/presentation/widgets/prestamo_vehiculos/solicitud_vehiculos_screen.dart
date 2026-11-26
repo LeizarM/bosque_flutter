@@ -75,6 +75,7 @@ class _SolicitudVehiculosScreenState
           ColumnaPrestamo('N.º', ancho: 56),
           ColumnaPrestamo('Fecha', flex: 2),
           ColumnaPrestamo('Motivo', flex: 5),
+          ColumnaPrestamo('A nombre de', flex: 3),
           ColumnaPrestamo('Cargo', flex: 3, soloAmplio: true),
           ColumnaPrestamo('Chofer', ancho: 72),
           ColumnaPrestamo('Estado', flex: 2),
@@ -84,6 +85,19 @@ class _SolicitudVehiculosScreenState
               CeldaTexto('${s.idSolicitud}'),
               CeldaTexto(_fecha(s.fechaSolicitudCad)),
               CeldaTexto(s.motivo),
+              // El solicitante y, si otra persona la registró por él, quién fue.
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CeldaTexto(s.solicitante.isEmpty ? '--' : s.solicitante),
+                  if (s.registradoPor.isNotEmpty)
+                    CeldaTexto(
+                      'Registrada por ${s.registradoPor}',
+                      apagado: true,
+                      maxLines: 1,
+                    ),
+                ],
+              ),
               CeldaTexto(s.cargo, apagado: true),
               CeldaTexto(s.requiereChofer == 1 ? 'Sí' : 'No'),
               Align(
@@ -98,6 +112,9 @@ class _SolicitudVehiculosScreenState
               datos: [
                 ('Fecha', _fecha(s.fechaSolicitudCad)),
                 ('Motivo', s.motivo),
+                if (s.solicitante.isNotEmpty) ('A nombre de', s.solicitante),
+                if (s.registradoPor.isNotEmpty)
+                  ('Registrada por', s.registradoPor),
                 ('Cargo', s.cargo),
                 ('Chofer', s.requiereChofer == 1 ? 'Sí' : 'No'),
               ],

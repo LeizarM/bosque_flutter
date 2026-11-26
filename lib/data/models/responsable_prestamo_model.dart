@@ -6,6 +6,7 @@ class ResponsablePrestamoModel {
   final String nombreCompleto;
   final int puedeAprobar;
   final int puedeEntregar;
+  final String cargo;
 
   const ResponsablePrestamoModel({
     required this.idResp,
@@ -13,6 +14,7 @@ class ResponsablePrestamoModel {
     required this.nombreCompleto,
     required this.puedeAprobar,
     required this.puedeEntregar,
+    this.cargo = '',
   });
 
   factory ResponsablePrestamoModel.fromJson(Map<String, dynamic> json) =>
@@ -22,6 +24,7 @@ class ResponsablePrestamoModel {
         nombreCompleto: json['nombreCompleto'] ?? '',
         puedeAprobar: json['puedeAprobar'] ?? 0,
         puedeEntregar: json['puedeEntregar'] ?? 0,
+        cargo: json['cargo'] ?? '',
       );
 
   /// Cuerpo de registroResponsable. El usuario lo pone el backend desde el token.
@@ -38,6 +41,7 @@ class ResponsablePrestamoModel {
     nombreCompleto: nombreCompleto,
     puedeAprobar: puedeAprobar == 1,
     puedeEntregar: puedeEntregar == 1,
+    cargo: cargo,
   );
 
   factory ResponsablePrestamoModel.fromEntity(
@@ -48,5 +52,6 @@ class ResponsablePrestamoModel {
     nombreCompleto: entity.nombreCompleto,
     puedeAprobar: entity.puedeAprobar ? 1 : 0,
     puedeEntregar: entity.puedeEntregar ? 1 : 0,
+    cargo: entity.cargo,
   );
 }

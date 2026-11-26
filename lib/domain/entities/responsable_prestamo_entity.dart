@@ -6,11 +6,15 @@ class ResponsablePrestamoEntity {
   final bool puedeAprobar;
   final bool puedeEntregar;
 
+  /// Solo en la lista de gerentes: su cargo vigente.
+  final String cargo;
+
   const ResponsablePrestamoEntity({
     required this.idResp,
     required this.codEmpleado,
     required this.nombreCompleto,
     required this.puedeAprobar,
     required this.puedeEntregar,
+    this.cargo = '',
   });
 }

@@ -15,6 +15,7 @@ import 'package:bosque_flutter/presentation/screens/prestamo_vehiculos/prestamo_
 import 'package:bosque_flutter/presentation/screens/prestamo_vehiculos/prestamo_view_screen.dart';
 import 'package:bosque_flutter/presentation/widgets/prestamo_vehiculos/estado_vehiculos_screen.dart';
 import 'package:bosque_flutter/presentation/widgets/prestamo_vehiculos/prestamo_piezas.dart';
+import 'package:bosque_flutter/presentation/widgets/prestamo_vehiculos/solicitud_vehiculos_screen.dart';
 import 'package:bosque_flutter/presentation/widgets/prestamo_vehiculos/recepcion_prestamo_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -59,6 +60,8 @@ PrestamoChoferEntity fila(
   int entrega = 1,
   String motivoCoche = '',
   int idPrestamo = 0,
+  String registradoPor = '',
+  int? devuelve, // por defecto igual que `entrega`: así lo calcula el SP (puedeDevolver incluye puedeEntregar)
 }) => PrestamoChoferEntity(
   idPrestamo: idPrestamo,
   idCoche: id,
@@ -102,6 +105,8 @@ PrestamoChoferEntity fila(
   motivoCoche: motivoCoche,
   puedeAprobar: aprueba,
   puedeEntregar: entrega,
+  registradoPor: registradoPor,
+  puedeDevolver: devuelve ?? entrega,
 );
 
 /// Un repositorio que no sale a la red.
@@ -111,12 +116,42 @@ class RepoFalso extends PrestamoVehiculosImpl {
   final List<PrestamoChoferEntity> filas;
   final List<SolicitudChoferEntity> coches;
 
+  /// La última solicitud que la pantalla mandó a guardar.
+  SolicitudChoferEntity? enviada;
+
   @override
   Future<List<SolicitudChoferEntity>> obtainCoches() async => coches;
 
   @override
+  Future<bool> registerSolicitudChofer(SolicitudChoferEntity mb) async {
+    enviada = mb;
+    return true;
+  }
+
+  @override
   Future<List<TipoSolicitudEntity>> lstTipoSolicitudes() async => [
     TipoSolicitudEntity(idES: 1, descripcion: 'Trabajo', estado: 1, audUsuario: 0),
+    TipoSolicitudEntity(idES: 3, descripcion: 'Uso Gerentes', estado: 1, audUsuario: 0, paraGerente: 1),
+  ];
+
+  @override
+  Future<List<ResponsablePrestamoEntity>> lstGerentes() async => const [
+    ResponsablePrestamoEntity(
+      idResp: 0,
+      codEmpleado: 20,
+      nombreCompleto: 'HANS MARTIN ANEIVA JEMIO',
+      puedeAprobar: false,
+      puedeEntregar: false,
+      cargo: 'GERENTE DE SISTEMAS Y OPERACIONES',
+    ),
+    ResponsablePrestamoEntity(
+      idResp: 0,
+      codEmpleado: 21,
+      nombreCompleto: 'ALEXEI ALFRED ANEIVA JEMIO',
+      puedeAprobar: false,
+      puedeEntregar: false,
+      cargo: 'GERENTE GENERAL',
+    ),
   ];
 
   @override
@@ -146,6 +181,31 @@ class RepoFalso extends PrestamoVehiculosImpl {
   Future<List<EstadoChoferEntity>> lstEstados() async => [
     for (final (id, texto) in [(1, 'Bueno'), (2, 'Regular'), (4, 'Rayón')])
       EstadoChoferEntity(idEst: id, estado: texto, audUsuario: 0),
+  ];
+}
+
+/// Una sola solicitud, hecha por un encargado a nombre de un gerente.
+class _RepoConSolicitudGerente extends RepoFalso {
+  @override
+  Future<List<SolicitudChoferEntity>> obtainSolicitudes(int codEmpleado) async => [
+    SolicitudChoferEntity(
+      idSolicitud: 9,
+      fechaSolicitud: DateTime(2026, 11, 26),
+      motivo: 'Traslado de estructuras',
+      codEmpSoli: 20,
+      cargo: 'GERENTE DE SISTEMAS Y OPERACIONES',
+      estado: 1,
+      idCocheSol: 3,
+      idES: 3,
+      requiereChofer: 0,
+      audUsuario: 0,
+      fechaSolicitudCad: '2026-11-26 09:00:00.0',
+      estadoCad: 'Pendiente',
+      codSucursal: 20,
+      coche: '',
+      registradoPor: 'MARCELO JAVIER',
+      solicitante: 'HANS MARTIN ANEIVA',
+    ),
   ];
 }
 
@@ -287,6 +347,13 @@ void main() {
       expect(de(estadoCocheNoDisponible, e: 1), isEmpty);
       expect(de(estadoCocheNoDisponible, a: 1, e: 1), [AccionPrestamo.cancelar]);
       expect(de(estadoPendienteDevolucion, e: 1), [AccionPrestamo.recibir]);
+      // Solicitud a nombre de un gerente: el encargado o el gerente devuelven sin ser responsables.
+      expect(
+        accionesDe(fila(1, estadoPendienteDevolucion, aprueba: 0, entrega: 0, devuelve: 1)),
+        [AccionPrestamo.recibir],
+      );
+      // ...pero eso no les da permiso de entregar ni de aprobar.
+      expect(accionesDe(fila(1, estadoPendienteEntrega, aprueba: 0, entrega: 0, devuelve: 1)), isEmpty);
       expect(de(estadoPendienteDevolucion, a: 1), isEmpty);
     });
   });
@@ -397,6 +464,71 @@ void main() {
     await tester.tap(find.text('Guardar solicitud'));
     await tester.pump();
     expect(find.text('Elige un coche disponible'), findsOneWidget);
+  });
+
+  // ── Solicitar a nombre de un gerente ─────────────────────────────────────
+
+  Future<void> elegirTipo(WidgetTester tester, String texto) async {
+    await tester.tap(find.byType(DropdownButtonFormField<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(texto).last);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('el selector de gerente solo aparece en el tipo «a nombre de un gerente»', (tester) async {
+    await abrir(tester, const Scaffold(body: NuevaSolicitudDialog()), repo: repoCompleto(), alto: 1200);
+    expect(find.textContaining('Gerente (la solicitud sale a su nombre)'), findsNothing);
+
+    await elegirTipo(tester, 'Trabajo');
+    expect(find.textContaining('Gerente (la solicitud sale a su nombre)'), findsNothing);
+
+    await elegirTipo(tester, 'Uso Gerentes');
+    expect(find.textContaining('Gerente (la solicitud sale a su nombre)'), findsOneWidget);
+
+    await elegirTipo(tester, 'Trabajo');
+    expect(find.textContaining('Gerente (la solicitud sale a su nombre)'), findsNothing);
+  });
+
+  testWidgets('a nombre de un gerente: sin gerente no guarda; con gerente la solicitud sale a su nombre y con su cargo', (tester) async {
+    final repo = repoCompleto();
+    await abrir(tester, const Scaffold(body: NuevaSolicitudDialog()), repo: repo, alto: 1200);
+
+    await elegirTipo(tester, 'Uso Gerentes');
+    await tester.enterText(find.byType(TextFormField).first, 'Traslado de estructuras');
+    await tester.tap(find.widgetWithText(ListTile, 'La Paz - Toyota Hilux; 3878-KCK'));
+    await tester.pump();
+
+    await tester.tap(find.text('Guardar solicitud'));
+    await tester.pump();
+    expect(find.text('Elige el gerente a cuyo nombre sale'), findsOneWidget);
+    expect(repo.enviada, isNull);
+
+    // Se elige al gerente en el combo con buscador.
+    await tester.tap(find.byType(DropdownMenu<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('HANS MARTIN ANEIVA JEMIO').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('La solicitud saldrá a nombre de HANS MARTIN ANEIVA JEMIO'), findsOneWidget);
+    // El «Cargo» del diálogo pasa a ser el del gerente (DatoPrestamo lo pinta como «Cargo  VALOR»).
+    expect(find.text('Cargo  GERENTE DE SISTEMAS Y OPERACIONES', findRichText: true), findsOneWidget);
+
+    await tester.tap(find.text('Guardar solicitud'));
+    await tester.pumpAndSettle();
+    expect(repo.enviada, isNotNull);
+    expect(repo.enviada!.codEmpSoli, 20);
+    expect(repo.enviada!.cargo, 'GERENTE DE SISTEMAS Y OPERACIONES');
+    expect(repo.enviada!.idES, 3);
+  });
+
+  testWidgets('«Mis solicitudes» muestra a nombre de quién está y quién la registró', (tester) async {
+    final repo = RepoFalso();
+    // obtainSolicitudes del repo falso devuelve una solicitud propia; se reemplaza por una a nombre de un gerente.
+    final conGerente = _RepoConSolicitudGerente();
+    await abrir(tester, const Scaffold(body: SolicitudVehiculosScreen()), repo: conGerente);
+
+    expect(repo.enviada, isNull);
+    expect(find.text('HANS MARTIN ANEIVA'), findsOneWidget);
+    expect(find.text('Registrada por MARCELO JAVIER'), findsOneWidget);
   });
 
   // ── Gestión: botones según permisos y estado ─────────────────────────────

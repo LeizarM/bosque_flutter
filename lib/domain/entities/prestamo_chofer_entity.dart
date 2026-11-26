@@ -36,6 +36,13 @@ class PrestamoChoferEntity {
   final int puedeAprobar;
   final int puedeEntregar;
 
+  /// Quién la registró (solo si fue otra persona que el solicitante: un encargado por un gerente).
+  final String registradoPor;
+
+  /// 1 si quien consulta puede registrar la devolución: quien entrega y recibe, o el encargado o
+  /// el gerente de una solicitud hecha a nombre de un gerente.
+  final int puedeDevolver;
+
   final String estadoLateralesEntregaAux;
   final String estadoInteriorEntregaAux;
   final String estadoDelanteraEntregaAux;
@@ -90,5 +97,7 @@ class PrestamoChoferEntity {
     this.motivoCoche = '',
     this.puedeAprobar = 0,
     this.puedeEntregar = 0,
+    this.registradoPor = '',
+    this.puedeDevolver = 0,
   });
 }

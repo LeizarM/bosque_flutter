@@ -10,6 +10,7 @@ import 'package:bosque_flutter/core/ui/piezas_bosque.dart';
 import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
 import 'package:bosque_flutter/core/utils/console_log.dart';
 import 'package:bosque_flutter/core/utils/responsive_utils_bosque.dart';
+import 'package:bosque_flutter/domain/entities/responsable_prestamo_entity.dart';
 import 'package:bosque_flutter/domain/entities/solicitud_chofer_entity.dart';
 import 'package:bosque_flutter/presentation/widgets/prestamo_vehiculos/estado_vehiculos_screen.dart';
 import 'package:bosque_flutter/presentation/widgets/prestamo_vehiculos/prestamo_piezas.dart';
@@ -172,6 +173,11 @@ class _NuevaSolicitudDialogState extends ConsumerState<NuevaSolicitudDialog> {
   SolicitudChoferEntity? _coche;
   String? _errorCoche;
 
+  /// El tipo elegido se pide a nombre de un gerente: un encargado registra por él.
+  bool _tipoParaGerente = false;
+  ResponsablePrestamoEntity? _gerente;
+  String? _errorGerente;
+
   String _cargo = '';
   int _codEmpleado = 0;
   int _codUsuario = 0;
@@ -219,17 +225,21 @@ class _NuevaSolicitudDialogState extends ConsumerState<NuevaSolicitudDialog> {
 
   Future<void> _guardar() async {
     final valido = _form.currentState?.validate() ?? false;
-    setState(
-      () => _errorCoche = _coche == null ? 'Elige un coche disponible' : null,
-    );
-    if (!valido || _coche == null) return;
+    final sinGerente = _tipoParaGerente && _gerente == null;
+    setState(() {
+      _errorCoche = _coche == null ? 'Elige un coche disponible' : null;
+      _errorGerente = sinGerente ? 'Elige el gerente a cuyo nombre sale' : null;
+    });
+    if (!valido || _coche == null || sinGerente) return;
 
+    // A nombre de un gerente: el solicitante es él; quien registra lo pone el servidor (el token).
+    final aNombreDe = _tipoParaGerente ? _gerente : null;
     final solicitud = SolicitudChoferEntity(
       idSolicitud: 0,
       fechaSolicitud: _fecha,
       motivo: _motivo.text.trim(),
-      codEmpSoli: _codEmpleado,
-      cargo: _cargo,
+      codEmpSoli: aNombreDe?.codEmpleado ?? _codEmpleado,
+      cargo: aNombreDe?.cargo ?? _cargo,
       estado: 1,
       idCocheSol: _coche!.idCocheSol,
       idES: _tipo!,
@@ -302,7 +312,12 @@ class _NuevaSolicitudDialogState extends ConsumerState<NuevaSolicitudDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         DatoPrestamo('Fecha', fechaCorta(_fecha)),
-                        DatoPrestamo('Cargo', _cargo),
+                        DatoPrestamo(
+                          'Cargo',
+                          _tipoParaGerente && _gerente != null
+                              ? _gerente!.cargo
+                              : _cargo,
+                        ),
                         const SizedBox(height: Esp.m),
                         tipos.when(
                           loading: () => const LinearProgressIndicator(),
@@ -330,7 +345,17 @@ class _NuevaSolicitudDialogState extends ConsumerState<NuevaSolicitudDialog> {
                                       child: Text(t.descripcion),
                                     ),
                                 ],
-                                onChanged: (v) => setState(() => _tipo = v),
+                                onChanged:
+                                    (v) => setState(() {
+                                      _tipo = v;
+                                      _tipoParaGerente = lista.any(
+                                        (t) => t.idES == v && t.paraGerente == 1,
+                                      );
+                                      if (!_tipoParaGerente) {
+                                        _gerente = null;
+                                        _errorGerente = null;
+                                      }
+                                    }),
                                 validator:
                                     (v) =>
                                         v == null
@@ -338,6 +363,18 @@ class _NuevaSolicitudDialogState extends ConsumerState<NuevaSolicitudDialog> {
                                             : null,
                               ),
                         ),
+                        if (_tipoParaGerente) ...[
+                          const SizedBox(height: Esp.m),
+                          _SelectorGerente(
+                            elegido: _gerente,
+                            error: _errorGerente,
+                            onElegir:
+                                (g) => setState(() {
+                                  _gerente = g;
+                                  _errorGerente = null;
+                                }),
+                          ),
+                        ],
                         const SizedBox(height: Esp.l),
                         TextFormField(
                           controller: _motivo,
@@ -506,6 +543,80 @@ class _ListaCoches extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// «A nombre de»: los gerentes vigentes. La solicitud sale a nombre del gerente y queda
+/// registrada por quien la pide (un encargado); el servidor valida ambas cosas.
+class _SelectorGerente extends ConsumerWidget {
+  const _SelectorGerente({
+    required this.elegido,
+    required this.error,
+    required this.onElegir,
+  });
+
+  final ResponsablePrestamoEntity? elegido;
+  final String? error;
+  final ValueChanged<ResponsablePrestamoEntity?> onElegir;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final gerentes = ref.watch(prestamo.gerentesPrestamoProvider);
+    return gerentes.when(
+      loading: () => const LinearProgressIndicator(),
+      error:
+          (e, _) => MensajeError(
+            error: e,
+            compacto: true,
+            onReintentar: () => ref.invalidate(prestamo.gerentesPrestamoProvider),
+          ),
+      data: (lista) {
+        if (lista.isEmpty) {
+          return const NotaDelDato(
+            tono: TonoNota.aviso,
+            texto: 'No hay gerentes vigentes para elegir. Avisa al administrador.',
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ComboBuscable<int>(
+              etiqueta: 'Gerente (la solicitud sale a su nombre)',
+              valor: elegido?.codEmpleado,
+              opciones: [
+                for (final g in lista)
+                  DropdownMenuEntry(
+                    value: g.codEmpleado,
+                    label: '${g.nombreCompleto} · ${g.cargo}',
+                  ),
+              ],
+              onElegir:
+                  (id) => onElegir(
+                    id == null
+                        ? null
+                        : lista.firstWhere((g) => g.codEmpleado == id),
+                  ),
+            ),
+            if (error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: Esp.xs, left: Esp.m),
+                child: Text(
+                  error!,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+              ),
+            if (elegido != null)
+              NotaDelDato(
+                texto:
+                    'La solicitud saldrá a nombre de ${elegido!.nombreCompleto}. '
+                    'La registras tú, y tú o el gerente pueden devolver el coche.',
+              ),
+          ],
+        );
+      },
     );
   }
 }

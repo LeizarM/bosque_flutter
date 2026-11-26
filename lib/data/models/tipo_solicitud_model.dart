@@ -13,12 +13,14 @@ class TipoSolicitudModel {
   final String descripcion;
   final int estado;
   final int audUsuario;
+  final int paraGerente;
 
   TipoSolicitudModel({
     required this.idES,
     required this.descripcion,
     required this.estado,
     required this.audUsuario,
+    this.paraGerente = 0,
   });
 
   factory TipoSolicitudModel.fromJson(Map<String, dynamic> json) =>
@@ -27,6 +29,7 @@ class TipoSolicitudModel {
         descripcion: json["descripcion"] ?? '',
         estado: json["estado"] ?? 0,
         audUsuario: json["audUsuario"] ?? 0,
+        paraGerente: json["paraGerente"] ?? 0,
       );
 
   Map<String, dynamic> toJson() => {
@@ -34,6 +37,7 @@ class TipoSolicitudModel {
     "descripcion": descripcion,
     "estado": estado,
     "audUsuario": audUsuario,
+    "paraGerente": paraGerente,
   };
 
   // Método para convertir de Model a Entity
@@ -42,6 +46,7 @@ class TipoSolicitudModel {
     descripcion: descripcion,
     estado: estado,
     audUsuario: audUsuario,
+    paraGerente: paraGerente,
   );
 
   // Método factory para convertir de Entity a Model
@@ -51,5 +56,6 @@ class TipoSolicitudModel {
         descripcion: entity.descripcion,
         estado: entity.estado,
         audUsuario: entity.audUsuario,
+        paraGerente: entity.paraGerente,
       );
 }

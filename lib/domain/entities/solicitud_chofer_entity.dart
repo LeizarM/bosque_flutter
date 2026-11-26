@@ -23,6 +23,10 @@ class SolicitudChoferEntity {
   /// Quién lo tiene ahora (chofer en ruta o solicitante del préstamo); vacío si está libre.
   final String usuarioCoche;
 
+  /// «Mis solicitudes»: quién la registró (solo si fue otra persona) y a nombre de quién está.
+  final String registradoPor;
+  final String solicitante;
+
   SolicitudChoferEntity({
     required this.idSolicitud,
     required this.fechaSolicitud,
@@ -41,5 +45,7 @@ class SolicitudChoferEntity {
     this.disponible = 1,
     this.motivoCoche = '',
     this.usuarioCoche = '',
+    this.registradoPor = '',
+    this.solicitante = '',
   });
 }

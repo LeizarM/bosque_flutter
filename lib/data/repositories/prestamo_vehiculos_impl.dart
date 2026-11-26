@@ -144,6 +144,15 @@ class PrestamoVehiculosImpl extends BaseApiRepository
   }
 
   @override
+  Future<List<ResponsablePrestamoEntity>> lstGerentes() async {
+    final items = await postAndReturnList(
+      endpoint: AppConstants.preGerentes,
+      fromJson: ResponsablePrestamoModel.fromJson,
+    );
+    return items.map((m) => m.toEntity()).toList();
+  }
+
+  @override
   Future<List<ResponsablePrestamoEntity>> lstCandidatos(String texto) async {
     final items = await postAndReturnList(
       endpoint: AppConstants.preResponsablesCandidatos,

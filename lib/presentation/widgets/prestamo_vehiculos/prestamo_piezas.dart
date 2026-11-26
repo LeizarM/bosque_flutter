@@ -68,7 +68,8 @@ List<AccionPrestamo> accionesDe(PrestamoChoferEntity p) {
     if (aprueba && (e == estadoPendienteEntrega || e == estadoCocheNoDisponible))
       AccionPrestamo.cancelar,
     if (entrega && e == estadoPendienteEntrega) AccionPrestamo.entregar,
-    if (entrega && e == estadoPendienteDevolucion) AccionPrestamo.recibir,
+    // Devuelve quien entrega y recibe y, en una solicitud a nombre de un gerente, también el encargado o el gerente.
+    if (p.puedeDevolver == 1 && e == estadoPendienteDevolucion) AccionPrestamo.recibir,
   ];
 }
 

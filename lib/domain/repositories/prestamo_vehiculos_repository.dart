@@ -29,6 +29,9 @@ abstract class PrestamoVehiculosRepository {
 
   Future<List<ResponsablePrestamoEntity>> lstResponsables();
 
+  /// Gerentes vigentes con su cargo: el selector «a nombre de» de una solicitud de tipo gerente.
+  Future<List<ResponsablePrestamoEntity>> lstGerentes();
+
   /// Empleados activos que aún no son responsables (mínimo 3 letras).
   Future<List<ResponsablePrestamoEntity>> lstCandidatos(String texto);
 

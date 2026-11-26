@@ -45,6 +45,8 @@ class PrestamoChoferModel {
   final String motivoCoche;
   final int puedeAprobar;
   final int puedeEntregar;
+  final String registradoPor;
+  final int puedeDevolver;
   final String estadoLateralesEntregaAux;
   final String estadoInteriorEntregaAux;
   final String estadoDelanteraEntregaAux;
@@ -99,6 +101,8 @@ class PrestamoChoferModel {
     this.motivoCoche = '',
     this.puedeAprobar = 0,
     this.puedeEntregar = 0,
+    this.registradoPor = '',
+    this.puedeDevolver = 0,
   });
 
   factory PrestamoChoferModel.fromJson(Map<String, dynamic> json) =>
@@ -138,6 +142,8 @@ class PrestamoChoferModel {
         motivoCoche: json["motivoCoche"] ?? '',
         puedeAprobar: json["puedeAprobar"] ?? 0,
         puedeEntregar: json["puedeEntregar"] ?? 0,
+        registradoPor: json["registradoPor"] ?? '',
+        puedeDevolver: json["puedeDevolver"] ?? 0,
         estadoLateralesEntregaAux: json["estadoLateralesEntregaAux"] ?? '',
         estadoInteriorEntregaAux: json["estadoInteriorEntregaAux"] ?? '',
         estadoDelanteraEntregaAux: json["estadoDelanteraEntregaAux"] ?? '',
@@ -183,6 +189,8 @@ class PrestamoChoferModel {
     "motivoCoche": motivoCoche,
     "puedeAprobar": puedeAprobar,
     "puedeEntregar": puedeEntregar,
+    "registradoPor": registradoPor,
+    "puedeDevolver": puedeDevolver,
     "estadoLateralesEntregaAux": estadoLateralesEntregaAux,
     "estadoInteriorEntregaAux": estadoInteriorEntregaAux,
     "estadoDelanteraEntregaAux": estadoDelanteraEntregaAux,
@@ -229,6 +237,8 @@ class PrestamoChoferModel {
     motivoCoche: motivoCoche,
     puedeAprobar: puedeAprobar,
     puedeEntregar: puedeEntregar,
+    registradoPor: registradoPor,
+    puedeDevolver: puedeDevolver,
     estadoLateralesEntregaAux: estadoLateralesEntregaAux,
     estadoInteriorEntregaAux: estadoInteriorEntregaAux,
     estadoDelanteraEntregaAux: estadoDelanteraEntregaAux,
@@ -276,6 +286,8 @@ class PrestamoChoferModel {
         motivoCoche: entity.motivoCoche,
         puedeAprobar: entity.puedeAprobar,
         puedeEntregar: entity.puedeEntregar,
+        registradoPor: entity.registradoPor,
+        puedeDevolver: entity.puedeDevolver,
         // Asegurar que todos los campos Aux estén incluidos
         estadoLateralesEntregaAux: entity.estadoLateralesEntregaAux,
         estadoInteriorEntregaAux: entity.estadoInteriorEntregaAux,

@@ -163,6 +163,7 @@ class AppConstants {
   static const String preActualizarSolicitud =
       '/prestamo-coches/actualizarSolicitud';
   static const String preMisPermisos = '/prestamo-coches/misPermisos';
+  static const String preGerentes = '/prestamo-coches/gerentes';
   static const String preResponsables = '/prestamo-coches/responsables';
   static const String preResponsablesCandidatos =
       '/prestamo-coches/responsablesCandidatos';

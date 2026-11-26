@@ -42,6 +42,12 @@ final estadosPrestamoProvider =
       return await ref.watch(prestamoVehiculosProvider).lstEstados();
     });
 
+/// Gerentes vigentes: se piden solo al elegir un tipo de solicitud «a nombre de un gerente».
+final gerentesPrestamoProvider =
+    FutureProvider.autoDispose<List<ResponsablePrestamoEntity>>((ref) async {
+      return await ref.watch(prestamoVehiculosProvider).lstGerentes();
+    });
+
 // Provider para entregas - para obtener choferes
 final entregasProvider = Provider<EntregasImpl>((ref) {
   return EntregasImpl();
