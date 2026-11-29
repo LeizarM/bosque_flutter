@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bosque_flutter/core/state/precios_provider.dart';
 import 'package:bosque_flutter/core/ui/piezas_bosque.dart';
 import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
+import 'package:bosque_flutter/core/utils/orden_natural.dart';
 
 /// Ancho de cada combo en escritorio. Entra "Grupo de familia SAP" sin cortarse
 /// y caben cuatro por renglon en 1080 px de cajon.
@@ -391,14 +392,16 @@ class _FiltrosFamiliasState extends ConsumerState<FiltrosFamilias> {
       data:
           (datos) => [
             const DropdownMenuEntry<BigInt?>(value: null, label: 'Todos'),
-            for (final d in datos)
-              DropdownMenuEntry<BigInt?>(
-                value: id(d),
-                label:
-                    activo != null && !activo(d)
-                        ? '${rotulo(d)} (inactivo)'
-                        : rotulo(d),
-              ),
+            ...ordenadosPor([
+              for (final d in datos)
+                DropdownMenuEntry<BigInt?>(
+                  value: id(d),
+                  label:
+                      activo != null && !activo(d)
+                          ? '${rotulo(d)} (inactivo)'
+                          : rotulo(d),
+                ),
+            ], (e) => e.label),
           ],
       orElse: () => const <DropdownMenuEntry<BigInt?>>[],
     );

@@ -4,6 +4,7 @@ import 'package:bosque_flutter/presentation/widgets/precios/ancho_dialogo.dart';
 import 'package:bosque_flutter/core/ui/estados_vista.dart';
 import 'package:bosque_flutter/core/ui/piezas_bosque.dart';
 import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
+import 'package:bosque_flutter/core/utils/orden_natural.dart';
 import 'package:bosque_flutter/domain/entities/grupo_fam_tipo_rango_gram_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_familia_sap_entity.dart';
 import 'package:bosque_flutter/domain/entities/rango_gramaje_entity.dart';
@@ -159,9 +160,7 @@ class _DialogoParametroGramajeState extends State<DialogoParametroGramaje> {
                       DropdownMenuItem<int>(
                         value: t.idTipo.toInt(),
                         child: Text(
-                          t.esActivo
-                              ? t.nombreLegible
-                              : '${t.nombreLegible} (inactivo)',
+                          _etiquetaTipo(t),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -237,18 +236,18 @@ class _DialogoParametroGramajeState extends State<DialogoParametroGramaje> {
       );
 
   List<GrupoFamiliaSapEntity> get _gruposOrdenados =>
-      List<GrupoFamiliaSapEntity>.of(widget.grupos)
-        ..sort((a, b) => a.nombreVisible.compareTo(b.nombreVisible));
+      ordenadosPor(widget.grupos, (g) => g.nombreVisible);
+
+  static String _etiquetaTipo(TipoProductoEntity t) =>
+      t.esActivo ? t.nombreLegible : '${t.nombreLegible} (inactivo)';
 
   List<TipoProductoEntity> get _tiposOrdenados =>
-      List<TipoProductoEntity>.of(widget.tipos)
-        ..sort((a, b) => a.nombreLegible.compareTo(b.nombreLegible));
+      ordenadosPor(widget.tipos, _etiquetaTipo);
 
-  /// Ordenados por limite inferior: "70 a 90" antes que "90 a 120", que es como
-  /// el usuario los tiene en la cabeza.
+  /// En orden natural: "70 a 90 g" antes que "90 a 120 g" y "50 a 57 g" antes
+  /// que "100 a 120 g".
   List<RangoGramajeEntity> get _rangosOrdenados =>
-      List<RangoGramajeEntity>.of(widget.rangos)
-        ..sort((a, b) => a.min.compareTo(b.min));
+      ordenadosPor(widget.rangos, (r) => r.rangoLegible);
 
   String _nombreGrupo(int? id) {
     for (final g in widget.grupos) {

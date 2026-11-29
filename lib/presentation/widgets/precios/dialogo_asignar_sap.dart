@@ -12,6 +12,7 @@ import 'package:bosque_flutter/core/ui/aviso.dart';
 import 'package:bosque_flutter/core/ui/confirmacion.dart';
 import 'package:bosque_flutter/core/ui/piezas_bosque.dart';
 import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
+import 'package:bosque_flutter/core/utils/orden_natural.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/familia_vista.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/sincronizacion_sap.dart';
 
@@ -145,7 +146,7 @@ class _AsignarSapState extends ConsumerState<_AsignarSap> {
               value: BigInt.zero,
               label: 'Sin asignar',
             ),
-            for (final d in datos)
+            for (final d in ordenadosPor(datos, rotulo))
               DropdownMenuEntry<BigInt?>(value: id(d), label: rotulo(d)),
           ],
       orElse: () => const <DropdownMenuEntry<BigInt?>>[],

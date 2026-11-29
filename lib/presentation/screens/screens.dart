@@ -139,3 +139,4 @@ export 'package:bosque_flutter/presentation/screens/horas-extras/hex_asignacion_
 export 'package:bosque_flutter/presentation/screens/limpieza/limpieza_screen.dart';
 export 'package:bosque_flutter/presentation/screens/limpieza/limpieza_revision_screen.dart';
 export 'package:bosque_flutter/presentation/screens/limpieza/limpieza_config_screen.dart';
+export 'package:bosque_flutter/presentation/screens/bancarizacion/ban_bancarizacion_screen.dart';

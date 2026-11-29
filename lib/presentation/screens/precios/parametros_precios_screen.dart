@@ -8,14 +8,22 @@ import 'package:bosque_flutter/core/ui/confirmacion.dart';
 import 'package:bosque_flutter/core/ui/estados_vista.dart';
 import 'package:bosque_flutter/core/ui/piezas_bosque.dart';
 import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
+import 'package:bosque_flutter/core/utils/solapes_rango.dart';
+import 'package:bosque_flutter/domain/entities/ajuste_rango_entity.dart';
 import 'package:bosque_flutter/domain/entities/costo_iva_it_entity.dart';
+import 'package:bosque_flutter/domain/entities/gramaje_tipo_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_fam_tipo_rango_gram_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_familia_sap_entity.dart';
 import 'package:bosque_flutter/domain/entities/rango_gramaje_entity.dart';
 import 'package:bosque_flutter/domain/entities/tipo_producto_entity.dart';
 import 'package:bosque_flutter/domain/repositories/precios_repository.dart';
+import 'package:bosque_flutter/presentation/widgets/precios/aviso_solapes_rango.dart';
+import 'package:bosque_flutter/presentation/widgets/precios/dialogo_agregar_gramaje.dart';
+import 'package:bosque_flutter/presentation/widgets/precios/dialogo_corregir_rangos.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/dialogo_impuestos_precio.dart';
+import 'package:bosque_flutter/presentation/widgets/precios/dialogo_mover_gramaje.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/dialogo_parametro_gramaje.dart';
+import 'package:bosque_flutter/presentation/widgets/precios/gramajes_tipo_panel.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/tabla_parametros_gramaje.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/tarjeta_tc_ancla.dart';
 
@@ -200,6 +208,84 @@ class _EscriturasParametros extends StateNotifier<bool> {
         _lecturasDeGramaje,
       );
 
+  /// Aplica la correccion de rangos que se pisan. Devuelve cuantos pares quedaron
+  /// ajustados o el mensaje del backend (400) tal cual, para que el dialogo lo
+  /// muestre y no se pierda lo escrito.
+  Future<ResultadoAjuste> ajustarRangosGramaje(
+    List<AjusteRangoEntity> ajustes,
+  ) async {
+    var aplicados = 0;
+    final error = await _ejecutar(
+      () async {
+        aplicados = await _repo.ajustarRangosGramaje(ajustes);
+        return BigInt.from(aplicados);
+      },
+      // Los rangos pueden ser nuevos: tambien se recargan los de las listas
+      // desplegables de la ficha de familia y de los filtros, y el listado de
+      // familias, que trae el rango de cada una ya escrito.
+      [
+        ..._lecturasDeGramaje,
+        rangosGramajeProvider,
+        rangosGramajeComboProvider,
+        familiasProvider,
+      ],
+    );
+    return (aplicados: aplicados, error: error);
+  }
+
+  // Tipo de cada gramaje (tpr_gramajeTipo). El backend toma el usuario del token.
+
+  Future<String?> agregarGramajeTipo(ResultadoAgregarGramaje r) => _ejecutar(
+    () => _repo.agregarGramajeTipo(
+      idGrpFamiliaSap: r.idGrpFamiliaSap,
+      gramaje: r.gramaje,
+      idTipo: r.idTipo,
+      movible: r.movible,
+      candado: r.candado,
+      motivo: r.motivo,
+    ),
+    _lecturasDeGramajeTipo,
+  );
+
+  Future<String?> moverGramajeTipo(
+    GramajeTipoEntity fila,
+    BigInt idTipo,
+    String motivo,
+  ) => _ejecutar(
+    () => _repo.moverGramajeTipo(
+      idGramajeTipo: fila.idGramajeTipo,
+      idTipo: idTipo,
+      motivo: motivo,
+    ),
+    _lecturasDeGramajeTipo,
+  );
+
+  Future<String?> volverGramajeTipo(GramajeTipoEntity fila) => _ejecutar(
+    () => _repo.volverGramajeTipo(idGramajeTipo: fila.idGramajeTipo),
+    _lecturasDeGramajeTipo,
+  );
+
+  Future<String?> actualizarGramajeTipo(
+    GramajeTipoEntity fila, {
+    bool? movible,
+    bool? candado,
+  }) => _ejecutar(
+    () => _repo.actualizarGramajeTipo(
+      idGramajeTipo: fila.idGramajeTipo,
+      movible: movible,
+      candado: candado,
+    ),
+    _lecturasDeGramajeTipo,
+  );
+
+  /// Las filas, los gramajes sin tipo y la revision del candado (que depende de
+  /// los precios y del candado de cada fila).
+  List<ProviderOrFamily> get _lecturasDeGramajeTipo => [
+    gramajesTipoProvider,
+    gramajesSinTipoProvider,
+    candadoGramajeProvider,
+  ];
+
   /// Todo lo que muestra parámetros de gramaje queda viejo tras escribirlos,
   /// incluidas las consultas por grupo y clave natural de otras pantallas: se
   /// invalidan las familias enteras, no una instancia.
@@ -246,6 +332,7 @@ class _ParametrosPreciosScreenState
   // Con la clave, Flutter las mueve enteras, con su estado.
   final _claveImpuestos = GlobalKey();
   final _claveGramaje = GlobalKey();
+  final _claveGramajeTipo = GlobalKey();
   final _claveTcAncla = GlobalKey();
 
   @override
@@ -308,9 +395,19 @@ class _ParametrosPreciosScreenState
         Expanded(
           child: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(Esp.m, Esp.l, margen, Esp.xxl),
-            child: _SeccionGramaje(
-              key: _claveGramaje,
-              aire: Aire.de(ancho - _anchoColumnaFichas),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _SeccionGramaje(
+                  key: _claveGramaje,
+                  aire: Aire.de(ancho - _anchoColumnaFichas),
+                ),
+                const SizedBox(height: Esp.l),
+                _SeccionGramajeTipo(
+                  key: _claveGramajeTipo,
+                  aire: Aire.de(ancho - _anchoColumnaFichas),
+                ),
+              ],
             ),
           ),
         ),
@@ -328,6 +425,8 @@ class _ParametrosPreciosScreenState
         _SeccionImpuestos(key: _claveImpuestos, aire: aire),
         const SizedBox(height: Esp.l),
         _SeccionGramaje(key: _claveGramaje, aire: aire),
+        const SizedBox(height: Esp.l),
+        _SeccionGramajeTipo(key: _claveGramajeTipo, aire: aire),
         const SizedBox(height: Esp.l),
         _SeccionTcAncla(key: _claveTcAncla, aire: aire),
       ],
@@ -374,8 +473,8 @@ class _Encabezado extends ConsumerWidget {
                 // dice nada que no se vea en los titulos de cada seccion.
                 if (!aire.esChico)
                   Text(
-                    'Impuestos, rangos de gramaje y el ancla del reprecio '
-                    'automático.',
+                    'Impuestos, rangos de gramaje, tipo de cada gramaje y el '
+                    'ancla del reprecio automático.',
                     style: context.apagado(),
                   ),
               ],
@@ -396,6 +495,8 @@ class _Encabezado extends ConsumerWidget {
     ref.invalidate(costoIvaItVigenteProvider);
     ref.invalidate(parametrosGramajeProvider);
     ref.invalidate(parametrosGramajePivoteProvider);
+    ref.invalidate(gramajesTipoProvider);
+    ref.invalidate(gramajesSinTipoProvider);
     ref.invalidate(gruposFamiliaSapProvider);
     ref.invalidate(tiposProductoProvider);
     ref.invalidate(rangosGramajeProvider);
@@ -658,6 +759,10 @@ class _SeccionGramajeState extends ConsumerState<_SeccionGramaje> {
     final async = ref.watch(_filasGramajeProvider);
     final catalogos = ref.watch(_catalogosGramajeProvider).valueOrNull;
     final busqueda = ref.watch(_busquedaGramajeProvider);
+    // Si la deteccion falla no se avisa nada: la tabla sigue sirviendo sola.
+    final aRevisar =
+        ref.watch(gruposARevisarProvider).valueOrNull ??
+        const <GrupoARevisar>[];
 
     return _Seccion(
       icono: Icons.straighten_outlined,
@@ -714,6 +819,14 @@ class _SeccionGramajeState extends ConsumerState<_SeccionGramaje> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (aRevisar.isNotEmpty) ...[
+                AvisoSolapesRango(
+                  cantidad: aRevisar.length,
+                  aire: _aire,
+                  onCorregir: () => _corregir(aRevisar, lote: true),
+                ),
+                const SizedBox(height: Esp.m),
+              ],
               _filtros(totales: todas.length, filtradas: filtradas.length),
               const SizedBox(height: Esp.m),
               if (filtradas.isEmpty)
@@ -738,6 +851,14 @@ class _SeccionGramajeState extends ConsumerState<_SeccionGramaje> {
                   aire: _aire,
                   onEditar: (fila) => _abrirDialogo(fila.parametro),
                   onEliminar: _eliminar,
+                  gruposARevisar: {for (final g in aRevisar) g.idGrpFamiliaSap},
+                  onCorregir: (fila) {
+                    final g = aRevisar.where(
+                      (g) =>
+                          g.idGrpFamiliaSap == fila.parametro.idGrpFamiliaSap,
+                    );
+                    if (g.isNotEmpty) _corregir([g.first], lote: false);
+                  },
                 ),
                 if (totalPaginas > 1)
                   _Paginador(
@@ -862,6 +983,27 @@ class _SeccionGramajeState extends ConsumerState<_SeccionGramaje> {
     }
   }
 
+  /// Corregir rangos que se pisan: todos los grupos en lote, o uno solo.
+  Future<void> _corregir(
+    List<GrupoARevisar> grupos, {
+    required bool lote,
+  }) async {
+    final hecho = await showDialog<CorreccionAplicada>(
+      context: context,
+      builder:
+          (_) => DialogoCorregirRangos(
+            grupos: grupos,
+            lote: lote,
+            onAplicar:
+                (ajustes) => ref
+                    .read(_escrituraProvider.notifier)
+                    .ajustarRangosGramaje(ajustes),
+          ),
+    );
+    if (hecho == null || !mounted) return;
+    avisar(context, mensajeCorreccion(hecho));
+  }
+
   Future<void> _eliminar(FilaParametroGramaje fila) async {
     final aceptado = await confirmar(
       context,
@@ -936,6 +1078,223 @@ class _Paginador extends StatelessWidget {
       ],
     ),
   );
+}
+
+// 2b. Tipo de cada gramaje (tpr_gramajeTipo)
+
+class _SeccionGramajeTipo extends ConsumerWidget {
+  const _SeccionGramajeTipo({super.key, required this.aire});
+
+  final Aire aire;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(gramajesTipoProvider);
+    final ocupado = ref.watch(_escrituraProvider);
+    // Sin esta lectura el panel igual sirve: solo falta el aviso de sin tipo.
+    final sinTipo =
+        ref.watch(gramajesSinTipoProvider).valueOrNull ??
+        const <GramajeSinTipoEntity>[];
+
+    void agregar({BigInt? idGrupo, double? gramaje}) =>
+        _agregar(context, ref, idGrupo: idGrupo, gramaje: gramaje);
+
+    return _Seccion(
+      icono: Icons.layers_outlined,
+      titulo: 'Gramajes por tipo',
+      descripcion:
+          'El tipo de papel de cada gramaje de un grupo. Un grupo con '
+          'gramajes aquí toma el tipo de cada artículo de su gramaje; uno sin '
+          'gramajes usa el tipo de la familia.',
+      aire: aire,
+      accion:
+          aire.esChico
+              ? IconButton.filledTonal(
+                tooltip: 'Agregar gramaje',
+                onPressed: ocupado ? null : agregar,
+                icon: const Icon(Icons.add),
+              )
+              : FilledButton.tonalIcon(
+                onPressed: ocupado ? null : agregar,
+                icon: const Icon(Icons.add),
+                label: const Text('Agregar gramaje'),
+              ),
+      child: async.when(
+        loading:
+            () => const SizedBox(height: 240, child: EsqueletoLista(filas: 4)),
+        error:
+            (e, _) => MensajeError(
+              compacto: true,
+              error: e,
+              onReintentar: () => ref.invalidate(gramajesTipoProvider),
+            ),
+        data:
+            (filas) => PanelGramajesTipo(
+              filas: filas,
+              sinTipo: sinTipo,
+              ocupado: ocupado,
+              onMover: (f) => _mover(context, ref, f, filas),
+              onVolver: (f) => _volver(context, ref, f),
+              onBandera:
+                  (f, {bool? movible, bool? candado}) => _bandera(
+                    context,
+                    ref,
+                    f,
+                    movible: movible,
+                    candado: candado,
+                  ),
+              onAgregar: agregar,
+            ),
+      ),
+    );
+  }
+
+  Future<void> _mover(
+    BuildContext context,
+    WidgetRef ref,
+    GramajeTipoEntity fila,
+    List<GramajeTipoEntity> todas,
+  ) async {
+    // El backend solo deja ir a un tipo que el grupo ya use como tipo normal
+    // de alguno de sus gramajes.
+    final destinos = <BigInt, String>{
+      for (final f in todas)
+        if (f.idGrpFamiliaSap == fila.idGrpFamiliaSap &&
+            f.idTipoBase != fila.idTipo)
+          f.idTipoBase: f.tipoBase,
+    };
+    if (destinos.isEmpty) {
+      avisar(
+        context,
+        'Este grupo no tiene otro tipo al que mover el gramaje.',
+        esError: true,
+      );
+      return;
+    }
+
+    final hecho = await showDialog<bool>(
+      context: context,
+      builder:
+          (_) => DialogoMoverGramaje(
+            fila: fila,
+            destinos: [
+              for (final e in destinos.entries) (id: e.key, nombre: e.value),
+            ],
+            onConfirmar:
+                (idTipo, motivo) => ref
+                    .read(_escrituraProvider.notifier)
+                    .moverGramajeTipo(fila, idTipo, motivo),
+          ),
+    );
+    if (hecho == true && context.mounted) {
+      avisar(context, 'Gramaje ${fila.gramajeLegible} g movido.');
+    }
+  }
+
+  Future<void> _volver(
+    BuildContext context,
+    WidgetRef ref,
+    GramajeTipoEntity fila,
+  ) async {
+    final aceptado = await confirmar(
+      context,
+      titulo: '¿Volver a ${fila.tipoBase}?',
+      detalle:
+          'El gramaje ${fila.gramajeLegible} g de ${fila.grpFam} deja de ser '
+          '${fila.tipo} y vuelve a su tipo normal, ${fila.tipoBase}. Los '
+          'filtros de tipo lo toman de inmediato.',
+      textoConfirmar: 'Volver',
+    );
+    if (!aceptado || !context.mounted) return;
+
+    final error = await ref
+        .read(_escrituraProvider.notifier)
+        .volverGramajeTipo(fila);
+    if (!context.mounted) return;
+    avisar(
+      context,
+      error ?? 'Gramaje ${fila.gramajeLegible} g vuelto a ${fila.tipoBase}.',
+      esError: error != null,
+    );
+  }
+
+  Future<void> _bandera(
+    BuildContext context,
+    WidgetRef ref,
+    GramajeTipoEntity fila, {
+    bool? movible,
+    bool? candado,
+  }) async {
+    // Apagar el candado quita la unica revision de utilidad al mover: se pide
+    // confirmacion. Encenderlo o tocar movible no pide nada.
+    if (candado == false) {
+      final aceptado = await confirmar(
+        context,
+        titulo: '¿Quitar el candado?',
+        detalle:
+            'Sin el candado, ${fila.gramajeLegible} g de ${fila.grpFam} se '
+            'puede mover aunque su costo real con IVA/IT supere el precio de '
+            'alguna lista.',
+        textoConfirmar: 'Quitar el candado',
+        destructiva: true,
+      );
+      if (!aceptado || !context.mounted) return;
+    }
+
+    final error = await ref
+        .read(_escrituraProvider.notifier)
+        .actualizarGramajeTipo(fila, movible: movible, candado: candado);
+    if (!context.mounted) return;
+    if (error != null) avisar(context, error, esError: true);
+  }
+
+  Future<void> _agregar(
+    BuildContext context,
+    WidgetRef ref, {
+    BigInt? idGrupo,
+    double? gramaje,
+  }) async {
+    final List<GrupoFamiliaSapEntity> grupos;
+    final List<TipoProductoEntity> tipos;
+    try {
+      grupos = await ref.read(gruposFamiliaSapProvider.future);
+      tipos = await ref.read(tiposProductoActivosProvider.future);
+    } catch (_) {
+      if (context.mounted) {
+        avisar(
+          context,
+          'Los catálogos no se pudieron cargar. Inténtelo de nuevo.',
+          esError: true,
+        );
+      }
+      return;
+    }
+    if (!context.mounted) return;
+
+    final conFilas = {
+      for (final f
+          in ref.read(gramajesTipoProvider).valueOrNull ??
+              const <GramajeTipoEntity>[])
+        f.idGrpFamiliaSap,
+    };
+    final hecho = await showDialog<bool>(
+      context: context,
+      builder:
+          (_) => DialogoAgregarGramaje(
+            grupos: grupos,
+            tipos: tipos,
+            gruposConFilas: conFilas,
+            idGrupo: idGrupo,
+            gramaje: gramaje,
+            onConfirmar:
+                (r) =>
+                    ref.read(_escrituraProvider.notifier).agregarGramajeTipo(r),
+          ),
+    );
+    if (hecho == true && context.mounted) {
+      avisar(context, 'Gramaje agregado.');
+    }
+  }
 }
 
 // 3. Ancla del tipo de cambio (tpr_tcAncla)

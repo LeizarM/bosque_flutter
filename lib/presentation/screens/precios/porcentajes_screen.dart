@@ -18,6 +18,7 @@ import 'package:bosque_flutter/core/ui/confirmacion.dart';
 import 'package:bosque_flutter/core/ui/estados_vista.dart';
 import 'package:bosque_flutter/core/ui/piezas_bosque.dart';
 import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
+import 'package:bosque_flutter/core/utils/orden_natural.dart';
 import 'package:bosque_flutter/domain/entities/grupo_familia_sap_entity.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/aviso_listas_inactivas.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/familia_vista.dart';
@@ -1378,8 +1379,7 @@ class _ComboGrupo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ordenados = List<GrupoFamiliaSapEntity>.of(grupos)
-      ..sort((a, b) => a.nombreVisible.compareTo(b.nombreVisible));
+    final ordenados = ordenadosPor(grupos, (g) => g.nombreVisible);
 
     return ComboBuscable<BigInt>(
       etiqueta: 'Grupo de familia SAP',

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bosque_flutter/core/state/precios_provider.dart';
 import 'package:bosque_flutter/core/ui/aviso.dart';
 import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
+import 'package:bosque_flutter/core/utils/orden_natural.dart';
 import 'package:bosque_flutter/domain/entities/clasificacion_precio_entity.dart';
 
 /// Una sucursal que puede llevar listas de precio. El repositorio de precios no
@@ -311,7 +312,10 @@ class _DialogoListaPrecioState extends ConsumerState<DialogoListaPrecio> {
                     prefixIcon: Icon(Icons.store_outlined),
                   ),
                   items: [
-                    for (final s in widget.sucursales)
+                    for (final s in ordenadosPor(
+                      widget.sucursales,
+                      (s) => s.nombre,
+                    ))
                       DropdownMenuItem<BigInt>(
                         value: s.codSucursal,
                         child: Text(s.nombre, overflow: TextOverflow.ellipsis),

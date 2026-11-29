@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bosque_flutter/core/state/precios_provider.dart';
 import 'package:bosque_flutter/core/ui/piezas_bosque.dart';
 import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
+import 'package:bosque_flutter/core/utils/orden_natural.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/aviso_listas_inactivas.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/ficha_familia_precio.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/precios_vigentes_datos.dart';
@@ -361,7 +362,7 @@ class _SelectorFamilia extends ConsumerWidget {
                     aire.esChico
                         ? null
                         : '${familias.length} familias. Escriba para buscar.',
-                opciones: [
+                opciones: ordenadosPor([
                   for (final f in familias)
                     DropdownMenuEntry<int>(
                       value: f.codigoFamilia,
@@ -370,7 +371,7 @@ class _SelectorFamilia extends ConsumerWidget {
                       // buscar.
                       label: f.activa ? f.etiqueta : '${f.etiqueta} · inactiva',
                     ),
-                ],
+                ], (e) => e.label),
                 onElegir: (codigo) {
                   if (codigo == null) return;
                   // Los filtros son de la familia anterior: sus listas y sucursales
@@ -412,7 +413,7 @@ class _FiltroSucursal extends ConsumerWidget {
       ),
       items: [
         const DropdownMenuItem<int?>(value: null, child: Text('Todas')),
-        for (final entrada in opciones.entries)
+        for (final entrada in ordenadosPor(opciones.entries, (e) => e.value))
           DropdownMenuItem<int?>(
             value: entrada.key,
             child: Text(entrada.value, overflow: TextOverflow.ellipsis),
@@ -462,7 +463,7 @@ class _FiltroLista extends ConsumerWidget {
       ),
       items: [
         const DropdownMenuItem<int?>(value: null, child: Text('Todas')),
-        for (final entrada in opciones.entries)
+        for (final entrada in ordenadosPor(opciones.entries, (e) => e.value))
           DropdownMenuItem<int?>(
             value: entrada.key,
             child: Text(entrada.value, overflow: TextOverflow.ellipsis),

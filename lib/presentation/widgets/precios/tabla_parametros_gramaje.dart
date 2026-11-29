@@ -60,12 +60,23 @@ class TablaParametrosGramaje extends StatelessWidget {
     required this.aire,
     required this.onEditar,
     required this.onEliminar,
+    this.gruposARevisar = const <int>{},
+    this.onCorregir,
   });
 
   final List<FilaParametroGramaje> filas;
   final Aire aire;
   final void Function(FilaParametroGramaje fila) onEditar;
   final void Function(FilaParametroGramaje fila) onEliminar;
+
+  /// Ids de los grupos con tipos cuyos rangos se pisan: sus filas llevan la
+  /// etiqueta "Revisar" y la accion de corregir.
+  final Set<int> gruposARevisar;
+  final void Function(FilaParametroGramaje fila)? onCorregir;
+
+  bool _revisar(FilaParametroGramaje f) =>
+      onCorregir != null &&
+      gruposARevisar.contains(f.parametro.idGrpFamiliaSap);
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +91,7 @@ class TablaParametrosGramaje extends StatelessWidget {
                 fila: fila,
                 onEditar: () => onEditar(fila),
                 onEliminar: () => onEliminar(fila),
+                onCorregir: _revisar(fila) ? () => onCorregir!(fila) : null,
               ),
             ),
         ],
@@ -90,11 +102,14 @@ class TablaParametrosGramaje extends StatelessWidget {
     // ayuda, pero no es por lo que alguien entra a esta pantalla.
     final conFecha = aire == Aire.amplio;
     final cs = Theme.of(context).colorScheme;
+    // Con la accion de corregir hay un boton mas: se ensancha la columna.
+    final anchoAcciones =
+        filas.any(_revisar) ? _anchoAcciones + 40 : _anchoAcciones;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Cabecera(conFecha: conFecha),
+        _Cabecera(conFecha: conFecha, anchoAcciones: anchoAcciones),
         for (var i = 0; i < filas.length; i++)
           Container(
             decoration: BoxDecoration(
@@ -108,8 +123,11 @@ class TablaParametrosGramaje extends StatelessWidget {
             child: _Fila(
               fila: filas[i],
               conFecha: conFecha,
+              anchoAcciones: anchoAcciones,
               onEditar: () => onEditar(filas[i]),
               onEliminar: () => onEliminar(filas[i]),
+              onCorregir:
+                  _revisar(filas[i]) ? () => onCorregir!(filas[i]) : null,
             ),
           ),
       ],
@@ -118,9 +136,10 @@ class TablaParametrosGramaje extends StatelessWidget {
 }
 
 class _Cabecera extends StatelessWidget {
-  const _Cabecera({required this.conFecha});
+  const _Cabecera({required this.conFecha, required this.anchoAcciones});
 
   final bool conFecha;
+  final double anchoAcciones;
 
   @override
   Widget build(BuildContext context) {
@@ -150,7 +169,7 @@ class _Cabecera extends StatelessWidget {
               child: Text('ÚLTIMA MODIFICACIÓN', style: estilo),
             ),
           SizedBox(
-            width: _anchoAcciones,
+            width: anchoAcciones,
             child: Text('ACCIONES', style: estilo, textAlign: TextAlign.right),
           ),
         ],
@@ -163,14 +182,20 @@ class _Fila extends StatelessWidget {
   const _Fila({
     required this.fila,
     required this.conFecha,
+    required this.anchoAcciones,
     required this.onEditar,
     required this.onEliminar,
+    this.onCorregir,
   });
 
   final FilaParametroGramaje fila;
   final bool conFecha;
+  final double anchoAcciones;
   final VoidCallback onEditar;
   final VoidCallback onEliminar;
+
+  /// Null cuando el grupo no tiene rangos que se pisen.
+  final VoidCallback? onCorregir;
 
   @override
   Widget build(BuildContext context) {
@@ -183,10 +208,20 @@ class _Fila extends StatelessWidget {
         children: [
           Expanded(
             flex: 5,
-            child: Text(
-              fila.grupo,
-              style: tt.bodyMedium?.copyWith(fontWeight: Peso.titulo),
-              overflow: TextOverflow.ellipsis,
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    fila.grupo,
+                    style: tt.bodyMedium?.copyWith(fontWeight: Peso.titulo),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (onCorregir != null) ...[
+                  const SizedBox(width: Esp.s),
+                  const Etiqueta(texto: 'Revisar', tono: TonoEtiqueta.aviso),
+                ],
+              ],
             ),
           ),
           Expanded(
@@ -214,10 +249,17 @@ class _Fila extends StatelessWidget {
               ),
             ),
           SizedBox(
-            width: _anchoAcciones,
+            width: anchoAcciones,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
+                if (onCorregir != null)
+                  IconButton(
+                    onPressed: onCorregir,
+                    icon: const Icon(Icons.auto_fix_high, size: 20),
+                    tooltip: 'Corregir rangos del grupo',
+                    visualDensity: VisualDensity.compact,
+                  ),
                 IconButton(
                   onPressed: onEditar,
                   icon: const Icon(Icons.edit_outlined, size: 20),
@@ -246,11 +288,15 @@ class _Tarjeta extends StatelessWidget {
     required this.fila,
     required this.onEditar,
     required this.onEliminar,
+    this.onCorregir,
   });
 
   final FilaParametroGramaje fila;
   final VoidCallback onEditar;
   final VoidCallback onEliminar;
+
+  /// Null cuando el grupo no tiene rangos que se pisen.
+  final VoidCallback? onCorregir;
 
   @override
   Widget build(BuildContext context) {
@@ -290,6 +336,11 @@ class _Tarjeta extends StatelessWidget {
                             fuerte: parametro.tieneRangoAsignado,
                           ),
                         ),
+                        if (onCorregir != null)
+                          const Etiqueta(
+                            texto: 'Revisar',
+                            tono: TonoEtiqueta.aviso,
+                          ),
                       ],
                     ),
                     if (parametro.audFecha != null) ...[
@@ -308,13 +359,15 @@ class _Tarjeta extends StatelessWidget {
                   switch (accion) {
                     case _AccionFila.editar:
                       onEditar();
+                    case _AccionFila.corregir:
+                      onCorregir?.call();
                     case _AccionFila.eliminar:
                       onEliminar();
                   }
                 },
                 itemBuilder:
-                    (_) => const [
-                      PopupMenuItem(
+                    (_) => [
+                      const PopupMenuItem(
                         value: _AccionFila.editar,
                         child: ListTile(
                           dense: true,
@@ -323,7 +376,17 @@ class _Tarjeta extends StatelessWidget {
                           title: Text('Editar rango'),
                         ),
                       ),
-                      PopupMenuItem(
+                      if (onCorregir != null)
+                        const PopupMenuItem(
+                          value: _AccionFila.corregir,
+                          child: ListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            leading: Icon(Icons.auto_fix_high),
+                            title: Text('Corregir rangos'),
+                          ),
+                        ),
+                      const PopupMenuItem(
                         value: _AccionFila.eliminar,
                         child: ListTile(
                           dense: true,
@@ -342,7 +405,7 @@ class _Tarjeta extends StatelessWidget {
   }
 }
 
-enum _AccionFila { editar, eliminar }
+enum _AccionFila { editar, corregir, eliminar }
 
 /// Los dos botones de accion mas su respiro. Es fijo a proposito: si fuera
 /// `Expanded` los iconos se moverian de lugar segun el largo del nombre del

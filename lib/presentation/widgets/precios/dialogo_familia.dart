@@ -26,6 +26,10 @@ import 'package:bosque_flutter/core/ui/confirmacion.dart';
 import 'package:bosque_flutter/core/ui/estados_vista.dart';
 import 'package:bosque_flutter/core/ui/piezas_bosque.dart';
 import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
+import 'package:bosque_flutter/core/utils/orden_natural.dart';
+import 'package:bosque_flutter/domain/entities/articulo_precio_entity.dart';
+import 'package:bosque_flutter/domain/entities/gramaje_tipo_entity.dart';
+import 'package:bosque_flutter/domain/entities/grupo_fam_tipo_rango_gram_entity.dart';
 import 'package:bosque_flutter/domain/entities/porcentaje_precio_entity.dart';
 import 'package:bosque_flutter/domain/entities/producto_familia_entity.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/familia_vista.dart';
@@ -242,17 +246,53 @@ class _DialogoFamiliaState extends ConsumerState<DialogoFamilia> {
       descripcion: f?.presentacion ?? '',
       nombres: (p) => [p.presentacion, p.nombreLegible],
     );
-    final tipo = _resuelto(
+    // Grupo -> tipo -> rango: el catalogo del grupo (tpr_grupoFamTipoRangoGram)
+    // dice que tipos tiene y que rango le toca a cada uno. Sin catalogo (grupo
+    // sin asignar, sin filas o lectura fallida) los combos quedan libres.
+    final grupoElegido = grupo != null && grupo > BigInt.zero;
+    final catalogoGrupo =
+        grupoElegido ? ref.watch(parametrosPorGrupoFamiliaProvider(grupo)) : null;
+    final filasCatalogo =
+        catalogoGrupo?.valueOrNull ?? const <GrupoFamTipoRangoGramEntity>[];
+    final conCatalogo = filasCatalogo.isNotEmpty;
+    final tiposCombo =
+        conCatalogo
+            ? tipos.whenData(
+              (ts) => [
+                for (final t in ts)
+                  if (filasCatalogo.any((p) => p.idTipo == t.idTipo.toInt())) t,
+              ],
+            )
+            : tipos;
+    var tipo = _resuelto(
       elegido: _tipo,
       idDelDto: f?.idTipo,
-      catalogo: tipos,
+      catalogo: tiposCombo,
       id: (t) => t.idTipo,
       descripcion: f?.tipo ?? '',
       nombres: (t) => [t.tipo, t.nombreLegible],
     );
-    final rango = _resuelto(
-      elegido: _rango,
-      idDelDto: f?.idRangoGram,
+    // El tipo de la familia puede no estar en el catalogo del grupo: queda sin
+    // elegir en vez de grabarse una combinacion que el catalogo no admite.
+    if (conCatalogo &&
+        tipo != null &&
+        !filasCatalogo.any((p) => p.idTipo == tipo!.toInt())) {
+      tipo = null;
+    }
+    final filaCatalogo =
+        conCatalogo && tipo != null
+            ? filasCatalogo.where((p) => p.idTipo == tipo!.toInt()).firstOrNull
+            : null;
+    final rangoCatalogo =
+        filaCatalogo != null && filaCatalogo.tieneRangoAsignado
+            ? BigInt.from(filaCatalogo.idRangoGram)
+            : null;
+    // Solo lectura mientras el catalogo pueda decirlo: con el tipo sin elegir
+    // queda vacio y se llena solo al elegirlo.
+    final rangoSoloLectura = conCatalogo && (tipo == null || rangoCatalogo != null);
+    BigInt? rangoDe(BigInt? elegido, BigInt? idDelDto) => _resuelto(
+      elegido: elegido,
+      idDelDto: idDelDto,
       catalogo: rangos,
       id: (r) => r.idRangoGram,
       descripcion: f?.rangoGramaje ?? '',
@@ -260,6 +300,35 @@ class _DialogoFamiliaState extends ConsumerState<DialogoFamilia> {
       // reconstruye igual; se prueban las dos formas por si el DTO cambia.
       nombres: (r) => [r.rangoConDecimales, r.rangoLegible],
     );
+    final rango = rangoSoloLectura ? rangoCatalogo : rangoDe(_rango, f?.idRangoGram);
+    final rangoEntidad =
+        rango == null
+            ? null
+            : rangos.valueOrNull
+                ?.where((r) => r.idRangoGram == rango)
+                .firstOrNull;
+    // El rango que la familia tiene grabado, si el formulario sigue como llego.
+    final rangoGrabado =
+        _grupo == null && _tipo == null ? rangoDe(null, f?.idRangoGram) : null;
+
+    // Articulos de la familia con un gramaje fuera del rango elegido.
+    final articulos =
+        _esAlta
+            ? null
+            : ref.watch(
+              articulosPorFamiliasProvider(
+                ClaveFamilias([widget.editar!.codigoFamilia]),
+              ),
+            );
+    final fueraDelRango = <double>[
+      if (rangoEntidad != null)
+        for (final a in articulos?.valueOrNull ?? const <ArticuloPrecioEntity>[])
+          if (a.gramajeSap > 0 &&
+              (a.gramajeSap < rangoEntidad.min - 0.005 ||
+                  a.gramajeSap > rangoEntidad.max + 0.005))
+            a.gramajeSap,
+    ];
+    final gramajesFuera = fueraDelRango.toSet().toList()..sort();
     final color = _resuelto(
       elegido: _color,
       idDelDto: f?.idColor,
@@ -300,8 +369,14 @@ class _DialogoFamiliaState extends ConsumerState<DialogoFamilia> {
     final noResueltos = <String>[
       if (!_esAlta && presentacion == null && f!.presentacion.isNotEmpty)
         'presentación',
-      if (!_esAlta && tipo == null && f!.tipo.isNotEmpty) 'tipo',
-      if (!_esAlta && rango == null && f!.rangoGramaje.isNotEmpty)
+      // Solo mientras nadie lo tocó: tras cambiar el grupo el tipo y el rango
+      // quedan vacíos a propósito y no es que el catálogo los haya perdido.
+      if (!_esAlta && tipo == null && _tipo == null && f!.tipo.isNotEmpty)
+        'tipo',
+      if (!_esAlta &&
+          !rangoSoloLectura &&
+          rango == null &&
+          f!.rangoGramaje.isNotEmpty)
         'rango de gramaje',
       if (!_esAlta && color == null && f!.color.isNotEmpty) 'color',
     ];
@@ -414,7 +489,14 @@ class _DialogoFamiliaState extends ConsumerState<DialogoFamilia> {
                                 valor: grupo,
                                 id: (g) => g.idGrpFamiliaSap,
                                 rotulo: (g) => g.nombreVisible,
-                                onElegir: (v) => setState(() => _grupo = v),
+                                // Cambiar el grupo reinicia tipo y rango: dependen
+                                // de su catalogo.
+                                onElegir:
+                                    (v) => setState(() {
+                                      _grupo = v;
+                                      _tipo = BigInt.zero;
+                                      _rango = BigInt.zero;
+                                    }),
                                 opcional: true,
                               ),
                               _combo(
@@ -437,20 +519,46 @@ class _DialogoFamiliaState extends ConsumerState<DialogoFamilia> {
                               ),
                               _combo(
                                 etiqueta: 'Tipo',
-                                catalogo: tipos,
+                                catalogo: tiposCombo,
                                 valor: tipo,
                                 id: (t) => t.idTipo,
                                 rotulo: (t) => t.nombreLegible,
-                                onElegir: (v) => setState(() => _tipo = v),
+                                ayudaFija:
+                                    conCatalogo
+                                        ? 'Los tipos del catálogo del grupo'
+                                        : null,
+                                onElegir:
+                                    (v) => setState(() {
+                                      _tipo = v;
+                                      // El rango sale del catálogo: el que
+                                      // se eligió para el tipo anterior no
+                                      // vale.
+                                      if (conCatalogo) _rango = BigInt.zero;
+                                    }),
                               ),
-                              _combo(
-                                etiqueta: 'Rango de gramaje',
-                                catalogo: rangos,
-                                valor: rango,
-                                id: (r) => r.idRangoGram,
-                                rotulo: (r) => r.rangoLegible,
-                                onElegir: (v) => setState(() => _rango = v),
-                              ),
+                              if (rangoSoloLectura)
+                                _Lectura(
+                                  rotulo: 'Rango de gramaje',
+                                  valor:
+                                      rango == null
+                                          ? '—'
+                                          : rangoEntidad?.rangoLegible ??
+                                              'Rango $rango',
+                                  ayuda:
+                                      tipo == null
+                                          ? 'Se llena al elegir el tipo'
+                                          : 'Lo define el catálogo del grupo '
+                                              'para ese tipo',
+                                )
+                              else
+                                _combo(
+                                  etiqueta: 'Rango de gramaje',
+                                  catalogo: rangos,
+                                  valor: rango,
+                                  id: (r) => r.idRangoGram,
+                                  rotulo: (r) => r.rangoLegible,
+                                  onElegir: (v) => setState(() => _rango = v),
+                                ),
                               _combo(
                                 etiqueta: 'Color',
                                 catalogo: colores,
@@ -460,6 +568,52 @@ class _DialogoFamiliaState extends ConsumerState<DialogoFamilia> {
                                 onElegir: (v) => setState(() => _color = v),
                               ),
                             ]),
+                            if (grupoElegido &&
+                                (catalogoGrupo?.hasError ?? false))
+                              const NotaDelDato(
+                                tono: TonoNota.aviso,
+                                texto:
+                                    'No se pudo leer el catálogo de este grupo: '
+                                    'el tipo y el rango quedan libres.',
+                              )
+                            else if (grupoElegido &&
+                                !(catalogoGrupo?.isLoading ?? true) &&
+                                !conCatalogo)
+                              const NotaDelDato(
+                                tono: TonoNota.aviso,
+                                texto:
+                                    'Este grupo no tiene catálogo de tipos y '
+                                    'rangos (Parámetros de precios, gramaje). '
+                                    'Elija el tipo y el rango a mano.',
+                              ),
+                            if (conCatalogo && tipo != null && !rangoSoloLectura)
+                              const NotaDelDato(
+                                tono: TonoNota.aviso,
+                                texto:
+                                    'El catálogo del grupo no asigna rango a '
+                                    'este tipo. Elíjalo a mano.',
+                              ),
+                            if (rangoSoloLectura &&
+                                rangoGrabado != null &&
+                                rango != null &&
+                                rangoGrabado != rango)
+                              const NotaDelDato(
+                                tono: TonoNota.aviso,
+                                texto:
+                                    'El rango grabado en la familia no es el '
+                                    'del catálogo del grupo. Al guardar se '
+                                    'cambia al del catálogo.',
+                              ),
+                            if (gramajesFuera.isNotEmpty)
+                              NotaDelDato(
+                                tono: TonoNota.aviso,
+                                texto:
+                                    '${fueraDelRango.length == 1 ? '1 artículo de esta familia tiene' : '${fueraDelRango.length} artículos de esta familia tienen'} '
+                                    'un gramaje fuera del rango: '
+                                    '${gramajesFuera.take(8).map((g) => '${gramajeATexto(g)} g').join(', ')}'
+                                    '${gramajesFuera.length > 8 ? '…' : ''}. '
+                                    'Revise la familia de esos artículos.',
+                              ),
                             const SizedBox(height: Esp.l),
                             _Seccion('Porcentaje por familia'),
                             Text(
@@ -669,6 +823,7 @@ class _DialogoFamiliaState extends ConsumerState<DialogoFamilia> {
     required String Function(T) rotulo,
     required ValueChanged<BigInt?> onElegir,
     bool opcional = false,
+    String? ayudaFija,
   }) {
     final opciones = catalogo.maybeWhen(
       data:
@@ -678,7 +833,7 @@ class _DialogoFamiliaState extends ConsumerState<DialogoFamilia> {
                 value: BigInt.zero,
                 label: 'Sin asignar',
               ),
-            for (final d in datos)
+            for (final d in ordenadosPor(datos, rotulo))
               DropdownMenuEntry<BigInt?>(value: id(d), label: rotulo(d)),
           ],
       orElse: () => const <DropdownMenuEntry<BigInt?>>[],
@@ -688,13 +843,14 @@ class _DialogoFamiliaState extends ConsumerState<DialogoFamilia> {
 
     return ComboBuscable<BigInt?>(
       etiqueta: opcional ? etiqueta : '$etiqueta *',
-      valor: valor,
+      // El cero de un campo obligatorio es "reiniciado", no un valor del combo.
+      valor: !opcional && valor == BigInt.zero ? null : valor,
       opciones: opciones,
       onElegir: onElegir,
       ayuda: switch (catalogo) {
         AsyncError() => 'No se pudo cargar el catálogo',
         AsyncLoading() => 'Cargando…',
-        _ => falta ? 'Elija un valor' : null,
+        _ => falta ? 'Elija un valor' : (ayudaFija),
       },
     );
   }

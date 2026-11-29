@@ -2012,6 +2012,33 @@ class AppConstants {
       '$_preciosCatalogo/grupo-fam-tipo-rango/registrar';
   static const String preciosGrupoFamTipoRangoEliminar =
       '$_preciosCatalogo/grupo-fam-tipo-rango/eliminar';
+  // Corregir rangos que se pisan. Cuerpo de los dos: {"ajustes": [{idGrpFamiliaSap,
+  // idTipo, min, max}]}. El impacto solo lee; ajustar es todo o nada y responde
+  // 400 si algun grupo quedaria con mas pares que se pisan que antes.
+  static const String preciosGrupoFamTipoRangoImpactoAjuste =
+      '$_preciosCatalogo/grupo-fam-tipo-rango/impacto-ajuste';
+  static const String preciosGrupoFamTipoRangoAjustarRangos =
+      '$_preciosCatalogo/grupo-fam-tipo-rango/ajustar-rangos';
+
+  // --- Catalogo: tipo de cada gramaje (tpr_gramajeTipo) ---
+  // Los 8 son POST. Las escrituras toman el usuario del token; mover responde
+  // 400 con el motivo si el candado falla.
+  static const String _preciosGramajeTipo = '$_preciosCatalogo/gramaje-tipo';
+  static const String preciosGramajeTipoListar = '$_preciosGramajeTipo/listar';
+  // Gramajes con articulos en un grupo que ya usa la tabla, pero sin fila.
+  static const String preciosGramajeTipoSinTipo =
+      '$_preciosGramajeTipo/sin-tipo';
+  // Una fila por lista activa: precio mas bajo contra costo real con IVA/IT.
+  static const String preciosGramajeTipoCandado =
+      '$_preciosGramajeTipo/candado';
+  static const String preciosGramajeTipoAgregar =
+      '$_preciosGramajeTipo/agregar';
+  static const String preciosGramajeTipoMover = '$_preciosGramajeTipo/mover';
+  static const String preciosGramajeTipoVolver = '$_preciosGramajeTipo/volver';
+  static const String preciosGramajeTipoActualizar =
+      '$_preciosGramajeTipo/actualizar';
+  static const String preciosGramajeTipoEliminar =
+      '$_preciosGramajeTipo/eliminar';
 
   // --- Catalogo: listas de precios (tpr_clasificacionPrecio) ---
   static const String preciosClasificacionListar =
@@ -2770,7 +2797,6 @@ class AppConstants {
   static const String hexConfiguracionHistorial =
       '$_hex/configuracion/historial';
 
-
   // ==================== LIMPIEZA (tlmp) ===================================
   // Contrato: MODELO_DATOS.md §5 del módulo. Todo POST; las escrituras
   // devuelven el id en `data`. Direcciones de tb_vista (bajo modTareas).
@@ -2821,5 +2847,15 @@ class AppConstants {
       '/aguinaldo/pdfPlanillaAguinaldoInterno';
   static const String aguinaldoPdfDescuentos =
       '/aguinaldo/pdfDescuentosAguinaldo';
+  // ==================== BANCARIZACIÓN (tban) ===============================
+  // Menú: Bancarización > Bancarización SIAT (raíz propia: ver el porqué en el
+  // script). La dirección es la de
+  // tb_vista (sql/2026-11-26_tban_01_vista_bancarizacion.sql) y la de
+  // BanPantallas.BANCARIZACION en el backend: cambiar una obliga a las otras.
+  static const String rutaBanBancarizacion = 'tbanBancarizacion/Reporte';
 
+  static const String _ban = '/bancarizacion';
+  static const String banTransacciones = '$_ban/transacciones';
+  static const String banVentas = '$_ban/ventas';
+  static const String banCompras = '$_ban/compras';
 }

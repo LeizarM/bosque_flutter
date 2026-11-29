@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:bosque_flutter/domain/entities/ajuste_rango_entity.dart';
 import 'package:bosque_flutter/domain/entities/armado_propuesta_entity.dart';
 import 'package:bosque_flutter/domain/entities/articulo_precio_entity.dart';
 import 'package:bosque_flutter/domain/entities/articulo_propuesto_entity.dart';
@@ -7,6 +8,7 @@ import 'package:bosque_flutter/domain/entities/clasificacion_precio_entity.dart'
 import 'package:bosque_flutter/domain/entities/color_producto_entity.dart';
 import 'package:bosque_flutter/domain/entities/costo_incremento_entity.dart';
 import 'package:bosque_flutter/domain/entities/costo_iva_it_entity.dart';
+import 'package:bosque_flutter/domain/entities/gramaje_tipo_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_fam_tipo_rango_gram_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_familia_sap_entity.dart';
 import 'package:bosque_flutter/domain/entities/historial_costo_familia_entity.dart';
@@ -581,6 +583,78 @@ abstract class PreciosRepository {
 
   /// Baja de una asignacion por su clave natural. Devuelve siempre cero.
   Future<BigInt> eliminarParametroGramaje(GrupoFamTipoRangoGramEntity par);
+
+  /// Que cambiaria aplicar [ajustes]: por par (grupo, tipo), el rango de hoy y el
+  /// nuevo, familias y articulos que toca y los pares que se pisan antes y
+  /// despues. Solo lee. Si el backend todavia no tiene la funcion levanta un
+  /// mensaje claro, no un error de red.
+  Future<List<AjusteRangoImpactoEntity>> obtenerImpactoAjusteRangos(
+    List<AjusteRangoEntity> ajustes,
+  );
+
+  /// Aplica [ajustes], todo o nada. Devuelve cuantos pares quedaron ajustados.
+  /// Levanta el mensaje del 400 si algun grupo quedaria peor que hoy.
+  Future<int> ajustarRangosGramaje(List<AjusteRangoEntity> ajustes);
+
+  // ===================== TIPO DE CADA GRAMAJE ============================
+  //
+  // tpr_gramajeTipo: una fila por (grupo de familia, gramaje) con su tipo. Un
+  // grupo con filas toma el tipo de cada articulo de su gramaje; uno sin filas
+  // sigue con el tipo de la familia. Las escrituras devuelven el id de la fila
+  // (cero si el backend no manda nada) y levantan el mensaje del 400.
+
+  /// Filas de la tabla. Sin parametros trae todas.
+  Future<List<GramajeTipoEntity>> obtenerGramajesTipo({
+    BigInt? idGrpFamiliaSap,
+    bool? soloMovibles,
+  });
+
+  /// Gramajes con articulos en un grupo que ya usa la tabla pero sin fila.
+  Future<List<GramajeSinTipoEntity>> obtenerGramajesSinTipo({
+    BigInt? idGrpFamiliaSap,
+  });
+
+  /// Revision del candado de un gramaje, una fila por lista activa.
+  Future<List<CandadoListaEntity>> obtenerCandadoGramaje({
+    required BigInt idGrpFamiliaSap,
+    required double gramaje,
+  });
+
+  /// Agrega un gramaje a un grupo con su tipo normal.
+  Future<BigInt> agregarGramajeTipo({
+    required BigInt idGrpFamiliaSap,
+    required double gramaje,
+    required BigInt idTipo,
+    bool? movible,
+    bool? candado,
+    String? motivo,
+  });
+
+  /// Pasa el gramaje a otro tipo. Con el candado activo el backend lo rechaza
+  /// (400) si el costo real supera el precio de alguna lista.
+  Future<BigInt> moverGramajeTipo({
+    required BigInt idGramajeTipo,
+    required BigInt idTipo,
+    required String motivo,
+  });
+
+  /// Devuelve el gramaje a su tipo normal.
+  Future<BigInt> volverGramajeTipo({
+    required BigInt idGramajeTipo,
+    String? motivo,
+  });
+
+  /// Cambia las banderas movible y candado (y el motivo). Lo que va en null no
+  /// se toca.
+  Future<BigInt> actualizarGramajeTipo({
+    required BigInt idGramajeTipo,
+    bool? movible,
+    bool? candado,
+    String? motivo,
+  });
+
+  /// Baja de la fila. El backend la rechaza si el gramaje esta movido.
+  Future<BigInt> eliminarGramajeTipo(BigInt idGramajeTipo);
 
   // ========================= LISTAS DE PRECIOS ===========================
 

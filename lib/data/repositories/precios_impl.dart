@@ -5,12 +5,14 @@ import 'package:dio/dio.dart';
 import 'package:bosque_flutter/core/constants/app_constants.dart';
 import 'package:bosque_flutter/core/network/base_api_repository.dart';
 import 'package:bosque_flutter/core/network/dio_client.dart';
+import 'package:bosque_flutter/data/models/ajuste_rango_model.dart';
 import 'package:bosque_flutter/data/models/armado_propuesta_model.dart';
 import 'package:bosque_flutter/data/models/articulo_precio_model.dart';
 import 'package:bosque_flutter/data/models/articulo_propuesto_model.dart';
 import 'package:bosque_flutter/data/models/clasificacion_precio_model.dart';
 import 'package:bosque_flutter/data/models/color_producto_model.dart';
 import 'package:bosque_flutter/data/models/costo_iva_it_model.dart';
+import 'package:bosque_flutter/data/models/gramaje_tipo_model.dart';
 import 'package:bosque_flutter/data/models/grupo_fam_tipo_rango_gram_model.dart';
 import 'package:bosque_flutter/data/models/grupo_familia_sap_model.dart';
 import 'package:bosque_flutter/data/models/historial_costo_familia_model.dart';
@@ -22,12 +24,14 @@ import 'package:bosque_flutter/data/models/rango_gramaje_model.dart';
 import 'package:bosque_flutter/data/models/tc_ancla_model.dart';
 import 'package:bosque_flutter/data/models/tipo_producto_model.dart';
 import 'package:bosque_flutter/data/models/vista_propuesta_model.dart';
+import 'package:bosque_flutter/domain/entities/ajuste_rango_entity.dart';
 import 'package:bosque_flutter/domain/entities/armado_propuesta_entity.dart';
 import 'package:bosque_flutter/domain/entities/articulo_precio_entity.dart';
 import 'package:bosque_flutter/domain/entities/articulo_propuesto_entity.dart';
 import 'package:bosque_flutter/domain/entities/clasificacion_precio_entity.dart';
 import 'package:bosque_flutter/domain/entities/color_producto_entity.dart';
 import 'package:bosque_flutter/domain/entities/costo_iva_it_entity.dart';
+import 'package:bosque_flutter/domain/entities/gramaje_tipo_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_fam_tipo_rango_gram_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_familia_sap_entity.dart';
 import 'package:bosque_flutter/domain/entities/historial_costo_familia_entity.dart';
@@ -1020,6 +1024,184 @@ class PreciosImpl extends BaseApiRepository implements PreciosRepository {
           GrupoFamTipoRangoGramModel.fromEntity(par).toJson(),
         ),
       );
+
+  @override
+  Future<List<AjusteRangoImpactoEntity>> obtenerImpactoAjusteRangos(
+    List<AjusteRangoEntity> ajustes,
+  ) async {
+    final dato = await _postAjustes(
+      AppConstants.preciosGrupoFamTipoRangoImpactoAjuste,
+      ajustes,
+    );
+    if (dato is! List) return const [];
+    return [
+      for (final j in dato)
+        if (j is Map<String, dynamic>)
+          AjusteRangoImpactoModel.fromJson(j).toEntity(),
+    ];
+  }
+
+  @override
+  Future<int> ajustarRangosGramaje(List<AjusteRangoEntity> ajustes) async {
+    final dato = await _postAjustes(
+      AppConstants.preciosGrupoFamTipoRangoAjustarRangos,
+      ajustes,
+    );
+    return dato is num ? dato.toInt() : 0;
+  }
+
+  /// POST de los dos endpoints de ajuste. Un 404 o un 405 quiere decir que el
+  /// backend todavia no tiene la funcion publicada: se avisa eso, no un error
+  /// de red que mande a revisar la conexion.
+  Future<Object?> _postAjustes(
+    String endpoint,
+    List<AjusteRangoEntity> ajustes,
+  ) async {
+    final cuerpo = {
+      'ajustes': [
+        for (final a in ajustes) AjusteRangoModel.fromEntity(a).toJson(),
+      ],
+    };
+    try {
+      final respuesta = await dio.post(endpoint, data: cuerpo);
+      if (respuesta.statusCode == 204 || respuesta.data == null) return null;
+      final datos = respuesta.data;
+      return datos is Map ? datos['data'] : datos;
+    } on DioException catch (e) {
+      final codigo = e.response?.statusCode;
+      if (codigo == 400 && e.response?.data is Map) {
+        throw Exception(
+          e.response!.data['message'] ?? 'No se pudo corregir los rangos',
+        );
+      }
+      if (codigo == 404 || codigo == 405) {
+        throw Exception(
+          'El servidor todavía no tiene la corrección de rangos de gramaje. '
+          'Avise a Sistemas para que la publiquen.',
+        );
+      }
+      throw Exception(
+        DioClient.handleDioError(e, 'No se pudo corregir los rangos'),
+      );
+    }
+  }
+
+  // ===================== TIPO DE CADA GRAMAJE ============================
+
+  @override
+  Future<List<GramajeTipoEntity>> obtenerGramajesTipo({
+    BigInt? idGrpFamiliaSap,
+    bool? soloMovibles,
+  }) async {
+    final modelos = await postAndReturnList<GramajeTipoModel>(
+      endpoint: AppConstants.preciosGramajeTipoListar,
+      data: _filtro({
+        'idGrpFamiliaSap': idGrpFamiliaSap?.toInt(),
+        'soloMovibles': soloMovibles,
+      }),
+      fromJson: GramajeTipoModel.fromJson,
+    );
+    return modelos.map((m) => m.toEntity()).toList();
+  }
+
+  @override
+  Future<List<GramajeSinTipoEntity>> obtenerGramajesSinTipo({
+    BigInt? idGrpFamiliaSap,
+  }) async {
+    final modelos = await postAndReturnList<GramajeSinTipoModel>(
+      endpoint: AppConstants.preciosGramajeTipoSinTipo,
+      data: _filtro({'idGrpFamiliaSap': idGrpFamiliaSap?.toInt()}),
+      fromJson: GramajeSinTipoModel.fromJson,
+    );
+    return modelos.map((m) => m.toEntity()).toList();
+  }
+
+  @override
+  Future<List<CandadoListaEntity>> obtenerCandadoGramaje({
+    required BigInt idGrpFamiliaSap,
+    required double gramaje,
+  }) async {
+    final modelos = await postAndReturnList<CandadoListaModel>(
+      endpoint: AppConstants.preciosGramajeTipoCandado,
+      data: {'idGrpFamiliaSap': idGrpFamiliaSap.toInt(), 'gramaje': gramaje},
+      fromJson: CandadoListaModel.fromJson,
+    );
+    return modelos.map((m) => m.toEntity()).toList();
+  }
+
+  @override
+  Future<BigInt> agregarGramajeTipo({
+    required BigInt idGrpFamiliaSap,
+    required double gramaje,
+    required BigInt idTipo,
+    bool? movible,
+    bool? candado,
+    String? motivo,
+  }) => _escribirGramaje(
+    AppConstants.preciosGramajeTipoAgregar,
+    _filtro({
+      'idGrpFamiliaSap': idGrpFamiliaSap.toInt(),
+      'gramaje': gramaje,
+      'idTipo': idTipo.toInt(),
+      'movible': movible,
+      'candado': candado,
+      'motivo': motivo,
+    }),
+  );
+
+  @override
+  Future<BigInt> moverGramajeTipo({
+    required BigInt idGramajeTipo,
+    required BigInt idTipo,
+    required String motivo,
+  }) => _escribirGramaje(AppConstants.preciosGramajeTipoMover, {
+    'idGramajeTipo': idGramajeTipo.toInt(),
+    'idTipo': idTipo.toInt(),
+    'motivo': motivo,
+  });
+
+  @override
+  Future<BigInt> volverGramajeTipo({
+    required BigInt idGramajeTipo,
+    String? motivo,
+  }) => _escribirGramaje(
+    AppConstants.preciosGramajeTipoVolver,
+    _filtro({'idGramajeTipo': idGramajeTipo.toInt(), 'motivo': motivo}),
+  );
+
+  @override
+  Future<BigInt> actualizarGramajeTipo({
+    required BigInt idGramajeTipo,
+    bool? movible,
+    bool? candado,
+    String? motivo,
+  }) => _escribirGramaje(
+    AppConstants.preciosGramajeTipoActualizar,
+    // Solo lo que cambia: el backend deja intacto lo que no llega.
+    _filtro({
+      'idGramajeTipo': idGramajeTipo.toInt(),
+      'movible': movible,
+      'candado': candado,
+      'motivo': motivo,
+    }),
+  );
+
+  @override
+  Future<BigInt> eliminarGramajeTipo(BigInt idGramajeTipo) => _escribirGramaje(
+    AppConstants.preciosGramajeTipoEliminar,
+    {'idGramajeTipo': idGramajeTipo.toInt()},
+  );
+
+  /// Escritura de gramaje-tipo: el id de la fila si el backend lo manda y cero
+  /// si no (data nulo o un objeto). No usa `postAndReturnId`: esa convierte
+  /// cualquier `data` con `BigInt.from` y revienta si no es un numero.
+  Future<BigInt> _escribirGramaje(
+    String endpoint,
+    Map<String, dynamic> cuerpo,
+  ) async {
+    final dato = await _datoCrudo(endpoint, cuerpo);
+    return dato is num ? BigInt.from(dato.toInt()) : BigInt.zero;
+  }
 
   // ========================= LISTAS DE PRECIOS ===========================
 

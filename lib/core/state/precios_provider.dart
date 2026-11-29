@@ -1,12 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:bosque_flutter/core/utils/solapes_rango.dart';
 import 'package:bosque_flutter/data/repositories/precios_impl.dart';
+import 'package:bosque_flutter/domain/entities/ajuste_rango_entity.dart';
 import 'package:bosque_flutter/domain/entities/articulo_precio_entity.dart';
 import 'package:bosque_flutter/domain/entities/clasificacion_precio_entity.dart';
 import 'package:bosque_flutter/domain/entities/color_producto_entity.dart';
 import 'package:bosque_flutter/domain/entities/costo_iva_it_entity.dart';
 import 'package:bosque_flutter/domain/entities/costo_sugerido_entity.dart';
+import 'package:bosque_flutter/domain/entities/gramaje_tipo_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_fam_tipo_rango_gram_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_familia_sap_entity.dart';
 import 'package:bosque_flutter/domain/entities/historial_costo_familia_entity.dart';
@@ -189,6 +192,25 @@ class ClaveGrupoTipo {
 
   @override
   int get hashCode => Object.hash(idGrpFamiliaSap, idTipo);
+}
+
+/// Un gramaje de un grupo: lo que identifica la revision de su candado.
+@immutable
+class ClaveGramaje {
+  const ClaveGramaje({required this.idGrpFamiliaSap, required this.gramaje});
+
+  final BigInt idGrpFamiliaSap;
+  final double gramaje;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ClaveGramaje &&
+          other.idGrpFamiliaSap == idGrpFamiliaSap &&
+          other.gramaje == gramaje;
+
+  @override
+  int get hashCode => Object.hash(idGrpFamiliaSap, gramaje);
 }
 
 /// Filtro del ABM de grupos de familia SAP. Los tres codigos son texto: admiten
@@ -657,6 +679,96 @@ final parametrosGramajePivoteProvider =
       return ref
           .watch(preciosRepositoryProvider)
           .obtenerParametrosGramajePivote();
+    });
+
+/// Los grupos cuyos tipos tienen rangos que se pisan, con la correccion sugerida
+/// de cada uno. Sale de lo que ya carga la pantalla (parametros, rangos, tipos y
+/// grupos): no tiene endpoint propio. Un par sin rango asignado no cuenta.
+final gruposARevisarProvider =
+    FutureProvider.autoDispose<List<GrupoARevisar>>((ref) async {
+      final parametros = ref.watch(parametrosGramajeProvider.future);
+      final rangos = ref.watch(rangosGramajeProvider.future);
+      final tipos = ref.watch(tiposProductoProvider.future);
+      final grupos = ref.watch(gruposFamiliaSapProvider.future);
+
+      final rango = {for (final r in await rangos) r.idRangoGram.toInt(): r};
+      final nombreTipo = {
+        for (final t in await tipos) t.idTipo.toInt(): t.nombreLegible,
+      };
+      final nombreGrupo = {
+        for (final g in await grupos) g.idGrpFamiliaSap.toInt(): g.nombreVisible,
+      };
+
+      return detectarGruposARevisar([
+        for (final p in await parametros)
+          if (rango[p.idRangoGram] case final r?)
+            RangoTipo(
+              idGrpFamiliaSap: p.idGrpFamiliaSap,
+              // Un id huerfano se muestra como id: es un dato mal cargado.
+              grupo: nombreGrupo[p.idGrpFamiliaSap] ?? 'Grupo ${p.idGrpFamiliaSap}',
+              idTipo: p.idTipo,
+              tipo: nombreTipo[p.idTipo] ?? 'Tipo ${p.idTipo}',
+              min: r.min,
+              max: r.max,
+            ),
+      ]);
+    });
+
+/// Los ajustes de rango de los que se pide el impacto. Clave del provider: dos
+/// listas iguales son la misma consulta.
+@immutable
+class ConsultaAjustesRango {
+  const ConsultaAjustesRango(this.ajustes);
+
+  final List<AjusteRangoEntity> ajustes;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ConsultaAjustesRango && listEquals(other.ajustes, ajustes);
+
+  @override
+  int get hashCode => Object.hashAll(ajustes);
+}
+
+/// Lo que cambiaria aplicar esos ajustes. Se pide desde el dialogo de corregir
+/// rangos; autoDispose evita mostrar un impacto de una lista que ya no es.
+final impactoAjusteRangosProvider = FutureProvider.autoDispose
+    .family<List<AjusteRangoImpactoEntity>, ConsultaAjustesRango>((
+      ref,
+      consulta,
+    ) async {
+      return ref
+          .watch(preciosRepositoryProvider)
+          .obtenerImpactoAjusteRangos(consulta.ajustes);
+    });
+
+// Tipo de cada gramaje (tpr_gramajeTipo). Las tres lecturas son chicas (decenas
+// de filas) y se filtran en el cliente; por eso no llevan parametros.
+
+/// Todas las filas de la tabla. Es lo que usa el filtro de alcance del armado:
+/// si falla, el armado sigue con el tipo de la familia.
+final gramajesTipoProvider =
+    FutureProvider.autoDispose<List<GramajeTipoEntity>>((ref) async {
+      return ref.watch(preciosRepositoryProvider).obtenerGramajesTipo();
+    });
+
+/// Gramajes con articulos en un grupo que ya usa la tabla, pero sin fila.
+final gramajesSinTipoProvider =
+    FutureProvider.autoDispose<List<GramajeSinTipoEntity>>((ref) async {
+      return ref.watch(preciosRepositoryProvider).obtenerGramajesSinTipo();
+    });
+
+/// Revision del candado de un gramaje, lista por lista. Se pide al abrir el
+/// dialogo de mover: autoDispose evita mostrar una revision vieja.
+final candadoGramajeProvider = FutureProvider.autoDispose
+    .family<List<CandadoListaEntity>, ClaveGramaje>((ref, clave) async {
+      return ref
+          .watch(preciosRepositoryProvider)
+          .obtenerCandadoGramaje(
+            idGrpFamiliaSap: clave.idGrpFamiliaSap,
+            gramaje: clave.gramaje,
+          );
     });
 
 // Listas de precios
