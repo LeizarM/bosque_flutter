@@ -412,6 +412,7 @@ Future<void> _montar(
   double ancho,
   _RepoFalso repo, {
   double alto = 900,
+  bool ocultarAvisoListTile = true,
 }) async {
   tester.view.physicalSize = Size(ancho, alto);
   tester.view.devicePixelRatio = 1.0;
@@ -420,7 +421,11 @@ Future<void> _montar(
   // color y Flutter lo avisa en debug; no es de esta pantalla ni rompe nada.
   final previo = FlutterError.onError;
   FlutterError.onError = (d) {
-    if (ancho < 600 && d.exceptionAsString().contains('ListTile background color')) return;
+    if (ocultarAvisoListTile &&
+        ancho < 600 &&
+        d.exceptionAsString().contains('ListTile background color')) {
+      return;
+    }
     previo?.call(d);
   };
   addTearDown(() => FlutterError.onError = previo);
@@ -904,6 +909,43 @@ void main() {
       });
     });
   }
+
+  // Regresion: en el telefono el buscador de "Parametros de gramaje" va dentro
+  // de un ExpansionTile; abrirlo y escribir mostraba "Algo salio mal".
+  // No se oculta el aviso de ListTile para que esta prueba lo vea.
+  prueba('Buscador de Parametros de gramaje en movil: abrir y escribir sin errores', (
+    tester,
+  ) async {
+    await _montar(
+      tester,
+      const ParametrosPreciosScreen(),
+      360,
+      _RepoFalso(),
+      alto: 1000,
+      ocultarAvisoListTile: false,
+    );
+    expect(tester.takeException(), isNull, reason: 'montaje');
+    await _tocar(tester, find.text('Buscar'));
+    expect(tester.takeException(), isNull, reason: 'al abrir "Buscar"');
+    final campo = find.byWidgetPredicate(
+      (w) =>
+          w is TextField &&
+          w.decoration?.hintText == 'Buscar grupo, tipo o rango',
+    );
+    expect(campo, findsOneWidget);
+    await tester.enterText(campo, 'Bond');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.takeException(), isNull, reason: 'al escribir');
+    expect(find.text('Algo salió mal'), findsNothing);
+    // Filtra de verdad y el desplegable sigue abierto.
+    await tester.enterText(campo, 'zzzz');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.takeException(), isNull, reason: 'al filtrar sin resultados');
+    expect(find.textContaining('0 de'), findsOneWidget);
+    expect(campo, findsOneWidget);
+  });
 }
 
 // Pasos de la seccion de gramajes

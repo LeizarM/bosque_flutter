@@ -742,6 +742,12 @@ class _SeccionGramajeState extends ConsumerState<_SeccionGramaje> {
     text: ref.read(_busquedaGramajeProvider),
   );
 
+  // Si el desplegable de busqueda (telefono) esta abierto. Se guarda aqui y no
+  // con una PageStorageKey: el TextField de adentro tiene su propio Scrollable,
+  // que lee PageStorage con la misma clave y se topa con el bool del
+  // ExpansionTile ("bool is not a subtype of double?": "Algo salio mal").
+  bool _filtrosAbiertos = false;
+
   @override
   void dispose() {
     _buscador.dispose();
@@ -914,7 +920,9 @@ class _SeccionGramajeState extends ConsumerState<_SeccionGramaje> {
 
     if (_aire.esChico) {
       return ExpansionTile(
-        key: const PageStorageKey('filtros-gramaje'),
+        key: const ValueKey('filtros-gramaje'),
+        initiallyExpanded: _filtrosAbiertos,
+        onExpansionChanged: (abierto) => _filtrosAbiertos = abierto,
         // Sin las lineas del ExpansionTile: adentro de una tarjeta que ya
         // tiene borde, dibujan un marco dentro de otro.
         shape: const Border(),
