@@ -102,6 +102,7 @@ class _DialogoConfigState extends ConsumerState<_DialogoConfig> {
   late final _colCuenta = TextEditingController(text: _base.colCuenta);
   late final _colDebito = TextEditingController(text: _base.colDebito);
   late final _colCredito = TextEditingController(text: _base.colCredito);
+  late final _colComentario = TextEditingController(text: _base.colComentario);
   late final _prefijos = TextEditingController(text: _base.prefijosSocio);
   late final _dia = TextEditingController(text: '${_base.diaDelMes}');
   late final _memo = TextEditingController(text: _base.memo);
@@ -121,6 +122,7 @@ class _DialogoConfigState extends ConsumerState<_DialogoConfig> {
         _colCuenta,
         _colDebito,
         _colCredito,
+        _colComentario,
         _prefijos,
         _dia,
         _memo,
@@ -172,6 +174,7 @@ class _DialogoConfigState extends ConsumerState<_DialogoConfig> {
       colCuenta: _colCuenta.text.trim(),
       colDebito: _colDebito.text.trim(),
       colCredito: _colCredito.text.trim(),
+      colComentario: _colComentario.text.trim(),
       prefijosSocio: _prefijos.text.replaceAll(' ', ''),
       diaDelMes: int.tryParse(_dia.text.trim()) ?? 0,
       memo: _memo.text.trim(),
@@ -294,6 +297,12 @@ class _DialogoConfigState extends ConsumerState<_DialogoConfig> {
                           CampoSeccion(_colCuenta, 'Cuenta asociada del socio'),
                           CampoSeccion(_colDebito, 'Débito'),
                           CampoSeccion(_colCredito, 'Crédito'),
+                          CampoSeccion(
+                            _colComentario,
+                            'Comentario de la línea',
+                            obligatorio: false,
+                            ayuda: 'Opcional, por ejemplo Comentarios. Vacío: va el Nombre.',
+                          ),
                         ],
                       ),
                       SeccionCampos(

@@ -105,6 +105,9 @@ class AsientoSapConfigEntity {
   final String colCuenta;
   final String colDebito;
   final String colCredito;
+
+  /// Opcional: columna del SP con el comentario de cada línea. Vacía: va el nombre.
+  final String colComentario;
   final String prefijosSocio;
 
   /// 0 = el día en que se envía a SAP; 1 a 31 = ese día del mes de la planilla (31: el último).
@@ -136,6 +139,7 @@ class AsientoSapConfigEntity {
     this.colCuenta = '',
     this.colDebito = '',
     this.colCredito = '',
+    this.colComentario = '',
     this.prefijosSocio = '',
     this.diaDelMes = 0,
     this.memo = '',
