@@ -27,6 +27,22 @@ typedef TiposPara = List<String> Function(String? grupo);
 /// La primera de la lista es la que no filtra.
 typedef OpcionVista = ({String etiqueta, bool elegida, VoidCallback onElegir});
 
+/// «Solo las del escenario (N)»: el interruptor que reduce la lista a las
+/// familias que toca un escenario de tipos. [nota] es la linea que explica que
+/// se esta viendo (o por que se apago solo). Null cuando la propuesta no sale de
+/// un escenario.
+typedef ChipEscenario =
+    ({String etiqueta, bool activo, ValueChanged<bool> onCambio, String? nota});
+
+Widget _chipEscenario(ChipEscenario e) => FilterChip(
+  avatar: const Icon(Icons.layers_outlined, size: 16),
+  label: Text(e.etiqueta),
+  selected: e.activo,
+  showCheckmark: false,
+  visualDensity: VisualDensity.compact,
+  onSelected: e.onCambio,
+);
+
 /// Cuantos criterios hay puestos: uno por filtro del alcance (el gramaje cuenta
 /// uno aunque tenga desde y hasta) y uno si la vista no es la primera.
 int criteriosDelAlcance(FiltroAlcance f, List<OpcionVista> vistas) =>
@@ -54,7 +70,11 @@ class PanelAlcance extends StatelessWidget {
     this.pistaBusqueda = 'Buscar...',
     this.vistas = const <OpcionVista>[],
     this.aviso,
+    this.escenario,
   });
+
+  /// Solo si la propuesta sale de un escenario de tipos.
+  final ChipEscenario? escenario;
 
   /// Algo que el usuario debe saber del filtro (por ejemplo, un dato que no
   /// se pudo leer).
@@ -103,6 +123,8 @@ class PanelAlcance extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final r = resultado;
     final notas = <Widget>[
+      if (escenario?.nota != null)
+        NotaDelDato(tono: TonoNota.info, texto: escenario!.nota!),
       if (aviso != null) NotaDelDato(tono: TonoNota.aviso, texto: aviso!),
       if (r != null && r.cantidadParciales > 0)
         NotaDelDato(
@@ -136,6 +158,13 @@ class PanelAlcance extends StatelessWidget {
               ),
             ],
           ),
+          if (escenario != null) ...[
+            const SizedBox(height: Esp.xs),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: _chipEscenario(escenario!),
+            ),
+          ],
           const SizedBox(height: Esp.xs),
           Row(
             children: [
@@ -213,6 +242,7 @@ class PanelAlcance extends StatelessWidget {
                     runSpacing: Esp.xs,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
+                      if (escenario != null) _chipEscenario(escenario!),
                       for (final v in vistas)
                         ChoiceChip(
                           label: Text(v.etiqueta),

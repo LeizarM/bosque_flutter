@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:bosque_flutter/core/ui/aviso.dart';
+import 'package:bosque_flutter/core/ui/confirmacion.dart';
 import 'package:bosque_flutter/core/ui/estados_vista.dart';
 import 'package:bosque_flutter/core/ui/piezas_bosque.dart';
 import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
@@ -59,6 +60,39 @@ Future<bool> ejecutarTtk(
     }
     return false;
   }
+}
+
+/// Como [ejecutarTtk], pero si el SP pregunta (400 confirmable) muestra su
+/// mensaje y, si la persona acepta, repite la acción con `confirmado = true`.
+Future<bool> ejecutarTtkConfirmable(
+  BuildContext context,
+  Future<TtkRespuesta> Function(bool confirmado) accion, {
+  String titulo = 'Confirmar',
+  String textoConfirmar = 'Sí, continuar',
+}) async {
+  try {
+    final r = await accion(false);
+    if (context.mounted && r.mensaje.isNotEmpty) {
+      mostrarAviso(context, r.mensaje);
+    }
+  } on TtkConfirmacion catch (c) {
+    if (!context.mounted) return false;
+    final si = await confirmar(
+      context,
+      titulo: titulo,
+      detalle: c.mensaje,
+      textoConfirmar: textoConfirmar,
+    );
+    if (!si || !context.mounted) return false;
+    return ejecutarTtk(context, () => accion(true));
+  } catch (e) {
+    if (context.mounted) {
+      HapticFeedback.lightImpact();
+      mostrarAviso(context, textoParaUsuario(e), tono: TonoAviso.error);
+    }
+    return false;
+  }
+  return true;
 }
 
 /// Encabezado de pantalla: ceja del módulo, título, detalle y acciones.

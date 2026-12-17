@@ -19,6 +19,9 @@ class TtkBingoCartonEntity {
   final bool puedeAsignar;
   final bool puedeCambiarForma;
   final bool puedeLiberar;
+
+  /// Su dueño ya ganó el premio principal: está fuera del bingo.
+  final bool fuera;
   final BigInt? audUsuario;
   final DateTime? audFecha;
 
@@ -39,6 +42,7 @@ class TtkBingoCartonEntity {
     this.puedeAsignar = false,
     this.puedeCambiarForma = false,
     this.puedeLiberar = false,
+    this.fuera = false,
     this.audUsuario,
     this.audFecha,
   });

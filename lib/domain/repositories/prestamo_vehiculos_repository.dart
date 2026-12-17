@@ -1,4 +1,5 @@
 import 'package:bosque_flutter/domain/entities/estado_chofer_entity.dart';
+import 'package:bosque_flutter/domain/entities/historial_prestamo_entity.dart';
 import 'package:bosque_flutter/domain/entities/prestamo_chofer_entity.dart';
 import 'package:bosque_flutter/domain/entities/responsable_prestamo_entity.dart';
 import 'package:bosque_flutter/domain/entities/solicitud_chofer_entity.dart';
@@ -39,4 +40,11 @@ abstract class PrestamoVehiculosRepository {
   Future<void> registrarResponsable(ResponsablePrestamoEntity mb);
 
   Future<void> eliminarResponsable(int idResp);
+
+  /// Historial de la sucursal con fecha de solicitud entre [desde] y [hasta] (ambas inclusive).
+  Future<List<HistorialPrestamoEntity>> lstHistorial(
+    int codSucursal,
+    DateTime desde,
+    DateTime hasta,
+  );
 }

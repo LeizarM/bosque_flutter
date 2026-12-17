@@ -81,6 +81,11 @@ class SolicitudPermisoModel {
   final String? motivoRechazo;
   final String? fechasTxt;
 
+  // ── Solicitud imprevista (acciones 'C', 'P' y 'A') ──
+  final bool esImprevista;
+  final String? avisoImprevisto;
+  final String? fechaSolicitudTxt;
+
   SolicitudPermisoModel({
     this.codSolicitud,
     required this.codEmpleado,
@@ -109,6 +114,9 @@ class SolicitudPermisoModel {
     this.saldoRestanteTxt,
     this.saldoActualBase,
     this.saldoActualBaseTxt,
+    this.esImprevista = false,
+    this.avisoImprevisto,
+    this.fechaSolicitudTxt,
   });
 
   factory SolicitudPermisoModel.fromJson(Map<String, dynamic> json) =>
@@ -158,6 +166,11 @@ class SolicitudPermisoModel {
         saldoRestanteTxt: json['saldoRestanteTxt'],
         saldoActualBase: json['saldoActualBase']?.toDouble(),
         saldoActualBaseTxt: json['saldoActualBaseTxt'],
+        // BIT de SQL: llega como bool por Java, pero se acepta 1/0 por si acaso
+        esImprevista:
+            json['esImprevista'] == true || json['esImprevista'] == 1,
+        avisoImprevisto: json['avisoImprevisto'],
+        fechaSolicitudTxt: json['fechaSolicitudTxt'],
       );
 
   Map<String, dynamic> toJson() => {
@@ -215,6 +228,9 @@ class SolicitudPermisoModel {
     saldoRestanteTxt: saldoRestanteTxt,
     saldoActualBase: saldoActualBase,
     saldoActualBaseTxt: saldoActualBaseTxt,
+    esImprevista: esImprevista,
+    avisoImprevisto: avisoImprevisto,
+    fechaSolicitudTxt: fechaSolicitudTxt,
   );
   factory SolicitudPermisoModel.fromEntity(SolicitudPermisoEntity entity) =>
       SolicitudPermisoModel(
@@ -245,5 +261,8 @@ class SolicitudPermisoModel {
         saldoRestanteTxt: entity.saldoRestanteTxt,
         saldoActualBase: entity.saldoActualBase,
         saldoActualBaseTxt: entity.saldoActualBaseTxt,
+        esImprevista: entity.esImprevista,
+        avisoImprevisto: entity.avisoImprevisto,
+        fechaSolicitudTxt: entity.fechaSolicitudTxt,
       );
 }

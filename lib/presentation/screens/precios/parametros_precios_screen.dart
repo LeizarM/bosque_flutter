@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:bosque_flutter/core/state/precios_provider.dart';
+import 'package:bosque_flutter/core/state/config_sap_provider.dart';
+import 'package:bosque_flutter/core/state/propuesta_tipo_provider.dart';
 import 'package:bosque_flutter/core/state/user_provider.dart';
 import 'package:bosque_flutter/core/ui/aviso.dart';
 import 'package:bosque_flutter/core/ui/confirmacion.dart';
@@ -24,6 +26,8 @@ import 'package:bosque_flutter/presentation/widgets/precios/dialogo_impuestos_pr
 import 'package:bosque_flutter/presentation/widgets/precios/dialogo_mover_gramaje.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/dialogo_parametro_gramaje.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/gramajes_tipo_panel.dart';
+import 'package:bosque_flutter/presentation/widgets/precios/seccion_aplicar_tipo.dart';
+import 'package:bosque_flutter/presentation/widgets/precios/seccion_config_sap.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/tabla_parametros_gramaje.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/tarjeta_tc_ancla.dart';
 
@@ -240,7 +244,6 @@ class _EscriturasParametros extends StateNotifier<bool> {
       idGrpFamiliaSap: r.idGrpFamiliaSap,
       gramaje: r.gramaje,
       idTipo: r.idTipo,
-      movible: r.movible,
       candado: r.candado,
       motivo: r.motivo,
     ),
@@ -267,12 +270,10 @@ class _EscriturasParametros extends StateNotifier<bool> {
 
   Future<String?> actualizarGramajeTipo(
     GramajeTipoEntity fila, {
-    bool? movible,
     bool? candado,
   }) => _ejecutar(
     () => _repo.actualizarGramajeTipo(
       idGramajeTipo: fila.idGramajeTipo,
-      movible: movible,
       candado: candado,
     ),
     _lecturasDeGramajeTipo,
@@ -333,6 +334,12 @@ class _ParametrosPreciosScreenState
   final _claveImpuestos = GlobalKey();
   final _claveGramaje = GlobalKey();
   final _claveGramajeTipo = GlobalKey();
+  final _claveAplicarTipo = GlobalKey();
+  final _claveConfigSap = GlobalKey();
+
+  /// La seccion "Aplicar cambios de tipo" esta oculta: ahora el tipo se aplica al aprobar la propuesta
+  /// (dialogo "Aprobar y aplicar a SAP"). Ponerla en `true` la devuelve tal como estaba.
+  static const bool _mostrarAplicarTipo = false;
   final _claveTcAncla = GlobalKey();
 
   @override
@@ -407,6 +414,18 @@ class _ParametrosPreciosScreenState
                   key: _claveGramajeTipo,
                   aire: Aire.de(ancho - _anchoColumnaFichas),
                 ),
+                const SizedBox(height: Esp.l),
+                SeccionConfigSap(
+                  key: _claveConfigSap,
+                  aire: Aire.de(ancho - _anchoColumnaFichas),
+                ),
+                if (_mostrarAplicarTipo) ...[
+                  const SizedBox(height: Esp.l),
+                  SeccionAplicarTipo(
+                    key: _claveAplicarTipo,
+                    aire: Aire.de(ancho - _anchoColumnaFichas),
+                  ),
+                ],
               ],
             ),
           ),
@@ -427,6 +446,12 @@ class _ParametrosPreciosScreenState
         _SeccionGramaje(key: _claveGramaje, aire: aire),
         const SizedBox(height: Esp.l),
         _SeccionGramajeTipo(key: _claveGramajeTipo, aire: aire),
+        const SizedBox(height: Esp.l),
+        SeccionConfigSap(key: _claveConfigSap, aire: aire),
+        if (_mostrarAplicarTipo) ...[
+          const SizedBox(height: Esp.l),
+          SeccionAplicarTipo(key: _claveAplicarTipo, aire: aire),
+        ],
         const SizedBox(height: Esp.l),
         _SeccionTcAncla(key: _claveTcAncla, aire: aire),
       ],
@@ -496,6 +521,8 @@ class _Encabezado extends ConsumerWidget {
     ref.invalidate(parametrosGramajeProvider);
     ref.invalidate(parametrosGramajePivoteProvider);
     ref.invalidate(gramajesTipoProvider);
+    ref.invalidate(cambiosTipoPendientesProvider);
+    ref.invalidate(configSapProvider);
     ref.invalidate(gramajesSinTipoProvider);
     ref.invalidate(gruposFamiliaSapProvider);
     ref.invalidate(tiposProductoProvider);
@@ -1144,13 +1171,8 @@ class _SeccionGramajeTipo extends ConsumerWidget {
               onMover: (f) => _mover(context, ref, f, filas),
               onVolver: (f) => _volver(context, ref, f),
               onBandera:
-                  (f, {bool? movible, bool? candado}) => _bandera(
-                    context,
-                    ref,
-                    f,
-                    movible: movible,
-                    candado: candado,
-                  ),
+                  (f, {bool? candado}) =>
+                      _bandera(context, ref, f, candado: candado),
               onAgregar: agregar,
             ),
       ),
@@ -1230,11 +1252,10 @@ class _SeccionGramajeTipo extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     GramajeTipoEntity fila, {
-    bool? movible,
     bool? candado,
   }) async {
     // Apagar el candado quita la unica revision de utilidad al mover: se pide
-    // confirmacion. Encenderlo o tocar movible no pide nada.
+    // confirmacion. Encenderlo no pide nada.
     if (candado == false) {
       final aceptado = await confirmar(
         context,
@@ -1251,7 +1272,7 @@ class _SeccionGramajeTipo extends ConsumerWidget {
 
     final error = await ref
         .read(_escrituraProvider.notifier)
-        .actualizarGramajeTipo(fila, movible: movible, candado: candado);
+        .actualizarGramajeTipo(fila, candado: candado);
     if (!context.mounted) return;
     if (error != null) avisar(context, error, esError: true);
   }

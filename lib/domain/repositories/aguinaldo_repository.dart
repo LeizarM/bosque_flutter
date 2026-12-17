@@ -56,4 +56,12 @@ abstract class AguinaldoRepository {
     int? codAguinaldo,
     int? gestion,
   });
+
+  /// Informe Estimado Pago Aguinaldo (igual al de planillas mensuales):
+  /// p_list_Aguinaldo ACCION R1 (bancos) y R2 (completo), sólo NO EJECUTADO.
+  /// [tipo] acepta código o descripción de v_tipos grupo 64; vacío = todos.
+  Future<Uint8List> descargarPdfEstimadoPagoAguinaldo({
+    required int gestion,
+    String? tipo,
+  });
 }

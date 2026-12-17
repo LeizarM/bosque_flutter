@@ -26,9 +26,6 @@ class GramajeTipoEntity {
   /// El tipo vigente es distinto del normal.
   final bool movido;
 
-  /// Se puede pasar a otro tipo.
-  final bool movible;
-
   /// Al mover se revisa que el costo real con IVA/IT no supere el precio de la
   /// lista mas baja.
   final bool candado;
@@ -53,7 +50,6 @@ class GramajeTipoEntity {
     required this.idTipoBase,
     required this.tipoBase,
     required this.movido,
-    required this.movible,
     required this.candado,
     required this.motivo,
     required this.estado,

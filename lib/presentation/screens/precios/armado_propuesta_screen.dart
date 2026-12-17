@@ -15,6 +15,7 @@ import 'package:bosque_flutter/core/state/armado_propuesta_provider.dart';
 import 'package:bosque_flutter/core/ui/aviso.dart';
 import 'package:bosque_flutter/core/ui/confirmacion.dart';
 import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
+import 'package:bosque_flutter/core/ui/estados_vista.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/armado_paso_articulos.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/armado_paso_datos.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/armado_paso_familias.dart';
@@ -124,6 +125,7 @@ class _ArmadoPropuestaScreenState extends ConsumerState<ArmadoPropuestaScreen> {
                               : null,
                     ),
                     Divider(height: 1, color: cs.outlineVariant),
+                    _NotaCambiosTipo(aire: aire, estado: estado),
                     Expanded(child: _contenido(aire, estado)),
                     Divider(height: 1, color: cs.outlineVariant),
                     _BarraAcciones(
@@ -149,6 +151,71 @@ class _ArmadoPropuestaScreenState extends ConsumerState<ArmadoPropuestaScreen> {
           : ArmadoPasoArticulos(aire: aire),
     PasoArmado.revision => ArmadoPasoRevision(aire: aire, onTerminar: _cerrar),
   };
+}
+
+/// La nota fija de los cambios de tipo que viajan con la propuesta: antes de
+/// guardar avisa que se incluiran; despues dice como salio y, si fallo, trae el
+/// error del servidor y el boton para reintentar. No es un aviso que se va.
+class _NotaCambiosTipo extends ConsumerWidget {
+  const _NotaCambiosTipo({required this.aire, required this.estado});
+
+  final Aire aire;
+  final EstadoArmado estado;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = estado.cambiosTipo;
+    if (t == null || !estado.llevaCambiosTipo) return const SizedBox.shrink();
+
+    final cambios = t.cambios == 1 ? '1 cambio' : '${t.cambios} cambios';
+    final TonoNota tono;
+    final String texto;
+    Widget? accion;
+    if (estado.tipoIncluido) {
+      tono = TonoNota.exito;
+      texto =
+          'Propuesta #${estado.idPropuesta} creada con $cambios de tipo del '
+          'escenario ${t.nombre}. El tipo no cambia hasta que la propuesta se '
+          'apruebe y alguien aplique los cambios.';
+    } else if (estado.errorTipo != null) {
+      tono = TonoNota.error;
+      texto =
+          'La propuesta #${estado.idPropuesta} ya existe, pero no se pudieron '
+          'incluir los cambios de tipo del escenario ${t.nombre}: '
+          '${estado.errorTipo}';
+      accion = TextButton(
+        onPressed:
+            estado.incluyendoTipo
+                ? null
+                : () =>
+                    ref.read(armadoProvider.notifier).reintentarIncluirTipo(),
+        child: const Text('Reintentar incluir cambios de tipo'),
+      );
+    } else if (estado.incluyendoTipo) {
+      tono = TonoNota.info;
+      texto = 'Incluyendo los cambios de tipo del escenario ${t.nombre}…';
+    } else {
+      tono = TonoNota.info;
+      texto =
+          'Al guardar esta propuesta se incluirán $cambios de tipo del '
+          'escenario ${t.nombre}. El tipo no cambia hasta que la propuesta se '
+          'apruebe y alguien aplique los cambios.';
+    }
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(_margen(aire), 0, _margen(aire), Esp.s),
+      // El boton va debajo del texto: dentro de la nota le quitaba el ancho al
+      // mensaje en el telefono.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          NotaDelDato(tono: tono, texto: texto),
+          if (accion != null)
+            Align(alignment: Alignment.centerRight, child: accion),
+        ],
+      ),
+    );
+  }
 }
 
 double _margen(Aire aire) => switch (aire) {

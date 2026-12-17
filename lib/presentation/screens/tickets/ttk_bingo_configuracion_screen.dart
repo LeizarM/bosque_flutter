@@ -18,6 +18,7 @@ import 'package:bosque_flutter/presentation/widgets/shared/permission_widget.dar
 import 'package:bosque_flutter/presentation/widgets/tickets/ttk_bingo_encargado.dart';
 import 'package:bosque_flutter/presentation/widgets/tickets/ttk_bingo_piezas.dart';
 import 'package:bosque_flutter/presentation/widgets/tickets/ttk_comun.dart';
+import 'package:bosque_flutter/presentation/widgets/tickets/ttk_premios.dart';
 
 /// `ttkBingo/Configuracion` (encargado): parámetros, figuras por juego, generación
 /// de cartones, elección e inicio. El reparto, en `ttkBingo/Cartones`.
@@ -1023,7 +1024,16 @@ class _TabJuegos extends ConsumerWidget {
                                   'La figura es lo que hay que completar para ganar ese juego '
                                   '(por ejemplo, una L o el cartón lleno). Toca «Editar figura y premio», '
                                   'marca sus casillas y, si quieres, anota el premio: en la pantalla en vivo '
-                                  'se lee «Se está jugando por …». El premio se puede cambiar hasta que el juego termine.',
+                                  'se lee «Se está jugando por …». Con «Premios» agregas premios secundarios: '
+                                  'el juego sigue mientras quede alguno sin ganador. Se pueden cambiar hasta que el juego termine.',
+                            ),
+                            const SizedBox(height: Esp.m),
+                            SeccionTtk(
+                              titulo: 'Pantalla pública',
+                              child: PantallaPublicaTtk(
+                                bingo: bingo,
+                                conJuego: false,
+                              ),
                             ),
                             const SizedBox(height: Esp.m),
                             Wrap(
@@ -1087,9 +1097,12 @@ class _TabJuegos extends ConsumerWidget {
                                                 const SizedBox(width: Esp.xs),
                                                 Expanded(
                                                   child: Text(
-                                                    (j.premio ?? '').isEmpty
-                                                        ? 'Sin premio anotado'
-                                                        : j.premio!,
+                                                    ((j.premio ?? '').isEmpty
+                                                            ? 'Sin premio anotado'
+                                                            : j.premio!) +
+                                                        (j.premiosTotal > 1
+                                                            ? ' · +${j.premiosTotal - 1} secundario(s)'
+                                                            : ''),
                                                     maxLines: 2,
                                                     overflow:
                                                         TextOverflow.ellipsis,
@@ -1147,6 +1160,27 @@ class _TabJuegos extends ConsumerWidget {
                                                   ),
                                                 ),
                                               ),
+                                              if (j.puedeEditarPremio)
+                                                PermissionWidget(
+                                                  buttonName:
+                                                      BotonTtkBingo.configurar,
+                                                  child: TextButton.icon(
+                                                    onPressed:
+                                                        () => editarPremiosTtk(
+                                                          context,
+                                                          bingo,
+                                                          j,
+                                                        ),
+                                                    icon: const Icon(
+                                                      Icons
+                                                          .emoji_events_outlined,
+                                                      size: 18,
+                                                    ),
+                                                    label: const Text(
+                                                      'Premios',
+                                                    ),
+                                                  ),
+                                                ),
                                             ],
                                           ],
                                         ),

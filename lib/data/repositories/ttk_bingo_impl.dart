@@ -5,6 +5,8 @@ import 'package:bosque_flutter/data/models/ttk_bingo_ganador_model.dart';
 import 'package:bosque_flutter/data/models/ttk_bingo_juego_model.dart';
 import 'package:bosque_flutter/data/models/ttk_bingo_model.dart';
 import 'package:bosque_flutter/data/models/ttk_bingo_participante_model.dart';
+import 'package:bosque_flutter/data/models/ttk_bingo_premio_candidato_model.dart';
+import 'package:bosque_flutter/data/models/ttk_bingo_premio_model.dart';
 import 'package:bosque_flutter/data/models/ttk_bingo_sorteo_model.dart';
 import 'package:bosque_flutter/data/models/ttk_empleado_bingo_model.dart';
 import 'package:bosque_flutter/data/models/ttk_estado_encargado_model.dart';
@@ -18,6 +20,8 @@ import 'package:bosque_flutter/domain/entities/ttk_bingo_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_bingo_ganador_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_bingo_juego_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_bingo_participante_entity.dart';
+import 'package:bosque_flutter/domain/entities/ttk_bingo_premio_candidato_entity.dart';
+import 'package:bosque_flutter/domain/entities/ttk_bingo_premio_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_bingo_sorteo_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_empleado_bingo_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_estado_encargado_entity.dart';
@@ -164,6 +168,7 @@ class TtkBingoImpl extends TtkApiBase implements TtkBingoRepository {
     int? nroHasta,
     bool? soloAsignados,
     bool? soloImpresos,
+    bool? soloDisponibles,
   }) async => _celdas(
     await postAndReturnList(
       endpoint: AppConstants.ttkCartonImpresion,
@@ -174,6 +179,7 @@ class TtkBingoImpl extends TtkApiBase implements TtkBingoRepository {
         'nroHasta': nroHasta,
         'soloAsignados': ttkBandera(soloAsignados),
         'soloImpresos': ttkBandera(soloImpresos),
+        'soloDisponibles': ttkBandera(soloDisponibles),
       }),
       fromJson: TtkBingoCeldaModel.fromJson,
     ),
@@ -185,8 +191,11 @@ class TtkBingoImpl extends TtkApiBase implements TtkBingoRepository {
       escribir(AppConstants.ttkJuegoComenzar, _juego(codJuego));
 
   @override
-  Future<TtkRespuesta> finalizarJuego(BigInt codJuego) =>
-      escribir(AppConstants.ttkJuegoFinalizar, _juego(codJuego));
+  Future<TtkRespuesta> finalizarJuego(BigInt codJuego, {bool forzar = false}) =>
+      escribir(AppConstants.ttkJuegoFinalizar, {
+        ..._juego(codJuego),
+        if (forzar) 'forzar': true,
+      });
 
   @override
   Future<TtkRespuesta> marcarBolillo(BigInt codBingo, int nroBolillo) =>
@@ -236,12 +245,85 @@ class TtkBingoImpl extends TtkApiBase implements TtkBingoRepository {
   );
 
   @override
-  Future<TtkRespuesta> resolverEmpate(BigInt codGanador, String motivo) =>
-      escribir(
-        AppConstants.ttkGanadorDesempate,
-        ttkCuerpo({'codGanador': codGanador, 'motivoDesempate': motivo}),
-        errorMessage: 'No se pudo registrar el desempate.',
-      );
+  Future<List<TtkBingoPremioEntity>> listarPremios({
+    BigInt? codBingo,
+    BigInt? codJuego,
+  }) => postAndReturnList(
+    endpoint: AppConstants.ttkPremioListar,
+    data: ttkCuerpo({'codBingo': codBingo, 'codJuego': codJuego}),
+    fromJson: (j) => TtkBingoPremioModel.fromJson(j).toEntity(),
+  );
+
+  @override
+  Future<List<TtkBingoPremioCandidatoEntity>> candidatosPremio(
+    BigInt codPremio,
+  ) => postAndReturnList(
+    endpoint: AppConstants.ttkPremioCandidatos,
+    data: ttkCuerpo({'codPremio': codPremio}),
+    fromJson: (j) => TtkBingoPremioCandidatoModel.fromJson(j).toEntity(),
+  );
+
+  @override
+  Future<TtkRespuesta> guardarPremio(TtkBingoPremioEntity premio) => escribir(
+    AppConstants.ttkPremioGuardar,
+    TtkBingoPremioModel.fromEntity(premio).toJson(),
+    errorMessage: 'No se pudo guardar el premio.',
+  );
+
+  @override
+  Future<TtkRespuesta> eliminarPremio(BigInt codPremio) => escribir(
+    AppConstants.ttkPremioEliminar,
+    ttkCuerpo({'codPremio': codPremio}),
+  );
+
+  @override
+  Future<TtkRespuesta> asignarPremio(
+    BigInt codPremio,
+    BigInt codGanador, {
+    String? motivoDesempate,
+    bool cambiar = false,
+  }) => escribir(
+    AppConstants.ttkPremioAsignar,
+    ttkCuerpo({
+      'codPremio': codPremio,
+      'codGanador': codGanador,
+      'motivoDesempate': ttkTextoN(motivoDesempate),
+      'cambiar': cambiar ? true : null,
+    }),
+    errorMessage: 'No se pudo asignar el premio.',
+  );
+
+  @override
+  Future<TtkRespuesta> liberarPremio(BigInt codPremio) => escribir(
+    AppConstants.ttkPremioLiberar,
+    ttkCuerpo({'codPremio': codPremio}),
+  );
+
+  @override
+  Future<TtkRespuesta> entregarPremio(
+    BigInt codPremio, {
+    bool entregado = true,
+  }) => escribir(
+    AppConstants.ttkPremioEntregar,
+    ttkCuerpo({'codPremio': codPremio, 'entregado': ttkBandera(entregado)}),
+  );
+
+  @override
+  Future<TtkRespuesta> guardarVista(
+    BigInt codBingo, {
+    bool? verTablero,
+    bool? verGanadores,
+    int? nroJuegoPantalla,
+  }) => escribir(
+    AppConstants.ttkVistaGuardar,
+    ttkCuerpo({
+      'codBingo': codBingo,
+      'verTablero': ttkBandera(verTablero),
+      'verGanadores': ttkBandera(verGanadores),
+      'nroJuegoPantalla': nroJuegoPantalla,
+    }),
+    errorMessage: 'No se pudo cambiar la pantalla pública.',
+  );
 
   @override
   Future<List<TtkBingoGanadorEntity>> listarGanadores(BigInt codBingo) =>

@@ -173,7 +173,9 @@ class GanadoresTtk extends StatelessWidget {
                                   ganador: g,
                                   // Resuelto el desempate, los que empataron van más chicos.
                                   diametro:
-                                      desempatado && !g.ganoDesempate
+                                      desempatado &&
+                                              !g.ganoDesempate &&
+                                              g.premioOrden != 1
                                           ? foto * 0.6
                                           : foto,
                                 ),
@@ -193,6 +195,22 @@ class GanadoresTtk extends StatelessWidget {
                                         fontWeight: Peso.dato,
                                       ),
                                 ),
+                                if (g.premioEtiqueta != null) ...[
+                                  const SizedBox(height: Esp.xs),
+                                  Text(
+                                    g.premioEtiqueta!,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: (grande
+                                            ? t.titleLarge
+                                            : t.bodyMedium)
+                                        ?.copyWith(
+                                          color: tinta,
+                                          fontWeight: Peso.titulo,
+                                        ),
+                                  ),
+                                ],
                                 if (desempatado) ...[
                                   const SizedBox(height: Esp.xs),
                                   Text(

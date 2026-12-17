@@ -33,6 +33,11 @@ class TtkBingoPublicoModel {
           reglaEmpate: ttkTextoN(j['reglaEmpate']),
           textoEmpate: ttkTextoN(j['textoEmpate']),
           nroGanadores: ttkInt(j['nroGanadores']),
+          premiosPendientes: ttkInt(j['premiosPendientes']),
+          verTablero: j['verTablero'] == null || ttkBool(j['verTablero']),
+          verGanadores: j['verGanadores'] == null || ttkBool(j['verGanadores']),
+          mostrarGanadores: ttkBool(j['mostrarGanadores']),
+          juegoElegido: ttkBool(j['juegoElegido']),
           mensaje: ttkTexto(j['mensaje']),
         ),
       );
@@ -66,6 +71,11 @@ class TtkBingoPublicoModel {
     'reglaEmpate': entidad.reglaEmpate,
     'textoEmpate': entidad.textoEmpate,
     'nroGanadores': entidad.nroGanadores,
+    'premiosPendientes': entidad.premiosPendientes,
+    'verTablero': ttkBandera(entidad.verTablero),
+    'verGanadores': ttkBandera(entidad.verGanadores),
+    'mostrarGanadores': ttkBandera(entidad.mostrarGanadores),
+    'juegoElegido': ttkBandera(entidad.juegoElegido),
     'mensaje': entidad.mensaje,
   });
 }

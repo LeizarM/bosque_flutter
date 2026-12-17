@@ -13,7 +13,6 @@ class GramajeTipoModel {
   final BigInt idTipoBase;
   final String tipoBase;
   final bool movido;
-  final bool movible;
   final bool candado;
   final String motivo;
   final int estado;
@@ -32,7 +31,6 @@ class GramajeTipoModel {
     required this.idTipoBase,
     required this.tipoBase,
     required this.movido,
-    required this.movible,
     required this.candado,
     required this.motivo,
     required this.estado,
@@ -53,7 +51,6 @@ class GramajeTipoModel {
         idTipoBase: _big(json['idTipoBase']),
         tipoBase: _texto(json['tipoBase']),
         movido: _bool(json['movido']),
-        movible: _bool(json['movible']),
         candado: _bool(json['candado']),
         motivo: _texto(json['motivo']),
         estado: _decimal(json['estado'])?.toInt() ?? 0,
@@ -74,7 +71,6 @@ class GramajeTipoModel {
     'gramaje': gramaje,
     'idTipo': idTipo.toInt(),
     'idTipoBase': idTipoBase.toInt(),
-    'movible': movible,
     'candado': candado,
     'motivo': motivo,
     'estado': estado,
@@ -90,7 +86,6 @@ class GramajeTipoModel {
     idTipoBase: idTipoBase,
     tipoBase: tipoBase,
     movido: movido,
-    movible: movible,
     candado: candado,
     motivo: motivo,
     estado: estado,
@@ -110,7 +105,6 @@ class GramajeTipoModel {
     idTipoBase: e.idTipoBase,
     tipoBase: e.tipoBase,
     movido: e.movido,
-    movible: e.movible,
     candado: e.candado,
     motivo: e.motivo,
     estado: e.estado,

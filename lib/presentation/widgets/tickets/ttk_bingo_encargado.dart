@@ -62,6 +62,7 @@ void refrescarBingoEnTtk(ProviderContainer c, BigInt codBingo) {
   c.invalidate(ttkJuegosProvider(codBingo));
   c.invalidate(ttkCartonesProvider);
   c.invalidate(ttkGanadoresProvider(codBingo));
+  c.invalidate(ttkPremiosProvider(codBingo));
   c.invalidate(ttkEmpleadosBingoProvider);
   final vivo = ttkVivoEncargadoProvider(codBingo);
   if (c.exists(vivo)) c.read(vivo.notifier).refrescar();
@@ -212,6 +213,41 @@ Future<void> imprimirCeldasTtk(
   }
 }
 
+/// Arma la hoja con solo los números disponibles y la muestra.
+Future<void> imprimirNumerosDisponiblesTtk(
+  BuildContext context, {
+  required Future<List<int>> Function() numeros,
+  required String nombreEvento,
+}) async {
+  try {
+    final bytes = await conEsperaTtk(context, 'Preparando la lista…', () async {
+      final lista = await numeros();
+      return lista.isEmpty
+          ? null
+          : await ttkPdfNumerosDisponibles(lista, nombreEvento: nombreEvento);
+    });
+    if (!context.mounted) return;
+    if (bytes == null) {
+      mostrarAviso(
+        context,
+        'No hay cartones disponibles en ese rango.',
+        tono: TonoAviso.aviso,
+      );
+      return;
+    }
+    await mostrarPdf(
+      context,
+      bytes: bytes,
+      titulo: 'Cartones disponibles · $nombreEvento',
+      nombreArchivo: 'cartones_disponibles.pdf',
+    );
+  } catch (e) {
+    if (context.mounted) {
+      mostrarAviso(context, textoParaUsuario(e), tono: TonoAviso.error);
+    }
+  }
+}
+
 /// Imprimir cartones por rango de números o por empleado.
 Future<void> imprimirCartonesTtk(
   BuildContext context,
@@ -238,6 +274,10 @@ class _DialogoImprimirState extends ConsumerState<_DialogoImprimir> {
     text: '${widget.bingo.cartonesGenerados}',
   );
   bool _soloAsignados = false;
+  bool _soloDisponibles = false;
+
+  /// Con «solo disponibles»: true imprime únicamente la lista de números.
+  bool _soloNumeros = false;
 
   /// Con «ambos», de entrada solo los que se entregan impresos.
   late bool _soloImpresos =
@@ -260,8 +300,28 @@ class _DialogoImprimirState extends ConsumerState<_DialogoImprimir> {
     final empleado = _empleado;
     final solo = _soloAsignados;
     final impresos = b.formaPorCarton && _soloImpresos;
+    final disponibles = !porEmpleado && _soloDisponibles;
     final contexto = Navigator.of(context).context;
     Navigator.of(context).pop();
+    if (disponibles && _soloNumeros) {
+      imprimirNumerosDisponiblesTtk(
+        contexto,
+        nombreEvento: b.nombreEvento,
+        numeros: () async {
+          final lista = await repo.listarCartones(
+            b.codBingo!,
+            soloDisponibles: true,
+          );
+          return [
+            for (final k in lista)
+              if (k.nroCarton >= (desde ?? 0) &&
+                  k.nroCarton <= (hasta ?? 1 << 30))
+                k.nroCarton,
+          ]..sort();
+        },
+      );
+      return;
+    }
     imprimirCeldasTtk(
       contexto,
       nombreEvento: b.nombreEvento,
@@ -274,6 +334,7 @@ class _DialogoImprimirState extends ConsumerState<_DialogoImprimir> {
             nroHasta: porEmpleado ? null : hasta,
             soloAsignados: porEmpleado ? null : solo,
             soloImpresos: porEmpleado || !impresos ? null : true,
+            soloDisponibles: disponibles ? true : null,
           ),
     );
   }
@@ -340,10 +401,46 @@ class _DialogoImprimirState extends ConsumerState<_DialogoImprimir> {
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 value: _soloAsignados,
-                onChanged: (v) => setState(() => _soloAsignados = v ?? false),
+                onChanged:
+                    (v) => setState(() {
+                      _soloAsignados = v ?? false;
+                      if (_soloAsignados) _soloDisponibles = false;
+                    }),
                 title: const Text('Solo los que ya tienen dueño'),
               ),
-              if (widget.bingo.formaPorCarton)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _soloDisponibles,
+                onChanged:
+                    (v) => setState(() {
+                      _soloDisponibles = v ?? false;
+                      if (_soloDisponibles) {
+                        _soloAsignados = false;
+                        _soloImpresos = false;
+                      }
+                    }),
+                title: const Text('Solo los disponibles (sin dueño)'),
+              ),
+              if (_soloDisponibles) ...[
+                const SizedBox(height: Esp.xs),
+                SegmentedButton<bool>(
+                  segments: const [
+                    ButtonSegment(
+                      value: false,
+                      label: Text('Cartones completos'),
+                      icon: Icon(Icons.grid_view_outlined),
+                    ),
+                    ButtonSegment(
+                      value: true,
+                      label: Text('Solo los números'),
+                      icon: Icon(Icons.pin_outlined),
+                    ),
+                  ],
+                  selected: {_soloNumeros},
+                  onSelectionChanged:
+                      (s) => setState(() => _soloNumeros = s.first),
+                ),
+              ] else if (widget.bingo.formaPorCarton)
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   value: _soloImpresos,
@@ -369,7 +466,9 @@ class _DialogoImprimirState extends ConsumerState<_DialogoImprimir> {
                   ),
             const SizedBox(height: Esp.s),
             Text(
-              'Un cartón por hoja, con todos sus juegos.',
+              !_porEmpleado && _soloDisponibles && _soloNumeros
+                  ? 'Una lista con los números libres, sin el contenido de los cartones.'
+                  : 'Un cartón por hoja, con todos sus juegos.',
               style: context.apagado(),
             ),
           ],

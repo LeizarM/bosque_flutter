@@ -74,7 +74,7 @@ class ChipTigoModel {
   String nombreCompleto;
   String descripcion;
   int audUsuarioI;
-  DateTime audFechaI;
+  //DateTime audFechaI;
   String? search;
   int? fila;
   int? pagina;
@@ -91,7 +91,7 @@ class ChipTigoModel {
     required this.nombreCompleto,
     required this.descripcion,
     required this.audUsuarioI,
-    required this.audFechaI,
+    //required this.audFechaI,
     required this.search,
     required this.fila,
     required this.pagina,
@@ -112,10 +112,10 @@ class ChipTigoModel {
     nombreCompleto: json["nombreCompleto"] ?? '',
     descripcion: json["descripcion"] ?? '',
     audUsuarioI: json["audUsuarioI"] ?? 0,
-    audFechaI:
-        json["audFechaI"] != null
-            ? DateTime.parse(json["audFechaI"])
-            : DateTime.now(),
+    // audFechaI:
+    //     json["audFechaI"] != null
+    //         ? DateTime.parse(json["audFechaI"])
+    //         : DateTime.now(),
     search: json["search"] ?? '',
     fila: json["fila"] ?? 0,
     pagina: json["pagina"] ?? 1,
@@ -140,7 +140,7 @@ class ChipTigoModel {
     "nombreCompleto": nombreCompleto,
     "descripcion": descripcion,
     "audUsuarioI": audUsuarioI,
-    "audFechaI": audFechaI.toIso8601String(),
+    //"audFechaI": audFechaI.toIso8601String(),
     "search": search,
     "fila": fila,
     "pagina": pagina,
@@ -158,7 +158,7 @@ class ChipTigoModel {
     nombreCompleto: nombreCompleto,
     descripcion: descripcion,
     audUsuarioI: audUsuarioI,
-    audFechaI: audFechaI,
+    //audFechaI: audFechaI,
     search: search,
     fila: fila,
     pagina: pagina,
@@ -176,7 +176,7 @@ class ChipTigoModel {
     nombreCompleto: entity.nombreCompleto,
     descripcion: entity.descripcion,
     audUsuarioI: entity.audUsuarioI,
-    audFechaI: entity.audFechaI,
+    //audFechaI: entity.audFechaI,
     search: entity.search,
     fila: entity.fila,
     pagina: entity.pagina,

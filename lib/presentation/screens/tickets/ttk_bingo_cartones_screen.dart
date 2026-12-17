@@ -13,14 +13,25 @@ import 'package:bosque_flutter/domain/entities/ttk_bingo_entity.dart';
 import 'package:bosque_flutter/presentation/widgets/shared/permission_widget.dart';
 import 'package:bosque_flutter/presentation/widgets/tickets/ttk_bingo_encargado.dart';
 import 'package:bosque_flutter/presentation/widgets/tickets/ttk_comun.dart';
+import 'package:bosque_flutter/presentation/widgets/tickets/ttk_personas.dart';
 
 /// `ttkBingo/Cartones` (encargado): quién tiene cada cartón, asignar, liberar,
 /// cambiar la forma e imprimir. Pantalla aparte para dar este permiso sin la configuración.
-class TtkBingoCartonesScreen extends ConsumerWidget {
+class TtkBingoCartonesScreen extends ConsumerStatefulWidget {
   const TtkBingoCartonesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TtkBingoCartonesScreen> createState() =>
+      _TtkBingoCartonesScreenState();
+}
+
+class _TtkBingoCartonesScreenState
+    extends ConsumerState<TtkBingoCartonesScreen> {
+  /// Reporte «Personas» en lugar de la lista de cartones.
+  bool _personas = false;
+
+  @override
+  Widget build(BuildContext context) {
     final bingos = ref.watch(ttkBingosProvider);
     return Scaffold(
       body: LayoutBuilder(
@@ -46,6 +57,7 @@ class TtkBingoCartonesScreen extends ConsumerWidget {
                       onPressed: () {
                         ref.invalidate(ttkBingosProvider);
                         ref.invalidate(ttkCartonesProvider);
+                        ref.invalidate(ttkEmpleadosBingoProvider);
                       },
                       icon: const Icon(Icons.refresh),
                     ),
@@ -80,7 +92,25 @@ class TtkBingoCartonesScreen extends ConsumerWidget {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               SelectorBingoTtk(bingos: lista),
-                              if (b.puedeImprimir)
+                              SegmentedButton<bool>(
+                                showSelectedIcon: false,
+                                segments: const [
+                                  ButtonSegment(
+                                    value: false,
+                                    icon: Icon(Icons.style_outlined),
+                                    label: Text('Cartones'),
+                                  ),
+                                  ButtonSegment(
+                                    value: true,
+                                    icon: Icon(Icons.groups_outlined),
+                                    label: Text('Personas'),
+                                  ),
+                                ],
+                                selected: {_personas},
+                                onSelectionChanged:
+                                    (s) => setState(() => _personas = s.first),
+                              ),
+                              if (b.puedeImprimir && !_personas)
                                 PermissionWidget(
                                   buttonName: BotonTtkBingo.imprimir,
                                   child: OutlinedButton.icon(
@@ -98,10 +128,16 @@ class TtkBingoCartonesScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: Esp.s),
                           Expanded(
-                            child: _Cartones(
-                              key: ValueKey(b.codBingo),
-                              bingo: b,
-                            ),
+                            child:
+                                _personas
+                                    ? PersonasBingoTtk(
+                                      key: ValueKey(b.codBingo),
+                                      bingo: b,
+                                    )
+                                    : _Cartones(
+                                      key: ValueKey(b.codBingo),
+                                      bingo: b,
+                                    ),
                           ),
                         ],
                       );
@@ -147,6 +183,16 @@ class _CartonesState extends ConsumerState<_Cartones> {
   }
 
   String _nro(TtkBingoCartonEntity k) => k.nroCarton.toString().padLeft(4, '0');
+
+  /// «N cartones», «N disponibles» o «N con dueño», según el filtro.
+  String _conteo(int n) {
+    final uno = n == 1;
+    return switch (_disponibles) {
+      null => uno ? '1 cartón' : '$n cartones',
+      true => uno ? '1 cartón disponible' : '$n cartones disponibles',
+      false => uno ? '1 cartón con dueño' : '$n cartones con dueño',
+    };
+  }
 
   /// Impreso o en pantalla, solo en los cartones con dueño.
   Widget? _forma(TtkBingoCartonEntity k) =>
@@ -202,7 +248,10 @@ class _CartonesState extends ConsumerState<_Cartones> {
                       buscador: _buscador,
                       alBuscar: _alEscribir,
                       pistaBuscar: 'Número de cartón o nombre',
-                      filtros: [filtroDueno],
+                      filtros: [
+                        Text(_conteo(lista.length), style: context.apagado()),
+                        filtroDueno,
+                      ],
                       columnas: [
                         BosqueColumn(
                           label: 'N°',

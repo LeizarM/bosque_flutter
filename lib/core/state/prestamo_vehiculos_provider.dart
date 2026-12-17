@@ -1,5 +1,6 @@
 import 'package:bosque_flutter/core/ui/mensajes_usuario.dart';
 import 'package:bosque_flutter/domain/entities/estado_chofer_entity.dart';
+import 'package:bosque_flutter/domain/entities/historial_prestamo_entity.dart';
 import 'package:bosque_flutter/domain/entities/prestamo_chofer_entity.dart';
 import 'package:bosque_flutter/domain/entities/responsable_prestamo_entity.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -497,3 +498,13 @@ final solicitudesPrestamosNotifierProvider = StateNotifierProvider<
   final entregasRepository = ref.watch(entregasProvider);
   return SolicitudesPrestamosNotifier(repository, entregasRepository);
 });
+
+/// Parámetros del historial: sucursal y rango de fechas de solicitud (inclusive).
+typedef FiltroHistorial = ({int codSucursal, DateTime desde, DateTime hasta});
+
+final historialPrestamosProvider = FutureProvider.autoDispose
+    .family<List<HistorialPrestamoEntity>, FiltroHistorial>((ref, f) {
+      return ref
+          .watch(prestamoVehiculosProvider)
+          .lstHistorial(f.codSucursal, f.desde, f.hasta);
+    });

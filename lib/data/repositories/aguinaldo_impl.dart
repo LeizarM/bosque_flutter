@@ -221,4 +221,27 @@ class AguinaldoImpl extends BaseApiRepository implements AguinaldoRepository {
       throw Exception('No se pudo descargar el reporte de descuentos de aguinaldo (PDF)');
     }
   }
+
+  @override
+  Future<Uint8List> descargarPdfEstimadoPagoAguinaldo({
+    required int gestion,
+    String? tipo,
+  }) async {
+    final response = await _dio.post(
+      '${AppConstants.baseUrl}${AppConstants.aguinaldoPdfEstimadoPago}',
+      data: {
+        'gestion': gestion,
+        if (tipo != null && tipo.isNotEmpty) 'tipo': tipo,
+      },
+      options: Options(
+        headers: {'Content-Type': 'application/json'},
+        responseType: ResponseType.bytes,
+      ),
+    );
+    if (response.statusCode == 200) {
+      return response.data;
+    } else {
+      throw Exception('No se pudo descargar el estimado de pago de aguinaldo');
+    }
+  }
 }

@@ -3,17 +3,26 @@ import 'dart:typed_data';
 
 import 'package:bosque_flutter/core/state/consumo_tigo_provider.dart';
 import 'package:bosque_flutter/core/state/user_provider.dart';
-import 'package:bosque_flutter/core/utils/responsive_utils_bosque.dart';
-import 'package:bosque_flutter/core/utils/tablas_utils.dart';
+import 'package:bosque_flutter/core/ui/aviso.dart';
+import 'package:bosque_flutter/core/ui/confirmacion.dart';
+import 'package:bosque_flutter/core/ui/estados_vista.dart';
+import 'package:bosque_flutter/core/ui/piezas_bosque.dart';
+import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
+import 'package:bosque_flutter/core/utils/formato_moneda.dart';
 import 'package:bosque_flutter/domain/entities/tigo_ejecutado_entity.dart';
-import 'package:bosque_flutter/presentation/widgets/dependientes/confirm_dialogs.dart';
+import 'package:bosque_flutter/presentation/widgets/consumo_tigo/piezas_tigo.dart';
+import 'package:bosque_flutter/presentation/widgets/consumo_tigo/tigo_tree_config.dart';
 import 'package:bosque_flutter/presentation/widgets/shared/permission_widget.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:printing/printing.dart';
-import 'package:bosque_flutter/presentation/widgets/consumo_tigo/tigo_tree_config.dart';
 
+/// Detalle de una factura Tigo por empleado y línea, con los reportes y la
+/// ejecución del período.
+///
+/// Colores: todos del tema. El rojo queda para lo que es un problema de
+/// verdad (líneas "sin asignar"); "ejecutado" es un estado normal y va como
+/// etiqueta de éxito, no en rojo como antes.
 class ResumenDetalladoScreen extends ConsumerStatefulWidget {
   final String periodoCobrado;
   const ResumenDetalladoScreen({super.key, required this.periodoCobrado});
@@ -31,8 +40,7 @@ class _ResumenDetalladoScreenState
   @override
   void initState() {
     super.initState();
-    _buscadorController.clear();
-    // Verificamos si ya está ejecutado al entrar a la pantalla para setear el provider
+    // Si la factura ya figura como ejecutada, se muestra el árbol ejecutado.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final facturas = ref.read(facturasTigoProvider).asData?.value ?? [];
       final isEjecutado = facturas.any(
@@ -56,15 +64,14 @@ class _ResumenDetalladoScreenState
   }
 
   // ═══════════════════════════════════════════════════════════════════
-  // LÓGICA DE NAVEGACIÓN Y REPORTES
+  // REPORTES
   // ═══════════════════════════════════════════════════════════════════
 
   List<_ReporteItem> get _reportes => [
     _ReporteItem(
-      label: 'Reporte General',
-      icon: Icons.picture_as_pdf,
-      color: Colors.deepPurple,
-      permissionName: null,
+      label: 'Reporte general',
+      icon: Icons.picture_as_pdf_outlined,
+      permissionName: 'btnReporteGeneralTigo',
       pdfName: 'RptConsumoTigo',
       getFuture: () {
         ref.invalidate(jasperPdfFacturasTigoProvider(widget.periodoCobrado));
@@ -74,9 +81,8 @@ class _ResumenDetalladoScreenState
       },
     ),
     _ReporteItem(
-      label: 'Líneas Corporativas',
-      icon: Icons.description,
-      color: Colors.teal.shade700,
+      label: 'Líneas corporativas',
+      icon: Icons.description_outlined,
       permissionName: 'btnReporteCambiosTigo',
       pdfName: 'RptCambiosTigo',
       getFuture: () {
@@ -85,9 +91,8 @@ class _ResumenDetalladoScreenState
       },
     ),
     _ReporteItem(
-      label: 'Corporativos Personal',
+      label: 'Corporativos del personal',
       icon: Icons.people_outline,
-      color: Colors.indigo,
       permissionName: 'btnRptCorporativosPersonal',
       pdfName: 'RptCorporativosPersonal',
       getFuture: () {
@@ -95,93 +100,60 @@ class _ResumenDetalladoScreenState
         return ref.read(rptCorporativosPersonal(widget.periodoCobrado).future);
       },
     ),
-    // TODO: reemplaza label, icon, color, permissionName, pdfName y getFuture
-    // _ReporteItem(
-    //   label: 'Reporte Pendiente', icon: Icons.insert_chart_outlined, color: Colors.blueGrey,
-    //   permissionName: 'btnRptPlantilla', pdfName: 'RptPlantilla',
-    //   getFuture: () => Future.error('Reporte en construcción'),
-    // ),
   ];
 
-  // Método genérico único — reemplaza todos los _generarRptXxx()
+  /// Solo los reportes que el usuario tiene permitidos (para no ofrecer un
+  /// menú con opciones que no puede usar).
+  List<_ReporteItem> get _reportesPermitidos => [
+    for (final r in _reportes)
+      if (r.permissionName == null ||
+          tienePermisoDeBoton(ref, r.permissionName!))
+        r,
+  ];
+
   Future<void> _abrirReporte(_ReporteItem item) async {
     try {
       final bytes = await item.getFuture();
+      // Directo al diálogo de impresión del navegador (decisión del usuario:
+      // el visor de Bosque termina abriendo el mismo diálogo al imprimir).
       await Printing.layoutPdf(
         onLayout: (_) async => bytes,
-        name: item.pdfName,
+        name: '${item.pdfName}_${widget.periodoCobrado}',
       );
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('${item.label}: $e')));
-      }
+      if (!mounted) return;
+      avisar(
+        context,
+        'No se pudo abrir "${item.label}": ${textoParaUsuario(e)}',
+        esError: true,
+      );
     }
   }
 
-  // Helper: item con PermissionWidget opcional
-  Widget _buildReporteTile(_ReporteItem item, {VoidCallback? beforeOpen}) {
-    final tile = _ReporteItemButton(
-      icon: item.icon,
-      label: item.label,
-      color: item.color,
-      onPressed: () {
-        beforeOpen?.call();
-        _abrirReporte(item);
-      },
-    );
-    return item.permissionName == null
-        ? tile
-        : PermissionWidget(buttonName: item.permissionName!, child: tile);
-  }
-
-  // Mobile: BottomSheet
   void _mostrarMenuReportesMobile() {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      showDragHandle: true,
       builder:
-          (_) => SafeArea(
+          (hoja) => SafeArea(
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 8),
-                Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(2),
-                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(Esp.xl, 0, Esp.xl, Esp.s),
+                  child: Text('Reportes', style: context.tituloSeccion()),
                 ),
-                const SizedBox(height: 12),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                  child: Row(
-                    children: [
-                      Icon(Icons.assessment, color: Colors.deepPurple),
-                      SizedBox(width: 10),
-                      Text(
-                        'Reportes',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
+                for (final item in _reportesPermitidos)
+                  ListTile(
+                    leading: Icon(item.icon),
+                    title: Text(item.label),
+                    onTap: () {
+                      Navigator.pop(hoja);
+                      _abrirReporte(item);
+                    },
                   ),
-                ),
-                const Divider(height: 1),
-                ..._reportes.map(
-                  (item) => _buildReporteTile(
-                    item,
-                    beforeOpen: () => Navigator.pop(context),
-                  ),
-                ),
-                const SizedBox(height: 8),
+                const SizedBox(height: Esp.s),
               ],
             ),
           ),
@@ -189,812 +161,636 @@ class _ResumenDetalladoScreenState
   }
 
   // ═══════════════════════════════════════════════════════════════════
-  // EJECUCIÓN DEL PERIODO (NUEVO PROVIDER)
+  // EJECUCIÓN DEL PERÍODO
   // ═══════════════════════════════════════════════════════════════════
 
-  Future<void> _ejecutarProceso(
-    ResumenDetalladoState state,
-    ResumenDetalladoNotifier notifier,
-  ) async {
-    final confirmar = await showDialog<bool>(
-      context: context,
-      builder:
-          (ctx) => AlertDialog(
-            title: const Text('Confirmar ejecución'),
-            content: const Text(
-              'Una vez ejecutado no se podrá volver a ejecutar esta operación.\n¿Desea continuar?',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(false),
-                child: const Text('Cancelar'),
-              ),
-              ElevatedButton(
-                onPressed: () => Navigator.of(ctx).pop(true),
-                child: const Text('Ejecutar'),
-              ),
-            ],
-          ),
+  Future<void> _ejecutarProceso(ResumenDetalladoNotifier notifier) async {
+    // Irreversible: genera los anticipos de lo que paga cada empleado y deja
+    // el período como EJECUTADO (ver ejecutarPeriodo en el provider).
+    final ok = await confirmar(
+      context,
+      titulo: 'Ejecutar el período ${widget.periodoCobrado}',
+      detalle:
+          'Se generan los anticipos con el monto que paga cada empleado y el '
+          'período queda ejecutado. No se puede volver a ejecutar ni deshacer.',
+      textoConfirmar: 'Ejecutar período',
+      destructiva: true,
     );
-
-    if (confirmar == true) {
-      final audUsuario = await ref.read(userProvider.notifier).getCodUsuario();
-      await notifier.ejecutarPeriodo(widget.periodoCobrado, audUsuario);
-      ref.invalidate(facturasTigoProvider);
-    }
+    if (!ok) return;
+    final audUsuario = await ref.read(userProvider.notifier).getCodUsuario();
+    if (!mounted) return;
+    await notifier.ejecutarPeriodo(widget.periodoCobrado, audUsuario);
+    ref.invalidate(facturasTigoProvider);
   }
 
   // ═══════════════════════════════════════════════════════════════════
-  // BUILD PRINCIPAL
+  // BUILD
   // ═══════════════════════════════════════════════════════════════════
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = ResponsiveUtilsBosque.isMobile(context);
-
-    // NUEVO ESTADO GLOBAL DE LA PANTALLA
     final state = ref.watch(resumenDetalladoProvider(widget.periodoCobrado));
     final notifier = ref.read(
       resumenDetalladoProvider(widget.periodoCobrado).notifier,
     );
 
-    // Listener para mostrar Snackbars basados en el nuevo provider
+    // Resultado de ejecutar: el mensaje del SP tal cual, con el aviso de la app.
     ref.listen<ResumenDetalladoState>(
       resumenDetalladoProvider(widget.periodoCobrado),
       (previous, next) {
         if (next.mensajeError != null) {
-          AppSnackbarCustom.showError(context, 'Error: ${next.mensajeError}');
-          notifier.limpiarMensajes();
-        }
-        if (next.mensajeExito != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(next.mensajeExito!),
-              backgroundColor: Colors.green,
-            ),
+          mostrarAviso(
+            context,
+            textoParaUsuario(next.mensajeError),
+            tono: TonoAviso.error,
           );
+          notifier.limpiarMensajes();
+        } else if (next.mensajeExito != null) {
+          mostrarAviso(context, next.mensajeExito!);
           notifier.limpiarMensajes();
         }
       },
     );
 
     // Observar SOLO el árbol necesario (evita doble llamada HTTP)
+    final clave = (
+      state.empresaFiltro,
+      widget.periodoCobrado,
+      state.buscadorTexto,
+    );
     final asyncArbolData =
         state.mostrarEjecutado
-            ? ref.watch(
-              obtenerTigoEjecutado((
-                state.empresaFiltro,
-                widget.periodoCobrado,
-                state.buscadorTexto,
-              )),
-            )
-            : ref.watch(
-              tigoArbolDetallado((
-                state.empresaFiltro,
-                widget.periodoCobrado,
-                state.buscadorTexto,
-              )),
-            );
-    final resumenDetalladoAsync = ref.watch(
-      tigoResumenDetallado(widget.periodoCobrado),
-    );
+            ? ref.watch(obtenerTigoEjecutado(clave))
+            : ref.watch(tigoArbolDetallado(clave));
     final empresasAsync = ref.watch(tigoListarEmpresasProvider);
 
-    // Validación del botón ejecutar a nivel global (Si facturas dice que ya está)
-    final facturasAsync = ref.watch(facturasTigoProvider);
-    final bool yaEjecutadoGlobal = facturasAsync.maybeWhen(
-      data:
-          (facturas) => facturas.any(
-            (f) =>
-                f.periodoCobrado == widget.periodoCobrado &&
-                f.estado?.toUpperCase() == 'EJECUTADO',
-          ),
-      orElse: () => false,
-    );
+    // ¿Ya está ejecutado? Lo dice la lista de facturas.
+    final yaEjecutado = ref
+        .watch(facturasTigoProvider)
+        .maybeWhen(
+          data:
+              (facturas) => facturas.any(
+                (f) =>
+                    f.periodoCobrado == widget.periodoCobrado &&
+                    f.estado?.toUpperCase() == 'EJECUTADO',
+              ),
+          orElse: () => false,
+        );
+    final puedeEjecutar = tienePermisoDeBoton(ref, 'btnEjecutarTigo');
+    // Cada reporte tiene su permiso; sin ninguno, no se ofrece un menú vacío.
+    final hayReportes = _reportesPermitidos.isNotEmpty;
 
-    // ═══════════════════════════════════════════════════════════════════
-    // --- LAYOUT MOBILE ---
-    // ═══════════════════════════════════════════════════════════════════
-    if (isMobile) {
-      return Scaffold(
-        backgroundColor: Colors.grey[100],
-        appBar: AppBar(
-          title: const Text(
-            'Detalle de Facturas',
-            style: TextStyle(fontSize: 18),
-          ),
-          backgroundColor: Colors.blue[800],
-          iconTheme: const IconThemeData(color: Colors.white),
-          actions: [
-            _buildRefreshButtonResumen(
-              onRefresh: () {
-                ref.invalidate(
-                  tigoArbolDetallado((
-                    state.empresaFiltro,
-                    widget.periodoCobrado,
-                    state.buscadorTexto,
-                  )),
-                );
-                ref.invalidate(
-                  obtenerTigoEjecutado((
-                    state.empresaFiltro,
-                    widget.periodoCobrado,
-                    state.buscadorTexto,
-                  )),
-                );
-                ref.invalidate(tigoResumenDetallado(widget.periodoCobrado));
-                ref.invalidate(tigoListarEmpresasProvider);
-              },
-            ),
-          ],
-        ),
-        bottomNavigationBar: SafeArea(
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black12,
-                  blurRadius: 4,
-                  offset: Offset(0, -2),
-                ),
-              ],
-            ),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _ActionButton(
-                    icon: Icons.assessment,
-                    label: 'Reportes',
-                    color: Colors.deepPurple,
-                    onPressed: _mostrarMenuReportesMobile,
-                  ),
-                  const SizedBox(width: 8),
-                  PermissionWidget(
-                    buttonName: 'btnEjecutarTigo',
-                    child: _ActionButton(
-                      icon:
-                          state.ejecutando
-                              ? Icons.hourglass_empty
-                              : Icons.play_circle_fill,
-                      label: state.ejecutando ? 'PROCESANDO...' : 'EJECUTAR',
-                      color:
-                          yaEjecutadoGlobal || state.ejecutando
-                              ? Colors.grey
-                              : Colors.red[700]!,
-                      isPrimary: true,
-                      onPressed:
-                          yaEjecutadoGlobal || state.ejecutando
-                              ? null
-                              : () => _ejecutarProceso(state, notifier),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(12.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              empresasAsync.when(
-                loading: () => const SizedBox(),
-                error: (err, _) => const SizedBox(),
-                data: (empresas) {
-                  return empresas.isEmpty
-                      ? const SizedBox()
-                      : _buildEmpresaFiltro(
-                        empresas,
-                        state.empresaFiltro,
-                        (val) => notifier.setEmpresa(val),
-                      );
-                },
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _buscadorController,
-                decoration: InputDecoration(
-                  hintText: 'Buscar nombre, teléfono...',
-                  prefixIcon: const Icon(Icons.search),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Colors.grey[300]!),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                ),
-                onChanged: (val) {
-                  if (_debounce?.isActive ?? false) _debounce!.cancel();
-                  _debounce = Timer(const Duration(milliseconds: 500), () {
-                    notifier.setBuscador(val);
-                  });
-                },
-              ),
-              const SizedBox(height: 10),
-              if (state.mostrarEjecutado)
-                Builder(
-                  builder: (_) {
-                    final lista = asyncArbolData.asData?.value ?? [];
-                    final estadoStr =
-                        lista.isNotEmpty ? lista.first.estado : null;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 8.0),
-                      child: _buildEstadoPeriodo(estadoStr),
-                    );
-                  },
-                ),
-              resumenDetalladoAsync.when(
-                loading: () => const SizedBox(),
-                error: (err, _) => const SizedBox(),
-                data: (resumen) {
-                  if (resumen.isEmpty) return const SizedBox();
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12.0),
-                    child: _buildPeriodoCobradoPanel(
-                      resumen.first.periodoCobrado,
-                    ),
-                  );
-                },
-              ),
-              Expanded(
-                child: asyncArbolData.when(
-                  loading:
-                      () => const Center(child: CircularProgressIndicator()),
-                  error:
-                      (err, _) => Center(
-                        child: Text(
-                          'Error al cargar datos: $err',
-                          style: const TextStyle(color: Colors.red),
-                        ),
-                      ),
-                  data: (arbol) {
-                    // Delegado a SQL: empresaFiltro y buscadorTexto
-                    if (arbol.isEmpty) {
-                      return const Center(
-                        child: Text('No hay datos detallados.'),
-                      );
-                    }
-                    return ListView.builder(
-                      itemCount: arbol.length,
-                      itemBuilder:
-                          (context, index) =>
-                              _buildMobileTreeNode(arbol[index]),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
+    // Ya ejecutado no se ofrece un botón apagado: la etiqueta "Ejecutado" de la
+    // cabecera ya lo dice, y un botón gris parecía una acción rota.
+    final botonEjecutar =
+        (!puedeEjecutar || yaEjecutado)
+            ? null
+            : BotonAccion(
+              etiqueta: yaEjecutado ? 'Período ejecutado' : 'Ejecutar período',
+              etiquetaOcupado: 'Ejecutando...',
+              icono: yaEjecutado ? Icons.check : Icons.play_arrow,
+              ocupado: state.ejecutando,
+              onPressed:
+                  (yaEjecutado || state.ejecutando)
+                      ? null
+                      : () => _ejecutarProceso(notifier),
+            );
 
-    // ═══════════════════════════════════════════════════════════════════
-    // --- LAYOUT DESKTOP/TABLET ---
-    // ═══════════════════════════════════════════════════════════════════
     return Scaffold(
       appBar: AppBar(
-        leading:
-            Navigator.of(context).canPop()
-                ? IconButton(
-                  icon: const Icon(Icons.arrow_back),
-                  onPressed: () => Navigator.of(context).maybePop(),
-                )
-                : null,
-        title: const Text('Detalle de Facturas Tigo'),
-        backgroundColor: Colors.blue[800],
-        iconTheme: const IconThemeData(color: Colors.white),
+        title: Text('Factura Tigo ${widget.periodoCobrado}'),
         actions: [
-          _buildRefreshButtonResumen(
-            onRefresh: () {
-              ref.invalidate(
-                tigoArbolDetallado((
-                  state.empresaFiltro,
-                  widget.periodoCobrado,
-                  state.buscadorTexto,
-                )),
-              );
-              ref.invalidate(
-                obtenerTigoEjecutado((
-                  state.empresaFiltro,
-                  widget.periodoCobrado,
-                  state.buscadorTexto,
-                )),
-              );
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Refrescar',
+            onPressed: () {
+              _recargarArbol(state);
               ref.invalidate(tigoListarEmpresasProvider);
             },
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Card(
-              elevation: 2,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
+      // Tarjetas o tabla según el ancho del CAJÓN (LayoutBuilder), no de la
+      // ventana: dentro del dashboard el sidebar se come su parte. Los
+      // ref.watch/ref.listen quedan arriba, en build, y no dentro del builder.
+      body: LayoutBuilder(
+        builder: (context, cajon) {
+          final esChico = Aire.de(cajon.maxWidth).esChico;
+          final cabecera = _cabecera(
+            state: state,
+            notifier: notifier,
+            asyncArbolData: asyncArbolData,
+            empresasAsync: empresasAsync,
+            yaEjecutado: yaEjecutado,
+            esChico: esChico,
+          );
+          final buscador = _buscador(notifier);
+          final resumen = _resumenMontos(
+            asyncArbolData.valueOrNull,
+            filtrado:
+                state.buscadorTexto.trim().isNotEmpty ||
+                (state.empresaFiltro != null &&
+                    state.empresaFiltro != 'TODAS LAS EMPRESAS'),
+            esChico: esChico,
+          );
+          final arbol = asyncArbolData.when(
+            loading: () => EsqueletoLista(altoFila: esChico ? 96 : 48),
+            error:
+                (err, _) => MensajeError(
+                  error: err,
+                  onReintentar: () => _recargarArbol(state),
                 ),
+            data:
+                (lista) =>
+                    esChico
+                        ? (lista.isEmpty
+                            ? _vacioArbol(state)
+                            : ListView.separated(
+                              padding: const EdgeInsets.only(bottom: Esp.xxl),
+                              itemCount: lista.length,
+                              separatorBuilder:
+                                  (_, __) => const SizedBox(height: Esp.s),
+                              itemBuilder: (_, i) => _nodoMovil(lista[i]),
+                            ))
+                        : ArbolTigo<TigoEjecutadoEntity>(
+                          items: lista,
+                          id: (e) => e.codEmpleado.toString(),
+                          hijos: (e) => e.items,
+                          esProblema: TigoTreeConfig.esSinAsignar,
+                          vacio: _vacioArbol(state),
+                          // Si todas las líneas dicen EJECUTADO, la columna
+                          // repetía lo mismo en cada fila: solo se muestra
+                          // cuando hay alguna distinta.
+                          columnas: TigoTreeConfig.getColumns(
+                            mostrarEstado:
+                                state.mostrarEjecutado &&
+                                _hayEstadoDistinto(lista),
+                          ),
+                        ),
+          );
+
+          if (esChico) {
+            return Column(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(Esp.m),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        cabecera,
+                        const SizedBox(height: Esp.m),
+                        resumen,
+                        const SizedBox(height: Esp.m),
+                        buscador,
+                        const SizedBox(height: Esp.m),
+                        Expanded(child: arbol),
+                      ],
+                    ),
+                  ),
+                ),
+                // Acciones abajo, al alcance del pulgar. Sin reportes
+                // permitidos ni botón de ejecutar, la barra no se muestra.
+                if (hayReportes || botonEjecutar != null)
+                  Material(
+                    color: Theme.of(context).colorScheme.surfaceContainer,
+                    child: SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: const EdgeInsets.all(Esp.s),
+                        child: Row(
+                          children: [
+                            if (hayReportes)
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  icon: const Icon(Icons.assessment_outlined),
+                                  label: const Text('Reportes'),
+                                  onPressed: _mostrarMenuReportesMobile,
+                                ),
+                              ),
+                            if (hayReportes && botonEjecutar != null)
+                              const SizedBox(width: Esp.s),
+                            if (botonEjecutar != null)
+                              Expanded(child: botonEjecutar),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          }
+
+          return Padding(
+            padding: const EdgeInsets.all(Esp.l),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                cabecera,
+                const SizedBox(height: Esp.m),
+                resumen,
+                const SizedBox(height: Esp.m),
+                Wrap(
+                  spacing: Esp.m,
+                  runSpacing: Esp.s,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    SizedBox(width: 360, child: buscador),
+                    if (hayReportes) _menuReportes(),
+                    if (botonEjecutar != null) botonEjecutar,
+                  ],
+                ),
+                const SizedBox(height: Esp.m),
+                Expanded(child: arbol),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // PIEZAS DE LA PANTALLA
+  // ═══════════════════════════════════════════════════════════════════
+
+  /// ¿Alguna línea con un estado que no sea EJECUTADO?
+  bool _hayEstadoDistinto(List<TigoEjecutadoEntity> lista) => lista.any(
+    (p) =>
+        p.estado.toUpperCase() != 'EJECUTADO' ||
+        p.items.any((h) => h.estado.toUpperCase() != 'EJECUTADO'),
+  );
+
+  /// Lo primero que se quiere saber al abrir una factura: cuánto es, cuánto
+  /// pone la empresa y cuánto se descuenta a los empleados. Se suma lo que
+  /// está en pantalla (cada padre ya trae el total de sus líneas); si hay
+  /// búsqueda o empresa elegida, lo dice para que no se lea como el total.
+  Widget _resumenMontos(
+    List<TigoEjecutadoEntity>? lista, {
+    required bool filtrado,
+    required bool esChico,
+  }) {
+    // Mientras carga se reserva el alto, así la tabla no salta.
+    if (lista == null || lista.isEmpty) {
+      return SizedBox(height: esChico ? 0 : 56);
+    }
+    // El backend agrega al final la fila resumen "ZZZ TOTAL" (codEmpleado
+    // 9999, ver TigoController.obtenerArbolDetallado): sumarla duplicaba todo.
+    lista = [
+      for (final e in lista)
+        if (e.codEmpleado != 9999 &&
+            !e.nombreCompleto.trim().toUpperCase().startsWith('ZZZ TOTAL'))
+          e,
+    ];
+    final cs = Theme.of(context).colorScheme;
+    final total = lista.fold<double>(0, (s, e) => s + e.totalCobradoXCuenta);
+    final empresa = lista.fold<double>(
+      0,
+      (s, e) => s + e.montoCubiertoXEmpresa,
+    );
+    final empleado = lista.fold<double>(0, (s, e) => s + e.montoEmpleado);
+    final lineas = lista.fold<int>(
+      0,
+      (s, e) => s + (e.items.isEmpty ? 1 : e.items.length),
+    );
+    final sinAsignar = lista.where(TigoTreeConfig.esSinAsignar).length;
+
+    Widget cifra(String etiqueta, String valor, {bool fuerte = false}) =>
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Esp.m,
+            vertical: Esp.s,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(etiqueta, style: context.apagado()),
+              const SizedBox(height: Esp.xs),
+              Text(
+                valor,
+                style:
+                    fuerte
+                        ? context.tituloSeccion()?.copyWith(
+                          fontFeatures: cifrasTabulares,
+                          fontWeight: Peso.dato,
+                        )
+                        : context.numero(),
+              ),
+            ],
+          ),
+        );
+
+    return Material(
+      color: cs.surfaceContainerLow,
+      shape: contornoSuperficie(cs),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: Esp.xs),
+        child: Wrap(
+          spacing: esChico ? 0 : Esp.l,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            cifra(
+              filtrado ? 'Total (filtro)' : 'Total factura',
+              FormatoMoneda.bs(total),
+              fuerte: true,
+            ),
+            cifra('Empresa paga', FormatoMoneda.bs(empresa)),
+            cifra('Empleados pagan', FormatoMoneda.bs(empleado), fuerte: true),
+            cifra('Líneas', FormatoMoneda.entero.format(lineas)),
+            if (sinAsignar > 0)
+              Padding(
+                padding: const EdgeInsets.all(Esp.s),
+                child: Etiqueta(
+                  texto:
+                      sinAsignar == 1
+                          ? '1 línea sin asignar'
+                          : '$sinAsignar líneas sin asignar',
+                  tono: TonoEtiqueta.error,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Período, estado y filtro de empresa. Wrap y no Row+Spacer: en anchos
+  /// medios no entran en una línea y el combo baja a la siguiente.
+  Widget _cabecera({
+    required ResumenDetalladoState state,
+    required ResumenDetalladoNotifier notifier,
+    required AsyncValue<List<TigoEjecutadoEntity>> asyncArbolData,
+    required AsyncValue<List<String>> empresasAsync,
+    required bool yaEjecutado,
+    required bool esChico,
+  }) {
+    final estado =
+        state.mostrarEjecutado
+            ? asyncArbolData.asData?.value.firstOrNull?.estado
+            : null;
+    final ejecutado = yaEjecutado || estado?.toUpperCase() == 'EJECUTADO';
+
+    return Wrap(
+      spacing: Esp.l,
+      runSpacing: Esp.s,
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Período ', style: context.apagado()),
+            Text(
+              widget.periodoCobrado,
+              style: context.tituloSeccion()?.copyWith(
+                fontFeatures: cifrasTabulares,
+              ),
+            ),
+            const SizedBox(width: Esp.m),
+            Etiqueta(
+              texto:
+                  ejecutado
+                      ? 'Ejecutado'
+                      : (estado?.isNotEmpty == true ? estado! : 'Sin ejecutar'),
+              tono: ejecutado ? TonoEtiqueta.exito : TonoEtiqueta.neutro,
+            ),
+          ],
+        ),
+        empresasAsync.when(
+          loading: () => const SizedBox.shrink(),
+          error: (err, _) => _errorEmpresas(err),
+          data:
+              (empresas) =>
+                  empresas.isEmpty
+                      ? const SizedBox.shrink()
+                      : SizedBox(
+                        width: esChico ? double.infinity : 260,
+                        child: DropdownButtonFormField<String>(
+                          value:
+                              empresas.contains(state.empresaFiltro)
+                                  ? state.empresaFiltro
+                                  : null,
+                          isExpanded: true,
+                          isDense: true,
+                          decoration: InputDecoration(
+                            labelText: 'Empresa',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                Esquina.chica,
+                              ),
+                            ),
+                          ),
+                          items: [
+                            for (final e in empresas)
+                              DropdownMenuItem(
+                                value: e,
+                                child: Text(e, overflow: TextOverflow.ellipsis),
+                              ),
+                          ],
+                          onChanged: notifier.setEmpresa,
+                        ),
+                      ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buscador(ResumenDetalladoNotifier notifier) => TextField(
+    controller: _buscadorController,
+    decoration: InputDecoration(
+      hintText: 'Buscar por nombre o teléfono',
+      prefixIcon: const Icon(Icons.search),
+      isDense: true,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Esquina.chica),
+      ),
+    ),
+    onChanged: (val) {
+      _debounce?.cancel();
+      _debounce = Timer(
+        const Duration(milliseconds: 500),
+        () => notifier.setBuscador(val),
+      );
+    },
+  );
+
+  /// PopupMenuButton y no MenuAnchor, igual que Reportes de Planillas: abre
+  /// como ruta con barrera, así un clic en cualquier otra parte lo cierra (el
+  /// MenuAnchor quedaba abierto encima de la tabla).
+  Widget _menuReportes() {
+    final items = _reportesPermitidos;
+    return PopupMenuButton<_ReporteItem>(
+      tooltip: 'Reportes del período',
+      position: PopupMenuPosition.under,
+      offset: const Offset(0, Esp.xs),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Esquina.chica),
+      ),
+      onSelected: _abrirReporte,
+      itemBuilder:
+          (_) => [
+            for (final item in items)
+              PopupMenuItem<_ReporteItem>(
+                value: item,
                 child: Row(
                   children: [
-                    resumenDetalladoAsync.when(
-                      loading: () => const SizedBox(),
-                      error: (err, _) => const SizedBox(),
-                      data: (resumen) {
-                        if (resumen.isEmpty) return const SizedBox();
-                        return _buildPeriodoCobradoPanel(
-                          resumen.first.periodoCobrado,
-                        );
-                      },
-                    ),
-                    const SizedBox(width: 20),
-                    if (state.mostrarEjecutado)
-                      Builder(
-                        builder: (_) {
-                          final lista = asyncArbolData.asData?.value ?? [];
-                          return _buildEstadoPeriodo(
-                            lista.isNotEmpty ? lista.first.estado : null,
-                          );
-                        },
-                      ),
-                    const Spacer(),
-                    empresasAsync.when(
-                      loading: () => const SizedBox(),
-                      error: (err, _) => const SizedBox(),
-                      data: (empresas) {
-                        return empresas.isEmpty
-                            ? const SizedBox()
-                            : _buildEmpresaFiltro(
-                              empresas,
-                              state.empresaFiltro,
-                              (val) => notifier.setEmpresa(val),
-                            );
-                      },
-                    ),
+                    Icon(item.icon, size: 20),
+                    const SizedBox(width: Esp.m),
+                    Text(item.label),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
-
-            // NUEVA BARRA HORIZONTAL
-            _buildHorizontalActionsBar(
-              state: state,
-              yaEjecutadoGlobal: yaEjecutadoGlobal,
-              notifier: notifier,
-            ),
-
-            const SizedBox(height: 12),
-            Expanded(
-              child: Card(
-                elevation: 4,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(20.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      TextField(
-                        controller: _buscadorController,
-                        decoration: InputDecoration(
-                          hintText: 'Buscar por nombre o teléfono...',
-                          prefixIcon: const Icon(Icons.search),
-                          filled: true,
-                          fillColor: Colors.grey[50],
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide.none,
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                          ),
-                        ),
-                        onChanged: (val) {
-                          if (_debounce?.isActive ?? false) _debounce!.cancel();
-                          _debounce = Timer(
-                            const Duration(milliseconds: 500),
-                            () {
-                              notifier.setBuscador(val);
-                            },
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 16),
-
-                      Expanded(
-                        child: asyncArbolData.when(
-                          loading:
-                              () => const Center(
-                                child: CircularProgressIndicator(),
-                              ),
-                          error:
-                              (err, _) => Center(
-                                child: Text('Error al cargar datos: $err'),
-                              ),
-                          data: (arbol) {
-                            return BosqueTreeTable<TigoEjecutadoEntity>(
-                              items: arbol,
-                              idMapper: (e) => e.codEmpleado.toString(),
-                              childrenMapper: (e) => e.items,
-                              rowDecorationBuilder:
-                                  TigoTreeConfig.getRowDecoration,
-                              columns: TigoTreeConfig.getColumns(
-                                mostrarEstado: state.mostrarEjecutado,
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
           ],
+      // IgnorePointer: el clic lo recibe el PopupMenuButton, no el botón.
+      child: IgnorePointer(
+        child: OutlinedButton.icon(
+          icon: const Icon(Icons.assessment_outlined),
+          label: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Reportes'),
+              SizedBox(width: Esp.xs),
+              Icon(Icons.arrow_drop_down, size: 18),
+            ],
+          ),
+          onPressed: () {},
         ),
       ),
     );
   }
 
-  // ═══════════════════════════════════════════════════════════════════
-  // WIDGETS AUXILIARES COMUNES Y LÓGICA DE FILTRADO
-  // ═══════════════════════════════════════════════════════════════════
-
-  Widget _buildMobileTreeNode(TigoEjecutadoEntity nodo, {int nivel = 0}) {
+  /// Un empleado (con sus líneas desplegables) o una línea suelta, en tarjeta.
+  /// "Sin asignar" va con la familia de error: una línea sin titular es un
+  /// problema que hay que resolver en Cambios de línea.
+  Widget _nodoMovil(TigoEjecutadoEntity nodo, {int nivel = 0}) {
+    final cs = Theme.of(context).colorScheme;
     final sinAsignar = TigoTreeConfig.esSinAsignar(nodo);
-    final isTotal = nodo.nombreCompleto.trim().startsWith('ZZZ TOTAL');
-    final nombre = TigoTreeConfig.nombreLimpio(nodo);
+    final fondo =
+        sinAsignar
+            ? cs.errorContainer
+            : (nivel > 0 ? cs.surfaceContainerLow : cs.surface);
+    final letra = sinAsignar ? cs.onErrorContainer : cs.onSurface;
+    final estado = TigoTreeConfig.buildEstadoWidget(nodo);
 
-    // ─── NODO HOJA (sin hijos) ───
-    if (nodo.items.isEmpty) {
-      return Container(
-        margin: EdgeInsets.only(
-          left: nivel > 0 ? 16.0 : 0.0,
-          top: 4,
-          bottom: 4,
-        ),
-        decoration: BoxDecoration(
-          color: sinAsignar ? Colors.red[50] : Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: sinAsignar ? Colors.red[200]! : Colors.grey[300]!,
-          ),
-          boxShadow: const [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 2,
-              offset: Offset(0, 1),
-            ),
-          ],
-        ),
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 4,
-          ),
-          dense: true,
-          title: Text(
-            nombre,
-            style: TextStyle(
-              color: sinAsignar ? Colors.red[800] : Colors.black87,
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-            ),
-          ),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (nodo.corporativo != null && nodo.corporativo!.isNotEmpty)
-                Text(
-                  'Teléfono: ${nodo.corporativo}',
-                  style: const TextStyle(fontSize: 13),
-                ),
-              Text(
-                'Descripción: ${nodo.descripcion}',
-                style: const TextStyle(fontSize: 13),
-              ),
-              if (nodo.empresa != null && nodo.empresa!.isNotEmpty)
-                Text(
-                  'Empresa: ${nodo.empresa}',
-                  style: const TextStyle(fontSize: 13),
-                ),
-              if (TigoTreeConfig.buildEstadoWidget(nodo) != null)
-                TigoTreeConfig.buildEstadoWidget(nodo)!,
-              const SizedBox(height: 6),
-              TigoTreeConfig.buildMontosRow(nodo),
-            ],
-          ),
-        ),
-      );
-    }
-
-    // ─── NODO PADRE (con hijos, ExpansionTile) ───
-    return Card(
-      margin: EdgeInsets.only(left: nivel > 0 ? 16.0 : 0.0, top: 4, bottom: 4),
-      elevation: nivel == 0 ? 2 : 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      color:
-          sinAsignar
-              ? Colors.red[100]
-              : (isTotal ? Colors.blue[100] : Colors.blue[50]),
-      child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          initiallyExpanded: false,
-          tilePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-          title: Row(
-            children: [
-              if (sinAsignar)
-                const Icon(Icons.warning, color: Colors.red, size: 18),
-              if (sinAsignar) const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  nombre,
-                  style: TextStyle(
-                    color: sinAsignar ? Colors.red[900] : Colors.black,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (nodo.corporativo != null && nodo.corporativo!.isNotEmpty)
-                Text(
-                  'Teléfono: ${nodo.corporativo}',
-                  style: TextStyle(fontSize: 13, color: Colors.grey[700]),
-                ),
-              if (nodo.empresa != null && nodo.empresa!.isNotEmpty)
-                Text(
-                  'Empresa: ${nodo.empresa}',
-                  style: TextStyle(fontSize: 13, color: Colors.grey[700]),
-                ),
-              TigoTreeConfig.buildMontosRow(nodo),
-            ],
-          ),
-          children:
-              nodo.items
-                  .map((hijo) => _buildMobileTreeNode(hijo, nivel: nivel + 1))
-                  .toList(),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmpresaFiltro(
-    List<String> empresas,
-    String? empresaSeleccionada,
-    ValueChanged<String?> onChanged,
-  ) {
-    return SizedBox(
-      width: 220,
-      child: DropdownButtonFormField<String>(
-        value: empresaSeleccionada,
-        isExpanded: true,
-        decoration: const InputDecoration(
-          labelText: 'Filtrar por empresa',
-          border: OutlineInputBorder(),
-          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        ),
-        items:
-            empresas
-                .map(
-                  (empresa) =>
-                      DropdownMenuItem(value: empresa, child: Text(empresa)),
-                )
-                .toList(),
-        onChanged: onChanged,
-      ),
-    );
-  }
-
-  Widget _buildPeriodoCobradoPanel(String periodo) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 22),
-      decoration: BoxDecoration(
-        color: Colors.blue[100],
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+    final detalle = DefaultTextStyle.merge(
+      style: TextStyle(color: letra),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.calendar_month, color: Colors.blue),
-          const SizedBox(width: 10),
-          Text(
-            'Período cobrado: ',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: Colors.blue[900],
-              fontSize: 16,
-            ),
-          ),
-          Text(
-            periodo,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: Colors.blue[800],
-              fontSize: 16,
-            ),
-          ),
+          if (nodo.corporativo?.isNotEmpty == true)
+            Text(nodo.corporativo!, style: context.numero(color: letra)),
+          if (nodo.items.isEmpty && nodo.descripcion.isNotEmpty)
+            Text(nodo.descripcion, style: context.apagado()),
+          if (nodo.empresa?.isNotEmpty == true)
+            Text(nodo.empresa!, style: context.apagado()),
+          if (estado != null) ...[const SizedBox(height: Esp.xs), estado],
+          TigoTreeConfig.buildMontosRow(nodo),
         ],
       ),
     );
-  }
 
-  Widget _buildEstadoPeriodo(String? estado) {
-    if (estado == null) return const SizedBox();
-    return Row(
+    final titulo = Row(
       children: [
-        const Icon(Icons.info, color: Colors.blue),
-        const SizedBox(width: 8),
-        Text(
-          'Estado del periodo: $estado',
-          style: TextStyle(
-            color:
-                estado.toUpperCase() == 'EJECUTADO'
-                    ? Colors.green
-                    : Colors.blue[800],
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
+        if (sinAsignar) ...[
+          Icon(Icons.warning_amber_rounded, size: 18, color: letra),
+          const SizedBox(width: Esp.xs),
+        ],
+        Expanded(
+          child: Text(
+            TigoTreeConfig.nombreLimpio(nodo),
+            style: context.tituloSeccion()?.copyWith(color: letra),
           ),
         ),
       ],
     );
-  }
 
-  Widget _buildHorizontalActionsBar({
-    required ResumenDetalladoState state,
-    required bool yaEjecutadoGlobal,
-    required ResumenDetalladoNotifier notifier,
-  }) {
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        PopupMenuButton<_ReporteItem>(
-          tooltip: 'Ver reportes',
-          offset: const Offset(0, 45),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          onSelected: (item) => _abrirReporte(item),
-          itemBuilder:
-              (context) =>
-                  _reportes
-                      .map(
-                        (item) => PopupMenuItem<_ReporteItem>(
-                          value: item,
-                          child: Row(
-                            children: [
-                              Icon(item.icon, color: item.color, size: 20),
-                              const SizedBox(width: 12),
-                              Text(
-                                item.label,
-                                style: TextStyle(
-                                  color: item.color,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                      .toList(),
-          child: IgnorePointer(
-            child: _ActionButton(
-              icon: Icons.assessment,
-              label: 'Reportes',
-              color: Colors.deepPurple,
-              onPressed: () {},
-            ),
-          ),
-        ),
-
-        Container(width: 1, height: 30, color: Colors.grey[300]),
-        PermissionWidget(
-          buttonName: 'btnEjecutarTigo',
-          child: _ActionButton(
-            icon:
-                state.ejecutando
-                    ? Icons.hourglass_empty
-                    : Icons.play_circle_fill,
-            label: state.ejecutando ? 'PROCESANDO...' : 'EJECUTAR',
-            color:
-                yaEjecutadoGlobal || state.ejecutando
-                    ? Colors.grey
-                    : Colors.red[700]!,
-            isPrimary: true,
-            onPressed:
-                yaEjecutadoGlobal || state.ejecutando
-                    ? null
-                    : () => _ejecutarProceso(state, notifier),
-          ),
-        ),
-        if (yaEjecutadoGlobal || state.mostrarEjecutado)
-          Padding(
-            padding: const EdgeInsets.only(left: 12.0),
-            child: Text(
-              'Este periodo ya fue ejecutado.',
-              style: TextStyle(
-                color: Colors.red[700],
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  // ───────────────────────────────────────────────────────────────────────
-  // LOGICA DE FILTRADO (DELEGADA A SQL)
-  // ───────────────────────────────────────────────────────────────────────
-
-  Widget _buildRefreshButtonResumen({
-    required VoidCallback onRefresh,
-    String tooltip = 'Refrescar datos',
-  }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-      child: IconButton(
-        icon: const Icon(Icons.refresh, color: Colors.white, size: 28),
-        tooltip: tooltip,
-        onPressed: onRefresh,
+      padding: EdgeInsets.only(left: nivel > 0 ? Esp.l : 0),
+      child: Material(
+        color: fondo,
+        shape: contornoSuperficie(cs),
+        clipBehavior: Clip.antiAlias,
+        child:
+            nodo.items.isEmpty
+                ? Padding(
+                  padding: const EdgeInsets.all(Esp.m),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [titulo, const SizedBox(height: Esp.xs), detalle],
+                  ),
+                )
+                : ExpansionTile(
+                  shape: const Border(),
+                  collapsedShape: const Border(),
+                  iconColor: letra,
+                  collapsedIconColor: letra,
+                  tilePadding: const EdgeInsets.symmetric(horizontal: Esp.m),
+                  childrenPadding: const EdgeInsets.fromLTRB(
+                    0,
+                    0,
+                    Esp.s,
+                    Esp.s,
+                  ),
+                  title: titulo,
+                  subtitle: detalle,
+                  children: [
+                    for (final hijo in nodo.items) ...[
+                      const SizedBox(height: Esp.s),
+                      _nodoMovil(hijo, nivel: nivel + 1),
+                    ],
+                  ],
+                ),
       ),
     );
   }
 
-  // Filtrado delegado a SQL (empresa y búsqueda se pasan como parámetros al provider)
-}
+  /// El combo de empresas falló: se dice en su lugar (antes desaparecía sin
+  /// aviso y el filtro simplemente no estaba). Ancho fijo porque va en un Wrap.
+  Widget _errorEmpresas(Object err) => SizedBox(
+    width: 320,
+    child: MensajeError(
+      error: err,
+      compacto: true,
+      onReintentar: () => ref.invalidate(tigoListarEmpresasProvider),
+    ),
+  );
 
-class _ActionButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback? onPressed;
-  final bool isPrimary;
+  /// Vuelve a pedir el árbol que se está mirando (ejecutado o preview).
+  void _recargarArbol(ResumenDetalladoState state) {
+    final clave = (
+      state.empresaFiltro,
+      widget.periodoCobrado,
+      state.buscadorTexto,
+    );
+    ref.invalidate(tigoArbolDetallado(clave));
+    ref.invalidate(obtenerTigoEjecutado(clave));
+  }
 
-  const _ActionButton({
-    required this.icon,
-    required this.label,
-    required this.color,
-    this.onPressed,
-    this.isPrimary = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ElevatedButton.icon(
-      icon: Icon(icon, size: 18),
-      label: Text(
-        label,
-        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-      ),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: isPrimary ? color : Colors.white,
-        foregroundColor: isPrimary ? Colors.white : color,
-        side: BorderSide(color: color, width: 1.2),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        elevation: isPrimary ? 3 : 0,
-      ),
-      onPressed: onPressed,
+  /// Distingue "el período no tiene líneas" de "el filtro no deja ninguna".
+  Widget _vacioArbol(ResumenDetalladoState state) {
+    final filtraEmpresa =
+        state.empresaFiltro != null &&
+        state.empresaFiltro != 'TODAS LAS EMPRESAS';
+    final busca = state.buscadorTexto.trim().isNotEmpty;
+    if (busca || filtraEmpresa) {
+      return MensajeVacio(
+        icono: Icons.search_off,
+        titulo: 'Ninguna línea coincide',
+        detalle:
+            busca
+                ? 'Nada coincide con "${state.buscadorTexto.trim()}"'
+                    '${filtraEmpresa ? ' en ${state.empresaFiltro}' : ''}. '
+                    'Prueba con otro nombre o teléfono.'
+                : '${state.empresaFiltro} no tiene líneas en este período. '
+                    'Elige otra empresa.',
+      );
+    }
+    return MensajeVacio(
+      icono: Icons.receipt_long_outlined,
+      titulo: 'El período ${widget.periodoCobrado} no tiene líneas',
+      detalle:
+          'La factura no trajo consumos para este período. Revisa que se haya subido el Excel correcto.',
     );
   }
 }
@@ -1002,71 +798,15 @@ class _ActionButton extends StatelessWidget {
 class _ReporteItem {
   final String label;
   final IconData icon;
-  final Color color;
-  final String? permissionName; // null = sin PermissionWidget
+  final String? permissionName; // null = lo ve cualquiera (hoy todos piden uno)
   final String pdfName;
   final Future<Uint8List> Function() getFuture;
 
   const _ReporteItem({
     required this.label,
     required this.icon,
-    required this.color,
     this.permissionName,
     required this.pdfName,
     required this.getFuture,
   });
-}
-
-// Botón de item de reporte estandarizado para MenuAnchor y Mobile
-class _ReporteItemButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onPressed;
-
-  const _ReporteItemButton({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    // Si estamos en mobile (detectado por el contexto o el padre), usamos ListTile
-    // Si estamos en Desktop (dentro de un MenuAnchor), usamos MenuItemButton
-    final isMobile =
-        MediaQuery.of(context).size.width < 600; // Simplificado para el widget
-
-    if (isMobile) {
-      return ListTile(
-        leading: CircleAvatar(
-          radius: 18,
-          backgroundColor: color.withValues(alpha: 0.12),
-          child: Icon(icon, color: color, size: 20),
-        ),
-        title: Text(
-          label,
-          style: TextStyle(fontWeight: FontWeight.w600, color: color),
-        ),
-        onTap: onPressed,
-      );
-    }
-
-    return MenuItemButton(
-      onPressed: onPressed,
-      leadingIcon: Icon(icon, color: color, size: 20),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12.0),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: color,
-            fontSize: 14,
-          ),
-        ),
-      ),
-    );
-  }
 }

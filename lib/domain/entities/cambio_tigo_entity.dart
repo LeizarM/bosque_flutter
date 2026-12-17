@@ -7,7 +7,14 @@ class CambiosTigoEntity {
   final String nombreCompleto;
   final String telefono;
   final String tipoSocio;
+
+  /// En un cambio (tTigoCambiosLinea) es el MOTIVO; en Números (tTigoSocios)
+  /// es la descripción de la línea.
   final String descripcion;
+
+  /// Descripción de la línea que el SP lleva a tTigoSocios al aplicar un
+  /// cambio con destino externo. Vacía = se conserva la actual.
+  final String descripcionLinea;
   final String estado;
   final String periodoCobrado;
   final int audUsuario;
@@ -28,6 +35,7 @@ class CambiosTigoEntity {
     this.telefono = '',
     this.tipoSocio = '',
     this.descripcion = '',
+    this.descripcionLinea = '',
     this.estado = '',
     this.periodoCobrado = '',
     this.audUsuario = 0,
@@ -48,6 +56,7 @@ class CambiosTigoEntity {
     String? telefono,
     String? tipoSocio,
     String? descripcion,
+    String? descripcionLinea,
     String? estado,
     String? periodoCobrado,
     int? audUsuario,
@@ -64,6 +73,7 @@ class CambiosTigoEntity {
       telefono: telefono ?? this.telefono,
       tipoSocio: tipoSocio ?? this.tipoSocio,
       descripcion: descripcion ?? this.descripcion,
+      descripcionLinea: descripcionLinea ?? this.descripcionLinea,
       estado: estado ?? this.estado,
       periodoCobrado: periodoCobrado ?? this.periodoCobrado,
       audUsuario: audUsuario ?? this.audUsuario,

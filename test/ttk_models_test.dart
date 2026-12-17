@@ -3,6 +3,8 @@ import 'package:bosque_flutter/data/models/ttk_bingo_celda_model.dart';
 import 'package:bosque_flutter/data/models/ttk_bingo_ganador_model.dart';
 import 'package:bosque_flutter/data/models/ttk_bingo_juego_model.dart';
 import 'package:bosque_flutter/data/models/ttk_bingo_model.dart';
+import 'package:bosque_flutter/data/models/ttk_bingo_premio_candidato_model.dart';
+import 'package:bosque_flutter/data/models/ttk_bingo_premio_model.dart';
 import 'package:bosque_flutter/data/models/ttk_bingo_participante_model.dart';
 import 'package:bosque_flutter/data/models/ttk_bingo_publico_model.dart';
 import 'package:bosque_flutter/data/models/ttk_bingo_sorteo_model.dart';
@@ -540,6 +542,11 @@ void main() {
           'hayGanador': 0,
           'puedeAvisar': 1,
           'nroGanadores': 0,
+          'premiosPendientes': 0,
+          'verTablero': 1,
+          'verGanadores': 1,
+          'mostrarGanadores': 0,
+          'juegoElegido': 0,
           'mensaje': 'Juego 3: Letra L',
         };
         final tablero = [
@@ -705,12 +712,20 @@ void main() {
               'ganoDesempate': 1,
               'motivoDesempate': 'Sacó 6 en el dado.',
               'fechaDesempate': '2026-12-20T21:10:00.000',
-              'puedeResolverEmpate': 1,
+              'codPremio': 31,
+              'premioOrden': 1,
+              'premioTipo': 'Principal',
+              'premioDescripcion': 'Una canasta',
+              'empato': 1,
+              'sinPremio': 0,
             }).toEntity();
         expect(g.ganoDesempate, isTrue);
         expect(g.motivoDesempate, 'Sacó 6 en el dado.');
         expect(g.fechaDesempate, DateTime(2026, 12, 20, 21, 10));
-        expect(g.puedeResolverEmpate, isTrue);
+        expect(g.codPremio, BigInt.from(31));
+        expect(g.empato, isTrue);
+        expect(g.sinPremio, isFalse);
+        expect(g.premioEtiqueta, contains('Una canasta'));
         final j =
             TtkBingoJuegoModel.fromJson({
               'codJuego': 3,
@@ -718,9 +733,53 @@ void main() {
               'estado': 'EN_CURSO',
               'puedeFinalizar': 0,
               'empatePendiente': 1,
+              'premiosTotal': 2,
+              'premiosPendientes': 1,
+              'ganadoresSinPremio': 2,
+              'finalizaConAviso': 1,
             }).toEntity();
         expect(j.empatePendiente, isTrue);
         expect(j.puedeFinalizar, isFalse);
+        expect(j.premiosTotal, 2);
+        expect(j.premiosPendientes, 1);
+        expect(j.ganadoresSinPremio, 2);
+        expect(j.finalizaConAviso, isTrue);
+        final prem =
+            TtkBingoPremioModel.fromJson({
+              'codPremio': 31,
+              'codJuego': 3,
+              'orden': 1,
+              'tipoTexto': 'Principal',
+              'descripcion': 'Una canasta',
+              'codGanador': 4,
+              'entregado': 1,
+              'puedeAsignar': 0,
+              'puedeEntregar': 1,
+            }).toEntity();
+        expect(prem.esPrincipal, isTrue);
+        expect(prem.tieneTitular, isTrue);
+        expect(prem.entregado, isTrue);
+        expect(prem.puedeAsignar, isFalse);
+        expect(prem.puedeEntregar, isTrue);
+        expect(TtkBingoPremioModel.fromEntity(prem).toJson(), {
+          'codPremio': 31,
+          'codJuego': 3,
+          'descripcion': 'Una canasta',
+        });
+        final c =
+            TtkBingoPremioCandidatoModel.fromJson({
+              'codGanador': 4,
+              'nroCarton': 9,
+              'esDelJuego': 1,
+              'empato': 1,
+              'premioActual': 'Secundario',
+            }).toEntity();
+        expect(c.esDelJuego && c.empato, isTrue);
+        expect(c.premioActual, 'Secundario');
+        expect(
+          TtkBingoCartonModel.fromJson({'codCarton': 1, 'fuera': 1}).toEntity().fuera,
+          isTrue,
+        );
       },
     );
   });

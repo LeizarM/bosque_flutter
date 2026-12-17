@@ -42,16 +42,6 @@ final subirExcelSociosTigoProvider =
       );
       return resultado;
     });
-//obtener total por cuenta tigo
-final tigoTotalXCuenta =
-    FutureProvider.family<List<TigoEjecutadoEntity>, String>((
-      ref,
-      periodoCobrado,
-    ) async {
-      final repo = ConsumoTigoImpl();
-      final totalXCuenta = await repo.obtenerTotalXcuenta(periodoCobrado);
-      return totalXCuenta;
-    });
 //OBTENER GRUPOS (SOCIOS TIGO)
 
 final obtenerSociosTigo = FutureProvider<List<SocioTigoEntity>>((ref) async {
@@ -68,33 +58,6 @@ final registrarSocioTigo =
       final repo = ConsumoTigoImpl();
       return await repo.registrarSocio(socio);
     });
-//obtener resumen por cuenta tigo
-final tigoResumenXCuenta =
-    FutureProvider.family<List<TigoEjecutadoEntity>, String>((
-      ref,
-      periodoCobrado,
-    ) async {
-      final repo = ConsumoTigoImpl();
-      final resumenXCuenta = await repo.obtenerResumenCuentas(periodoCobrado);
-      return resumenXCuenta;
-    });
-//obtener resumen DETALLADO por cuenta tigo
-final tigoResumenDetallado = FutureProvider.family<
-  List<TigoEjecutadoEntity>,
-  String
->((ref, periodoCobrado) async {
-  final repo = ConsumoTigoImpl();
-  final resumenDetallado = await repo.obtenerResumenDetallado(periodoCobrado);
-  return resumenDetallado;
-});
-//INSERTAR ANTICIPOS TIGO
-final insertarAnticipoTigo = FutureProvider.family<bool, String>((
-  ref,
-  periodoCobrado,
-) async {
-  final repo = ConsumoTigoImpl();
-  return await repo.generarAnticiposTigo(periodoCobrado);
-});
 //descargar reporte tigo
 final jasperPdfFacturasTigoProvider = FutureProvider.family<Uint8List, String>((
   ref,
@@ -121,14 +84,6 @@ final eliminarGrupoTigo = FutureProvider.family<void, int>((
 ) async {
   final repo = ConsumoTigoImpl();
   await repo.eliminarGrupo(codCuenta);
-});
-//INSERTAR TIGO EJECUTADO
-final ejecutarTigo = FutureProvider.family<bool, (String, int)>((
-  ref,
-  params,
-) async {
-  final repo = ConsumoTigoImpl();
-  return await repo.insertarTigoEjectuado(params.$1, params.$2);
 });
 //obtener tigo ejecutado
 final obtenerTigoEjecutado = FutureProvider.family<
@@ -255,6 +210,12 @@ class CambiosTigoState {
   final String? mensajeError;
   final String? mensajeAdvertencia; // Warning: empleado ya tiene corporativo
 
+  /// Falló el listado de cada pestaña. Van aparte de [mensajeError] (que es
+  /// de las acciones y sale como aviso): se muestran EN LUGAR de la lista, con
+  /// Reintentar, para que una caída no se lea como "no hay registros".
+  final Object? errorNumeros;
+  final Object? errorCambios;
+
   // Resultado del aplicar
   final int? totalAplicados;
   final int? totalErrores;
@@ -279,6 +240,8 @@ class CambiosTigoState {
     this.mensajeExito,
     this.mensajeError,
     this.mensajeAdvertencia,
+    this.errorNumeros,
+    this.errorCambios,
     this.totalAplicados,
     this.totalErrores,
     this.periodosDisponibles = const [],
@@ -314,6 +277,10 @@ class CambiosTigoState {
     bool clearMensajeError = false,
     String? mensajeAdvertencia,
     bool clearMensajeAdvertencia = false,
+    Object? errorNumeros,
+    bool clearErrorNumeros = false,
+    Object? errorCambios,
+    bool clearErrorCambios = false,
     int? totalAplicados,
     int? totalErrores,
     List<String>? periodosDisponibles,
@@ -347,6 +314,10 @@ class CambiosTigoState {
           clearMensajeAdvertencia
               ? null
               : (mensajeAdvertencia ?? this.mensajeAdvertencia),
+      errorNumeros:
+          clearErrorNumeros ? null : (errorNumeros ?? this.errorNumeros),
+      errorCambios:
+          clearErrorCambios ? null : (errorCambios ?? this.errorCambios),
       totalAplicados: totalAplicados ?? this.totalAplicados,
       totalErrores: totalErrores ?? this.totalErrores,
       periodosDisponibles: periodosDisponibles ?? this.periodosDisponibles,
@@ -441,7 +412,6 @@ class CambiosTigoNotifier extends StateNotifier<CambiosTigoState> {
     ref.invalidate(facturasTigoProvider);
     ref.invalidate(obtenerTigoEjecutado);
     ref.invalidate(tigoArbolDetallado);
-    ref.invalidate(tigoResumenDetallado);
     ref.invalidate(tigoListarEmpresasProvider);
     ref.invalidate(jasperPdfFacturasTigoProvider);
     ref.invalidate(
@@ -495,13 +465,15 @@ class CambiosTigoNotifier extends StateNotifier<CambiosTigoState> {
         ),
       );
       if (!mounted) return;
-      state = state.copyWith(numerosAsignados: lista, cargandoNumeros: false);
+      state = state.copyWith(
+        numerosAsignados: lista,
+        cargandoNumeros: false,
+        clearErrorNumeros: true,
+      );
     } catch (e) {
       console('Error cargarNumerosAsignados: $e');
-      state = state.copyWith(
-        cargandoNumeros: false,
-        mensajeError: e.toString().replaceFirst('Exception: ', ''),
-      );
+      if (!mounted) return;
+      state = state.copyWith(cargandoNumeros: false, errorNumeros: e);
     }
   }
 
@@ -533,13 +505,15 @@ class CambiosTigoNotifier extends StateNotifier<CambiosTigoState> {
         ),
       );
       if (!mounted) return;
-      state = state.copyWith(cambiosRegistrados: lista, cargandoCambios: false);
+      state = state.copyWith(
+        cambiosRegistrados: lista,
+        cargandoCambios: false,
+        clearErrorCambios: true,
+      );
     } catch (e) {
       console('Error cargarCambiosRegistrados: $e');
-      state = state.copyWith(
-        cargandoCambios: false,
-        mensajeError: e.toString().replaceFirst('Exception: ', ''),
-      );
+      if (!mounted) return;
+      state = state.copyWith(cargandoCambios: false, errorCambios: e);
     }
   }
 
@@ -623,6 +597,93 @@ class CambiosTigoNotifier extends StateNotifier<CambiosTigoState> {
     }
   }
 
+  // ACCION U (solo motivo): el SP detecta que el cambio ya se aplicó o que su
+  // periodo está ejecutado y actualiza únicamente el motivo.
+
+  Future<bool> actualizarMotivo(
+    CambiosTigoEntity cambio,
+    String motivo,
+    int audUsuario,
+  ) async {
+    state = state.copyWith(
+      guardando: true,
+      clearMensajeError: true,
+      clearMensajeExito: true,
+      clearMensajeAdvertencia: true,
+    );
+    try {
+      await _repo.registrarCambioLinea(
+        CambiosTigoEntity(
+          codCambio: cambio.codCambio,
+          telefono: cambio.telefono,
+          periodoCobrado: cambio.periodoCobrado,
+          descripcion: motivo,
+          audUsuario: audUsuario,
+        ),
+      );
+      if (!mounted) return false;
+      await cargarCambiosRegistrados();
+      if (!mounted) return false;
+      state = state.copyWith(
+        guardando: false,
+        mensajeExito: 'Motivo del cambio de la línea ${cambio.telefono} actualizado.',
+      );
+      return true;
+    } catch (e) {
+      console('Error actualizarMotivo: $e');
+      if (!mounted) return false;
+      state = state.copyWith(
+        guardando: false,
+        mensajeError: e.toString().replaceFirst('Exception: ', ''),
+      );
+      return false;
+    }
+  }
+
+  // ACCION E: descripción de una línea externa (tTigoSocios y, en el SP,
+  // también el último período ejecutado).
+
+  Future<bool> editarDescripcionLinea(
+    CambiosTigoEntity linea,
+    String descripcion,
+    int audUsuario,
+  ) async {
+    state = state.copyWith(
+      guardando: true,
+      clearMensajeError: true,
+      clearMensajeExito: true,
+      clearMensajeAdvertencia: true,
+    );
+    try {
+      final mensaje = await _repo.editarDescripcionLinea(
+        codCuenta: linea.codCuenta,
+        descripcion: descripcion,
+        audUsuario: audUsuario,
+      );
+      if (!mounted) return false;
+      await cargarNumerosAsignados();
+      if (!mounted) return false;
+      // El detalle de la factura lee la descripción: que se recargue.
+      _invalidarResumen();
+      state = state.copyWith(
+        guardando: false,
+        mensajeExito:
+            mensaje.isNotEmpty
+                ? mensaje
+                : 'Descripción de la línea ${linea.telefono} actualizada.',
+      );
+      return true;
+    } catch (e) {
+      console('Error editarDescripcionLinea: $e');
+      if (!mounted) return false;
+      state = state.copyWith(
+        guardando: false,
+        mensajeError: e.toString().replaceFirst('Exception: ', ''),
+      );
+      return false;
+    }
+  }
+
   // ACCION D: Eliminar cambio pendiente
 
   Future<bool> eliminarCambio(int codCambio, int audUsuario) async {
@@ -677,7 +738,7 @@ class CambiosTigoNotifier extends StateNotifier<CambiosTigoState> {
       clearMensajeExito: true,
     );
     try {
-      final totalAplicados = await _repo.aplicarCambiosLinea(
+      final resultado = await _repo.aplicarCambiosLinea(
         CambiosTigoEntity(
           periodoCobrado: periodoCobrado,
           audUsuario: audUsuario,
@@ -693,11 +754,27 @@ class CambiosTigoNotifier extends StateNotifier<CambiosTigoState> {
 
       _invalidarResumen();
 
+      final total = resultado.total.toInt();
+      // El SP cuenta los cambios que no pudo aplicar y dice por qué falló el
+      // primero; en ese caso se muestra su mensaje tal cual.
+      final huboErrores = RegExp(
+        r'\b[1-9]\d* error',
+      ).hasMatch(resultado.mensaje);
       state = state.copyWith(
         aplicando: false,
-        totalAplicados: totalAplicados.toInt(),
+        totalAplicados: total,
+        // La pantalla ya no cuenta pendientes antes de confirmar (su lista es
+        // una página filtrada), así que el "no había nada" se cuenta aquí.
         mensajeExito:
-            '${totalAplicados.toInt()} cambio(s) aplicado(s) para el periodo $periodoCobrado.',
+            total > 0 && !huboErrores
+                ? '$total cambio(s) aplicado(s) para el periodo $periodoCobrado.'
+                : null,
+        mensajeAdvertencia:
+            huboErrores
+                ? resultado.mensaje
+                : (total == 0
+                    ? 'No había cambios pendientes en el periodo $periodoCobrado.'
+                    : null),
       );
       return true;
     } catch (e) {
@@ -771,6 +848,10 @@ class ChipTigoState {
   final String? mensajeExito;
   final String? mensajeError;
 
+  /// Falló el listado. Va aparte de [mensajeError] (que es de las acciones y
+  /// sale como aviso) porque se muestra EN LUGAR de la lista, con Reintentar.
+  final Object? errorCarga;
+
   ChipTigoState({
     this.chipsPerdidos = const [],
     this.search,
@@ -780,6 +861,7 @@ class ChipTigoState {
     this.guardando = false,
     this.mensajeExito,
     this.mensajeError,
+    this.errorCarga,
     this.periodoFiltro,
     this.periodos = const [],
   });
@@ -796,6 +878,8 @@ class ChipTigoState {
     bool clearMensajeExito = false,
     String? mensajeError,
     bool clearMensajeError = false,
+    Object? errorCarga,
+    bool clearErrorCarga = false,
     String? periodoFiltro,
     List<String>? periodos,
   }) {
@@ -810,6 +894,7 @@ class ChipTigoState {
           clearMensajeExito ? null : (mensajeExito ?? this.mensajeExito),
       mensajeError:
           clearMensajeError ? null : (mensajeError ?? this.mensajeError),
+      errorCarga: clearErrorCarga ? null : (errorCarga ?? this.errorCarga),
       periodoFiltro: periodoFiltro ?? this.periodoFiltro,
       periodos: periodos ?? this.periodos,
     );
@@ -871,7 +956,7 @@ class ChipTigoNotifier extends StateNotifier<ChipTigoState> {
           nombreCompleto: '',
           descripcion: '',
           audUsuarioI: 0,
-          audFechaI: DateTime.now(),
+          //audFechaI: DateTime.now(),
           fila: 0,
           periodo:
               state.periodoFiltro, // Filtro adicional para el periodo cobrado
@@ -879,13 +964,15 @@ class ChipTigoNotifier extends StateNotifier<ChipTigoState> {
       );
 
       if (!mounted) return;
-      state = state.copyWith(chipsPerdidos: lista, cargando: false);
+      state = state.copyWith(
+        chipsPerdidos: lista,
+        cargando: false,
+        clearErrorCarga: true,
+      );
     } catch (e) {
       console('Error cargarChipsPerdidos: $e');
-      state = state.copyWith(
-        cargando: false,
-        mensajeError: e.toString().replaceFirst('Exception: ', ''),
-      );
+      if (!mounted) return;
+      state = state.copyWith(cargando: false, errorCarga: e);
     }
   }
 
@@ -1061,8 +1148,8 @@ class ResumenDetalladoNotifier extends StateNotifier<ResumenDetalladoState> {
       state = state.copyWith(clearMensajeExito: true, clearMensajeError: true);
 
   // Ejecutar periodo (ACCION='E') — toda la lógica en SQL
-  /// Llama a /ejecutarPeriodoTigo, que unifica generarAnticiposTigo (B) +
-  /// registrarTigoEjecutado (G) en una sola transacción con validaciones SQL.
+  /// Llama a /ejecutarPeriodoTigo: el SP guarda tTigo_ejecutado y los
+  /// anticipos en una sola transacción, con validaciones SQL.
   Future<bool> ejecutarPeriodo(String periodoCobrado, int audUsuarioI) async {
     state = state.copyWith(
       ejecutando: true,
@@ -1097,7 +1184,6 @@ class ResumenDetalladoNotifier extends StateNotifier<ResumenDetalladoState> {
       ref.invalidate(facturasTigoProvider);
       ref.invalidate(obtenerTigoEjecutado((null, periodoCobrado, null)));
       ref.invalidate(tigoArbolDetallado((null, periodoCobrado, null)));
-      ref.invalidate(tigoResumenDetallado(periodoCobrado));
       ref.invalidate(tigoListarEmpresasProvider);
 
       // Providers que manejan periodos disponibles.

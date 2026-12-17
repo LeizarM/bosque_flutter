@@ -84,6 +84,36 @@ class _ArmadoPasoFamiliasState extends ConsumerState<ArmadoPasoFamilias> {
 
   final Set<int> _marcadas = {};
 
+  /// «Solo las del escenario»: encendido por defecto cuando la propuesta sale
+  /// de un escenario de tipos.
+  bool _soloEscenario = true;
+
+  /// El interruptor se apago solo porque el usuario uso la busqueda o un
+  /// filtro: se dice en una nota hasta que lo vuelva a encender.
+  bool _apagadoSolo = false;
+
+  void _cambiarSoloEscenario(bool v) => setState(() {
+    _soloEscenario = v;
+    _apagadoSolo = false;
+  });
+
+  /// Con el interruptor encendido, escribir en el buscador o cambiar grupo,
+  /// tipo, marca o gramaje lo apaga: mandan los filtros del usuario.
+  void _alFiltrar() {
+    if (_soloEscenario) {
+      _soloEscenario = false;
+      _apagadoSolo = true;
+    }
+  }
+
+  static bool _cambiaFiltroPrincipal(FiltroAlcance a, FiltroAlcance b) =>
+      a.grupo != b.grupo ||
+      a.tipo != b.tipo ||
+      a.proveedores.length != b.proveedores.length ||
+      !a.proveedores.containsAll(b.proveedores) ||
+      a.gramajeDesde != b.gramajeDesde ||
+      a.gramajeHasta != b.gramajeHasta;
+
   /// La ultima vista previa de cada familia. Vale mientras el costo escrito
   /// sea el mismo con el que se calculo (lo decide [estadoLote]).
   final Map<int, CalculoFamiliaEntity> _previas = {};
@@ -568,6 +598,22 @@ class _ArmadoPasoFamiliasState extends ConsumerState<ArmadoPasoFamilias> {
                 : null;
         final dentroDelAlcance = alcance?.familias.toSet() ?? const <int>{};
 
+        // Si la propuesta sale de un escenario de tipos, se arranca en lote con
+        // las familias que toca el cruce ya marcadas (solo las activas).
+        final preseleccion = estado.preseleccion;
+        if (preseleccion.isNotEmpty && filas.isNotEmpty) {
+          final marcar = preseleccion.toSet();
+          for (final f in filas) {
+            if (f.activa && marcar.contains(f.codigo)) _marcadas.add(f.codigo);
+          }
+          _enLote = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              ref.read(armadoProvider.notifier).consumirPreseleccion();
+            }
+          });
+        }
+
         // En lote hay que esperar lo que ya tiene cargado la propuesta: los
         // campos nacen con el costo guardado.
         final enLote = _enLote;
@@ -591,15 +637,52 @@ class _ArmadoPasoFamiliasState extends ConsumerState<ArmadoPasoFamilias> {
                 (texto.isEmpty || f.textoBuscable.contains(texto)))
               f.conParcial(alcance?.parciales[f.codigo]),
         ];
-        final visibles = [
-          for (final f in filtradas)
+        // Si la propuesta sale de un escenario: la lista arranca reducida a sus
+        // familias (y a las que el usuario marque de mas, etiquetadas).
+        final delEscenario =
+            estado.cambiosTipo?.familias.toSet() ?? const <int>{};
+        final hayArranque = enLote && delEscenario.isNotEmpty;
+        final delEscenarioPresentes = {
+          for (final f in filas)
+            if (delEscenario.contains(f.codigo)) f.codigo,
+        };
+        final soloEscenario = hayArranque && _soloEscenario;
+        final candidatas =
+            soloEscenario
+                ? [
+                  for (final f in filtradas)
+                    if (delEscenarioPresentes.contains(f.codigo) ||
+                        _marcadas.contains(f.codigo))
+                      f,
+                ]
+                : filtradas;
+
+        final visiblesSinOrden = [
+          for (final f in candidatas)
             if (_vista.deja(f) &&
                 (!enLote || !_soloEscritas || _escrita(f)) &&
                 (verSolo == null ||
                     (_marcadas.contains(f.codigo) && _estado(f) == verSolo)))
               f,
         ];
-        int cuantas(_Vista v) => filtradas.where(v.deja).length;
+        // Sin el interruptor, las marcadas del escenario van arriba, ancladas.
+        final ancladas = [
+          if (hayArranque && !soloEscenario)
+            for (final f in visiblesSinOrden)
+              if (f.activa &&
+                  delEscenarioPresentes.contains(f.codigo) &&
+                  _marcadas.contains(f.codigo))
+                f,
+        ];
+        final visibles =
+            ancladas.isEmpty
+                ? visiblesSinOrden
+                : [
+                  ...ancladas,
+                  for (final f in visiblesSinOrden)
+                    if (!ancladas.contains(f)) f,
+                ];
+        int cuantas(_Vista v) => candidatas.where(v.deja).length;
 
         final cargadas = porCodigo.length;
         final listas = porCodigo.values.fold<int>(0, (s, a) => s + a.lineas);
@@ -628,6 +711,9 @@ class _ArmadoPasoFamiliasState extends ConsumerState<ArmadoPasoFamilias> {
           onMarcar: _alternarMarca,
           onAbrir: _abrir,
           onVerArticulos: _verArticulos,
+          agregadas:
+              hayArranque ? _marcadas.difference(delEscenario) : const <int>{},
+          anclar: ancladas.length,
         );
         Widget barraAcciones() => BarraAccionesLote(
           aire: widget.aire,
@@ -752,13 +838,41 @@ class _ArmadoPasoFamiliasState extends ConsumerState<ArmadoPasoFamilias> {
               child: PanelAlcance(
                 compacto: chico,
                 filtro: _alcance,
-                onCambio: (f) => setState(() => _alcance = f),
+                onCambio:
+                    (f) => setState(() {
+                      if (_cambiaFiltroPrincipal(_alcance, f)) _alFiltrar();
+                      _alcance = f;
+                    }),
                 grupos: grupos,
                 proveedores: proveedoresAlcance,
                 tiposPara: tiposPara,
                 resultado: alcance,
                 busqueda: _busqueda,
-                onBusqueda: (t) => setState(() => _busqueda = t),
+                onBusqueda:
+                    (t) => setState(() {
+                      if (t.trim().isNotEmpty) _alFiltrar();
+                      _busqueda = t;
+                    }),
+                escenario:
+                    hayArranque
+                        ? (
+                          etiqueta:
+                              'Solo las del escenario (${delEscenarioPresentes.length})',
+                          activo: _soloEscenario,
+                          onCambio: _cambiarSoloEscenario,
+                          nota:
+                              soloEscenario
+                                  ? 'Mostrando ${delEscenarioPresentes.length} '
+                                      '${delEscenarioPresentes.length == 1 ? 'familia' : 'familias'} '
+                                      'del escenario ${estado.cambiosTipo!.nombre}. '
+                                      'Para agregar otra, apague el filtro o busque.'
+                                  : _apagadoSolo
+                                  ? 'Se apagó «Solo las del escenario» porque usó la '
+                                      'búsqueda o un filtro. Las familias marcadas se '
+                                      'conservan.'
+                                  : null,
+                        )
+                        : null,
                 // En el telefono el campo es angosto: la pista corta no se corta.
                 pistaBusqueda:
                     chico

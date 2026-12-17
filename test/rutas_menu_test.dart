@@ -115,6 +115,8 @@ void main() {
     AppConstants.rutaHexAsignacion: 'HexAsignacionScreen',
     // Préstamo de vehículos: 'Responsables' (padre 124, el de VerSolicitud), sql/2026-11-24_tpre_03_vistas.sql.
     AppConstants.rutaPrestamoResponsables: 'ResponsablesPrestamoScreen',
+    // Escenario de tipos (precios): su fila de tb_vista la crea el SQL del módulo.
+    AppConstants.rutaPreciosEscenario: 'EscenarioTipoScreen',
     // Limpieza (tlmp): solo Configuración está en el menú (modTareas, 87); marcar y revisar se abren desde Mis tareas.
     AppConstants.rutaLimpiezaConfig: 'LimpiezaConfigScreen',
   };

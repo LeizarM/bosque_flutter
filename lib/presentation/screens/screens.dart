@@ -75,6 +75,7 @@ export 'package:bosque_flutter/presentation/screens/precios/precios_screen.dart'
 export 'package:bosque_flutter/presentation/screens/precios/listas_precio_screen.dart';
 export 'package:bosque_flutter/presentation/screens/precios/catalogos_precios_screen.dart';
 export 'package:bosque_flutter/presentation/screens/precios/parametros_precios_screen.dart';
+export 'package:bosque_flutter/presentation/screens/precios/escenario_tipo_screen.dart';
 export 'package:bosque_flutter/presentation/screens/precios/porcentajes_screen.dart';
 // Modulo de garantias de cobranza (tcbr): reemplaza a tcbrGarantia/garantia.xhtml.
 export 'package:bosque_flutter/presentation/screens/garantias/garantias_screen.dart';
@@ -98,7 +99,7 @@ export 'package:bosque_flutter/presentation/screens/talonarios/talonarios_entreg
 export 'package:bosque_flutter/presentation/screens/talonarios/talonarios_catalogos_screen.dart';
 export 'package:bosque_flutter/presentation/screens/indemnizacion/indemnizacion_screen.dart';
 export 'package:bosque_flutter/presentation/screens/aguinaldos/aguinaldos_screen.dart';
-// export 'package:bosque_flutter/presentation/screens/incremento_salarial/incremento_salarial_screen.dart';
+export 'package:bosque_flutter/presentation/screens/incremento_salarial/incremento_salarial_screen.dart';
 // Gestión de vehículos (tac_coche): el CRUD del catálogo de coches por sucursal.
 export 'package:bosque_flutter/presentation/screens/catalogo-coches/catalogo_coches_screen.dart';
 // Archivo de documentos (tarc_*): cajas del archivo físico, contenido y fotos.

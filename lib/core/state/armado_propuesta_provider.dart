@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:bosque_flutter/core/state/precios_provider.dart';
+import 'package:bosque_flutter/core/state/propuesta_tipo_provider.dart';
 import 'package:bosque_flutter/core/ui/mensajes_usuario.dart';
 import 'package:bosque_flutter/domain/entities/armado_propuesta_entity.dart';
 import 'package:bosque_flutter/domain/entities/articulo_propuesto_entity.dart';
@@ -44,6 +45,36 @@ enum PasoArmado {
   final String etiqueta;
 }
 
+/// Los cambios de tipo de un escenario que viajan con la propuesta que se va a
+/// armar: "Armar propuesta nueva con estos cambios" de la pestana Escenario.
+@immutable
+class ArranqueCambiosTipo {
+  const ArranqueCambiosTipo({
+    required this.nombre,
+    required this.cambios,
+    required this.familias,
+    this.sinFamilia = 0,
+  });
+
+  /// El escenario de donde salen los cambios.
+  final String nombre;
+
+  /// Cuantos gramajes cambian.
+  final int cambios;
+
+  /// Las familias que toca el cruce (codigo de familia), ya preseleccionadas.
+  final List<int> familias;
+
+  /// Filas del cruce sin familia en Bosque: se ignoran.
+  final int sinFamilia;
+}
+
+/// El arranque pendiente: la pestana Escenario lo deja aqui y el asistente lo
+/// toma y lo limpia al abrirse. Asi no se arrastra estado viejo con rutas fijas.
+final arranqueCambiosTipoProvider = StateProvider<ArranqueCambiosTipo?>(
+  (ref) => null,
+);
+
 /// Largos de `tpr_propuesta`: titulo varchar(200), obs varchar(250).
 const int largoMaximoTitulo = 200;
 const int largoMaximoObs = 250;
@@ -62,6 +93,11 @@ class EstadoArmado {
     this.errorFletes,
     this.paso = PasoArmado.datos,
     this.ocupado = false,
+    this.cambiosTipo,
+    this.preseleccion = const <int>[],
+    this.tipoIncluido = false,
+    this.incluyendoTipo = false,
+    this.errorTipo,
   });
 
   /// Null mientras la propuesta no existe.
@@ -87,6 +123,23 @@ class EstadoArmado {
 
   /// Hay una escritura en vuelo: los botones que escriben se deshabilitan.
   final bool ocupado;
+
+  /// Cambios de tipo de un escenario que se incluyen al guardar por primera
+  /// vez. Null si la propuesta no sale de un escenario.
+  final ArranqueCambiosTipo? cambiosTipo;
+
+  /// Familias que el paso de familias marca al abrirse; lo consume una vez.
+  final List<int> preseleccion;
+
+  /// `/incluir` ya salio bien.
+  final bool tipoIncluido;
+  final bool incluyendoTipo;
+
+  /// El error del servidor al incluir; la propuesta ya existe y se reintenta.
+  final String? errorTipo;
+
+  /// Faltan por incluir cambios de tipo y la propuesta es por familia.
+  bool get llevaCambiosTipo => cambiosTipo != null && esPorFamilia;
 
   bool get existe => idPropuesta != null;
 
@@ -152,6 +205,11 @@ class EstadoArmado {
     PasoArmado? paso,
     bool? ocupado,
     bool limpiarErrorFletes = false,
+    List<int>? preseleccion,
+    bool? tipoIncluido,
+    bool? incluyendoTipo,
+    String? errorTipo,
+    bool limpiarErrorTipo = false,
   }) => EstadoArmado(
     idPropuesta: idPropuesta ?? this.idPropuesta,
     tipo: tipo ?? this.tipo,
@@ -164,6 +222,11 @@ class EstadoArmado {
     errorFletes: limpiarErrorFletes ? null : (errorFletes ?? this.errorFletes),
     paso: paso ?? this.paso,
     ocupado: ocupado ?? this.ocupado,
+    cambiosTipo: cambiosTipo,
+    preseleccion: preseleccion ?? this.preseleccion,
+    tipoIncluido: tipoIncluido ?? this.tipoIncluido,
+    incluyendoTipo: incluyendoTipo ?? this.incluyendoTipo,
+    errorTipo: limpiarErrorTipo ? null : (errorTipo ?? this.errorTipo),
   );
 }
 
@@ -191,8 +254,65 @@ class ArmadoNotifier extends StateNotifier<EstadoArmado> {
 
   /// Un alta: los fletes arrancan con los de la última propuesta por familia.
   Future<void> iniciarNueva() async {
-    state = const EstadoArmado(cargandoFletes: true);
+    // Toma el arranque pendiente (si lo hay) y lo limpia: la proxima propuesta
+    // nueva no hereda los cambios de tipo de esta.
+    final arranque = _ref.read(arranqueCambiosTipoProvider);
+    if (arranque != null) {
+      _ref.read(arranqueCambiosTipoProvider.notifier).state = null;
+    }
+    _tipoIntentado = false;
+    state = EstadoArmado(
+      cargandoFletes: true,
+      cambiosTipo: arranque,
+      preseleccion: arranque?.familias ?? const <int>[],
+    );
     await _cargarFletes();
+  }
+
+  /// El paso de familias ya marco la preseleccion: no la vuelve a aplicar.
+  void consumirPreseleccion() {
+    if (state.preseleccion.isNotEmpty) {
+      state = state.copyWith(preseleccion: const <int>[]);
+    }
+  }
+
+  /// `/incluir` se llama UNA vez por asistente, al nacer la propuesta.
+  bool _tipoIntentado = false;
+
+  Future<void> _incluirTipoAlNacer(BigInt id) async {
+    final t = state.cambiosTipo;
+    if (t == null || !state.esPorFamilia || _tipoIntentado) return;
+    _tipoIntentado = true;
+    await _incluirTipo(id, t);
+  }
+
+  /// Vuelve a pedir `/incluir` cuando fallo: la propuesta ya existe.
+  Future<void> reintentarIncluirTipo() async {
+    final id = state.idPropuesta;
+    final t = state.cambiosTipo;
+    if (id == null || t == null || state.tipoIncluido || state.incluyendoTipo) {
+      return;
+    }
+    await _incluirTipo(id, t);
+  }
+
+  Future<void> _incluirTipo(BigInt id, ArranqueCambiosTipo t) async {
+    state = state.copyWith(incluyendoTipo: true, limpiarErrorTipo: true);
+    try {
+      await _repo.incluirCambiosTipo(idPropuesta: id, nombre: t.nombre);
+      _ref.invalidate(cambiosTipoPropuestaProvider(id));
+      _ref.invalidate(cruceEscenarioProvider);
+      if (mounted) {
+        state = state.copyWith(incluyendoTipo: false, tipoIncluido: true);
+      }
+    } catch (e) {
+      if (mounted) {
+        state = state.copyWith(
+          incluyendoTipo: false,
+          errorTipo: textoParaUsuario(e),
+        );
+      }
+    }
   }
 
   /// Una propuesta pendiente que se sigue armando. Arranca en el paso de
@@ -314,6 +434,7 @@ class ArmadoNotifier extends StateNotifier<EstadoArmado> {
         idPropuesta: r.idPropuesta,
         fletesGuardados: state.fletes,
       );
+      await _incluirTipoAlNacer(r.idPropuesta!);
     }
     return r;
   });
@@ -383,6 +504,9 @@ class ArmadoNotifier extends StateNotifier<EstadoArmado> {
           id = r.idPropuesta;
           if (mounted) {
             state = state.copyWith(idPropuesta: id, fletesGuardados: fletes);
+            // La propuesta ya existe: se incluyen los cambios de tipo una vez,
+            // aunque una tanda posterior falle.
+            await _incluirTipoAlNacer(id);
           }
         }
         familias += r.familiasRecalculadas;

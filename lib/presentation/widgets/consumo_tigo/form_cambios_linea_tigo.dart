@@ -1,5 +1,10 @@
 import 'dart:async';
 import 'package:bosque_flutter/core/state/consumo_tigo_provider.dart';
+import 'package:bosque_flutter/core/ui/aviso.dart';
+import 'package:bosque_flutter/core/ui/confirmacion.dart';
+import 'package:bosque_flutter/core/ui/estados_vista.dart';
+import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
+import 'package:bosque_flutter/presentation/widgets/consumo_tigo/piezas_tigo.dart';
 import 'package:bosque_flutter/core/utils/responsive_utils_bosque.dart';
 import 'package:bosque_flutter/domain/entities/cambio_tigo_entity.dart';
 import 'package:flutter/material.dart';
@@ -31,7 +36,13 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
   final _formKey = GlobalKey<FormState>();
 
   final _telefonoController = TextEditingController();
+
+  /// Motivo del cambio: se queda en tTigoCambiosLinea.
   final _descripcionController = TextEditingController();
+
+  /// Descripción de la línea en factura: el SP la lleva a tTigoSocios cuando
+  /// el destino es externo. Vacía = se conserva la actual.
+  final _descripcionLineaController = TextEditingController();
   final _buscadorDestinoController = TextEditingController();
   final _nuevoExternoController = TextEditingController();
 
@@ -41,6 +52,9 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
   Timer? _debounceDestino;
   bool _isEditing = false;
   bool _modoNuevoExterno = false;
+
+  /// Se intentó guardar sin elegir destino.
+  bool _faltaDestino = false;
 
   // ── FIX Bug 1: guardar tipoSocio del ORIGEN por separado ──
   // En modo edición el cambioEditar.tipoSocio es del destino, no del origen.
@@ -59,6 +73,7 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
       _periodoSeleccionado = c.periodoCobrado;
       _telefonoController.text = c.telefono;
       _descripcionController.text = c.descripcion;
+      _descripcionLineaController.text = c.descripcionLinea;
 
       // FIX Bug 1: en edición, detectar tipo de origen por codTelefono/codCuenta
       // Si tiene codTelefono → origen era EMPLEADO
@@ -81,15 +96,63 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
       _codCuentaOrigen = widget.origenItem?.codCuenta ?? 0;
     }
 
+    _telefonoInicial = _telefonoController.text;
+    _descripcionInicial = _descripcionController.text;
+    _descripcionLineaInicial = _descripcionLineaController.text;
+    _periodoInicial = _periodoSeleccionado;
+    // Los campos de texto no hacen setState al escribir; sin esto la guardia
+    // de salida no se enteraría de que hay algo que perder.
+    for (final c in [
+      _telefonoController,
+      _descripcionController,
+      _descripcionLineaController,
+      _nuevoExternoController,
+    ]) {
+      c.addListener(_revisarCambios);
+    }
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(cambiosTigoProvider.notifier).cargarDestinos();
     });
+  }
+
+  late final String _telefonoInicial;
+  late final String _descripcionInicial;
+  late final String _descripcionLineaInicial;
+  late final String? _periodoInicial;
+  bool _hayCambios = false;
+
+  /// Asignar un número SIN ASIGNAR no crea un cambio: no hay motivo que
+  /// guardar, solo la descripción de la línea.
+  bool get _esSinAsignar => widget.origenItem?.tipoSocio == 'SIN ASIGNAR';
+
+  /// La línea puede terminar en tTigoSocios: destino externo, o un empleado
+  /// que ya tiene corporativo (quedaría como externo referente).
+  bool get _destinoPuedeSerExterno {
+    final d = _destinoSeleccionado;
+    if (d == null) return false;
+    return d.tipoSocio == 'EXTERNO' || d.telefono.isNotEmpty;
+  }
+
+  /// ¿Hay algo distinto de lo que se abrió? Decide si cerrar pregunta antes.
+  bool _calcularHayCambios() =>
+      _destinoSeleccionado != null ||
+      _nuevoExternoController.text.trim().isNotEmpty ||
+      _telefonoController.text != _telefonoInicial ||
+      _descripcionController.text != _descripcionInicial ||
+      _descripcionLineaController.text != _descripcionLineaInicial ||
+      _periodoSeleccionado != _periodoInicial;
+
+  void _revisarCambios() {
+    final ahora = _calcularHayCambios();
+    if (ahora != _hayCambios && mounted) setState(() => _hayCambios = ahora);
   }
 
   @override
   void dispose() {
     _telefonoController.dispose();
     _descripcionController.dispose();
+    _descripcionLineaController.dispose();
     _buscadorDestinoController.dispose();
     _nuevoExternoController.dispose();
     _debounceDestino?.cancel();
@@ -109,12 +172,8 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
     ).unfocus(); // Ocultar teclado y quitar foco antes de dialog
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_destinoSeleccionado == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Debe seleccionar un destino.'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      // En un diálogo el SnackBar queda tapado: se avisa junto al buscador.
+      setState(() => _faltaDestino = true);
       return;
     }
 
@@ -127,13 +186,8 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
         context: context,
         builder:
             (ctx) => AlertDialog(
-              title: Row(
-                children: [
-                  Icon(Icons.swap_horiz, color: Colors.blue[700]),
-                  const SizedBox(width: 8),
-                  const Flexible(child: Text('¿Cómo desea reasignar?')),
-                ],
-              ),
+              icon: const Icon(Icons.swap_horiz),
+              title: const Text('¿Cómo se reasigna la línea?'),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,12 +195,9 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
                   Text(
                     '${_destinoSeleccionado!.nombreCompleto.trim()} '
                     'ya tiene el corporativo ${_destinoSeleccionado!.telefono}.',
-                    style: const TextStyle(fontWeight: FontWeight.w500),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: Esp.l),
                   _opcionReasignacion(
-                    ctx: ctx,
-                    color: Colors.blue,
                     icon: Icons.swap_horiz,
                     titulo: 'Intercambio de corporativo',
                     subtitulo:
@@ -157,10 +208,8 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
                       _guardarCambio(tipoSocioDestino: 'EMPLEADO');
                     },
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: Esp.s),
                   _opcionReasignacion(
-                    ctx: ctx,
-                    color: Colors.green,
                     icon: Icons.person_outline,
                     titulo: 'Agregar como externo referente',
                     subtitulo:
@@ -174,10 +223,9 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
                 ],
               ),
               actions: [
-                TextButton.icon(
+                TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  icon: const Icon(Icons.close, color: Colors.red),
-                  label: const Text('Cancelar'),
+                  child: const Text('Cancelar'),
                 ),
               ],
             ),
@@ -188,47 +236,41 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
     _guardarCambio(tipoSocioDestino: _destinoSeleccionado!.tipoSocio);
   }
 
+  /// Una de las dos maneras de reasignar. Las dos opciones son igual de
+  /// válidas, así que van iguales (contorno del tema); antes una era azul y
+  /// otra verde, como si una fuera "la buena".
   Widget _opcionReasignacion({
-    required BuildContext ctx,
-    required MaterialColor color,
     required IconData icon,
     required String titulo,
     required String subtitulo,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: color[50],
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color[300]!),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: color[700]),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    titulo,
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: color[800],
-                    ),
-                  ),
-                  Text(
-                    subtitulo,
-                    style: TextStyle(fontSize: 12, color: color[600]),
-                  ),
-                ],
+    final cs = Theme.of(context).colorScheme;
+    return Material(
+      color: cs.surfaceContainerLow,
+      shape: contornoSuperficie(cs),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(Esp.m),
+          child: Row(
+            children: [
+              Icon(icon, color: cs.primary),
+              const SizedBox(width: Esp.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(titulo, style: context.tituloSeccion()),
+                    const SizedBox(height: Esp.xs),
+                    Text(subtitulo, style: context.apagado()),
+                  ],
+                ),
               ),
-            ),
-          ],
+              Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
+            ],
+          ),
         ),
       ),
     );
@@ -243,7 +285,14 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
       periodoCobrado: _periodoSeleccionado!,
       codEmpleado: _destinoSeleccionado!.codEmpleado,
       nombreCompleto: _destinoSeleccionado!.nombreCompleto,
-      descripcion: _descripcionController.text.trim(),
+      // Motivo: solo existe cuando se registra un cambio.
+      descripcion: _esSinAsignar ? '' : _descripcionController.text.trim(),
+      // Descripción en factura: solo si la línea termina en tTigoSocios.
+      descripcionLinea:
+          _destinoPuedeSerExterno &&
+                  (tipoSocioDestino == 'EXTERNO' || _esSinAsignar)
+              ? _descripcionLineaController.text.trim()
+              : '',
       tipoSocio: tipoSocioDestino,
       // FIX: usar los valores guardados del origen, no calcularlos desde tipoSocio
       codCuenta: _tipoSocioOrigen == 'EXTERNO' ? _codCuentaOrigen : 0,
@@ -257,7 +306,18 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
   Widget build(BuildContext context) {
     final isDesktop = ResponsiveUtilsBosque.isDesktop(context);
 
+    // _destinoSeleccionado y el período cambian con setState: se recalcula
+    // aquí; los campos de texto avisan por su listener.
+    _hayCambios = _calcularHayCambios();
+
     // FIX Bug 4: reducir padding en web para que el formulario sea más compacto
+    return GuardiaDeSalida(
+      hayCambios: _hayCambios,
+      child: _cuerpo(context, isDesktop),
+    );
+  }
+
+  Widget _cuerpo(BuildContext context, bool isDesktop) {
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 580),
@@ -282,21 +342,19 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
   }
 
   Widget _buildHeader(BuildContext context) {
+    // Del tema: editar y registrar no son estados distintos, no llevan color
+    // propio (antes naranja y azul).
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Icon(
-          _isEditing ? Icons.edit : Icons.swap_horiz,
-          color: _isEditing ? Colors.orange[800] : Colors.blue[800],
-          size: 26,
+          _isEditing ? Icons.edit_outlined : Icons.swap_horiz,
+          color: Theme.of(context).colorScheme.primary,
         ),
-        const SizedBox(width: 10),
-        Text(
-          _isEditing ? 'Editar Cambio' : 'Registrar Cambio de Línea',
-          style: ResponsiveUtilsBosque.getTitleStyle(context)?.copyWith(
-            color: _isEditing ? Colors.orange[800] : Colors.blue[800],
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
+        const SizedBox(width: Esp.m),
+        Expanded(
+          child: Text(
+            _isEditing ? 'Editar cambio de línea' : 'Registrar cambio de línea',
+            style: Theme.of(context).textTheme.titleLarge,
           ),
         ),
       ],
@@ -337,97 +395,81 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
 
           const SizedBox(height: 8),
           _buildSelectorDestino(),
-          const SizedBox(height: 8),
-          _buildDescripcionInput(),
+          if (!_esSinAsignar) ...[
+            const SizedBox(height: Esp.s),
+            _campoTexto(
+              controller: _descripcionController,
+              etiqueta: 'Motivo del cambio (opcional)',
+              pista: 'Ej: Retiro, cambio de sucursal…',
+              icono: Icons.notes_outlined,
+              maximo: 100,
+            ),
+          ],
+          if (_destinoPuedeSerExterno) ...[
+            const SizedBox(height: Esp.s),
+            _campoTexto(
+              controller: _descripcionLineaController,
+              etiqueta: 'Descripción en factura (opcional)',
+              pista: 'Ej: LIBRE, ARQUITECTA PAOLA TORRICO…',
+              ayuda:
+                  'Quién usa la línea. Si lo dejas vacío se mantiene la actual.',
+              icono: Icons.label_outline,
+              maximo: 50,
+            ),
+          ],
         ],
+      ),
+    );
+  }
+
+  /// Recuadro neutro de "de quién es hoy la línea". El tipo va como etiqueta,
+  /// no como color del recuadro.
+  Widget _recuadroOrigen({
+    required String titulo,
+    required String nombre,
+    Widget? pie,
+  }) {
+    final cs = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: cs.surfaceContainerLow,
+        shape: contornoSuperficie(cs),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(Esp.m),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(titulo, style: context.apagado()),
+            const SizedBox(height: Esp.xs),
+            Text(nombre, style: context.tituloSeccion()),
+            if (pie != null) ...[const SizedBox(height: Esp.s), pie],
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildInfoOrigen() {
     final origen = widget.origenItem!;
-    final esEmpleado = origen.tipoSocio == 'EMPLEADO';
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: esEmpleado ? Colors.blue[50] : Colors.green[50],
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: esEmpleado ? Colors.blue[200]! : Colors.green[200]!,
-        ),
-      ),
-      child: Row(
+    return _recuadroOrigen(
+      titulo: 'Línea de',
+      nombre: origen.nombreCompleto.trim(),
+      pie: Wrap(
+        spacing: Esp.s,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Icon(
-            esEmpleado ? Icons.person : Icons.person_outline,
-            color: esEmpleado ? Colors.blue[700] : Colors.green[700],
-            size: 20,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Origen: ${origen.nombreCompleto.trim()}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                  ),
-                ),
-                Text(
-                  '${origen.tipoSocio} | 📞 ${origen.telefono}',
-                  style: TextStyle(
-                    color: esEmpleado ? Colors.blue[700] : Colors.green[700],
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          etiquetaTipoSocio(origen.tipoSocio),
+          Text(origen.telefono, style: context.numero()),
         ],
       ),
     );
   }
 
-  Widget _buildInfoOrigenPermanente() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.grey[100],
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey[300]!),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.info_outline, color: Colors.grey[600], size: 18),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Origen original',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: Colors.grey[600],
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Text(
-                  widget.cambioEditar!.nombreOrigen,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildInfoOrigenPermanente() => _recuadroOrigen(
+    titulo: 'Titular antes del cambio',
+    nombre: widget.cambioEditar!.nombreOrigen,
+  );
 
   Widget _buildPeriodoInput() {
     final periodosAsync = ref.watch(periodosFacturaProvider);
@@ -448,25 +490,17 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
                   ? _periodoSeleccionado
                   : (periodos.isNotEmpty ? periodos.first : null),
           decoration: InputDecoration(
-            labelText: 'Período Cobrado',
+            labelText: 'Período en que se aplica',
             prefixIcon: const Icon(Icons.calendar_month, size: 20),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(Esquina.chica),
+            ),
             isDense: true,
-            filled: true,
-            fillColor: Colors.grey[50],
           ),
-          items:
-              periodos
-                  .map(
-                    (p) => DropdownMenuItem(
-                      value: p,
-                      child: Text(
-                        p,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  )
-                  .toList(),
+          items: [
+            for (final p in periodos)
+              DropdownMenuItem(value: p, child: Text(p)),
+          ],
           onChanged: (val) {
             setState(() {
               _periodoSeleccionado = val;
@@ -479,19 +513,14 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
                       : null,
         );
       },
-      loading: () => const Center(child: CircularProgressIndicator()),
+      // Del alto de un campo, para que el formulario no salte al llegar.
+      loading:
+          () => const SizedBox(height: 48, child: LinearProgressIndicator()),
       error:
-          (e, st) => TextFormField(
-            readOnly: true,
-            decoration: InputDecoration(
-              labelText: 'Período Cobrado',
-              hintText: 'Error al cargar periodos',
-              prefixIcon: const Icon(Icons.error, color: Colors.red),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-              isDense: true,
-            ),
+          (e, _) => MensajeError(
+            error: e,
+            compacto: true,
+            onReintentar: () => ref.invalidate(periodosFacturaProvider),
           ),
     );
   }
@@ -501,12 +530,17 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
       controller: _telefonoController,
       readOnly: widget.origenItem != null || _isEditing,
       decoration: InputDecoration(
-        labelText: 'Teléfono Origen',
+        labelText: 'Teléfono',
         prefixIcon: const Icon(Icons.phone, size: 20),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(Esquina.chica),
+        ),
+        // Solo lectura cuando viene de la fila: el relleno del tema lo dice.
         filled: widget.origenItem != null || _isEditing,
         fillColor:
-            (widget.origenItem != null || _isEditing) ? Colors.grey[100] : null,
+            (widget.origenItem != null || _isEditing)
+                ? Theme.of(context).colorScheme.surfaceContainerHighest
+                : null,
         isDense: true,
       ),
       keyboardType: TextInputType.number,
@@ -552,6 +586,7 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
                         )
                         : (_buscadorDestinoController.text.isNotEmpty
                             ? IconButton(
+                              tooltip: 'Borrar búsqueda',
                               icon: const Icon(Icons.clear, size: 18),
                               onPressed: () {
                                 _buscadorDestinoController.clear();
@@ -568,139 +603,70 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
               ),
               onChanged: _onBuscadorDestinoChanged,
             ),
+            if (_faltaDestino)
+              const NotaDelDato(
+                texto:
+                    'Elige a quién pasa la línea: búscalo aquí o registra un nuevo externo.',
+                tono: TonoNota.error,
+              ),
             const SizedBox(height: 8),
 
             // Lista de resultados
             if (state.destinosDisponibles.isNotEmpty)
-              Container(
-                height: 170,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey[300]!),
-                  borderRadius: BorderRadius.circular(10),
+              DecoratedBox(
+                decoration: ShapeDecoration(
+                  shape: contornoSuperficie(
+                    Theme.of(context).colorScheme,
+                  ).copyWith(
+                    borderRadius: BorderRadius.circular(Esquina.chica),
+                  ),
                 ),
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: state.destinosDisponibles.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1),
-                  itemBuilder: (context, index) {
-                    final destino = state.destinosDisponibles[index];
-                    final esEmpleado = destino.tipoSocio == 'EMPLEADO';
-                    final sinNumero = destino.telefono.isEmpty;
-                    final seleccionado =
-                        _destinoSeleccionado?.codEmpleado ==
-                            destino.codEmpleado &&
-                        _destinoSeleccionado?.codCuenta == destino.codCuenta;
-
-                    return ListTile(
-                      dense: true,
-                      selected: seleccionado,
-                      selectedTileColor: Colors.blue[50],
-                      leading: CircleAvatar(
-                        radius: 14,
-                        backgroundColor:
-                            esEmpleado ? Colors.blue[100] : Colors.green[100],
-                        child: Icon(
-                          esEmpleado ? Icons.person : Icons.person_outline,
-                          size: 14,
-                          color:
-                              esEmpleado ? Colors.blue[700] : Colors.green[700],
-                        ),
-                      ),
-                      title: Text(
-                        destino.nombreCompleto.trim(),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      subtitle: Row(
-                        children: [
-                          Text(
-                            sinNumero
-                                ? 'Sin corporativo'
-                                : '📞 ${destino.telefono}',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color:
-                                  sinNumero
-                                      ? Colors.orange[700]
-                                      : Colors.grey[600],
-                            ),
+                child: SizedBox(
+                  height: 200,
+                  child: ListView.separated(
+                    itemCount: state.destinosDisponibles.length,
+                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      final destino = state.destinosDisponibles[index];
+                      final sinNumero = destino.telefono.isEmpty;
+                      return ListTile(
+                        dense: true,
+                        title: Text(destino.nombreCompleto.trim()),
+                        subtitle: Text(
+                          sinNumero ? 'Sin corporativo' : destino.telefono,
+                          style: context.numero(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
-                          const SizedBox(width: 4),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 5,
-                              vertical: 1,
-                            ),
-                            decoration: BoxDecoration(
-                              color:
-                                  esEmpleado
-                                      ? Colors.blue[50]
-                                      : Colors.green[50],
-                              borderRadius: BorderRadius.circular(5),
-                            ),
-                            child: Text(
-                              destino.tipoSocio,
-                              style: TextStyle(
-                                fontSize: 9,
-                                color:
-                                    esEmpleado
-                                        ? Colors.blue[700]
-                                        : Colors.green[700],
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      onTap:
-                          () => setState(() {
-                            _destinoSeleccionado = destino;
-                            // _descripcionController.text = destino.descripcion.isNotEmpty
-                            //     ? destino.descripcion
-                            //     : destino.nombreCompleto.trim().split(' ').first;
-                          }),
-                    );
-                  },
+                        ),
+                        trailing: etiquetaTipoSocio(destino.tipoSocio),
+                        onTap:
+                            () => setState(() {
+                              _destinoSeleccionado = destino;
+                              _faltaDestino = false;
+                            }),
+                      );
+                    },
+                  ),
                 ),
               ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: Esp.m),
 
-            // ── Separador y CTA hacia nuevo externo ──────────────────────
-            Row(
-              children: [
-                Expanded(child: Divider(color: Colors.grey[300])),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Text(
-                    '¿No está en la lista?',
-                    style: TextStyle(fontSize: 11, color: Colors.grey[500]),
-                  ),
-                ),
-                Expanded(child: Divider(color: Colors.grey[300])),
-              ],
-            ),
-            const SizedBox(height: 8),
-
-            // ── Botón para cambiar a modo nuevo externo ───────────────────
-            OutlinedButton.icon(
-              onPressed:
-                  () => setState(() {
-                    _modoNuevoExterno = true;
-                    _destinoSeleccionado = null; // limpia selección previa
-                    _buscadorDestinoController.clear(); // limpia el buscador
-                  }),
-              icon: const Icon(Icons.person_add, size: 18),
-              label: const Text('Registrar nuevo externo'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.green[700],
-                side: BorderSide(color: Colors.green[400]!),
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
+            // ── Salida hacia nuevo externo ──────────────────────────────
+            Text('¿No está en la lista?', style: context.apagado()),
+            const SizedBox(height: Esp.xs),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed:
+                    () => setState(() {
+                      _modoNuevoExterno = true;
+                      _destinoSeleccionado = null; // limpia selección previa
+                      _buscadorDestinoController.clear();
+                    }),
+                icon: const Icon(Icons.person_add_alt, size: 18),
+                label: const Text('Registrar nuevo externo'),
               ),
             ),
           ],
@@ -711,163 +677,158 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
         // Completamente independiente — sin buscador, sin lista
         // ══════════════════════════════════════════════════════════════
         if (_modoNuevoExterno)
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.green[50],
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.green[300]!),
+          DecoratedBox(
+            decoration: ShapeDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerLow,
+              shape: contornoSuperficie(Theme.of(context).colorScheme),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Cabecera con botón de cierre integrado
-                Row(
-                  children: [
-                    Icon(Icons.person_add, color: Colors.green[700], size: 18),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Registrar nuevo externo',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.green[800],
-                        fontSize: 13,
-                      ),
-                    ),
-                    const Spacer(),
-                    InkWell(
-                      borderRadius: BorderRadius.circular(20),
-                      onTap:
-                          () => setState(() {
-                            _modoNuevoExterno = false;
-                            _nuevoExternoController.clear();
-                          }),
-                      child: Padding(
-                        padding: const EdgeInsets.all(4),
-                        child: Icon(
-                          Icons.close,
-                          size: 18,
-                          color: Colors.grey[600],
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(Esp.m, Esp.xs, Esp.xs, Esp.m),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Nuevo externo',
+                          style: context.tituloSeccion(),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-
-                // Campo de nombre — autofocus para flujo ágil
-                TextField(
-                  controller: _nuevoExternoController,
-                  autofocus: true,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: InputDecoration(
-                    labelText: 'Nombre completo',
-                    hintText: 'Ej: JUAN CARLOS MIRANDA',
-                    prefixIcon: const Icon(Icons.badge, size: 18),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    isDense: true,
+                      IconButton(
+                        tooltip: 'Volver a buscar destinatario',
+                        icon: const Icon(Icons.close, size: 18),
+                        onPressed:
+                            () => setState(() {
+                              _modoNuevoExterno = false;
+                              _nuevoExternoController.clear();
+                            }),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 10),
-
-                ElevatedButton.icon(
-                  onPressed: _confirmarNuevoExterno,
-                  icon: const Icon(Icons.check, size: 16),
-                  label: const Text('Confirmar nuevo externo'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green[700],
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 11),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                  Padding(
+                    padding: const EdgeInsets.only(right: Esp.s),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Autofocus: se abrió para escribir el nombre.
+                        TextField(
+                          controller: _nuevoExternoController,
+                          autofocus: true,
+                          textCapitalization: TextCapitalization.characters,
+                          decoration: InputDecoration(
+                            labelText: 'Nombre completo',
+                            hintText: 'Ej: JUAN CARLOS MIRANDA',
+                            prefixIcon: const Icon(Icons.badge, size: 18),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                Esquina.chica,
+                              ),
+                            ),
+                            isDense: true,
+                          ),
+                        ),
+                        const SizedBox(height: Esp.m),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: FilledButton.tonalIcon(
+                            onPressed: _confirmarNuevoExterno,
+                            icon: const Icon(Icons.check, size: 18),
+                            label: const Text('Usar este externo'),
+                          ),
+                        ),
+                        if (_faltaDestino)
+                          const NotaDelDato(
+                            texto:
+                                'Confirma el nuevo externo antes de guardar el cambio.',
+                            tono: TonoNota.error,
+                          ),
+                      ],
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-
-        // Eliminamos el SizedBox() fantasma del destino seleccionado aquí
-        // porque ahora se maneja arriba excluyendo el resto
       ],
     );
   }
 
-  // ── Widget auxiliar extraído ──────────────────────────────────────────────
+  /// El destino elegido: un recuadro con el contorno principal (es la
+  /// selección) y la forma de quitarlo.
   Widget _buildDestinoSeleccionadoCard() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.blue[50],
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.blue[300]!),
+    final cs = Theme.of(context).colorScheme;
+    final destino = _destinoSeleccionado!;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: cs.surfaceContainerLow,
+        shape: contornoSuperficie(cs, color: cs.primary),
       ),
-      child: Row(
-        children: [
-          Icon(Icons.check_circle, color: Colors.blue[700], size: 18),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _destinoSeleccionado!.nombreCompleto.trim(),
-                  style: TextStyle(
-                    color: Colors.blue[800],
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
+      child: Padding(
+        padding: const EdgeInsets.only(left: Esp.m),
+        child: Row(
+          children: [
+            Icon(Icons.check_circle_outline, color: cs.primary, size: 20),
+            const SizedBox(width: Esp.s),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Pasa a', style: context.apagado()),
+                  Text(
+                    destino.nombreCompleto.trim(),
+                    style: context.tituloSeccion(),
                   ),
-                ),
-                Text(
-                  _destinoSeleccionado!.telefono.isNotEmpty
-                      ? '📞 ${_destinoSeleccionado!.telefono}'
-                      : 'Nuevo externo (sin corporativo asignado aún)',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: Colors.blue[600],
-                    fontStyle:
-                        _destinoSeleccionado!.telefono.isEmpty
-                            ? FontStyle.italic
-                            : FontStyle.normal,
+                  Text(
+                    destino.telefono.isNotEmpty
+                        ? destino.telefono
+                        : 'Nuevo externo, todavía sin corporativo',
+                    style: context.apagado(),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.close, size: 16),
-            onPressed: () => setState(() => _destinoSeleccionado = null),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-          ),
-        ],
+            // Área táctil de 48 dp: sin padding cero ni BoxConstraints().
+            IconButton(
+              tooltip: 'Quitar destinatario',
+              icon: const Icon(Icons.close, size: 18),
+              onPressed: () => setState(() => _destinoSeleccionado = null),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildDescripcionInput() {
+  /// Texto libre corto. Acepta acentos, ñ, números y signos básicos; el
+  /// máximo coincide con la columna del SP para que no se trunque al aplicar.
+  Widget _campoTexto({
+    required TextEditingController controller,
+    required String etiqueta,
+    required String pista,
+    required IconData icono,
+    required int maximo,
+    String? ayuda,
+  }) {
     return TextFormField(
-      controller: _descripcionController,
+      controller: controller,
+      maxLength: maximo,
       decoration: InputDecoration(
-        labelText: 'Descripción (opcional)',
-        hintText: 'Ej: MARCELO JAVIER, COMEX, OFICINA...',
-        prefixIcon: const Icon(Icons.description, size: 20),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        labelText: etiqueta,
+        hintText: pista,
+        helperText: ayuda,
+        helperMaxLines: 2,
+        prefixIcon: Icon(icono, size: 20),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(Esquina.chica),
+        ),
         isDense: true,
       ),
       inputFormatters: [
-        FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z\s]')),
+        FilteringTextInputFormatter.allow(
+          RegExp(r"[\p{L}\d\s\-.,/()']", unicode: true),
+        ),
       ],
-      validator: (value) {
-        if (value != null && value.isNotEmpty) {
-          if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(value)) {
-            return 'Solo se permiten letras y espacios.';
-          }
-        }
-        return null;
-      },
     );
   }
 
@@ -876,36 +837,15 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        TextButton.icon(
-          onPressed: widget.onCancel,
-          icon: const Icon(Icons.close, color: Colors.red, size: 18),
-          label: const Text('Cancelar'),
-          style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          ),
-        ),
-        const SizedBox(width: 10),
-        ElevatedButton.icon(
-          onPressed: state.guardando ? null : _handleSubmit,
-          icon:
-              state.guardando
-                  ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                  : Icon(
-                    _isEditing ? Icons.save : Icons.check,
-                    color: Colors.white,
-                    size: 18,
-                  ),
-          label: Text(_isEditing ? 'Actualizar' : 'Guardar'),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: _isEditing ? Colors.orange[800] : Colors.blue[800],
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        TextButton(onPressed: widget.onCancel, child: const Text('Cancelar')),
+        const SizedBox(width: Esp.s),
+        Flexible(
+          child: BotonAccion(
+            etiqueta: _isEditing ? 'Guardar cambios' : 'Registrar cambio',
+            etiquetaOcupado: 'Guardando...',
+            icono: Icons.save_outlined,
+            ocupado: state.guardando,
+            onPressed: _handleSubmit,
           ),
         ),
       ],
@@ -915,11 +855,11 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
   void _confirmarNuevoExterno() {
     final nombre = _nuevoExternoController.text.trim();
     if (nombre.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Ingrese el nombre del nuevo externo.'),
-          backgroundColor: Colors.orange,
-        ),
+      // mostrarAviso: un SnackBar quedaría detrás de este diálogo.
+      mostrarAviso(
+        context,
+        'Escribe el nombre del nuevo externo.',
+        tono: TonoAviso.aviso,
       );
       return;
     }
@@ -940,6 +880,7 @@ class _FormularioCambioLineaState extends ConsumerState<FormularioCambioLinea> {
       );
       //_descripcionController.text = nombre.split(' ').first;
       _modoNuevoExterno = false; // regresa a sección de búsqueda
+      _faltaDestino = false;
       _nuevoExternoController.clear();
       _buscadorDestinoController.clear(); // buscador limpio al volver
     });

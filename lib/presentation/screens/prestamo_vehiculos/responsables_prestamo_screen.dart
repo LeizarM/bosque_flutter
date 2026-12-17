@@ -106,14 +106,6 @@ class ResponsablesPrestamoScreen extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton:
-          puedeEditar
-              ? FloatingActionButton.extended(
-                onPressed: () => _agregar(context, ref),
-                icon: const Icon(Icons.person_add_alt_1),
-                label: const Text('Agregar responsable'),
-              )
-              : null,
       body: LayoutBuilder(
         builder: (context, caja) {
           final ancho = caja.maxWidth;
@@ -127,11 +119,10 @@ class ResponsablesPrestamoScreen extends ConsumerWidget {
                   children: [
                     const NotaDelDato(
                       texto:
-                          'Aprobar solicitudes y entregar o recibir coches son '
-                          'permisos distintos: quien aprueba no es '
-                          'necesariamente quien entrega. Los administradores '
-                          'pueden hacer todo sin estar en esta lista. Siempre '
-                          'debe quedar al menos un aprobador.',
+                          'Aprobar y entregar o recibir coches son permisos '
+                          'distintos. Los administradores pueden todo sin '
+                          'estar en esta lista. Siempre debe quedar al menos '
+                          'un aprobador.',
                     ),
                     if (permisos.hasValue && !puedeEditar)
                       const NotaDelDato(
@@ -165,19 +156,14 @@ class ResponsablesPrestamoScreen extends ConsumerWidget {
                             'coches. Agrega al menos un aprobador.',
                       );
                     }
-                    return ancho >= _anchoTabla
-                        ? _Tabla(
-                          items: items,
-                          puedeEditar: puedeEditar,
-                          onEditar: (r) => _editar(context, ref, r),
-                          onQuitar: (r) => _quitar(context, ref, r),
-                        )
-                        : _Tarjetas(
-                          items: items,
-                          puedeEditar: puedeEditar,
-                          onEditar: (r) => _editar(context, ref, r),
-                          onQuitar: (r) => _quitar(context, ref, r),
-                        );
+                    return _Contenido(
+                      items: items,
+                      ancho: ancho,
+                      puedeEditar: puedeEditar,
+                      onAgregar: () => _agregar(context, ref),
+                      onEditar: (r) => _editar(context, ref, r),
+                      onQuitar: (r) => _quitar(context, ref, r),
+                    );
                   },
                 ),
               ),
@@ -185,6 +171,163 @@ class ResponsablesPrestamoScreen extends ConsumerWidget {
           );
         },
       ),
+    );
+  }
+}
+
+enum _Filtro { todos, aprueban, entregan }
+
+/// Barra de herramientas (buscar, filtrar por permiso y agregar) y la lista.
+/// El botón de agregar vive en la barra, no flota sobre las filas.
+class _Contenido extends StatefulWidget {
+  const _Contenido({
+    required this.items,
+    required this.ancho,
+    required this.puedeEditar,
+    required this.onAgregar,
+    required this.onEditar,
+    required this.onQuitar,
+  });
+
+  final List<ResponsablePrestamoEntity> items;
+  final double ancho;
+  final bool puedeEditar;
+  final VoidCallback onAgregar;
+  final ValueChanged<ResponsablePrestamoEntity> onEditar;
+  final ValueChanged<ResponsablePrestamoEntity> onQuitar;
+
+  @override
+  State<_Contenido> createState() => _ContenidoState();
+}
+
+class _ContenidoState extends State<_Contenido> {
+  String _busqueda = '';
+  _Filtro _filtro = _Filtro.todos;
+
+  List<ResponsablePrestamoEntity> get _visibles {
+    final q = _busqueda.trim().toLowerCase();
+    return widget.items.where((r) {
+      if (_filtro == _Filtro.aprueban && !r.puedeAprobar) return false;
+      if (_filtro == _Filtro.entregan && !r.puedeEntregar) return false;
+      return q.isEmpty || r.nombreCompleto.toLowerCase().contains(q);
+    }).toList()
+      // Los aprobadores primero, y por nombre dentro de cada grupo.
+      ..sort(
+        (a, b) =>
+            a.puedeAprobar == b.puedeAprobar
+                ? a.nombreCompleto.compareTo(b.nombreCompleto)
+                : (a.puedeAprobar ? -1 : 1),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final todos = widget.items;
+    final visibles = _visibles;
+    final chico = widget.ancho < _anchoTabla;
+    final aprueban = todos.where((r) => r.puedeAprobar).length;
+    final entregan = todos.where((r) => r.puedeEntregar).length;
+
+    final buscador = TextField(
+      onChanged: (v) => setState(() => _busqueda = v),
+      decoration: const InputDecoration(
+        hintText: 'Buscar por nombre',
+        prefixIcon: Icon(Icons.search, size: 18),
+        border: OutlineInputBorder(),
+        isDense: true,
+      ),
+    );
+    final filtros = Wrap(
+      spacing: Esp.s,
+      runSpacing: Esp.xs,
+      children: [
+        ChoiceChip(
+          label: Text('Todos (${todos.length})'),
+          selected: _filtro == _Filtro.todos,
+          onSelected: (_) => setState(() => _filtro = _Filtro.todos),
+        ),
+        ChoiceChip(
+          label: Text('Aprueban ($aprueban)'),
+          selected: _filtro == _Filtro.aprueban,
+          onSelected: (_) => setState(() => _filtro = _Filtro.aprueban),
+        ),
+        ChoiceChip(
+          label: Text('Entregan y reciben ($entregan)'),
+          selected: _filtro == _Filtro.entregan,
+          onSelected: (_) => setState(() => _filtro = _Filtro.entregan),
+        ),
+      ],
+    );
+    final agregar =
+        widget.puedeEditar
+            ? FilledButton.icon(
+              onPressed: widget.onAgregar,
+              icon: const Icon(Icons.person_add_alt_1),
+              label: const Text('Agregar responsable'),
+            )
+            : null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Esp.l, 0, Esp.l, Esp.s),
+          child:
+              chico
+                  ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      buscador,
+                      const SizedBox(height: Esp.s),
+                      filtros,
+                      if (agregar != null) ...[
+                        const SizedBox(height: Esp.s),
+                        agregar,
+                      ],
+                    ],
+                  )
+                  : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: SizedBox(width: 280, child: buscador),
+                            ),
+                          ),
+                          if (agregar != null) agregar,
+                        ],
+                      ),
+                      const SizedBox(height: Esp.s),
+                      filtros,
+                    ],
+                  ),
+        ),
+        Expanded(
+          child:
+              visibles.isEmpty
+                  ? const MensajeVacio(
+                    icono: Icons.search_off,
+                    titulo: 'Nadie coincide',
+                    detalle: 'Cambia la búsqueda o el filtro para ver a los demás.',
+                  )
+                  : chico
+                  ? _Tarjetas(
+                    items: visibles,
+                    puedeEditar: widget.puedeEditar,
+                    onEditar: widget.onEditar,
+                    onQuitar: widget.onQuitar,
+                  )
+                  : _Tabla(
+                    items: visibles,
+                    puedeEditar: widget.puedeEditar,
+                    onEditar: widget.onEditar,
+                    onQuitar: widget.onQuitar,
+                  ),
+        ),
+      ],
     );
   }
 }
@@ -325,8 +468,7 @@ class _Tarjetas extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = context.cs;
     return ListView.separated(
-      // Deja sitio al botón flotante para que no tape la última tarjeta.
-      padding: const EdgeInsets.fromLTRB(Esp.l, 0, Esp.l, 88),
+      padding: const EdgeInsets.fromLTRB(Esp.l, 0, Esp.l, Esp.l),
       itemCount: items.length,
       separatorBuilder: (_, __) => const SizedBox(height: Esp.s),
       itemBuilder: (_, i) {

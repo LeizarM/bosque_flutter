@@ -619,7 +619,6 @@ class _UsuariosHomeScreenState extends ConsumerState<UsuariosHomeScreen> {
                         children: [
                           Expanded(
                             child: Scrollbar(
-                              thumbVisibility: true,
                               child: SingleChildScrollView(
                                 scrollDirection: Axis.vertical,
                                 child: SingleChildScrollView(

@@ -29,6 +29,12 @@ class TtkBingoEntity {
 
   /// Cómo se desempata si hay más de un ganador; se ve en la pantalla en vivo.
   final String? reglaEmpate;
+
+  /// Pantalla pública: matriz de bolillos, fotos de ganadores y juego mostrado
+  /// (null = el que se juega).
+  final bool verTablero;
+  final bool verGanadores;
+  final int? nroJuegoPantalla;
   final String estado;
   final String estadoTexto;
   final int? nroGeneracion;
@@ -76,6 +82,9 @@ class TtkBingoEntity {
     this.modalidadTexto = '',
     this.conAviso = false,
     this.reglaEmpate,
+    this.verTablero = true,
+    this.verGanadores = true,
+    this.nroJuegoPantalla,
     this.estado = '',
     this.estadoTexto = '',
     this.nroGeneracion,
@@ -145,6 +154,9 @@ class TtkBingoEntity {
     modalidadTexto: modalidadTexto,
     conAviso: conAviso ?? this.conAviso,
     reglaEmpate: reglaEmpate ?? this.reglaEmpate,
+    verTablero: verTablero,
+    verGanadores: verGanadores,
+    nroJuegoPantalla: nroJuegoPantalla,
     estado: estado,
     estadoTexto: estadoTexto,
     nroGeneracion: nroGeneracion,

@@ -33,7 +33,6 @@ GramajeTipoEntity _fila(int grupo, String nombre, double g, String tipo) =>
       idTipoBase: BigInt.one,
       tipoBase: tipo,
       movido: false,
-      movible: false,
       candado: true,
       motivo: '',
       estado: 1,
@@ -375,7 +374,6 @@ void main() {
         'idTipoBase': 1,
         'tipoBase': 'LIVIANO',
         'movido': 0,
-        'movible': true,
         'candado': 'true',
         'motivo': null,
         'estado': 1,
@@ -388,7 +386,6 @@ void main() {
       expect(e.idGramajeTipo, BigInt.from(7));
       expect(e.idGrpFamiliaSap, BigInt.from(8));
       expect(e.movido, isFalse);
-      expect(e.movible, isTrue);
       expect(e.candado, isTrue);
       expect(e.motivo, '');
       expect(e.articulos, 14);

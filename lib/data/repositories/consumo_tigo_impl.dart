@@ -1,9 +1,12 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:bosque_flutter/core/constants/app_constants.dart';
 import 'package:bosque_flutter/core/network/dio_client.dart';
 import 'package:bosque_flutter/core/utils/console_log.dart';
 import 'package:bosque_flutter/data/models/cambio_tigo_model.dart';
+import 'package:bosque_flutter/data/models/carga_factura_tigo_model.dart';
+import 'package:bosque_flutter/domain/entities/carga_factura_tigo_entity.dart';
 import 'package:bosque_flutter/data/models/chip_tigo_model.dart';
 import 'package:bosque_flutter/data/models/factura_tigo_model.dart';
 import 'package:bosque_flutter/data/models/socios_tigo_model.dart';
@@ -17,8 +20,6 @@ import 'package:bosque_flutter/domain/entities/tigo_ejecutado_entity.dart';
 import 'package:bosque_flutter/domain/entities/tipo_renovacion_chip_tigo_entity.dart';
 import 'package:bosque_flutter/domain/repositories/Consumo_tigo_repository.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:printing/printing.dart';
 
 class ConsumoTigoImpl implements ConsumoTigoRepository {
   final Dio _dio = DioClient.getInstance();
@@ -53,10 +54,54 @@ class ConsumoTigoImpl implements ConsumoTigoRepository {
       }
     } on DioException catch (e) {
       console('DioException: ${e.response?.data}');
-      throw Exception('Error de conexión: ${e.message}');
-    } catch (e) {
-      console('Error inesperado: $e');
-      throw Exception('Error inesperado: $e');
+      // El controller rechaza el Excel con 400 y explica por qué en `msg`
+      // ("No se encontró la hoja 'DETALLE DEUDA'"): ese texto es lo único que
+      // le dice al usuario qué corregir, así que se lanza tal cual.
+      final data = e.response?.data;
+      if (data is Map) {
+        final msg = data['msg'] ?? data['message'];
+        if (msg is String && msg.trim().isNotEmpty) throw Exception(msg);
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<ResultadoCargaFacturaTigoEntity> cargarFacturaExcel(
+    Uint8List fileBytes,
+    String fileName, {
+    MapeoExcelTigoEntity? mapeo,
+    bool verificar = false,
+    bool recordarFormato = false,
+  }) async {
+    final formData = FormData.fromMap({
+      'file': MultipartFile.fromBytes(fileBytes, filename: fileName),
+      if (mapeo != null) 'mapeo': jsonEncode(MapeoExcelTigoModel.toJson(mapeo)),
+      if (verificar) 'verificar': 'true',
+      if (recordarFormato) 'recordarFormato': 'true',
+    });
+    try {
+      final response = await _dio.post(
+        AppConstants.tigoCargarFacturas,
+        data: formData,
+      );
+      final data = response.data;
+      if (data is Map) {
+        return ResultadoCargaFacturaTigoModel.fromJson(
+          Map<String, dynamic>.from(data),
+        );
+      }
+      throw Exception('Respuesta inesperada al cargar la factura.');
+    } on DioException catch (e) {
+      // 400/500 con cuerpo {ok, msg, ...}: es un resultado, no una caída.
+      final data = e.response?.data;
+      if (data is Map && data.containsKey('ok')) {
+        return ResultadoCargaFacturaTigoModel.fromJson(
+          Map<String, dynamic>.from(data),
+        );
+      }
+      console('DioException al cargar factura Tigo: ${e.response?.data}');
+      rethrow;
     }
   }
 
@@ -78,12 +123,12 @@ class ConsumoTigoImpl implements ConsumoTigoRepository {
       } else {
         return [];
       }
-    } on DioException catch (e) {
-      console('Error al obtener facturaTigo Dio: ${e.message}');
-      return [];
     } catch (e) {
+      // Se relanza: devolver [] hacía que una caída del servidor se viera
+      // como "no hay facturas", y la pantalla nunca llegaba a su estado de
+      // error con "Reintentar". El 204 (sin datos) sigue siendo [] arriba.
       console('Error al obtener facturaTigo: $e');
-      return [];
+      rethrow;
     }
   }
 
@@ -124,35 +169,6 @@ class ConsumoTigoImpl implements ConsumoTigoRepository {
     } catch (e) {
       console('Error inesperado: $e');
       throw Exception('Error inesperado: $e');
-    }
-  }
-
-  //OBTENER TOTAL COBRADO X CUENTA
-  @override
-  Future<List<TigoEjecutadoEntity>> obtenerTotalXcuenta(
-    String periodoCobrado,
-  ) async {
-    try {
-      final response = await _dio.post(
-        AppConstants.tigoTotalXCuenta,
-        data: {'periodoCobrado': periodoCobrado}, // Envía un JSON vacío
-      );
-      if (response.statusCode == 200 && response.data != null) {
-        final data = response.data ?? [];
-        final items =
-            (data as List<dynamic>)
-                .map((json) => TigoEjecutadoModel.fromJson(json))
-                .toList();
-        return items.map((model) => model.toEntity()).toList();
-      } else {
-        return [];
-      }
-    } on DioException catch (e) {
-      console('Error al obtener tigoTotalCobradoXCuenta Dio: ${e.message}');
-      return [];
-    } catch (e) {
-      console('Error al obtener tigoTotalXCuenta: $e');
-      return [];
     }
   }
 
@@ -212,93 +228,6 @@ class ConsumoTigoImpl implements ConsumoTigoRepository {
     }
   }
 
-  //OBTENER RESUMEN CUENTAS TIGO
-  @override
-  Future<List<TigoEjecutadoEntity>> obtenerResumenCuentas(
-    String periodoCobrado,
-  ) async {
-    try {
-      final response = await _dio.post(
-        AppConstants.tigoResumenCuentas,
-        data: {'periodoCobrado': periodoCobrado},
-      );
-      if (response.statusCode == 200 && response.data != null) {
-        final data = response.data ?? [];
-        final items =
-            (data as List<dynamic>)
-                .map((json) => TigoEjecutadoModel.fromJson(json))
-                .toList();
-        return items.map((model) => model.toEntity()).toList();
-      } else {
-        return [];
-      }
-    } on DioException catch (e) {
-      console('Error al obtener resumenxcuenta Dio: ${e.message}');
-      return [];
-    } catch (e) {
-      console('Error al obtener tigoresumencuenta: $e');
-      return [];
-    }
-  }
-
-  //OBTENER RESUMEN DETALLADO TIGO
-  @override
-  Future<List<TigoEjecutadoEntity>> obtenerResumenDetallado(
-    String periodoCobrado,
-  ) async {
-    try {
-      final response = await _dio.post(
-        AppConstants.tigoResumenDetallado,
-        data: {"periodoCobrado": periodoCobrado},
-      );
-      if (response.statusCode == 200 && response.data != null) {
-        final data = response.data ?? [];
-        final items =
-            (data as List<dynamic>)
-                .map((json) => TigoEjecutadoModel.fromJson(json))
-                .toList();
-        return items.map((model) => model.toEntity()).toList();
-      } else {
-        return [];
-      }
-    } on DioException catch (e) {
-      console('Error al obtener resumenDetallado Dio: ${e.message}');
-      return [];
-    } catch (e) {
-      console('Error al obtener resumenDetallado: $e');
-      return [];
-    }
-  }
-
-  //INSERTAR ANTICIPO TIGO tigoInsertarAnticipo
-  @override
-  Future<bool> generarAnticiposTigo(String periodoCobrado) async {
-    try {
-      final response = await _dio.post(
-        AppConstants.tigoInsertarAnticipo,
-        data: {'periodoCobrado': periodoCobrado},
-        // ✅ ESTO ES LO QUE ARREGLA EL ERROR 500
-        options: Options(
-          receiveTimeout: const Duration(seconds: 120), // 2 minutos para el SP
-          sendTimeout: const Duration(seconds: 60),
-        ),
-      );
-
-      if (response.statusCode == 200) {
-        return true;
-      }
-      return false;
-    } on DioException catch (e) {
-      // Si el error es por tiempo, lo capturamos aquí
-      if (e.type == DioExceptionType.receiveTimeout) {
-        throw Exception(
-          'El proceso de anticipos tardó más de 2 minutos. Verifique en SQL.',
-        );
-      }
-      rethrow;
-    }
-  }
-
   //DESCARGAR REPORTE TIGO
   Future<Uint8List> descargarReporteFacturasTigo(String periodoCobrado) async {
     final response = await _dio.post(
@@ -313,27 +242,6 @@ class ConsumoTigoImpl implements ConsumoTigoRepository {
       return response.data;
     } else {
       throw Exception('No se pudo descargar el PDF');
-    }
-  }
-
-  //MOSTRAR PDF EN PANTALLA
-  Future<void> descargarRptConsumoTigo({
-    required BuildContext context,
-    required String periodoCobrado,
-    required ConsumoTigoImpl repo, // Usa tu repo para mantener la arquitectura
-  }) async {
-    try {
-      // Usamos el método ya existente en tu repo para obtener los bytes del PDF
-      final pdfBytes = await repo.descargarReporteFacturasTigo(periodoCobrado);
-
-      await Printing.layoutPdf(
-        onLayout: (format) async => pdfBytes,
-        name: 'RptConsumoTigo.pdf',
-      );
-    } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error al descargar el PDF: $e')));
     }
   }
 
@@ -378,62 +286,6 @@ class ConsumoTigoImpl implements ConsumoTigoRepository {
     }
   }
 
-  //insertar tigo ejectuado
-  @override
-  Future<bool> insertarTigoEjectuado(
-    String periodoCobrado,
-    int audUsuario,
-  ) async {
-    try {
-      final response = await _dio.post(
-        AppConstants.tigoEjecutarTigo,
-        data: {'periodoCobrado': periodoCobrado, 'audUsuario': audUsuario},
-        // ✅ CAMBIO 1: Aumentar el tiempo de espera a 2 minutos
-        // Esto evita que la app "cuelgue" la conexión a los 10 segundos
-        options: Options(
-          receiveTimeout: const Duration(seconds: 120),
-          sendTimeout: const Duration(seconds: 60),
-        ),
-      );
-
-      console('Respuesta del servidor: ${response.data}');
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        return true;
-      } else {
-        throw Exception(
-          'Error al ejecutar: ${response.statusCode} - ${response.data}',
-        );
-      }
-    } on DioException catch (e) {
-      final response = e.response;
-
-      // ✅ CAMBIO 2: Manejo de Timeout específico
-      if (e.type == DioExceptionType.receiveTimeout) {
-        throw Exception(
-          'El servidor tardó demasiado en procesar la ejecución (Timeout de 2 min).',
-        );
-      }
-
-      // ✅ CAMBIO 3: Mejorar la extracción del mensaje de error
-      // Ahora también revisamos errores 500, no solo 400
-      if (response != null &&
-          (response.statusCode == 400 || response.statusCode == 500)) {
-        final data = response.data;
-        if (data is Map && data.containsKey('msg')) {
-          final errorMessage = data['msg'] as String;
-          throw Exception(errorMessage);
-        }
-      }
-
-      console('DioException genérica: ${response?.data ?? e.message}');
-      throw Exception('Error de conexión o servidor. Intente más tarde.');
-    } catch (e) {
-      console('Error inesperado: $e');
-      rethrow;
-    }
-  }
-
   //obtener tigo ejecutado
   @override
   Future<List<TigoEjecutadoEntity>> obtenerTigoEjecutado(
@@ -460,12 +312,10 @@ class ConsumoTigoImpl implements ConsumoTigoRepository {
       } else {
         return [];
       }
-    } on DioException catch (e) {
-      console('Error al obtener tigoEjecutado Dio: ${e.message}');
-      return [];
     } catch (e) {
+      // Relanzar: ver obtenerFacturaTigo.
       console('Error al obtener obTigoEjecutado: $e');
-      return [];
+      rethrow;
     }
   }
 
@@ -532,12 +382,10 @@ class ConsumoTigoImpl implements ConsumoTigoRepository {
         //  console('→ Respuesta vacía o error de status');
         return [];
       }
-    } on DioException {
-      //console('Error al obtener resumenDetallado Dio: ${e.message}');
-      return [];
     } catch (e) {
-      //console('Error al obtener resumenDetallado: $e');
-      return [];
+      // Relanzar: ver obtenerFacturaTigo.
+      console('Error al obtener arbolDetallado: $e');
+      rethrow;
     }
   }
 
@@ -663,8 +511,12 @@ class ConsumoTigoImpl implements ConsumoTigoRepository {
   }
 
   /// Aplicar todos los cambios pendientes de un periodo (A)
-  /// Timeout extendido igual que generarAnticiposTigo
-  Future<BigInt> aplicarCambiosLinea(CambiosTigoEntity entity) async {
+  /// Timeout extendido igual que generarAnticiposTigo.
+  /// Devuelve cuántos se aplicaron y el mensaje del SP, que trae el conteo de
+  /// errores y la causa del primero ("2 cambio(s) aplicado(s). 1 error(es). …").
+  Future<({BigInt total, String mensaje})> aplicarCambiosLinea(
+    CambiosTigoEntity entity,
+  ) async {
     try {
       final response = await _dio.post(
         AppConstants.tigoAplicarCambiosLinea,
@@ -679,10 +531,13 @@ class ConsumoTigoImpl implements ConsumoTigoRepository {
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         final data = response.data;
-        if (data != null && data['data'] != null) {
-          return BigInt.from(data['data']); // totalAplicados
-        }
-        return BigInt.zero;
+        final mensaje =
+            (data is Map ? data['message'] : null)?.toString() ?? '';
+        final total =
+            (data is Map && data['data'] != null)
+                ? BigInt.from(data['data']) // totalAplicados
+                : BigInt.zero;
+        return (total: total, mensaje: mensaje);
       } else {
         throw Exception('Error al aplicar cambios: ${response.statusCode}');
       }
@@ -726,12 +581,10 @@ class ConsumoTigoImpl implements ConsumoTigoRepository {
         return items.map((m) => m.toEntity()).toList();
       }
       return [];
-    } on DioException catch (e) {
-      console('DioException listarNumerosAsignados: ${e.message}');
-      return [];
     } catch (e) {
+      // Relanzar: ver obtenerFacturaTigo.
       console('Error listarNumerosAsignados: $e');
-      return [];
+      rethrow;
     }
   }
 
@@ -754,12 +607,10 @@ class ConsumoTigoImpl implements ConsumoTigoRepository {
         return items.map((m) => m.toEntity()).toList();
       }
       return [];
-    } on DioException catch (e) {
-      console('DioException listarCambiosLinea: ${e.message}');
-      return [];
     } catch (e) {
+      // Relanzar: ver obtenerFacturaTigo.
       console('Error listarCambiosLinea: $e');
-      return [];
+      rethrow;
     }
   }
 
@@ -807,6 +658,37 @@ class ConsumoTigoImpl implements ConsumoTigoRepository {
       throw Exception(msg);
     }
   }
+
+  /// Edita la descripción de una línea externa (ACCION E). El SP también la
+  /// corrige en el último período ejecutado; devuelve su mensaje, que dice si
+  /// tocó el histórico.
+  Future<String> editarDescripcionLinea({
+    required int codCuenta,
+    required String descripcion,
+    required int audUsuario,
+  }) async {
+    try {
+      final response = await _dio.post(
+        AppConstants.tigoEditarDescripcionLinea,
+        // Solo lo que usa el SP.
+        data: {
+          'codCuenta': codCuenta,
+          'descripcionLinea': descripcion.isEmpty ? null : descripcion,
+          'audUsuario': audUsuario,
+        },
+      );
+      return (response.data is Map ? response.data['message'] : null)
+              ?.toString() ??
+          '';
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      if (data is Map && data['message'] != null) {
+        throw Exception(data['message']);
+      }
+      console('DioException editarDescripcionLinea: ${e.message}');
+      throw Exception('Error de conexión al editar la descripción.');
+    }
+  }
   // ═══════════════════════════════════════════════════════════════════════
   // MÓDULO: TIGO CHIP (CHIPS PERDIDOS / REPOSICIONES)
   // ═══════════════════════════════════════════════════════════════════════
@@ -830,8 +712,9 @@ class ConsumoTigoImpl implements ConsumoTigoRepository {
       }
       return [];
     } catch (e) {
+      // Relanzar: ver obtenerFacturaTigo.
       console('Error listarChipsPerdidos: $e');
-      return [];
+      rethrow;
     }
   }
 
@@ -1086,8 +969,9 @@ class ConsumoTigoImpl implements ConsumoTigoRepository {
       }
       return [];
     } catch (e) {
+      // Relanzar: ver obtenerFacturaTigo.
       console('Error listarEmpresasTigo: $e');
-      return [];
+      rethrow;
     }
   }
 }

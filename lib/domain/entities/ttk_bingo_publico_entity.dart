@@ -30,6 +30,14 @@ class TtkBingoPublicoEntity {
   /// «Si hay empate: …» o, con más de un ganador, «¡Empate! …» (del SP).
   final String? textoEmpate;
   final int nroGanadores;
+  final int premiosPendientes;
+
+  /// Lo que el encargado dejó ver en la sala; `mostrarGanadores` ya incluye
+  /// que haya ganador. `juegoElegido`: se muestra un juego que no es el actual.
+  final bool verTablero;
+  final bool verGanadores;
+  final bool mostrarGanadores;
+  final bool juegoElegido;
   final String mensaje;
 
   const TtkBingoPublicoEntity({
@@ -56,6 +64,11 @@ class TtkBingoPublicoEntity {
     this.reglaEmpate,
     this.textoEmpate,
     this.nroGanadores = 0,
+    this.premiosPendientes = 0,
+    this.verTablero = true,
+    this.verGanadores = true,
+    this.mostrarGanadores = false,
+    this.juegoElegido = false,
     this.mensaje = '',
   });
 }

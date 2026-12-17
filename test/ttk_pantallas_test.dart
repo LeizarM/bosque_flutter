@@ -20,6 +20,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bosque_flutter/core/ui/confirmacion.dart';
 import 'package:bosque_flutter/domain/entities/ttk_bingo_ganador_entity.dart';
+import 'package:bosque_flutter/domain/entities/ttk_bingo_premio_candidato_entity.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -390,13 +391,11 @@ void main() {
         reason: 'el sello de tinta queda en la casilla tocada',
       );
 
-      // «¡Bingo!» solo avisa al encargado, con confirmación.
+      // «¡Bingo!» solo avisa al encargado, directo y sin confirmación.
       errores.addAll(
         await conErrores(() async {
           await tester.ensureVisible(find.text('¡Bingo!'));
           await tester.tap(find.text('¡Bingo!'));
-          await esperar(tester, 3);
-          await tester.tap(find.text('Avisar «¡Bingo!»'));
           await esperar(tester, 3);
         }),
       );
@@ -427,6 +426,73 @@ void main() {
         reason: 'el encargado lo apagó',
       );
       expect(find.textContaining('grita «¡Bingo!».'), findsOneWidget);
+      await cerrar(tester);
+    });
+
+    testWidgets('Jugar con el cartón fuera oculta «¡Bingo!» a $ancho px', (
+      tester,
+    ) async {
+      final bingo =
+          TtkBingoFalso()
+            ..estadoParticipante = 'EN_JUEGO'
+            ..puedeAvisar = true
+            ..cartonFuera = true;
+      final errores = await abrir(
+        tester,
+        const TtkMiCartonScreen(),
+        ancho: ancho,
+        bingo: bingo,
+      );
+      errores.addAll(
+        await conErrores(() async {
+          await tester.tap(find.text('Jugar con mi cartón'));
+          await esperar(tester);
+        }),
+      );
+      expect(errores, isEmpty, reason: detalle(errores));
+      expect(find.text('¡Bingo!'), findsNothing);
+      expect(
+        find.text('Ya ganaste el premio principal: quedas fuera del bingo.'),
+        findsOneWidget,
+      );
+      await cerrar(tester);
+    });
+
+    testWidgets('En vivo: manda «pantalla» sobre el nivel superior a $ancho px', (
+      tester,
+    ) async {
+      final vivo = TtkVivoFalso();
+      final errores = await abrir(
+        tester,
+        TtkBingoEnVivoScreen(codBingo: BigInt.one),
+        ancho: ancho,
+        vivo: vivo,
+      );
+      errores.addAll(
+        await conErrores(() async {
+          // El nivel superior pide matriz y fotos; la pantalla elegida, ninguna.
+          vivo.emitirPublico(
+            TtkEstadoPublicoEntity(
+              version: 9,
+              publico: publicoFalso(hayGanador: true, nroGanadores: 2),
+              tablero: tableroFalso(),
+              ganadores: ganadoresVivoFalsos(),
+              pantalla: TtkPantallaEntity(
+                publico: publicoFalso(
+                  verTablero: false,
+                  mostrarGanadores: false,
+                ),
+                tablero: tableroFalso(),
+              ),
+            ),
+          );
+          await esperar(tester, 4);
+        }),
+      );
+      expect(errores, isEmpty, reason: detalle(errores));
+      expect(find.byKey(const ValueKey('ttk-sala-ganadores')), findsNothing);
+      expect(find.byKey(const ValueKey('ttk-bolillo-1')), findsNothing);
+      expect(find.text('Letra L'), findsWidgets);
       await cerrar(tester);
     });
 
@@ -495,6 +561,25 @@ void main() {
       expect(find.textContaining('¡Empate! 2 cartones'), findsOneWidget);
       expect(find.byKey(const ValueKey('ttk-bolillo-1')), findsNothing);
       expect(find.text('Ganó el desempate'), findsNothing);
+
+      // El espectador oculta el anuncio ahí mismo y ve la matriz; y la vuelve a ocultar.
+      errores.addAll(
+        await conErrores(() async {
+          await tester.tap(find.byKey(const ValueKey('ttk-sala-alternar')));
+          await esperar(tester, 4);
+        }),
+      );
+      expect(errores, isEmpty, reason: detalle(errores));
+      expect(find.byKey(const ValueKey('ttk-sala-ganadores')), findsNothing);
+      expect(find.byKey(const ValueKey('ttk-bolillo-1')), findsOneWidget);
+      errores.addAll(
+        await conErrores(() async {
+          await tester.tap(find.byKey(const ValueKey('ttk-sala-alternar')));
+          await esperar(tester, 4);
+        }),
+      );
+      expect(errores, isEmpty, reason: detalle(errores));
+      expect(find.byKey(const ValueKey('ttk-sala-ganadores')), findsOneWidget);
 
       // Resuelto el desempate: el ganador destacado y el otro como «Empató».
       errores.addAll(
@@ -670,8 +755,161 @@ void main() {
     await cerrar(tester);
   });
 
+  testWidgets('Configuración: «Premios» edita y agrega sin errores de UI', (
+    tester,
+  ) async {
+    final bingo = TtkBingoFalso();
+    final errores = await abrir(
+      tester,
+      const TtkBingoConfiguracionScreen(),
+      ancho: 1400,
+      bingo: bingo,
+    );
+    expect(errores, isEmpty, reason: detalle(errores));
+    await tester.tap(find.text('Juegos y figuras (8)'));
+    await esperar(tester);
+    final boton = find.text('Premios');
+    expect(boton, findsWidgets);
+    await tester.ensureVisible(boton.first);
+    await tester.tap(boton.first);
+    await esperar(tester, 3);
+    expect(find.byTooltip('Editar'), findsWidgets);
+    await tester.tap(find.byTooltip('Editar').first);
+    await esperar(tester, 3);
+    await tester.enterText(find.byType(TextField).last, 'Una canasta');
+    await tester.tap(find.text('Guardar'));
+    await esperar(tester, 3);
+    expect(errores, isEmpty, reason: detalle(errores));
+    await cerrar(tester);
+  });
+
+  testWidgets('Configuración: cerrar los diálogos tocando fuera no da errores', (
+    tester,
+  ) async {
+    final bingo = TtkBingoFalso();
+    final errores = await abrir(
+      tester,
+      const TtkBingoConfiguracionScreen(),
+      ancho: 1400,
+      bingo: bingo,
+    );
+    for (final d in find.byType(DropdownButtonFormField<BigInt?>).evaluate().toList()) {
+      await tester.ensureVisible(find.byWidget(d.widget));
+      await tester.tap(find.byWidget(d.widget));
+      await esperar(tester, 3);
+      await tester.tapAt(const Offset(4, 4));
+      await esperar(tester, 3);
+    }
+    await tester.tap(find.text('Juegos y figuras (8)'));
+    await esperar(tester);
+    for (final etiqueta in ['Cambiar premio', 'Premios', 'Editar figura y premio']) {
+      final b = find.text(etiqueta);
+      if (b.evaluate().isEmpty) continue;
+      await tester.ensureVisible(b.first);
+      await tester.tap(b.first);
+      await esperar(tester, 3);
+      await tester.tapAt(const Offset(4, 4));
+      await esperar(tester, 3);
+    }
+    expect(errores, isEmpty, reason: detalle(errores));
+    await cerrar(tester);
+  });
+
+  // Cambiar el tamaño de la ventana con la pantalla abierta (web/desktop): no debe romper el árbol.
+  final pantallas = <String, Widget>{
+    'Eventos': const TtkEventosScreen(),
+    'Configuración': const TtkBingoConfiguracionScreen(),
+    'Cartones': const TtkBingoCartonesScreen(),
+    'Panel': const TtkBingoPanelScreen(),
+    'Mi cartón': const TtkMiCartonScreen(),
+  };
+  pantallas.forEach((nombre, pantalla) {
+    testWidgets('Redimensionar con $nombre abierta no da errores', (
+      tester,
+    ) async {
+      final errores = await abrir(tester, pantalla, ancho: 1400);
+      errores.addAll(
+        await conErrores(() async {
+          for (final ancho in [900.0, 600.0, 390.0, 720.0, 1100.0, 450.0, 1400.0]) {
+            tester.view.physicalSize = Size(ancho, ancho <= 450 ? 844 : 900);
+            await esperar(tester, 2);
+          }
+        }),
+      );
+      expect(errores, isEmpty, reason: detalle(errores));
+      await cerrar(tester);
+    });
+  });
+
+  for (final inicio in [390.0, 1400.0]) {
+    for (final pestana in ['Ranking', 'Premios']) {
+      testWidgets('Panel: pestaña $pestana abierta a $inicio y se redimensiona', (
+        tester,
+      ) async {
+        final errores = await abrir(
+          tester,
+          const TtkBingoPanelScreen(),
+          ancho: inicio,
+        );
+        errores.addAll(
+          await conErrores(() async {
+            await tester.tap(find.text(pestana).first);
+            await esperar(tester, 3);
+            for (final ancho in [1400.0, 390.0, 1100.0, 800.0, 1400.0, 450.0]) {
+              tester.view.physicalSize = Size(ancho, ancho <= 450 ? 844 : 900);
+              await esperar(tester, 3);
+            }
+          }),
+        );
+        expect(errores, isEmpty, reason: detalle(errores));
+        await cerrar(tester);
+      });
+    }
+  }
+
+  testWidgets('Cartones: «Personas» cuenta y filtra con y sin cartón', (
+    tester,
+  ) async {
+    final errores = await abrir(
+      tester,
+      const TtkBingoCartonesScreen(),
+      ancho: 1400,
+    );
+    errores.addAll(
+      await conErrores(() async {
+        await tester.tap(find.text('Personas'));
+        await esperar(tester);
+      }),
+    );
+    expect(errores, isEmpty, reason: detalle(errores));
+    expect(
+      find.text('3 personas · 2 con cartón · 1 sin cartón'),
+      findsOneWidget,
+    );
+    expect(find.text('Ana Gutiérrez'), findsOneWidget);
+    errores.addAll(
+      await conErrores(() async {
+        await tester.tap(find.text('Todos'));
+        await esperar(tester);
+        await tester.tap(find.text('Sin cartón').last);
+        await esperar(tester);
+      }),
+    );
+    expect(errores, isEmpty, reason: detalle(errores));
+    expect(find.text('Mamani Pedro'), findsNothing);
+    expect(find.text('Ana Gutiérrez'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'PDF'), findsOneWidget);
+    await cerrar(tester);
+  });
+
+  /// Abre la pestaña «Premios» del panel (la del tablero es la primera).
+  Future<void> verPremios(WidgetTester tester) async {
+    await tester.tap(find.widgetWithText(Tab, 'Premios'));
+    await esperar(tester);
+  }
+
   testWidgets(
-    'Panel: con empate no se cierra y «Resolver empate» manda ganador y motivo',
+    'Panel: con empate «Asignar» pide el motivo y manda premio, ganador y motivo',
     (tester) async {
       final bingo =
           TtkBingoFalso()
@@ -686,46 +924,167 @@ void main() {
       );
       expect(errores, isEmpty, reason: detalle(errores));
       expect(
-        find.textContaining('ganadores empatados en el juego 3'),
+        find.textContaining('ganadores sin premio en el juego 3'),
         findsOneWidget,
-      );
-      expect(
-        find.text('Finalizar juego 3'),
-        findsNothing,
-        reason: 'con empate sin resolver el juego no se cierra',
       );
       errores.addAll(
         await conErrores(() async {
-          await tester.ensureVisible(find.text('Resolver empate del juego 3'));
-          await tester.tap(find.text('Resolver empate del juego 3'));
+          await verPremios(tester);
+          expect(find.text('Principal: Una canasta navideña'), findsOneWidget);
+          await tester.ensureVisible(find.text('Asignar').first);
+          await tester.tap(find.text('Asignar').first);
           await esperar(tester);
         }),
       );
       expect(errores, isEmpty, reason: detalle(errores));
-      expect(find.text('Resolver el empate del juego 3'), findsOneWidget);
-      expect(find.textContaining('Regla anunciada'), findsNothing);
-      final boton = find.widgetWithText(BotonAccion, 'Confirmar ganador');
+      final boton = find.widgetWithText(BotonAccion, 'Asignar premio');
       expect(
         tester.widget<BotonAccion>(boton).onPressed,
         isNull,
-        reason: 'sin elegir ganador ni motivo no se confirma',
+        reason: 'sin elegir ganador ni motivo no se asigna',
       );
       await tester.tap(find.text('Invitado Pedro Gómez').last);
+      await tester.pump();
       await tester.enterText(
-        find.widgetWithText(TextField, 'Cómo se resolvió'),
+        find.widgetWithText(TextField, 'Cómo se resolvió el desempate'),
         ' Sacó 6 en el dado; Ana sacó 4. ',
       );
       await tester.pump();
       await tester.tap(boton);
       await esperar(tester, 3);
-      expect(bingo.desempates.single, (
+      expect(bingo.premiosAsignados.single, (
+        BigInt.from(31),
         BigInt.from(21),
         'Sacó 6 en el dado; Ana sacó 4.',
+        false,
       ));
-      expect(find.text('Resolver el empate del juego 3'), findsNothing);
       await cerrar(tester);
     },
   );
+
+  testWidgets('Panel: premio de quien ya tiene otro pide confirmar y manda cambiar', (
+    tester,
+  ) async {
+    final bingo =
+        TtkBingoFalso()
+          ..preguntarAlAsignar = true
+          ..candidatosListado = [
+            TtkBingoPremioCandidatoEntity(
+              codGanador: BigInt.from(7),
+              nroJuego: 3,
+              nroCarton: 7,
+              nombreEmpleado: 'ANA LUCÍA RÍOS VEGA',
+              esDelJuego: true,
+            ),
+          ];
+    final errores = await abrir(
+      tester,
+      const TtkBingoPanelScreen(),
+      ancho: 1400,
+      bingo: bingo,
+      vivo: TtkVivoFalso(),
+    );
+    errores.addAll(
+      await conErrores(() async {
+        await verPremios(tester);
+        await tester.ensureVisible(find.text('Asignar').first);
+        await tester.tap(find.text('Asignar').first);
+        await esperar(tester);
+        await tester.tap(find.text('ANA LUCÍA RÍOS VEGA').last);
+        await tester.pump();
+        await tester.tap(find.widgetWithText(BotonAccion, 'Asignar premio'));
+        await esperar(tester);
+        expect(bingo.premiosAsignados, isEmpty);
+        await tester.tap(find.text('Sí, cambiar'));
+        await esperar(tester, 3);
+      }),
+    );
+    expect(errores, isEmpty, reason: detalle(errores));
+    expect(bingo.premiosAsignados.single.$4, isTrue);
+    await cerrar(tester);
+  });
+
+  testWidgets('Panel: «Liberar» y «Entregado» llaman al premio con titular', (
+    tester,
+  ) async {
+    final bingo = TtkBingoFalso();
+    final errores = await abrir(
+      tester,
+      const TtkBingoPanelScreen(),
+      ancho: 1400,
+      bingo: bingo,
+      vivo: TtkVivoFalso(),
+    );
+    errores.addAll(
+      await conErrores(() async {
+        await verPremios(tester);
+        await tester.ensureVisible(find.text('Entregado').first);
+        await tester.tap(find.text('Entregado').first);
+        await esperar(tester, 3);
+        await tester.ensureVisible(find.text('Liberar').first);
+        await tester.tap(find.text('Liberar').first);
+        await esperar(tester);
+        await tester.tap(find.widgetWithText(FilledButton, 'Liberar').last);
+        await esperar(tester, 3);
+      }),
+    );
+    expect(errores, isEmpty, reason: detalle(errores));
+    expect(bingo.entregas.single, (BigInt.from(32), true));
+    expect(bingo.liberados.single, BigInt.from(32));
+    await cerrar(tester);
+  });
+
+  testWidgets('Panel: cerrar un juego con premios pendientes pregunta y repite con forzar', (
+    tester,
+  ) async {
+    final bingo = TtkBingoFalso()..preguntarAlCerrar = true;
+    final errores = await abrir(
+      tester,
+      const TtkBingoPanelScreen(),
+      ancho: 1400,
+      bingo: bingo,
+      vivo: TtkVivoFalso(),
+    );
+    errores.addAll(
+      await conErrores(() async {
+        await tester.ensureVisible(find.text('Finalizar juego 3'));
+        await tester.tap(find.text('Finalizar juego 3'));
+        await esperar(tester);
+        await tester.tap(find.text('Cerrar de todos modos').last);
+        await esperar(tester, 3);
+      }),
+    );
+    expect(errores, isEmpty, reason: detalle(errores));
+    expect(bingo.cierres, [false, true]);
+    await cerrar(tester);
+  });
+
+  testWidgets('Panel: «Pantalla pública» guarda matriz, fotos y juego mostrado', (
+    tester,
+  ) async {
+    final bingo = TtkBingoFalso();
+    final errores = await abrir(
+      tester,
+      const TtkBingoPanelScreen(),
+      ancho: 1400,
+      bingo: bingo,
+      vivo: TtkVivoFalso(),
+    );
+    errores.addAll(
+      await conErrores(() async {
+        await verPremios(tester);
+        await tester.ensureVisible(find.text('Mostrar matriz de bolillos'));
+        await tester.tap(find.text('Mostrar matriz de bolillos'));
+        await esperar(tester, 3);
+        await tester.tap(find.text('Mostrar ganadores con foto'));
+        await esperar(tester, 3);
+      }),
+    );
+    expect(errores, isEmpty, reason: detalle(errores));
+    expect(bingo.vistas.first.$1, isFalse);
+    expect(bingo.vistas.last.$2, isFalse);
+    await cerrar(tester);
+  });
 
   testWidgets('Juegos: con el juego en curso solo cambia el premio', (
     tester,

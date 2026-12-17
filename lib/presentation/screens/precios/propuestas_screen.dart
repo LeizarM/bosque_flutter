@@ -9,7 +9,11 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:bosque_flutter/core/constants/app_constants.dart';
 import 'package:bosque_flutter/core/state/button_permissions_provider.dart';
+import 'package:bosque_flutter/core/state/propuesta_tipo_provider.dart';
+import 'package:bosque_flutter/domain/entities/propuesta_tipo_entity.dart';
+import 'package:bosque_flutter/presentation/widgets/precios/dialogo_aprobar_con_tipo.dart';
 import 'package:bosque_flutter/core/state/precios_provider.dart';
 import 'package:bosque_flutter/core/ui/aviso.dart';
 import 'package:bosque_flutter/core/ui/estados_vista.dart';
@@ -88,7 +92,41 @@ class _PropuestasScreenState extends ConsumerState<PropuestasScreen> {
 
   /// Aprobar: la escritura mas sensible del modulo. La confirmacion explicita
   /// esta en [confirmarAprobacion], que ademas de preguntar explica el alcance.
+  /// Los cambios de tipo incluidos (estado 0) de una propuesta por familia. Si no
+  /// hay, o la lectura falla, el flujo de aprobar es el de siempre.
+  Future<List<PropuestaTipoListadoEntity>> _cambiosDeTipo(
+    PropuestaEnAutorizacion fila,
+  ) async {
+    if (fila.propuesta.tipo != 1) return const [];
+    try {
+      ref.invalidate(cambiosTipoPropuestaProvider(fila.idPropuesta));
+      final todos = await ref.read(
+        cambiosTipoPropuestaProvider(fila.idPropuesta).future,
+      );
+      return todos.where((c) => c.estaIncluido).toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Con el permiso de aplicar tipo (o siendo administrador); se calcula en
+  /// build, que es donde se puede observar.
+  bool _puedeAplicarTipo = false;
+
   Future<void> _aprobar(PropuestaEnAutorizacion fila) async {
+    // Con cambios de tipo incluidos, aprobar es "dos en uno": el dialogo aprueba
+    // y aplica el tipo. Sin ellos, todo sigue como siempre.
+    final cambios = await _cambiosDeTipo(fila);
+    if (!mounted) return;
+    if (cambios.isNotEmpty) {
+      await abrirAprobarConTipo(
+        context,
+        fila: fila,
+        cambios: cambios,
+        puedeAplicar: _puedeAplicarTipo,
+      );
+      return;
+    }
     if (!await confirmarAprobacion(context, fila)) return;
     if (!mounted) return;
     await _ejecutar(
@@ -162,6 +200,7 @@ class _PropuestasScreenState extends ConsumerState<PropuestasScreen> {
     final tieneBtnAprobar = tienePermisoDeBoton(ref, _btnAprobar);
     final tieneBtnPen = tienePermisoDeBoton(ref, _btnEnEspera);
     final tieneBtnGen = tienePermisoDeBoton(ref, _btnGenerar);
+    _puedeAplicarTipo = tienePermisoDeBoton(ref, AppConstants.botonAplicarTipo);
 
     // Una sola escritura del circuito a la vez, sea cual sea la fila: el notifier es
     // uno y dos aprobaciones en vuelo dejan la grilla contando una historia falsa.

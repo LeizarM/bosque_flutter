@@ -242,8 +242,12 @@ class _ReportesMenuButton extends ConsumerWidget {
       ref,
       'btnRptDescuentosAguinaldo',
     );
+    final puedeEstimado = tienePermisoDeBoton(
+      ref,
+      'rptEstimadoPagoAguinaldo',
+    );
 
-    if (!puedeBancos && !puedeDescuentos) {
+    if (!puedeBancos && !puedeDescuentos && !puedeEstimado) {
       return const SizedBox.shrink();
     }
 
@@ -295,6 +299,42 @@ class _ReportesMenuButton extends ConsumerWidget {
                   Icon(Icons.account_balance, size: 20, color: cs.tertiary),
                   const SizedBox(width: 12),
                   const Text('Exportar Bancos'),
+                ],
+              ),
+            ),
+          );
+        }
+
+        // ── Estimado Pago (igual al de planillas mensuales) ──
+        if (puedeEstimado) {
+          items.add(
+            PopupMenuItem<void>(
+              enabled: !isBusy && st.gestion > 0,
+              onTap: () {
+                WidgetsBinding.instance.addPostFrameCallback((_) async {
+                  if (!context.mounted) return;
+                  await mostrarReportePdf(
+                    context: context,
+                    downloadFunction:
+                        () async => await ref.refresh(
+                          pdfEstimadoPagoAguinaldoProvider((
+                            gestion: st.gestion,
+                            tipo: st.tipo,
+                          )).future,
+                        ),
+                    filename: 'EstimadoPagoAguinaldo_${st.gestion}.pdf',
+                  );
+                });
+              },
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.picture_as_pdf,
+                    size: 20,
+                    color: Colors.red.shade700,
+                  ),
+                  const SizedBox(width: 12),
+                  const Text('Estimado Pago'),
                 ],
               ),
             ),

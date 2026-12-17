@@ -408,6 +408,9 @@ class _AppSidebarState extends ConsumerState<AppSidebar> {
                         ),
                       )
                       : ListView(
+                        // Sin `primary: false` comparte el controller de la
+                        // página y sus Scrollbar fijas revientan al redimensionar.
+                        primary: false,
                         padding: const EdgeInsets.symmetric(
                           vertical: 4,
                           horizontal: 10,

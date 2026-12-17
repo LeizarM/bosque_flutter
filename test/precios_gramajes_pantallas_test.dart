@@ -1,6 +1,8 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +18,7 @@ import 'package:bosque_flutter/domain/entities/articulo_precio_entity.dart';
 import 'package:bosque_flutter/domain/entities/gramaje_tipo_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_fam_tipo_rango_gram_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_familia_sap_entity.dart';
+import 'package:bosque_flutter/domain/entities/propuesta_tipo_entity.dart';
 import 'package:bosque_flutter/domain/entities/rango_gramaje_entity.dart';
 import 'package:bosque_flutter/domain/entities/tipo_producto_entity.dart';
 import 'package:bosque_flutter/domain/repositories/precios_repository.dart';
@@ -52,7 +55,6 @@ GramajeTipoEntity _fila(
   double g,
   (int, String) tipo, {
   (int, String)? base,
-  bool movible = false,
   bool candado = true,
   String motivo = '',
 }) {
@@ -67,7 +69,6 @@ GramajeTipoEntity _fila(
     idTipoBase: BigInt.from(b.$1),
     tipoBase: b.$2,
     movido: tipo.$1 != b.$1,
-    movible: movible,
     candado: candado,
     motivo: motivo,
     estado: 1,
@@ -84,7 +85,7 @@ const _pesado = (3, 'PESADO');
 
 final _gramajes = [
   _fila(1, 8, 'Couche', 57, _liviano),
-  _fila(2, 8, 'Couche', 90, _liviano, movible: true),
+  _fila(2, 8, 'Couche', 90, _liviano),
   _fila(3, 8, 'Couche', 115, _medianoA),
   _fila(8, 8, 'Couche', 128, _medianoA),
   _fila(4, 8, 'Couche', 170, _medianoB),
@@ -96,7 +97,6 @@ final _gramajes = [
     70,
     _pesado,
     base: _liviano,
-    movible: true,
     motivo: 'Costo de la bobina de este mes',
   ),
   _fila(7, 10, 'Papel Bond Blanco', 150, _pesado),
@@ -280,7 +280,7 @@ class _RepoFalso implements PreciosRepository {
 
   final movidos = <(BigInt, BigInt, String)>[];
   final volvidos = <BigInt>[];
-  final actualizados = <(BigInt, bool?, bool?)>[];
+  final actualizados = <(BigInt, bool?)>[];
   final agregados = <(BigInt, double, BigInt)>[];
 
   @override
@@ -305,10 +305,14 @@ class _RepoFalso implements PreciosRepository {
       if (codigosFamilia.contains(a.codigoFamilia)) a,
   ];
 
+  // Los cambios de tipo por aplicar no son de esta prueba.
+  @override
+  Future<List<PropuestaTipoListadoEntity>>
+  obtenerCambiosTipoPendientes() async => const [];
+
   @override
   Future<List<GramajeTipoEntity>> obtenerGramajesTipo({
     BigInt? idGrpFamiliaSap,
-    bool? soloMovibles,
   }) async {
     if (gramajesFallan) throw Exception('sin conexion');
     return _gramajes;
@@ -348,11 +352,10 @@ class _RepoFalso implements PreciosRepository {
   @override
   Future<BigInt> actualizarGramajeTipo({
     required BigInt idGramajeTipo,
-    bool? movible,
     bool? candado,
     String? motivo,
   }) async {
-    actualizados.add((idGramajeTipo, movible, candado));
+    actualizados.add((idGramajeTipo, candado));
     return idGramajeTipo;
   }
 
@@ -361,7 +364,6 @@ class _RepoFalso implements PreciosRepository {
     required BigInt idGrpFamiliaSap,
     required double gramaje,
     required BigInt idTipo,
-    bool? movible,
     bool? candado,
     String? motivo,
   }) async {
@@ -509,8 +511,14 @@ void main() {
         );
         _sinErrores(tester, 'montaje');
         // La barra: buscador y filtros en una sola superficie.
-        expect(find.text('Grupo de familia SAP'), chico ? findsNothing : findsOneWidget);
-        expect(find.text(chico ? 'Filtros' : 'Limpiar'), chico ? findsOneWidget : findsNothing);
+        expect(
+          find.text('Grupo de familia SAP'),
+          chico ? findsNothing : findsOneWidget,
+        );
+        expect(
+          find.text(chico ? 'Filtros' : 'Limpiar'),
+          chico ? findsOneWidget : findsNothing,
+        );
         final totalArticulos = _articulos.length;
         expect(
           _contador('13 familias'),
@@ -562,7 +570,11 @@ void main() {
           if (chico) await _tocar(tester, find.textContaining('Filtros'));
           await _tocar(
             tester,
-            find.text(chico ? 'Solo familias completas dentro del alcance' : 'Solo familias completas'),
+            find.text(
+              chico
+                  ? 'Solo familias completas dentro del alcance'
+                  : 'Solo familias completas',
+            ),
           );
           if (chico) await _tocar(tester, find.text('Aplicar'));
           _sinErrores(tester, 'solo completas');
@@ -637,6 +649,44 @@ void main() {
     },
   );
 
+  // Capturas de Parametros de precios (no son pruebas): CAPTURA=1
+  //   flutter test test/precios_gramajes_pantallas_test.dart --plain-name "Captura"
+  for (final (ancho, alto) in const [
+    (360.0, 2600.0),
+    (800.0, 2200.0),
+    (1400.0, 1900.0),
+  ]) {
+    testWidgets(
+      'Captura parametros ${ancho.toInt()}',
+      skip: Platform.environment['CAPTURA'] == null,
+      (tester) async {
+        await _montar(
+          tester,
+          const ParametrosPreciosScreen(),
+          ancho,
+          _RepoFalso(),
+          alto: alto,
+        );
+        RenderObject? o = tester.renderObject(find.byType(Scaffold).first);
+        while (o != null && o is! RenderRepaintBoundary) {
+          o = o.parent;
+        }
+        await tester.runAsync(() async {
+          final imagen = await (o! as RenderRepaintBoundary).toImage();
+          final bytes = await imagen.toByteData(format: ui.ImageByteFormat.png);
+          File(
+              'D:/Claude Projects/Claude/ClaudePreciosMigracion/capturas/parametros_gramajes_${ancho.toInt()}.png',
+            )
+            ..createSync(recursive: true)
+            ..writeAsBytesSync(bytes!.buffer.asUint8List());
+        });
+        _sinErrores(tester, 'captura');
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 5));
+      },
+    );
+  }
+
   // Seccion "Gramajes por tipo"
 
   for (final ancho in const <double>[360, 800, 1000, 1400]) {
@@ -700,7 +750,10 @@ void main() {
         expect(find.textContaining('13 artículos de 90 g'), findsOneWidget);
         expect(find.textContaining('20 de otros gramajes'), findsWidgets);
         expect(find.textContaining('Familia 8306'), findsNothing);
-        expect(find.textContaining('Mover solo cambia el tipo'), findsOneWidget);
+        expect(
+          find.textContaining('Mover solo cambia el tipo'),
+          findsOneWidget,
+        );
         // El candado dice que familia cobra el precio mas bajo de la lista.
         if (ancho < 600) {
           await tester.scrollUntilVisible(
@@ -798,19 +851,20 @@ void main() {
         _sinErrores(tester, 'volver');
         expect(repo.volvidos, [BigInt.from(6)]);
 
-        // Quitar el candado de Couche 90 g pide confirmar; movible no.
+        // Quitar el candado de Couche 90 g pide confirmar.
         final interruptores = find.byType(Switch);
-        // Couche: 57, 90, ... -> el de la fila 90 g es el cuarto (movible,
-        // candado de 57 y luego los de 90).
-        await _tocar(tester, interruptores.at(3));
+        // Couche: 57, 90, ... -> el candado de la fila 90 g es el segundo.
+        await _tocar(tester, interruptores.at(1));
         expect(find.text('¿Quitar el candado?'), findsOneWidget);
         await _tocar(tester, find.text('Quitar el candado'));
         _sinErrores(tester, 'candado');
-        expect(repo.actualizados, [(BigInt.two, null, false)]);
+        expect(repo.actualizados, [(BigInt.two, false)]);
 
-        await _tocar(tester, interruptores.at(2));
-        expect(repo.actualizados.last, (BigInt.two, false, null));
-        expect(find.text('¿Quitar el candado?'), findsNothing);
+        // Cancelar la confirmacion no escribe nada.
+        await _tocar(tester, interruptores.at(1));
+        expect(find.text('¿Quitar el candado?'), findsOneWidget);
+        await _tocar(tester, find.text('Cancelar'));
+        expect(repo.actualizados, hasLength(1));
       });
 
       prueba('agregar un gramaje sin tipo abre el alta ya llena', (
@@ -913,48 +967,53 @@ void main() {
   // Regresion: en el telefono el buscador de "Parametros de gramaje" va dentro
   // de un ExpansionTile; abrirlo y escribir mostraba "Algo salio mal".
   // No se oculta el aviso de ListTile para que esta prueba lo vea.
-  prueba('Buscador de Parametros de gramaje en movil: abrir y escribir sin errores', (
-    tester,
-  ) async {
-    await _montar(
-      tester,
-      const ParametrosPreciosScreen(),
-      360,
-      _RepoFalso(),
-      alto: 1000,
-      ocultarAvisoListTile: false,
-    );
-    expect(tester.takeException(), isNull, reason: 'montaje');
-    await _tocar(tester, find.text('Buscar'));
-    expect(tester.takeException(), isNull, reason: 'al abrir "Buscar"');
-    final campo = find.byWidgetPredicate(
-      (w) =>
-          w is TextField &&
-          w.decoration?.hintText == 'Buscar grupo, tipo o rango',
-    );
-    expect(campo, findsOneWidget);
-    await tester.enterText(campo, 'Bond');
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(tester.takeException(), isNull, reason: 'al escribir');
-    expect(find.text('Algo salió mal'), findsNothing);
-    // Filtra de verdad y el desplegable sigue abierto.
-    await tester.enterText(campo, 'zzzz');
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(tester.takeException(), isNull, reason: 'al filtrar sin resultados');
-    expect(find.textContaining('0 de'), findsOneWidget);
-    expect(campo, findsOneWidget);
-  });
+  prueba(
+    'Buscador de Parametros de gramaje en movil: abrir y escribir sin errores',
+    (tester) async {
+      await _montar(
+        tester,
+        const ParametrosPreciosScreen(),
+        360,
+        _RepoFalso(),
+        alto: 1000,
+        ocultarAvisoListTile: false,
+      );
+      expect(tester.takeException(), isNull, reason: 'montaje');
+      await _tocar(tester, find.text('Buscar'));
+      expect(tester.takeException(), isNull, reason: 'al abrir "Buscar"');
+      final campo = find.byWidgetPredicate(
+        (w) =>
+            w is TextField &&
+            w.decoration?.hintText == 'Buscar grupo, tipo o rango',
+      );
+      expect(campo, findsOneWidget);
+      await tester.enterText(campo, 'Bond');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(tester.takeException(), isNull, reason: 'al escribir');
+      expect(find.text('Algo salió mal'), findsNothing);
+      // Filtra de verdad y el desplegable sigue abierto.
+      await tester.enterText(campo, 'zzzz');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: 'al filtrar sin resultados',
+      );
+      expect(find.textContaining('0 de'), findsOneWidget);
+      expect(campo, findsOneWidget);
+    },
+  );
 }
 
 // Pasos de la seccion de gramajes
 
-/// Abre «Mover» del Couche 90 g, el unico movible del grupo: en la tabla es un
-/// boton con tooltip; en tarjetas, un menu.
+/// Abre «Mover» del Couche 90 g: en la tabla es un boton con tooltip (el
+/// segundo del grupo, tras el 57 g); en tarjetas, un menu.
 Future<void> _abrirMover90(WidgetTester tester, bool tabla) async {
   if (tabla) {
-    await _tocar(tester, find.byTooltip('Mover a otro tipo').first);
+    await _tocar(tester, find.byTooltip('Mover a otro tipo').at(1));
   } else {
     final tarjeta = find.byKey(const ValueKey('gramaje-2'));
     await _tocar(

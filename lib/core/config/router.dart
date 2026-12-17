@@ -421,6 +421,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               name: 'tplIndemnizacion',
               builder: (context, state) => const IndemnizacionScreen(),
             ),
+            // Incremento Salarial
+            GoRoute(
+              path: '/dashboard/tplIncrementoSalarial/incrementoSalarial',
+              name: 'tplIncrementoSalarial',
+              builder: (context, state) => const IncrementoSalarialScreen(),
+            ),
             // Aguinaldos
             GoRoute(
               path: '/dashboard/tplAguinaldo/aguinaldo',
@@ -530,6 +536,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                     context,
                     'Bosque - Parametros de Precios',
                     const ParametrosPreciosScreen(),
+                  ),
+            ),
+            // Escenario de tipos: Ventas prueba cambiar el tipo de un gramaje
+            // sin tocar lo real.
+            GoRoute(
+              path: '/dashboard/${AppConstants.rutaPreciosEscenario}',
+              name: 'tprEscenario',
+              builder:
+                  (context, state) => _pantallaConTitulo(
+                    context,
+                    'Bosque - Escenario de Tipos',
+                    const EscenarioTipoScreen(),
                   ),
             ),
             // Parámetros de la recuperación de acceso por correo (solo ROLE_ADM).
@@ -1598,6 +1616,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                   '/dashboard/${AppConstants.rutaPreciosParametros}',
         ),
         GoRoute(
+          path: '/${AppConstants.rutaPreciosEscenario}',
+          redirect:
+              (context, state) =>
+                  '/dashboard/${AppConstants.rutaPreciosEscenario}',
+        ),
+        GoRoute(
           path: '/${AppConstants.rutaConfiguracionRecuperacion}',
           redirect:
               (context, state) =>
@@ -1953,6 +1977,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           redirect:
               (context, state) =>
                   '/dashboard/${AppConstants.rutaArchivoDocumental}',
+        ),
+        // INCREMENTO SALARIAL
+        GoRoute(
+          path: '/tplIncrementoSalarial/incrementoSalarial',
+          redirect:
+              (context, state) =>
+                  '/dashboard/tplIncrementoSalarial/incrementoSalarial',
         ),
         // AGUINALDOS
         GoRoute(

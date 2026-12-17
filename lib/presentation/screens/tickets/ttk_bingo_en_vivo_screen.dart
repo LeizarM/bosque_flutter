@@ -103,17 +103,25 @@ class _TtkBingoEnVivoScreenState extends ConsumerState<TtkBingoEnVivoScreen> {
 
 /// Lo que la sala necesita leer de un vistazo, sacado del estado público.
 class _Lectura {
-  _Lectura(TtkEstadoPublicoEntity e)
-    : publico = e.publico,
-      tablero = e.tablero,
-      ganadores = e.ganadores,
+  _Lectura(TtkEstadoPublicoEntity e, {bool ocultoLocal = false})
+    : this._(e.pantalla, e, ocultoLocal);
+
+  // Con un juego elegido por el encargado (pantalla) la sala muestra ese;
+  // «Mi cartón» sigue con el real. Sin juego elegido es el estado de siempre.
+  _Lectura._(TtkPantallaEntity? p, TtkEstadoPublicoEntity e, this.ocultoLocal)
+    : publico = p?.publico ?? e.publico,
+      tablero = p == null ? e.tablero : p.tablero,
+      ganadores = p == null ? e.ganadores : p.ganadores,
       cantados = [
-        for (final b in e.tablero)
+        for (final b in (p == null ? e.tablero : p.tablero))
           if (b.marcado && b.orden != null) b,
       ]..sort((a, b) => b.orden!.compareTo(a.orden!));
 
   final TtkBingoPublicoEntity? publico;
   final List<TtkBingoSorteoEntity> tablero;
+
+  /// El espectador ocultó el anuncio de ganadores en su pantalla.
+  final bool ocultoLocal;
 
   /// Confirmados del juego, con nombre y codEmpleado para la foto.
   final List<TtkBingoGanadorEntity> ganadores;
@@ -136,6 +144,14 @@ class _Lectura {
       ].take(cuantos).toList();
 
   bool get hayGanador => publico?.hayGanador ?? false;
+
+  /// Lo que el encargado dejó ver: fotos de los ganadores y matriz de bolillos.
+  bool get mostrarGanadores =>
+      (publico?.mostrarGanadores ?? false) && !(ocultoLocal && verTablero);
+
+  /// El encargado pidió fotos y la matriz está habilitada: se puede alternar.
+  bool get puedeAlternar => (publico?.mostrarGanadores ?? false) && verTablero;
+  bool get verTablero => publico?.verTablero ?? true;
   bool get enCurso => publico?.estadoJuego == 'EN_CURSO';
 
   /// «Se está jugando por …» (del SP) mientras no haya ganador; después va en el anuncio.
@@ -153,13 +169,21 @@ class _Lectura {
           : ttkOGuion(publico?.mensaje);
 }
 
-class _Sala extends ConsumerWidget {
+class _Sala extends ConsumerStatefulWidget {
   const _Sala({required this.codBingo});
 
   final BigInt codBingo;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Sala> createState() => _SalaState();
+}
+
+class _SalaState extends ConsumerState<_Sala> {
+  bool _ocultarGanadores = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final codBingo = widget.codBingo;
     final vivo = ref.watch(ttkVivoPublicoProvider(codBingo));
     final dato = vivo.dato;
     if (dato == null) {
@@ -183,7 +207,13 @@ class _Sala extends ConsumerWidget {
             'El tablero se enciende solo en cuanto salga el primer bolillo.',
       );
     }
-    final l = _Lectura(dato);
+    var l = _Lectura(dato, ocultoLocal: _ocultarGanadores);
+    // Cuando el encargado quita el anuncio, la próxima vez vuelve a mostrarse.
+    if (_ocultarGanadores && !l.puedeAlternar) {
+      _ocultarGanadores = false;
+      l = _Lectura(dato);
+    }
+    void alternar() => setState(() => _ocultarGanadores = !_ocultarGanadores);
     return LayoutBuilder(
       builder:
           (context, c) =>
@@ -192,11 +222,13 @@ class _Sala extends ConsumerWidget {
                     lectura: l,
                     conectado: vivo.conectado,
                     tam: c.biggest,
+                    alAlternar: alternar,
                   )
                   : _VistaCelular(
                     lectura: l,
                     conectado: vivo.conectado,
                     tam: c.biggest,
+                    alAlternar: alternar,
                   ),
     );
   }
@@ -213,11 +245,13 @@ class _VistaSala extends StatelessWidget {
     required this.lectura,
     required this.conectado,
     required this.tam,
+    required this.alAlternar,
   });
 
   final _Lectura lectura;
   final bool conectado;
   final Size tam;
+  final VoidCallback alAlternar;
 
   @override
   Widget build(BuildContext context) {
@@ -236,87 +270,98 @@ class _VistaSala extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: _CambioSuave(
-            child:
-                lectura.hayGanador
-                    ? _SalaGanadores(
-                      key: const ValueKey('ttk-sala-ganadores'),
-                      lectura: lectura,
-                      relleno: aire,
-                      grande: true,
-                    )
-                    : Padding(
-                      key: const ValueKey('ttk-sala-tablero'),
-                      padding: EdgeInsets.all(aire),
-                      child: LayoutBuilder(
-                        builder: (context, c) {
-                          // El tablero toma el alto que necesita a todo el ancho y el
-                          // sobrante agranda el juego y su figura.
-                          final grupos = <int, int>{};
-                          for (final b in lectura.tablero) {
-                            grupos[b.columna] = (grupos[b.columna] ?? 0) + 1;
-                          }
-                          const hueco = 6.0;
-                          final minimo = (c.maxHeight * 0.16).clamp(
-                            96.0,
-                            180.0,
-                          );
-                          final m = ttkMedidaTablero(
-                            ancho: c.maxWidth,
-                            alto: c.maxHeight - minimo - aire,
-                            grupos: math.max(grupos.length, 1),
-                            porGrupo: grupos.values.fold(1, math.max),
-                            minimo: 36,
-                            maximo: 220,
-                          );
-                          final lineas =
-                              math.max(grupos.length, 1) *
-                              (grupos.values.fold(1, math.max) / m.porLinea)
-                                  .ceil();
-                          final tablero =
-                              lineas * m.diametro +
-                              (lineas - 1) * hueco +
-                              (math.max(grupos.length, 1) - 1) * hueco;
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Expanded(
-                                      child: LayoutBuilder(
-                                        builder:
-                                            (context, k) => _CabeceraJuego(
-                                              lectura: lectura,
-                                              alto: k.maxHeight,
-                                            ),
+          child: _Alternable(
+            lectura: lectura,
+            alAlternar: alAlternar,
+            child: _CambioSuave(
+              child:
+                  lectura.mostrarGanadores
+                      ? _SalaGanadores(
+                        key: const ValueKey('ttk-sala-ganadores'),
+                        lectura: lectura,
+                        relleno: aire,
+                        grande: true,
+                      )
+                      : Padding(
+                        key: const ValueKey('ttk-sala-tablero'),
+                        padding: EdgeInsets.all(aire),
+                        child: LayoutBuilder(
+                          builder: (context, c) {
+                            // Sin matriz: la figura y el premio toman todo el lugar.
+                            if (!lectura.verTablero) {
+                              return _CabeceraJuego(
+                                lectura: lectura,
+                                alto: c.maxHeight,
+                              );
+                            }
+                            // El tablero toma el alto que necesita a todo el ancho y el
+                            // sobrante agranda el juego y su figura.
+                            final grupos = <int, int>{};
+                            for (final b in lectura.tablero) {
+                              grupos[b.columna] = (grupos[b.columna] ?? 0) + 1;
+                            }
+                            const hueco = 6.0;
+                            final minimo = (c.maxHeight * 0.16).clamp(
+                              96.0,
+                              180.0,
+                            );
+                            final m = ttkMedidaTablero(
+                              ancho: c.maxWidth,
+                              alto: c.maxHeight - minimo - aire,
+                              grupos: math.max(grupos.length, 1),
+                              porGrupo: grupos.values.fold(1, math.max),
+                              minimo: 36,
+                              maximo: 220,
+                            );
+                            final lineas =
+                                math.max(grupos.length, 1) *
+                                (grupos.values.fold(1, math.max) / m.porLinea)
+                                    .ceil();
+                            final tablero =
+                                lineas * m.diametro +
+                                (lineas - 1) * hueco +
+                                (math.max(grupos.length, 1) - 1) * hueco;
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Expanded(
+                                        child: LayoutBuilder(
+                                          builder:
+                                              (context, k) => _CabeceraJuego(
+                                                lectura: lectura,
+                                                alto: k.maxHeight,
+                                              ),
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              SizedBox(height: aire),
-                              SizedBox(
-                                height: math.min(
-                                  tablero + 2,
-                                  c.maxHeight - minimo - aire,
+                                SizedBox(height: aire),
+                                SizedBox(
+                                  height: math.min(
+                                    tablero + 2,
+                                    c.maxHeight - minimo - aire,
+                                  ),
+                                  child: TableroBolillosTtk(
+                                    tablero: lectura.tablero,
+                                    ultimo: lectura.publico?.ultimoBolillo,
+                                    llenar: true,
+                                    lampara: true,
+                                    minCelda: 36,
+                                    maxCelda: 220,
+                                  ),
                                 ),
-                                child: TableroBolillosTtk(
-                                  tablero: lectura.tablero,
-                                  ultimo: lectura.publico?.ultimoBolillo,
-                                  llenar: true,
-                                  lampara: true,
-                                  minCelda: 36,
-                                  maxCelda: 220,
-                                ),
-                              ),
-                            ],
-                          );
-                        },
+                              ],
+                            );
+                          },
+                        ),
                       ),
-                    ),
+            ),
           ),
         ),
       ],
@@ -335,11 +380,13 @@ class _VistaCelular extends StatelessWidget {
     required this.lectura,
     required this.conectado,
     required this.tam,
+    required this.alAlternar,
   });
 
   final _Lectura lectura;
   final bool conectado;
   final Size tam;
+  final VoidCallback alAlternar;
 
   @override
   Widget build(BuildContext context) {
@@ -408,27 +455,41 @@ class _VistaCelular extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: _CambioSuave(
-            child:
-                lectura.hayGanador
-                    ? _SalaGanadores(
-                      key: const ValueKey('ttk-sala-ganadores'),
-                      lectura: lectura,
-                      relleno: Esp.m,
-                      grande: false,
-                    )
-                    : Padding(
-                      key: const ValueKey('ttk-sala-tablero'),
-                      padding: const EdgeInsets.all(Esp.m),
-                      child: TableroBolillosTtk(
-                        tablero: lectura.tablero,
-                        ultimo: lectura.publico?.ultimoBolillo,
-                        llenar: true,
-                        lampara: true,
-                        minCelda: 24,
-                        maxCelda: 96,
+          child: _Alternable(
+            lectura: lectura,
+            alAlternar: alAlternar,
+            child: _CambioSuave(
+              child:
+                  lectura.mostrarGanadores
+                      ? _SalaGanadores(
+                        key: const ValueKey('ttk-sala-ganadores'),
+                        lectura: lectura,
+                        relleno: Esp.m,
+                        grande: false,
+                      )
+                      : Padding(
+                        key: const ValueKey('ttk-sala-tablero'),
+                        padding: const EdgeInsets.all(Esp.m),
+                        child:
+                            lectura.verTablero
+                                ? TableroBolillosTtk(
+                                  tablero: lectura.tablero,
+                                  ultimo: lectura.publico?.ultimoBolillo,
+                                  llenar: true,
+                                  lampara: true,
+                                  minCelda: 24,
+                                  maxCelda: 96,
+                                )
+                                : Center(
+                                  child: Text(
+                                    ttkOGuion(lectura.publico?.mensaje),
+                                    textAlign: TextAlign.center,
+                                    style:
+                                        Theme.of(context).textTheme.titleLarge,
+                                  ),
+                                ),
                       ),
-                    ),
+            ),
           ),
         ),
       ],
@@ -539,21 +600,6 @@ class _PanelCantado extends StatelessWidget {
                 SizedBox(height: h * 0.03),
                 Divider(color: tinta.withValues(alpha: 0.4), height: 1),
                 const SizedBox(height: Esp.m),
-                Text(
-                  'Antes',
-                  style: TextStyle(
-                    fontSize: texto,
-                    color: tinta,
-                    fontWeight: Peso.dato,
-                  ),
-                ),
-                const SizedBox(height: Esp.s),
-                _Historial(
-                  bolillos: lectura.antes(historial),
-                  tinta: tinta,
-                  base: (h * 0.052).clamp(22.0, 56.0).toDouble(),
-                ),
-                SizedBox(height: h * 0.04),
                 cuenta(texto),
                 if (lectura.notaEmpate != null) ...[
                   SizedBox(height: h * 0.03),
@@ -850,6 +896,43 @@ class _CabeceraJuego extends StatelessWidget {
             celda: celda.toDouble(),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// Pone sobre la sala un botón para ocultar el anuncio de ganadores y ver la
+/// matriz de bolillos (o volver a verlo). Solo si la matriz está habilitada.
+class _Alternable extends StatelessWidget {
+  const _Alternable({
+    required this.lectura,
+    required this.alAlternar,
+    required this.child,
+  });
+
+  final _Lectura lectura;
+  final VoidCallback alAlternar;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!lectura.puedeAlternar) return child;
+    final oculto = lectura.ocultoLocal;
+    return Stack(
+      children: [
+        Positioned.fill(child: child),
+        Positioned(
+          top: Esp.s,
+          right: Esp.s,
+          child: TextButton.icon(
+            key: const ValueKey('ttk-sala-alternar'),
+            onPressed: alAlternar,
+            icon: Icon(
+              oculto ? Icons.emoji_events_outlined : Icons.grid_view_rounded,
+            ),
+            label: Text(oculto ? 'Ver ganadores' : 'Ver matriz de bolillos'),
+          ),
+        ),
       ],
     );
   }

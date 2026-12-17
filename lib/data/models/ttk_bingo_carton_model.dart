@@ -27,6 +27,7 @@ class TtkBingoCartonModel {
           puedeAsignar: ttkBool(j['puedeAsignar']),
           puedeCambiarForma: ttkBool(j['puedeCambiarForma']),
           puedeLiberar: ttkBool(j['puedeLiberar']),
+          fuera: ttkBool(j['fuera']),
           audUsuario: ttkBigInt(j['audUsuario']),
           audFecha: ttkFecha(j['audFecha']),
         ),

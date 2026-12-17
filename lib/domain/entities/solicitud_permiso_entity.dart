@@ -30,6 +30,15 @@ class SolicitudPermisoEntity {
   final double? saldoActualBase;
   final String? saldoActualBaseTxt;
 
+  // ── Solicitud imprevista (pedida sin anticipación) ──
+  // La regla y los textos viven en SQL (f_SolVac_Imprevisto): el texto ya
+  // viene redactado para quien lo ve (empleado, RRHH o historial).
+  final bool esImprevista;
+  final String? avisoImprevisto;
+
+  /// Cuándo se creó la solicitud, `dd/mm/aaaa hh:mm`. No cambia al modificarla.
+  final String? fechaSolicitudTxt;
+
   SolicitudPermisoEntity({
     required this.codEmpleado,
     required this.codRelEmplEmpr,
@@ -58,5 +67,8 @@ class SolicitudPermisoEntity {
     this.saldoRestanteTxt,
     this.saldoActualBase,
     this.saldoActualBaseTxt,
+    this.esImprevista = false,
+    this.avisoImprevisto,
+    this.fechaSolicitudTxt,
   });
 }

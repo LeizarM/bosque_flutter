@@ -1,11 +1,13 @@
 import 'package:bosque_flutter/core/constants/app_constants.dart';
 import 'package:bosque_flutter/core/network/base_api_repository.dart';
 import 'package:bosque_flutter/data/models/estado_chofer_model.dart';
+import 'package:bosque_flutter/data/models/historial_prestamo_model.dart';
 import 'package:bosque_flutter/data/models/prestamo_chofer_model.dart';
 import 'package:bosque_flutter/data/models/responsable_prestamo_model.dart';
 import 'package:bosque_flutter/data/models/solicitud_chofer_model.dart';
 import 'package:bosque_flutter/data/models/tipo_solicitud_model.dart';
 import 'package:bosque_flutter/domain/entities/estado_chofer_entity.dart';
+import 'package:bosque_flutter/domain/entities/historial_prestamo_entity.dart';
 import 'package:bosque_flutter/domain/entities/prestamo_chofer_entity.dart';
 import 'package:bosque_flutter/domain/entities/responsable_prestamo_entity.dart';
 import 'package:bosque_flutter/domain/entities/solicitud_chofer_entity.dart';
@@ -89,9 +91,11 @@ class PrestamoVehiculosImpl extends BaseApiRepository
 
   @override
   Future<bool> registerPrestamo(PrestamoChoferEntity mb) async {
-    // Sin la fecha de entrega: la calcula el backend.
+    // Sin las fechas: las calcula el backend (un "" no deserializa a Date).
     final data =
-        PrestamoChoferModel.fromEntity(mb).toJson()..remove('fechaEntrega');
+        PrestamoChoferModel.fromEntity(mb).toJson()
+          ..remove('fechaEntrega')
+          ..remove('fechaSolicitud');
 
     await postAndReturnId(
       endpoint: AppConstants.preRegistrarPrestamo,
@@ -178,5 +182,24 @@ class PrestamoVehiculosImpl extends BaseApiRepository
       data: {'idResp': idResp},
       errorMessage: 'No se pudo quitar el responsable',
     );
+  }
+
+  @override
+  Future<List<HistorialPrestamoEntity>> lstHistorial(
+    int codSucursal,
+    DateTime desde,
+    DateTime hasta,
+  ) async {
+    String dia(DateTime d) => d.toIso8601String().substring(0, 10);
+    final items = await postAndReturnList(
+      endpoint: AppConstants.preHistorial,
+      data: {
+        'codSucursal': '$codSucursal',
+        'fechaDesde': dia(desde),
+        'fechaHasta': dia(hasta),
+      },
+      fromJson: HistorialPrestamoModel.fromJson,
+    );
+    return items.map((m) => m.toEntity()).toList();
   }
 }

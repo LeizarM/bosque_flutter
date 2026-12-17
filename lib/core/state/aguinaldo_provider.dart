@@ -469,5 +469,15 @@ final pdfDescuentosAguinaldoProvider =
   return await repo.descargarPdfDescuentosAguinaldo(gestion: gestion);
 });
 
+// ESTIMADO PAGO PDF PROVIDER (igual al Estimado Pago de planillas mensuales)
+final pdfEstimadoPagoAguinaldoProvider = FutureProvider.family<Uint8List,
+    ({int gestion, String tipo})>((ref, params) async {
+  final repo = AguinaldoImpl();
+  return await repo.descargarPdfEstimadoPagoAguinaldo(
+    gestion: params.gestion,
+    tipo: params.tipo,
+  );
+});
+
 
 

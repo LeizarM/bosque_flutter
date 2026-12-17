@@ -24,7 +24,6 @@ class ResultadoAgregarGramaje {
     required this.idGrpFamiliaSap,
     required this.gramaje,
     required this.idTipo,
-    required this.movible,
     required this.candado,
     required this.motivo,
   });
@@ -32,7 +31,6 @@ class ResultadoAgregarGramaje {
   final BigInt idGrpFamiliaSap;
   final double gramaje;
   final BigInt idTipo;
-  final bool movible;
   final bool candado;
   final String? motivo;
 }
@@ -77,7 +75,6 @@ class _DialogoAgregarGramajeState extends State<DialogoAgregarGramaje> {
   final _motivo = TextEditingController();
   BigInt? _grupo;
   BigInt? _tipo;
-  bool _movible = false;
   // Como en la base: sin decir nada, el gramaje nace con el candado puesto.
   bool _candado = true;
   bool _intento = false;
@@ -120,7 +117,6 @@ class _DialogoAgregarGramajeState extends State<DialogoAgregarGramaje> {
         idGrpFamiliaSap: _grupo!,
         gramaje: g,
         idTipo: _tipo!,
-        movible: _movible,
         candado: _candado,
         motivo: motivo.isEmpty ? null : motivo,
       ),
@@ -223,14 +219,6 @@ class _DialogoAgregarGramajeState extends State<DialogoAgregarGramaje> {
                     ),
                 ],
                 onChanged: _guardando ? null : (v) => setState(() => _tipo = v),
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _movible,
-                onChanged:
-                    _guardando ? null : (v) => setState(() => _movible = v),
-                title: const Text('Movible'),
-                subtitle: const Text('Se puede pasar a otro tipo'),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,

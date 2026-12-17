@@ -19,8 +19,13 @@ class TtkBingoGanadorEntity {
   final String? motivoDesempate;
   final DateTime? fechaDesempate;
 
-  /// Dos o más confirmados con el juego en curso: se puede resolver o cambiar.
-  final bool puedeResolverEmpate;
+  /// Premio que tiene (0/null: ninguno todavía) y si compite en un desempate.
+  final BigInt? codPremio;
+  final int? premioOrden;
+  final String? premioTipo;
+  final String? premioDescripcion;
+  final bool empato;
+  final bool sinPremio;
   final BigInt? audUsuario;
   final DateTime? audFecha;
 
@@ -40,8 +45,19 @@ class TtkBingoGanadorEntity {
     this.ganoDesempate = false,
     this.motivoDesempate,
     this.fechaDesempate,
-    this.puedeResolverEmpate = false,
+    this.codPremio,
+    this.premioOrden,
+    this.premioTipo,
+    this.premioDescripcion,
+    this.empato = false,
+    this.sinPremio = false,
     this.audUsuario,
     this.audFecha,
   });
+
+  /// «Principal: …» / «Secundario: …» o null si aún no tiene premio.
+  String? get premioEtiqueta =>
+      premioTipo == null
+          ? null
+          : '$premioTipo${premioDescripcion == null ? '' : ': $premioDescripcion'}';
 }

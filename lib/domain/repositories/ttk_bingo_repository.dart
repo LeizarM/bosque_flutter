@@ -3,6 +3,8 @@ import 'package:bosque_flutter/domain/entities/ttk_bingo_celda_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_bingo_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_bingo_ganador_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_bingo_juego_entity.dart';
+import 'package:bosque_flutter/domain/entities/ttk_bingo_premio_candidato_entity.dart';
+import 'package:bosque_flutter/domain/entities/ttk_bingo_premio_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_bingo_participante_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_empleado_bingo_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_estado_encargado_entity.dart';
@@ -11,7 +13,7 @@ import 'package:bosque_flutter/domain/entities/ttk_ranking_carton_entity.dart';
 import 'package:bosque_flutter/domain/repositories/ttk_tickets_repository.dart';
 
 export 'package:bosque_flutter/domain/repositories/ttk_tickets_repository.dart'
-    show TtkRespuesta;
+    show TtkRespuesta, TtkConfirmacion;
 
 /// Bingo: configuración y cartones (encargado), panel en vivo, y la parte del
 /// participante (elegir, ver e imprimir sus cartones).
@@ -63,19 +65,56 @@ abstract class TtkBingoRepository {
     int? nroHasta,
     bool? soloAsignados,
     bool? soloImpresos,
+    bool? soloDisponibles,
   });
 
   // ── Panel en vivo ──
   Future<TtkRespuesta> comenzarJuego(BigInt codJuego);
-  Future<TtkRespuesta> finalizarJuego(BigInt codJuego);
+
+  /// Con premios o ganadores sin asignar el SP pregunta ([TtkConfirmacion]);
+  /// [forzar] lo cierra de todos modos.
+  Future<TtkRespuesta> finalizarJuego(BigInt codJuego, {bool forzar = false});
   Future<TtkRespuesta> marcarBolillo(BigInt codBingo, int nroBolillo);
   Future<TtkRespuesta> quitarBolillo(BigInt codBingo, int nroBolillo);
   Future<TtkRankingCartonEntity?> validarCarton(BigInt codBingo, int nroCarton);
   Future<TtkRespuesta> confirmarGanador(BigInt codBingo, int nroCarton);
   Future<TtkRespuesta> anularGanador(BigInt codGanador);
 
-  /// Quién ganó el desempate entre los confirmados del juego y cómo se resolvió.
-  Future<TtkRespuesta> resolverEmpate(BigInt codGanador, String motivo);
+  // ── Premios y pantalla pública ──
+  Future<List<TtkBingoPremioEntity>> listarPremios({
+    BigInt? codBingo,
+    BigInt? codJuego,
+  });
+  Future<List<TtkBingoPremioCandidatoEntity>> candidatosPremio(
+    BigInt codPremio,
+  );
+
+  /// Sin `codPremio` agrega un secundario; con él cambia el texto.
+  Future<TtkRespuesta> guardarPremio(TtkBingoPremioEntity premio);
+  Future<TtkRespuesta> eliminarPremio(BigInt codPremio);
+
+  /// Con empate pide [motivoDesempate]; si la persona ya tiene otro premio el
+  /// SP pregunta ([TtkConfirmacion]) y se repite con [cambiar].
+  Future<TtkRespuesta> asignarPremio(
+    BigInt codPremio,
+    BigInt codGanador, {
+    String? motivoDesempate,
+    bool cambiar = false,
+  });
+  Future<TtkRespuesta> liberarPremio(BigInt codPremio);
+  Future<TtkRespuesta> entregarPremio(
+    BigInt codPremio, {
+    bool entregado = true,
+  });
+
+  /// Qué ve la sala. Lo que va null no cambia; [nroJuegoPantalla] 0 vuelve al
+  /// juego actual.
+  Future<TtkRespuesta> guardarVista(
+    BigInt codBingo, {
+    bool? verTablero,
+    bool? verGanadores,
+    int? nroJuegoPantalla,
+  });
   Future<List<TtkBingoGanadorEntity>> listarGanadores(BigInt codBingo);
   Future<TtkEstadoEncargadoEntity?> estadoEncargado(BigInt codBingo);
   Future<TtkEstadoPublicoEntity?> estadoPublico(BigInt codBingo);

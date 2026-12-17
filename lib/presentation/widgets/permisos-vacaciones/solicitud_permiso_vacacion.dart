@@ -1,4 +1,6 @@
 import 'package:bosque_flutter/core/state/permisos_vacacion_provider.dart';
+import 'package:bosque_flutter/core/ui/estados_vista.dart';
+import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bosque_flutter/domain/entities/solicitud_permiso_entity.dart';
@@ -227,6 +229,9 @@ class _SolicitudPermisoFormState extends ConsumerState<SolicitudPermisoForm> {
       );
 
       final filtro = SolicitudPermisoEntity(
+        // En edición el SP excluye a la propia solicitud del saldo y mide la
+        // regla de imprevista contra su creación, no contra hoy.
+        codSolicitud: widget.solicitudAEditar?.codSolicitud,
         codEmpleado: widget.codEmpleado,
         codRelEmplEmpr: widget.codRelEmplEmpr,
         tipoPermiso: _tipoPermiso,
@@ -851,6 +856,19 @@ class _SolicitudPermisoFormState extends ConsumerState<SolicitudPermisoForm> {
                               ),
                             ],
                           ),
+                        ),
+                      ],
+                      // Pedida sin anticipación: no bloquea, sólo avisa. El
+                      // texto (y a qué tipos aplica) lo decide el SQL.
+                      if (_previewResult!.esImprevista &&
+                          (_previewResult!.avisoImprevisto ?? '')
+                              .trim()
+                              .isNotEmpty) ...[
+                        const SizedBox(height: Esp.m),
+                        NotaDelDato(
+                          texto: _previewResult!.avisoImprevisto!.trim(),
+                          tono: TonoNota.aviso,
+                          icono: Icons.schedule_rounded,
                         ),
                       ],
                     ],

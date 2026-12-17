@@ -24,7 +24,7 @@ class PdfService {
 
     // En web, descarga directamente
     if (kIsWeb) {
-      _downloadWebPdf(
+      descargarPdfWeb(
         pdf,
         'depositos_${DateTime.now().millisecondsSinceEpoch}.pdf',
       );
@@ -242,8 +242,18 @@ class PdfService {
     );
   }
 
-  // Método para descargar PDF en web
-  static void _downloadWebPdf(Uint8List pdfBytes, String fileName) {
+  /// Entrega un PDF ya armado: en web lo descarga directo y en las demás
+  /// plataformas abre la vista previa para imprimir o compartir.
+  static Future<void> entregarPdf(Uint8List pdf, String nombre) async {
+    if (kIsWeb) {
+      descargarPdfWeb(pdf, '$nombre.pdf');
+    } else {
+      await Printing.layoutPdf(onLayout: (format) async => pdf, name: nombre);
+    }
+  }
+
+  /// Descarga un PDF en web: un enlace con `download` sobre un Blob.
+  static void descargarPdfWeb(Uint8List pdfBytes, String fileName) {
     final blob = html.Blob([pdfBytes], 'application/pdf');
     final url = html.Url.createObjectUrlFromBlob(blob);
     final anchor =

@@ -16,6 +16,7 @@ import 'package:bosque_flutter/presentation/widgets/tickets/ttk_bingo_encargado.
 import 'package:bosque_flutter/presentation/widgets/tickets/ttk_bingo_piezas.dart';
 import 'package:bosque_flutter/presentation/widgets/tickets/ttk_comun.dart';
 import 'package:bosque_flutter/presentation/widgets/tickets/ttk_panel.dart';
+import 'package:bosque_flutter/presentation/widgets/tickets/ttk_premios.dart';
 
 /// Ancho de contenedor desde el que el panel va en dos columnas.
 const double _anchoDosColumnas = 1100;
@@ -144,6 +145,7 @@ class _PanelState extends ConsumerState<_Panel> {
             confirmados(a) != confirmados(s))) {
       ref.invalidate(ttkJuegosProvider(_cod));
       ref.invalidate(ttkGanadoresProvider(_cod));
+      ref.invalidate(ttkPremiosProvider(_cod));
       if (ap?.estado != sp?.estado) ref.invalidate(ttkBingosProvider);
     }
     if (otroJuego && _alerta != null) setState(() => _alerta = null);
@@ -263,7 +265,21 @@ class _PanelState extends ConsumerState<_Panel> {
     );
     final ranking = RankingBingoTtk(codBingo: _cod, ranking: dato.ranking);
     final ganadores = SingleChildScrollView(
-      child: GanadoresBingoTtk(codBingo: _cod),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PremiosJuegoTtk(bingo: widget.bingo),
+          const SizedBox(height: Esp.l),
+          Text('Ganadores confirmados', style: context.tituloSeccion()),
+          const SizedBox(height: Esp.xs),
+          GanadoresBingoTtk(codBingo: _cod),
+          const SizedBox(height: Esp.l),
+          SeccionTtk(
+            titulo: 'Pantalla pública',
+            child: PantallaPublicaTtk(bingo: widget.bingo),
+          ),
+        ],
+      ),
     );
     // Franja compacta arriba y el tablero con todo el alto que queda.
     // Si el alto no alcanza (teléfono con letra grande y avisos arriba), el
@@ -370,7 +386,7 @@ class _PanelState extends ConsumerState<_Panel> {
                       tabs: [
                         Tab(text: 'Tablero'),
                         Tab(text: 'Ranking'),
-                        Tab(text: 'Ganadores'),
+                        Tab(text: 'Premios'),
                       ],
                     ),
                     Expanded(
@@ -430,7 +446,7 @@ class _PestanasLado extends StatelessWidget {
         length: 2,
         child: Column(
           children: [
-            const TabBar(tabs: [Tab(text: 'Ranking'), Tab(text: 'Ganadores')]),
+            const TabBar(tabs: [Tab(text: 'Ranking'), Tab(text: 'Premios')]),
             Expanded(
               child: TabBarView(
                 children: [

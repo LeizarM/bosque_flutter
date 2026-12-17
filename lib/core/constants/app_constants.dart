@@ -28,7 +28,7 @@ class AppConstants {
 
   // Se ve al pie del login. Entra si es igual o mayor a la versionApp que
   // devuelve p_list_Usuario: subir esa mínima es lo que obliga a actualizar.
-  static const String APP_VERSION = "1.0.3";
+  static const String APP_VERSION = "1.0.4";
 
   static const String loginEndpoint = '/auth/login';
   // Chequeo periódico de VigilanciaSesion y aviso de salida: públicos en el backend, pero llevan el token.
@@ -173,6 +173,7 @@ class AppConstants {
       '/prestamo-coches/registroResponsable';
   static const String preEliminarResponsable =
       '/prestamo-coches/eliminarResponsable';
+  static const String preHistorial = '/prestamo-coches/historialPrestamos';
 
   // Pantalla de responsables del préstamo (tb_vista, sql/2026-11-24_tpre_03_vistas.sql)
   static const String rutaPrestamoResponsables = 'tpre_Solicitud/Responsables';
@@ -284,14 +285,9 @@ class AppConstants {
   static const String tigoVerFactura = '/tigo/obtenerDetalleDeudaTigo';
   static const String tigoCargarSocios = '/tigo/registroSocioTigo';
   static const String tigoVerSocios = '/tigo/obtenerSociosTigo';
-  static const String tigoTotalXCuenta = '/tigo/obtenerTotalCobradoXCuenta';
-  static const String tigoResumenCuentas = '/tigo/obtenerResumenCuentas';
-  static const String tigoResumenDetallado = '/tigo/obtenerResumenDetallado';
-  static const String tigoInsertarAnticipo = '/tigo/generarAnticiposTigo';
   static const String tigoExportarPdf = '/tigo/pdfTigo';
   static const String tigoObtenerGrupos = '/tigo/obtenerListaGruposTigo';
   static const String tigoEliminarGrupo = '/tigo/grupo';
-  static const String tigoEjecutarTigo = '/tigo/ejecutarTigo';
   static const String tigoObtenerEjecutado = '/tigo/obtenerTigoEjecutado';
   static const String tigoObtenerNrosSinAsignar = '/tigo/obtenerNroSinAsignar';
   static const String tigoObtenerArbolDetallado = '/tigo/obtenerArboldetallado';
@@ -307,6 +303,8 @@ class AppConstants {
   static const String tigoListarDestinosLinea = '/tigo/listarDestinosLinea';
   static const String tigoReasignarNumeroSinAsignar =
       '/tigo/reasignarNumeroSinAsignar';
+  static const String tigoEditarDescripcionLinea =
+      '/tigo/editarDescripcionLinea';
   static const String tigoListarPerdidasLinea = '/tigo/listarPerdidas';
   static const String tigoRegistrarPerdidaLinea = '/tigo/registrarPerdidaChip';
   static const String tigoEliminarPerdidaLinea =
@@ -2040,6 +2038,66 @@ class AppConstants {
   static const String preciosGramajeTipoEliminar =
       '$_preciosGramajeTipo/eliminar';
 
+  // --- Escenario de tipos (tpr_escenarioTipo, tpr_costoArticulo) ---
+  // Los 9 son POST y el usuario del escenario lo toma el servidor del token.
+  // Nada de esto toca los datos reales: los cambios viven solo en el escenario.
+  // El costo de SAP sale de una foto por articulo que refresca actualizar-costos
+  // (puede tardar minutos).
+  static const String _preciosEscenarioTipo = '$_precios/escenario-tipo';
+  static const String preciosEscenarioTipoEscenarios =
+      '$_preciosEscenarioTipo/escenarios';
+  static const String preciosEscenarioTipoGramajes =
+      '$_preciosEscenarioTipo/gramajes';
+  static const String preciosEscenarioTipoResultado =
+      '$_preciosEscenarioTipo/resultado';
+  static const String preciosEscenarioTipoArticulos =
+      '$_preciosEscenarioTipo/articulos';
+  // Los articulos de UN gramaje de un grupo (el conteo sale de la foto de SAP:
+  // puede incluir articulos sin familia en Bosque). 204 si no hay ninguno.
+  static const String preciosEscenarioTipoArticulosGramaje =
+      '$_preciosEscenarioTipo/articulos-gramaje';
+  static const String preciosEscenarioTipoPoner =
+      '$_preciosEscenarioTipo/poner';
+  static const String preciosEscenarioTipoVolver =
+      '$_preciosEscenarioTipo/volver';
+  static const String preciosEscenarioTipoBorrar =
+      '$_preciosEscenarioTipo/borrar';
+  static const String preciosEscenarioTipoActualizarCostos =
+      '$_preciosEscenarioTipo/actualizar-costos';
+  static const String preciosEscenarioTipoCorte =
+      '$_preciosEscenarioTipo/corte';
+
+  // Cruce del escenario: por gramaje cambiado, las familias y articulos que toca
+  // y cuantas propuestas abiertas ya incluyen cada familia.
+  static const String preciosEscenarioTipoCruce =
+      '$_preciosEscenarioTipo/cruce';
+
+  // --- Cambios de tipo en una propuesta (tpr_propuestaTipo) ---
+  // Todo POST. Incluir y quitar piden la pantalla de Propuestas; aplicar pide el
+  // boton [botonAplicarTipo] de la vista 66 o ser administrador (403 si no).
+  // Aplicar escribe en SAP real (3 empresas) salvo con simular: puede tardar.
+  static const String _preciosPropuestaTipo = '$_precios/propuesta-tipo';
+  static const String preciosPropuestaTipoListar =
+      '$_preciosPropuestaTipo/listar';
+  static const String preciosPropuestaTipoPendientes =
+      '$_preciosPropuestaTipo/pendientes';
+  static const String preciosPropuestaTipoIncluir =
+      '$_preciosPropuestaTipo/incluir';
+  static const String preciosPropuestaTipoQuitar =
+      '$_preciosPropuestaTipo/quitar';
+  static const String preciosPropuestaTipoAplicar =
+      '$_preciosPropuestaTipo/aplicar';
+
+  // --- Configuracion del cambio de tipo en SAP (tpr_configSap) ---
+  // Ambiente (PRUEBA o PRODUCCION) y campo del Service Layer. Todo POST. Guardar
+  // es solo de administradores (403 si no; 400 con mensaje si el valor no vale).
+  static const String _preciosConfigSap = '$_precios/config-sap';
+  static const String preciosConfigSapListar = '$_preciosConfigSap/listar';
+  static const String preciosConfigSapGuardar = '$_preciosConfigSap/guardar';
+
+  /// Boton de la vista 66 que permite aplicar los cambios de tipo.
+  static const String botonAplicarTipo = 'btnTipoAplicar';
+
   // --- Catalogo: listas de precios (tpr_clasificacionPrecio) ---
   static const String preciosClasificacionListar =
       '$_preciosCatalogo/clasificacion-precio/listar';
@@ -2099,6 +2157,10 @@ class AppConstants {
   static const String rutaPreciosListas = 'tprListasPrecio/Listas';
   static const String rutaPreciosCatalogos = 'tprCatalogos/Catalogos';
   static const String rutaPreciosParametros = 'tprParametros/Parametros';
+  // Escenario de tipos para Ventas: prueba cambiar el tipo de un gramaje sin
+  // tocar nada real (tpr_escenarioTipo). La fila de tb_vista la crea el script
+  // SQL del modulo; hasta que se corra, el menu no la muestra.
+  static const String rutaPreciosEscenario = 'tprEscenario/Escenario';
   // Porcentajes por familia y lista de precios (tpr_porcentaje). Reemplaza a
   // los dialogos dlgPorcen y dlgPorcGrupo de la pantalla legacy.
   static const String rutaPreciosPorcentajes = 'tprPorcentajes/Porcentajes';
@@ -2666,7 +2728,14 @@ class AppConstants {
   static const String ttkCartonValidar = '$_ttkBingo/carton/validar';
   static const String ttkGanadorConfirmar = '$_ttkBingo/ganador/confirmar';
   static const String ttkGanadorAnular = '$_ttkBingo/ganador/anular';
-  static const String ttkGanadorDesempate = '$_ttkBingo/ganador/desempate';
+  static const String ttkPremioListar = '$_ttkBingo/premio/listar';
+  static const String ttkPremioCandidatos = '$_ttkBingo/premio/candidatos';
+  static const String ttkPremioGuardar = '$_ttkBingo/premio/guardar';
+  static const String ttkPremioEliminar = '$_ttkBingo/premio/eliminar';
+  static const String ttkPremioAsignar = '$_ttkBingo/premio/asignar';
+  static const String ttkPremioLiberar = '$_ttkBingo/premio/liberar';
+  static const String ttkPremioEntregar = '$_ttkBingo/premio/entregar';
+  static const String ttkVistaGuardar = '$_ttkBingo/vista/guardar';
   static const String ttkGanadorListar = '$_ttkBingo/ganador/listar';
   static const String ttkEstadoEncargado = '$_ttkBingo/estado-encargado';
   static const String ttkEstadoPublico = '$_ttkBingo/estado-publico';
@@ -2847,6 +2916,8 @@ class AppConstants {
       '/aguinaldo/pdfPlanillaAguinaldoInterno';
   static const String aguinaldoPdfDescuentos =
       '/aguinaldo/pdfDescuentosAguinaldo';
+  static const String aguinaldoPdfEstimadoPago =
+      '/aguinaldo/pdfEstimadoPagoAguinaldo';
   // ==================== BANCARIZACIÓN (tban) ===============================
   // Menú: Bancarización > Bancarización SIAT (raíz propia: ver el porqué en el
   // script). La dirección es la de

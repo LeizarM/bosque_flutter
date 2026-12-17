@@ -116,10 +116,10 @@ Future<Uint8List> ttkPdfVales(List<TtkValeImpresionEntity> vales) async {
   const hueco = 3 * PdfPageFormat.mm;
   final ancho =
       (PdfPageFormat.a4.width - 2 * margen - (_valesPorFila - 1) * hueco) /
-          _valesPorFila;
+      _valesPorFila;
   final alto =
       (PdfPageFormat.a4.height - 2 * margen - (_filasPorHoja - 1) * hueco) /
-          _filasPorHoja;
+      _filasPorHoja;
 
   for (var i = 0; i < filas.length; i += _filasPorHoja) {
     final hoja = filas.sublist(i, math.min(i + _filasPorHoja, filas.length));
@@ -127,36 +127,37 @@ Future<Uint8List> ttkPdfVales(List<TtkValeImpresionEntity> vales) async {
       pw.Page(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(margen),
-        build: (_) => pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            for (var r = 0; r < hoja.length; r++)
-              pw.Padding(
-                padding: pw.EdgeInsets.only(top: r == 0 ? 0 : hueco),
-                child: pw.Row(
-                  children: [
-                    for (var c = 0; c < hoja[r].length; c++)
-                      pw.Padding(
-                        padding: pw.EdgeInsets.only(
-                          left: c == 0 ? 0 : hueco,
-                        ),
-                        child: pw.SizedBox(
-                          width: ancho,
-                          height: alto,
-                          child: _vale(
-                            hoja[r][c],
-                            colores[hoja[r][c].codTipoTicket]!,
-                            f,
-                            logo,
-                            llama,
+        build:
+            (_) => pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                for (var r = 0; r < hoja.length; r++)
+                  pw.Padding(
+                    padding: pw.EdgeInsets.only(top: r == 0 ? 0 : hueco),
+                    child: pw.Row(
+                      children: [
+                        for (var c = 0; c < hoja[r].length; c++)
+                          pw.Padding(
+                            padding: pw.EdgeInsets.only(
+                              left: c == 0 ? 0 : hueco,
+                            ),
+                            child: pw.SizedBox(
+                              width: ancho,
+                              height: alto,
+                              child: _vale(
+                                hoja[r][c],
+                                colores[hoja[r][c].codTipoTicket]!,
+                                f,
+                                logo,
+                                llama,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-          ],
-        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
       ),
     );
   }
@@ -306,6 +307,67 @@ Future<Uint8List> ttkPdfCartones(
   return doc.save();
 }
 
+/// Hoja con solo los números de cartón disponibles, para que el participante
+/// elija uno sin ver su contenido.
+Future<Uint8List> ttkPdfNumerosDisponibles(
+  List<int> numeros, {
+  required String nombreEvento,
+}) async {
+  final f = await _fuentes();
+  final doc = pw.Document(
+    theme: pw.ThemeData.withFont(base: f.normal, bold: f.negrita),
+    title: 'Cartones disponibles $nombreEvento',
+  );
+  doc.addPage(
+    pw.MultiPage(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.all(12 * PdfPageFormat.mm),
+      header:
+          (_) => pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Text(
+                'BINGO · $nombreEvento',
+                style: pw.TextStyle(font: f.negrita, fontSize: 16),
+              ),
+              pw.Text(
+                'Cartones disponibles (${numeros.length})',
+                style: const pw.TextStyle(fontSize: 12),
+              ),
+              pw.Divider(color: PdfColors.grey500, thickness: 0.6),
+            ],
+          ),
+      build:
+          (_) => [
+            pw.Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final n in numeros)
+                  pw.Container(
+                    width: 52,
+                    padding: const pw.EdgeInsets.symmetric(vertical: 5),
+                    alignment: pw.Alignment.center,
+                    decoration: pw.BoxDecoration(
+                      border: pw.Border.all(
+                        color: PdfColors.grey700,
+                        width: 0.8,
+                      ),
+                      borderRadius: pw.BorderRadius.circular(3),
+                    ),
+                    child: pw.Text(
+                      n.toString().padLeft(4, '0'),
+                      style: pw.TextStyle(font: f.cifras, fontSize: 15),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+    ),
+  );
+  return doc.save();
+}
+
 pw.Widget _carton(
   int nro,
   List<TtkBingoCeldaEntity> celdas,
@@ -320,9 +382,10 @@ pw.Widget _carton(
     (juegos[c.nroJuego] ??= []).add(c);
   }
   final orden = juegos.keys.toList()..sort();
-  final porFila = orden.length <= 2
-      ? orden.length
-      : (orden.length <= 6 ? 2 : (orden.length <= 12 ? 3 : 4));
+  final porFila =
+      orden.length <= 2
+          ? orden.length
+          : (orden.length <= 6 ? 2 : (orden.length <= 12 ? 3 : 4));
   final dueno = celdas.first.nombreEmpleado;
   final filasJuegos = <List<int>>[
     for (var i = 0; i < orden.length; i += porFila)
@@ -364,18 +427,19 @@ pw.Widget _carton(
             children: [
               for (var k = 0; k < porFila; k++)
                 pw.Expanded(
-                  child: k < fila.length
-                      ? pw.Padding(
-                          padding: const pw.EdgeInsets.all(4),
-                          child: _juego(
-                            juegos[fila[k]]!,
-                            filas,
-                            columnas,
-                            letras,
-                            f,
-                          ),
-                        )
-                      : pw.SizedBox(),
+                  child:
+                      k < fila.length
+                          ? pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: _juego(
+                              juegos[fila[k]]!,
+                              filas,
+                              columnas,
+                              letras,
+                              f,
+                            ),
+                          )
+                          : pw.SizedBox(),
                 ),
             ],
           ),
@@ -485,4 +549,77 @@ pw.Widget _casillaPdf(
     pw.Text('${d.numero}', style: pw.TextStyle(font: f.cifras, fontSize: 14)),
     fondo: fondo,
   );
+}
+
+/// Lista de personas con la cantidad de cartones que tiene cada una.
+Future<Uint8List> ttkPdfPersonas(
+  List<({String nombre, String detalle, int cartones})> filas, {
+  required String nombreEvento,
+  required String titulo,
+}) async {
+  final f = await _fuentes();
+  final doc = pw.Document(
+    theme: pw.ThemeData.withFont(base: f.normal, bold: f.negrita),
+    title: '$titulo $nombreEvento',
+  );
+  pw.Widget celda(String t, {bool fuerte = false, pw.Alignment? alinear}) =>
+      pw.Container(
+        alignment: alinear,
+        padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+        child: pw.Text(
+          t,
+          style: pw.TextStyle(font: fuerte ? f.negrita : f.normal, fontSize: 10),
+        ),
+      );
+  doc.addPage(
+    pw.MultiPage(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.all(12 * PdfPageFormat.mm),
+      header:
+          (_) => pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Text(
+                'BINGO · $nombreEvento',
+                style: pw.TextStyle(font: f.negrita, fontSize: 16),
+              ),
+              pw.Text(
+                '$titulo (${filas.length})',
+                style: const pw.TextStyle(fontSize: 12),
+              ),
+              pw.Divider(color: PdfColors.grey500, thickness: 0.6),
+            ],
+          ),
+      build:
+          (_) => [
+            pw.Table(
+              border: pw.TableBorder.all(color: PdfColors.grey500, width: 0.4),
+              columnWidths: {
+                0: const pw.FlexColumnWidth(5),
+                1: const pw.FlexColumnWidth(3),
+                2: const pw.FixedColumnWidth(60),
+              },
+              children: [
+                pw.TableRow(
+                  decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+                  children: [
+                    celda('Nombre', fuerte: true),
+                    celda('Cargo o condición', fuerte: true),
+                    celda('Cartones', fuerte: true, alinear: pw.Alignment.center),
+                  ],
+                ),
+                for (final x in filas)
+                  pw.TableRow(
+                    children: [
+                      celda(x.nombre),
+                      celda(x.detalle),
+                      celda('${x.cartones}', alinear: pw.Alignment.center),
+                    ],
+                  ),
+              ],
+            ),
+          ],
+    ),
+  );
+  return doc.save();
 }

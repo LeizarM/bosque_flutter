@@ -6,7 +6,7 @@ class ChipTigoEntity {
   final String nombreCompleto;
   final String descripcion;
   final int audUsuarioI;
-  final DateTime audFechaI;
+  //final DateTime audFechaI;
   final String? search;
   final int? fila;
   final int? pagina;
@@ -22,7 +22,7 @@ class ChipTigoEntity {
     required this.nombreCompleto,
     required this.descripcion,
     required this.audUsuarioI,
-    required this.audFechaI,
+    //required this.audFechaI,
     this.search,
     this.fila,
     this.pagina,
@@ -40,7 +40,7 @@ class ChipTigoEntity {
     String? nombreCompleto,
     String? descripcion,
     int? audUsuarioI,
-    DateTime? audFechaI,
+    //DateTime? audFechaI,
     String? search,
     int? fila,
     int? pagina,
@@ -57,7 +57,7 @@ class ChipTigoEntity {
       nombreCompleto: nombreCompleto ?? this.nombreCompleto,
       descripcion: descripcion ?? this.descripcion,
       audUsuarioI: audUsuarioI ?? this.audUsuarioI,
-      audFechaI: audFechaI ?? this.audFechaI,
+      //audFechaI: audFechaI ?? this.audFechaI,
       search: search ?? this.search,
       fila: fila ?? this.fila,
       pagina: pagina ?? this.pagina,

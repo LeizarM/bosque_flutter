@@ -45,6 +45,12 @@ abstract class TtkApiBase extends BaseApiRepository {
         mensaje: ttkTexto(sobre['message']).trim(),
       );
     } on DioException catch (e) {
+      final cuerpo = e.response?.data;
+      if (e.response?.statusCode == 400 &&
+          cuerpo is Map &&
+          cuerpo['confirmable'] == true) {
+        throw TtkConfirmacion(_mensajeDe(e, errorMessage));
+      }
       throw Exception(_mensajeDe(e, errorMessage));
     }
   }

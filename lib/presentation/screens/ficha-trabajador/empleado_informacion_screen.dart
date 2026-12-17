@@ -31,6 +31,7 @@ import 'package:bosque_flutter/presentation/widgets/permisos-vacaciones/ver_soli
 import 'package:bosque_flutter/presentation/widgets/shared/permission_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:printing/printing.dart';
@@ -63,7 +64,17 @@ const double _anchoMaximo = 1240;
 /// reparten las secciones entre pestañas y columnas.
 class InfoEmpleadoScreen extends ConsumerStatefulWidget {
   final int codEmpleado;
-  const InfoEmpleadoScreen({super.key, required this.codEmpleado});
+
+  /// Entra directo a la pestaña Permisos. Lo usa el atajo desde la bandeja de
+  /// solicitudes pendientes: quien aprueba quiere ver el historial, no la
+  /// ficha completa.
+  final bool abrirEnPermisos;
+
+  const InfoEmpleadoScreen({
+    super.key,
+    required this.codEmpleado,
+    this.abrirEnPermisos = false,
+  });
 
   @override
   ConsumerState<InfoEmpleadoScreen> createState() => _InfoEmpleadoScreenState();
@@ -84,6 +95,7 @@ class _InfoEmpleadoScreenState extends ConsumerState<InfoEmpleadoScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.abrirEnPermisos) _tab = _Tab.permisos;
     // Los providers de la ficha no son autoDispose: al entrar se descarta lo
     // que haya quedado en caché de una visita anterior.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -924,6 +936,33 @@ class _BarraTabs extends StatefulWidget {
 
 class _BarraTabsState extends State<_BarraTabs> {
   final _claves = {for (final t in _Tab.values) t: GlobalKey()};
+  final _desplazamiento = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Si la ficha se abre en otra pestaña (el atajo a Permisos), en un
+    // teléfono esa pastilla queda fuera de la vista. Se mueve SÓLO la barra:
+    // `ensureVisible` también desplazaría la página y taparía la cabecera.
+    if (widget.actual != widget.tabs.first) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final caja = _claves[widget.actual]?.currentContext?.findRenderObject();
+        if (caja == null || !_desplazamiento.hasClients) return;
+        final destino =
+            RenderAbstractViewport.of(caja).getOffsetToReveal(caja, 0.5).offset;
+        final p = _desplazamiento.position;
+        _desplazamiento.jumpTo(
+          destino.clamp(p.minScrollExtent, p.maxScrollExtent),
+        );
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _desplazamiento.dispose();
+    super.dispose();
+  }
 
   @override
   void didUpdateWidget(covariant _BarraTabs oldWidget) {
@@ -945,6 +984,7 @@ class _BarraTabsState extends State<_BarraTabs> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return SingleChildScrollView(
+      controller: _desplazamiento,
       scrollDirection: Axis.horizontal,
       padding: EdgeInsets.symmetric(
         horizontal: widget.margen.left,

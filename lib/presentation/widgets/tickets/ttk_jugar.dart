@@ -10,7 +10,6 @@ import 'package:go_router/go_router.dart';
 
 import 'package:bosque_flutter/core/constants/app_constants.dart';
 import 'package:bosque_flutter/core/state/ttk_bingo_provider.dart';
-import 'package:bosque_flutter/core/ui/confirmacion.dart';
 import 'package:bosque_flutter/core/ui/estados_vista.dart';
 import 'package:bosque_flutter/core/ui/piezas_bosque.dart';
 import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
@@ -56,16 +55,6 @@ class _JugarBingoTtkState extends ConsumerState<JugarBingoTtk> {
   /// Solo avisa al encargado; la respuesta es la misma gane o no.
   Future<void> _avisar() async {
     final k = _carton;
-    final ok = await confirmar(
-      context,
-      titulo: '¿Completaste la figura?',
-      detalle:
-          'El encargado revisará el cartón N° ${_nro(k.nroCarton)} con los bolillos que salieron. '
-          'El sistema no te dirá si ganaste: sigue atento.',
-      textoConfirmar: 'Avisar «¡Bingo!»',
-      textoCancelar: 'Seguir jugando',
-    );
-    if (!ok || !mounted) return;
     if (await ejecutarTtk(
       context,
       () => ref.read(ttkBingoRepositoryProvider).cantarBingo(k.codCarton!),
@@ -120,6 +109,11 @@ class _JugarBingoTtkState extends ConsumerState<JugarBingoTtk> {
           indice: _indice.clamp(0, widget.cartones.length - 1),
           enCurso: enCurso,
           alElegir: (i) => setState(() => _indice = i),
+        );
+        // Junto al último bolillo y al cartón: se toca sin bajar la pantalla.
+        final botonBingo = _BotonBingo(
+          visible: (publico?.puedeAvisar ?? false) && enCurso,
+          fuera: k.fuera,
           alAvisar: _avisar,
         );
 
@@ -140,6 +134,7 @@ class _JugarBingoTtkState extends ConsumerState<JugarBingoTtk> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             cantado,
+                            botonBingo,
                             const SizedBox(height: Esp.l),
                             controles,
                           ],
@@ -167,6 +162,7 @@ class _JugarBingoTtkState extends ConsumerState<JugarBingoTtk> {
               encabezado,
               const SizedBox(height: Esp.m),
               cantado,
+              botonBingo,
               const SizedBox(height: Esp.m),
               carton,
               const SizedBox(height: Esp.l),
@@ -229,7 +225,7 @@ class _Cantado extends StatelessWidget {
               child: BolilloGrandeTtk(
                 numero: ultimo,
                 letra: letra,
-                diametro: compacto ? 84 : 120,
+                diametro: compacto ? 160 : 200,
               ),
             ),
             // Bolillos ya cantados: comentado a pedido del usuario.
@@ -346,6 +342,52 @@ class _CartonDelJuego extends ConsumerWidget {
   }
 }
 
+/// Botón «¡Bingo!»; con el cartón fuera del bingo (ya ganó el principal) lo
+/// reemplaza una nota. Sin el botón prendido por el encargado, no ocupa lugar.
+class _BotonBingo extends StatelessWidget {
+  const _BotonBingo({
+    required this.visible,
+    required this.fuera,
+    required this.alAvisar,
+  });
+
+  final bool visible;
+  final bool fuera;
+  final VoidCallback alAvisar;
+
+  @override
+  Widget build(BuildContext context) {
+    if (fuera) {
+      return const Padding(
+        padding: EdgeInsets.only(top: Esp.s),
+        child: NotaDelDato(
+          icono: Icons.emoji_events_outlined,
+          texto: 'Ya ganaste el premio principal: quedas fuera del bingo.',
+          tono: TonoNota.exito,
+        ),
+      );
+    }
+    if (!visible) return const SizedBox.shrink();
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: Esp.s),
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(0, 56),
+          backgroundColor: cs.tertiary,
+          foregroundColor: cs.onTertiary,
+          textStyle: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: Peso.titulo),
+        ),
+        onPressed: alAvisar,
+        icon: const Icon(Icons.campaign_outlined, size: 28),
+        label: const Text('¡Bingo!'),
+      ),
+    );
+  }
+}
+
 /// El premio, los ganadores con nombre y foto, la guía, la regla de desempate,
 /// el aviso «¡Bingo!» (si el encargado lo dejó prendido) y el cambio de cartón.
 class _Controles extends StatelessWidget {
@@ -357,7 +399,6 @@ class _Controles extends StatelessWidget {
     required this.indice,
     required this.enCurso,
     required this.alElegir,
-    required this.alAvisar,
   });
 
   final TtkBingoParticipanteEntity bingo;
@@ -367,7 +408,6 @@ class _Controles extends StatelessWidget {
   final int indice;
   final bool enCurso;
   final ValueChanged<int> alElegir;
-  final VoidCallback alAvisar;
 
   @override
   Widget build(BuildContext context) {
@@ -427,22 +467,6 @@ class _Controles extends StatelessWidget {
           ),
         ],
         const SizedBox(height: Esp.l),
-        if (puedeAvisar && enCurso) ...[
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(0, 64),
-              backgroundColor: Theme.of(context).colorScheme.tertiary,
-              foregroundColor: Theme.of(context).colorScheme.onTertiary,
-              textStyle: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: Peso.titulo),
-            ),
-            onPressed: alAvisar,
-            icon: const Icon(Icons.campaign_outlined, size: 28),
-            label: const Text('¡Bingo!'),
-          ),
-          const SizedBox(height: Esp.s),
-        ],
         OutlinedButton.icon(
           onPressed:
               () => context.go(

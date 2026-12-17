@@ -189,7 +189,6 @@ class _RepoFalso implements PreciosRepository {
   @override
   Future<List<GramajeTipoEntity>> obtenerGramajesTipo({
     BigInt? idGrpFamiliaSap,
-    bool? soloMovibles,
   }) async => const [];
 
   @override

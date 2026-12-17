@@ -11,7 +11,10 @@ import 'package:bosque_flutter/data/models/articulo_precio_model.dart';
 import 'package:bosque_flutter/data/models/articulo_propuesto_model.dart';
 import 'package:bosque_flutter/data/models/clasificacion_precio_model.dart';
 import 'package:bosque_flutter/data/models/color_producto_model.dart';
+import 'package:bosque_flutter/data/models/config_sap_model.dart';
+import 'package:bosque_flutter/data/models/costo_articulo_model.dart';
 import 'package:bosque_flutter/data/models/costo_iva_it_model.dart';
+import 'package:bosque_flutter/data/models/escenario_tipo_model.dart';
 import 'package:bosque_flutter/data/models/gramaje_tipo_model.dart';
 import 'package:bosque_flutter/data/models/grupo_fam_tipo_rango_gram_model.dart';
 import 'package:bosque_flutter/data/models/grupo_familia_sap_model.dart';
@@ -19,6 +22,7 @@ import 'package:bosque_flutter/data/models/historial_costo_familia_model.dart';
 import 'package:bosque_flutter/data/models/porcentaje_precio_model.dart';
 import 'package:bosque_flutter/data/models/presentacion_producto_model.dart';
 import 'package:bosque_flutter/data/models/producto_familia_model.dart';
+import 'package:bosque_flutter/data/models/propuesta_tipo_model.dart';
 import 'package:bosque_flutter/data/models/proveedor_ext_sap_model.dart';
 import 'package:bosque_flutter/data/models/rango_gramaje_model.dart';
 import 'package:bosque_flutter/data/models/tc_ancla_model.dart';
@@ -30,7 +34,10 @@ import 'package:bosque_flutter/domain/entities/articulo_precio_entity.dart';
 import 'package:bosque_flutter/domain/entities/articulo_propuesto_entity.dart';
 import 'package:bosque_flutter/domain/entities/clasificacion_precio_entity.dart';
 import 'package:bosque_flutter/domain/entities/color_producto_entity.dart';
+import 'package:bosque_flutter/domain/entities/config_sap_entity.dart';
+import 'package:bosque_flutter/domain/entities/costo_articulo_entity.dart';
 import 'package:bosque_flutter/domain/entities/costo_iva_it_entity.dart';
+import 'package:bosque_flutter/domain/entities/escenario_tipo_entity.dart';
 import 'package:bosque_flutter/domain/entities/gramaje_tipo_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_fam_tipo_rango_gram_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_familia_sap_entity.dart';
@@ -38,6 +45,7 @@ import 'package:bosque_flutter/domain/entities/historial_costo_familia_entity.da
 import 'package:bosque_flutter/domain/entities/porcentaje_precio_entity.dart';
 import 'package:bosque_flutter/domain/entities/presentacion_producto_entity.dart';
 import 'package:bosque_flutter/domain/entities/producto_familia_entity.dart';
+import 'package:bosque_flutter/domain/entities/propuesta_tipo_entity.dart';
 import 'package:bosque_flutter/domain/entities/proveedor_ext_sap_entity.dart';
 import 'package:bosque_flutter/domain/entities/rango_gramaje_entity.dart';
 import 'package:bosque_flutter/domain/entities/tc_ancla_entity.dart';
@@ -1091,14 +1099,10 @@ class PreciosImpl extends BaseApiRepository implements PreciosRepository {
   @override
   Future<List<GramajeTipoEntity>> obtenerGramajesTipo({
     BigInt? idGrpFamiliaSap,
-    bool? soloMovibles,
   }) async {
     final modelos = await postAndReturnList<GramajeTipoModel>(
       endpoint: AppConstants.preciosGramajeTipoListar,
-      data: _filtro({
-        'idGrpFamiliaSap': idGrpFamiliaSap?.toInt(),
-        'soloMovibles': soloMovibles,
-      }),
+      data: _filtro({'idGrpFamiliaSap': idGrpFamiliaSap?.toInt()}),
       fromJson: GramajeTipoModel.fromJson,
     );
     return modelos.map((m) => m.toEntity()).toList();
@@ -1134,7 +1138,6 @@ class PreciosImpl extends BaseApiRepository implements PreciosRepository {
     required BigInt idGrpFamiliaSap,
     required double gramaje,
     required BigInt idTipo,
-    bool? movible,
     bool? candado,
     String? motivo,
   }) => _escribirGramaje(
@@ -1143,7 +1146,6 @@ class PreciosImpl extends BaseApiRepository implements PreciosRepository {
       'idGrpFamiliaSap': idGrpFamiliaSap.toInt(),
       'gramaje': gramaje,
       'idTipo': idTipo.toInt(),
-      'movible': movible,
       'candado': candado,
       'motivo': motivo,
     }),
@@ -1172,7 +1174,6 @@ class PreciosImpl extends BaseApiRepository implements PreciosRepository {
   @override
   Future<BigInt> actualizarGramajeTipo({
     required BigInt idGramajeTipo,
-    bool? movible,
     bool? candado,
     String? motivo,
   }) => _escribirGramaje(
@@ -1180,7 +1181,6 @@ class PreciosImpl extends BaseApiRepository implements PreciosRepository {
     // Solo lo que cambia: el backend deja intacto lo que no llega.
     _filtro({
       'idGramajeTipo': idGramajeTipo.toInt(),
-      'movible': movible,
       'candado': candado,
       'motivo': motivo,
     }),
@@ -1191,6 +1191,226 @@ class PreciosImpl extends BaseApiRepository implements PreciosRepository {
     AppConstants.preciosGramajeTipoEliminar,
     {'idGramajeTipo': idGramajeTipo.toInt()},
   );
+
+  // ===================== ESCENARIO DE TIPOS ==============================
+
+  /// Tope de espera de actualizar-costos: lee SAP de tres empresas y puede
+  /// tardar varios minutos; los 30 s de siempre lo cortarian a medio camino.
+  static const Duration _esperaActualizarCostos = Duration(minutes: 15);
+
+  @override
+  Future<List<EscenarioResumenEntity>> obtenerEscenariosTipo() async {
+    final modelos = await postAndReturnList<EscenarioResumenModel>(
+      endpoint: AppConstants.preciosEscenarioTipoEscenarios,
+      fromJson: EscenarioResumenModel.fromJson,
+    );
+    return modelos.map((m) => m.toEntity()).toList();
+  }
+
+  @override
+  Future<List<EscenarioGramajeEntity>> obtenerGramajesEscenario(
+    String nombre,
+  ) async {
+    final modelos = await postAndReturnList<EscenarioGramajeModel>(
+      endpoint: AppConstants.preciosEscenarioTipoGramajes,
+      data: {'nombre': nombre},
+      fromJson: EscenarioGramajeModel.fromJson,
+    );
+    return modelos.map((m) => m.toEntity()).toList();
+  }
+
+  @override
+  Future<List<EscenarioResultadoEntity>> obtenerResultadoEscenario(
+    String nombre,
+  ) async {
+    final modelos = await postAndReturnList<EscenarioResultadoModel>(
+      endpoint: AppConstants.preciosEscenarioTipoResultado,
+      data: {'nombre': nombre},
+      fromJson: EscenarioResultadoModel.fromJson,
+    );
+    return modelos.map((m) => m.toEntity()).toList();
+  }
+
+  @override
+  Future<List<EscenarioArticuloEntity>> obtenerArticulosEscenario({
+    required String nombre,
+    bool soloConDisponible = false,
+  }) async {
+    final modelos = await postAndReturnList<EscenarioArticuloModel>(
+      endpoint: AppConstants.preciosEscenarioTipoArticulos,
+      data: {'nombre': nombre, 'soloConDisponible': soloConDisponible},
+      fromJson: EscenarioArticuloModel.fromJson,
+    );
+    return modelos.map((m) => m.toEntity()).toList();
+  }
+
+  @override
+  Future<List<EscenarioArticuloGramajeEntity>>
+  obtenerArticulosGramajeEscenario({
+    required String nombre,
+    required BigInt idGrpFamiliaSap,
+    required double gramaje,
+  }) async {
+    final modelos = await postAndReturnList<EscenarioArticuloGramajeModel>(
+      endpoint: AppConstants.preciosEscenarioTipoArticulosGramaje,
+      data: {
+        'nombre': nombre,
+        'idGrpFamiliaSap': idGrpFamiliaSap.toInt(),
+        'gramaje': gramaje,
+      },
+      fromJson: EscenarioArticuloGramajeModel.fromJson,
+    );
+    return modelos.map((m) => m.toEntity()).toList();
+  }
+
+  @override
+  Future<BigInt> ponerGramajeEscenario({
+    required String nombre,
+    required BigInt idGrpFamiliaSap,
+    required double gramaje,
+    required BigInt idTipo,
+  }) => _escribirGramaje(AppConstants.preciosEscenarioTipoPoner, {
+    'nombre': nombre,
+    'idGrpFamiliaSap': idGrpFamiliaSap.toInt(),
+    'gramaje': gramaje,
+    'idTipo': idTipo.toInt(),
+  });
+
+  @override
+  Future<BigInt> volverGramajeEscenario({
+    required String nombre,
+    required BigInt idGrpFamiliaSap,
+    required double gramaje,
+  }) => _escribirGramaje(AppConstants.preciosEscenarioTipoVolver, {
+    'nombre': nombre,
+    'idGrpFamiliaSap': idGrpFamiliaSap.toInt(),
+    'gramaje': gramaje,
+  });
+
+  @override
+  Future<BigInt> borrarEscenario(String nombre) => _escribirGramaje(
+    AppConstants.preciosEscenarioTipoBorrar,
+    {'nombre': nombre},
+  );
+
+  @override
+  Future<BigInt> actualizarCostosSap() async {
+    final dato = await _datoCrudo(
+      AppConstants.preciosEscenarioTipoActualizarCostos,
+      const <String, dynamic>{},
+      espera: _esperaActualizarCostos,
+    );
+    return dato is num ? BigInt.from(dato.toInt()) : BigInt.zero;
+  }
+
+  @override
+  Future<CorteCostosEntity?> obtenerCorteCostos() async {
+    final modelo = await postAndReturnObject<CorteCostosModel>(
+      endpoint: AppConstants.preciosEscenarioTipoCorte,
+      data: const <String, dynamic>{},
+      fromJson: CorteCostosModel.fromJson,
+    );
+    return modelo?.toEntity();
+  }
+
+  @override
+  Future<List<CruceEscenarioEntity>> obtenerCruceEscenario(
+    String nombre,
+  ) async {
+    final modelos = await postAndReturnList<CruceEscenarioModel>(
+      endpoint: AppConstants.preciosEscenarioTipoCruce,
+      data: {'nombre': nombre},
+      fromJson: CruceEscenarioModel.fromJson,
+    );
+    return modelos.map((m) => m.toEntity()).toList();
+  }
+
+  // ===================== CAMBIOS DE TIPO EN UNA PROPUESTA =================
+
+  // ===================== CONFIGURACION DE SAP ===========================
+
+  @override
+  Future<List<ConfigSapEntity>> obtenerConfigSap() async {
+    final modelos = await postAndReturnList<ConfigSapModel>(
+      endpoint: AppConstants.preciosConfigSapListar,
+      fromJson: ConfigSapModel.fromJson,
+    );
+    return modelos.map((m) => m.toEntity()).toList();
+  }
+
+  @override
+  Future<BigInt> guardarConfigSap({
+    required String clave,
+    required String valor,
+  }) => _escribirGramaje(
+    AppConstants.preciosConfigSapGuardar,
+    ConfigSapModel(
+      clave: clave,
+      valor: valor,
+      descripcion: '',
+      audUsuario: BigInt.zero,
+    ).toJson(),
+  );
+
+  /// Tope de espera de aplicar: escribe en SAP de tres empresas.
+  static const Duration _esperaAplicarTipo = Duration(minutes: 15);
+
+  @override
+  Future<List<PropuestaTipoListadoEntity>> obtenerCambiosTipoPropuesta(
+    BigInt idPropuesta,
+  ) async {
+    final modelos = await postAndReturnList<PropuestaTipoListadoModel>(
+      endpoint: AppConstants.preciosPropuestaTipoListar,
+      data: {'idPropuesta': idPropuesta.toInt()},
+      fromJson: PropuestaTipoListadoModel.fromJson,
+    );
+    return modelos.map((m) => m.toEntity()).toList();
+  }
+
+  @override
+  Future<List<PropuestaTipoListadoEntity>>
+  obtenerCambiosTipoPendientes() async {
+    final modelos = await postAndReturnList<PropuestaTipoListadoModel>(
+      endpoint: AppConstants.preciosPropuestaTipoPendientes,
+      fromJson: PropuestaTipoListadoModel.fromJson,
+    );
+    return modelos.map((m) => m.toEntity()).toList();
+  }
+
+  @override
+  Future<BigInt> incluirCambiosTipo({
+    required BigInt idPropuesta,
+    required String nombre,
+  }) => _escribirGramaje(AppConstants.preciosPropuestaTipoIncluir, {
+    'idPropuesta': idPropuesta.toInt(),
+    'nombre': nombre,
+  });
+
+  @override
+  Future<BigInt> quitarCambioTipo(BigInt idPropuestaTipo) => _escribirGramaje(
+    AppConstants.preciosPropuestaTipoQuitar,
+    {'idPropuestaTipo': idPropuestaTipo.toInt()},
+  );
+
+  @override
+  Future<ResultadoAplicarTipoEntity> aplicarCambiosTipo({
+    required BigInt idPropuesta,
+    required bool simular,
+  }) async {
+    final dato = await _datoCrudo(AppConstants.preciosPropuestaTipoAplicar, {
+      'idPropuesta': idPropuesta.toInt(),
+      'simular': simular,
+    }, espera: _esperaAplicarTipo);
+    if (dato is! Map<String, dynamic>) {
+      return ResultadoAplicarTipoEntity(
+        simulado: simular,
+        aplicados: 0,
+        fallidos: 0,
+        detalle: const [],
+      );
+    }
+    return ResultadoAplicarTipoModel.fromJson(dato).toEntity();
+  }
 
   /// Escritura de gramaje-tipo: el id de la fila si el backend lo manda y cero
   /// si no (data nulo o un objeto). No usa `postAndReturnId`: esa convierte
@@ -1267,10 +1487,15 @@ class PreciosImpl extends BaseApiRepository implements PreciosRepository {
   /// la lista de precios mostraba la pantalla roja al abrirse.
   Future<Object?> _datoCrudo(
     String endpoint,
-    Map<String, dynamic> cuerpo,
-  ) async {
+    Map<String, dynamic> cuerpo, {
+    Duration? espera,
+  }) async {
     try {
-      final respuesta = await dio.post(endpoint, data: cuerpo);
+      final respuesta = await dio.post(
+        endpoint,
+        data: cuerpo,
+        options: espera == null ? null : Options(receiveTimeout: espera),
+      );
       final status = respuesta.statusCode ?? 0;
       if (status == 204 || respuesta.data == null) return null;
       final cuerpoRespuesta = respuesta.data;

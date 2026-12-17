@@ -16,6 +16,7 @@ import 'package:bosque_flutter/core/ui/estados_vista.dart';
 import 'package:bosque_flutter/core/ui/piezas_bosque.dart';
 import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
 import 'package:bosque_flutter/domain/entities/vista_propuesta_entity.dart';
+import 'package:bosque_flutter/presentation/widgets/precios/cambios_tipo_propuesta.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/cabeza_y_lista.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/pdf_precios.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/propuesta_detalle_piezas.dart';
@@ -124,6 +125,22 @@ class _VistaPreliminarPropuestaState
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _Cabecera(fila: widget.fila, preliminar: widget.preliminar),
+            // Los cambios de tipo que viajan con la propuesta: quien aprueba
+            // los ve junto a los precios. Con alto acotado: la matriz de abajo
+            // sigue teniendo su lugar.
+            Flexible(
+              flex: 0,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: pantalla.height * 0.32),
+                child: SingleChildScrollView(
+                  child: CambiosTipoPropuesta(
+                    idPropuesta: id,
+                    puedeQuitar: widget.fila.autorizacion.esPendiente,
+                    margen: const EdgeInsets.all(Esp.m),
+                  ),
+                ),
+              ),
+            ),
             Flexible(child: cuerpo),
             _Pie(
               cuenta: cuenta,

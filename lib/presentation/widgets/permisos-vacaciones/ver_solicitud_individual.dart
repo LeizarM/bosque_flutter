@@ -423,6 +423,17 @@ class _MisSolicitudesWidgetState extends ConsumerState<MisSolicitudesWidget> {
                             .aviso // es dinero
                         : TonoEtiqueta.neutro,
               ),
+            // Solicitada sin anticipación: queda en el historial para que
+            // RR.HH. la vea en la ficha del trabajador. El rótulo lo da el SQL;
+            // la regularización es verbal y no se registra.
+            if (s.esImprevista)
+              Etiqueta(
+                texto:
+                    (s.avisoImprevisto ?? '').trim().isNotEmpty
+                        ? s.avisoImprevisto!.trim()
+                        : 'Sin anticipación',
+                tono: TonoEtiqueta.aviso,
+              ),
             if (s.motivo.trim().isNotEmpty)
               Text(
                 enOracion(s.motivo),
@@ -430,6 +441,17 @@ class _MisSolicitudesWidgetState extends ConsumerState<MisSolicitudesWidget> {
               ),
           ],
         ),
+        // Cuándo se pidió (la creación; no cambia si la modifican). Los
+        // permisos que RR.HH. carga a mano no son solicitudes: no la llevan.
+        if ((s.codSolicitud ?? 0) > 0 &&
+            (s.fechaSolicitudTxt ?? '').trim().isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: Esp.xs),
+            child: Text(
+              'Solicitado el ${s.fechaSolicitudTxt!.trim()}',
+              style: context.apagado()?.copyWith(fontFeatures: cifrasTabulares),
+            ),
+          ),
         // Por qué se lo negaron o por qué se anuló. Es lo primero que se viene a
         // buscar cuando la fila no está en verde, así que se muestra siempre y no
         // detrás de un toque.

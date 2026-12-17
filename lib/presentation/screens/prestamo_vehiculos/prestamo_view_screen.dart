@@ -11,6 +11,7 @@ import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
 import 'package:bosque_flutter/core/utils/responsive_utils_bosque.dart';
 import 'package:bosque_flutter/domain/entities/prestamo_chofer_entity.dart';
 import 'package:bosque_flutter/presentation/widgets/prestamo_vehiculos/entrega_prestamo_dialog.dart';
+import 'package:bosque_flutter/presentation/widgets/prestamo_vehiculos/historial_prestamos_vista.dart';
 import 'package:bosque_flutter/presentation/widgets/prestamo_vehiculos/prestamo_piezas.dart';
 import 'package:bosque_flutter/presentation/widgets/prestamo_vehiculos/recepcion_prestamo_dialog.dart';
 
@@ -38,6 +39,7 @@ String _fecha(String crudo) {
 
 class _PrestamoViewScreenState extends ConsumerState<PrestamoViewScreen> {
   String _estado = 'TODOS';
+  bool _verHistorial = false;
 
   @override
   void initState() {
@@ -160,7 +162,45 @@ class _PrestamoViewScreenState extends ConsumerState<PrestamoViewScreen> {
     );
   }
 
+  /// Alterna entre lo que hay por gestionar y el historial entre fechas (solo para responsables).
   Widget _cuerpo() {
+    final permisos = ref.watch(permisosPrestamoProvider).valueOrNull;
+    final user = ref.watch(userProvider);
+    final esResponsable =
+        permisos == null || permisos.puedeAprobar || permisos.puedeEntregar;
+    if (!esResponsable || user == null) return _gestion();
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Esp.m, Esp.m, Esp.m, 0),
+          child: SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment(
+                value: false,
+                icon: Icon(Icons.assignment_outlined),
+                label: Text('Por gestionar'),
+              ),
+              ButtonSegment(
+                value: true,
+                icon: Icon(Icons.history),
+                label: Text('Historial'),
+              ),
+            ],
+            selected: {_verHistorial},
+            onSelectionChanged: (s) => setState(() => _verHistorial = s.first),
+          ),
+        ),
+        Expanded(
+          child:
+              _verHistorial
+                  ? HistorialPrestamosVista(codSucursal: user.codSucursal)
+                  : _gestion(),
+        ),
+      ],
+    );
+  }
+
+  Widget _gestion() {
     final state = ref.watch(solicitudesPrestamosNotifierProvider);
     final permisos = ref.watch(permisosPrestamoProvider).valueOrNull;
 

@@ -13,6 +13,7 @@ import 'package:bosque_flutter/domain/entities/ttk_bingo_celda_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_bingo_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_bingo_ganador_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_bingo_juego_entity.dart';
+import 'package:bosque_flutter/domain/entities/ttk_bingo_premio_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_bingo_participante_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_empleado_bingo_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_estado_encargado_entity.dart';
@@ -83,6 +84,14 @@ final ttkGanadoresProvider = FutureProvider.autoDispose
     .family<List<TtkBingoGanadorEntity>, BigInt>(
       (ref, codBingo) =>
           ref.watch(ttkBingoRepositoryProvider).listarGanadores(codBingo),
+    );
+
+/// Premios de todos los juegos del bingo con su titular (encargado).
+final ttkPremiosProvider = FutureProvider.autoDispose
+    .family<List<TtkBingoPremioEntity>, BigInt>(
+      (ref, codBingo) => ref
+          .watch(ttkBingoRepositoryProvider)
+          .listarPremios(codBingo: codBingo),
     );
 
 final ttkMisBingosProvider =

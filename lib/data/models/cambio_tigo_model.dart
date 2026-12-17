@@ -17,6 +17,7 @@ class CambiosTigoModel {
   final String telefono;
   final String tipoSocio;
   final String descripcion;
+  final String descripcionLinea;
   final String estado;
   final String periodoCobrado;
   final int audUsuario;
@@ -37,6 +38,7 @@ class CambiosTigoModel {
     this.telefono = '',
     this.tipoSocio = '',
     this.descripcion = '',
+    this.descripcionLinea = '',
     this.estado = '',
     this.periodoCobrado = '',
     this.audUsuario = 0,
@@ -60,6 +62,7 @@ class CambiosTigoModel {
         telefono: json['telefono']?.toString() ?? '',
         tipoSocio: json['tipoSocio'] ?? '',
         descripcion: json['descripcion'] ?? '',
+        descripcionLinea: json['descripcionLinea'] ?? '',
         estado: json['estado'] ?? '',
         periodoCobrado: json['periodoCobrado'] ?? '',
         audUsuario: json['audUsuario'] ?? 0,
@@ -83,6 +86,7 @@ class CambiosTigoModel {
     // tipoSocio: enviar null si está vacío → SQL recibe NULL → devuelve TODOS
     'tipoSocio': tipoSocio.isNotEmpty ? tipoSocio : null,
     'descripcion': descripcion,
+    'descripcionLinea': descripcionLinea.isNotEmpty ? descripcionLinea : null,
     'estado': estado.isNotEmpty ? estado : null,
     'periodoCobrado': periodoCobrado.isNotEmpty ? periodoCobrado : null,
     'audUsuario': audUsuario,
@@ -104,6 +108,7 @@ class CambiosTigoModel {
     telefono: telefono,
     tipoSocio: tipoSocio,
     descripcion: descripcion,
+    descripcionLinea: descripcionLinea,
     estado: estado,
     periodoCobrado: periodoCobrado,
     audUsuario: audUsuario,
@@ -126,6 +131,7 @@ class CambiosTigoModel {
         telefono: entity.telefono,
         tipoSocio: entity.tipoSocio,
         descripcion: entity.descripcion,
+        descripcionLinea: entity.descripcionLinea,
         estado: entity.estado,
         periodoCobrado: entity.periodoCobrado,
         audUsuario: entity.audUsuario,

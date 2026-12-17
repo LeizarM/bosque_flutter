@@ -1,10 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bosque_flutter/core/ui/estados_vista.dart';
+import 'package:bosque_flutter/core/ui/piezas_bosque.dart';
+import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
 import 'package:bosque_flutter/domain/entities/solicitud_permiso_entity.dart';
 import 'package:bosque_flutter/domain/entities/tipo_permiso_vacacion_entity.dart';
 import 'package:bosque_flutter/presentation/widgets/registro_empleado/registro_empleado_utils.dart';
 import 'package:bosque_flutter/core/state/permisos_vacacion_provider.dart';
 
+/// Tarjeta de una solicitud de permiso o vacación.
+///
+/// Se lee de arriba abajo en el orden en que se decide:
+/// 1. **quién** pide y **qué** pide (cabecera);
+/// 2. **cuándo**, **cuánto** y **con qué saldo** (panel de datos, con el motivo);
+/// 3. lo que hay que tener presente (sin anticipación, rechazo);
+/// 4. **en qué paso** está y cuándo se pidió (pie), y las acciones.
+///
+/// Los colores salen del `ColorScheme`: el usuario elige entre nueve semillas y
+/// hay modo oscuro. Los textos ya formateados (`*Txt`) llegan del SQL y se
+/// muestran tal cual, para que la app y el reporte digan lo mismo.
 class SolicitudPermisoCard extends ConsumerWidget {
   final SolicitudPermisoEntity item;
   final bool showEmployeeInfo;
@@ -12,6 +26,9 @@ class SolicitudPermisoCard extends ConsumerWidget {
   final Widget? topTrailingWidget;
   final Widget? statusWidget;
   final bool isCargando;
+
+  /// Si se da, el nombre del empleado es un enlace (p. ej. a su ficha).
+  final VoidCallback? onVerEmpleado;
 
   const SolicitudPermisoCard({
     super.key,
@@ -21,381 +38,533 @@ class SolicitudPermisoCard extends ConsumerWidget {
     this.topTrailingWidget,
     this.statusWidget,
     this.isCargando = false,
+    this.onVerEmpleado,
   });
 
-  String get _nombre => item.nombreEmpleado ?? '—';
-  String get _cargo => item.cargoEmpleado ?? '—';
-  String get _paso => item.pasoActual ?? '';
-  bool get _esRRHH => _paso.contains('RRHH');
+  String get _nombre => (item.nombreEmpleado ?? '').trim();
+  String get _cargo => (item.cargoEmpleado ?? '').trim();
+  String get _paso => (item.pasoActual ?? '').trim();
 
-  Color _getColor(BuildContext context) {
-    final theme = Theme.of(context);
-    if (!_esRRHH) return theme.colorScheme.primary;
-    // Para RRHH, forzamos un tono morado que se adapte al brillo (no chillón)
-    return theme.brightness == Brightness.dark
-        ? Colors.purple.shade300
-        : Colors.purple.shade700;
+  /// El listado de pendientes manda «Esperando Firma de Jefatura» o «Esperando
+  /// Autorización de RRHH». Fuera de esos dos (historial) no hay pasos que
+  /// mostrar.
+  bool get _hayPasos => _paso.contains('Jefatura') || _paso.contains('RRHH');
+  bool get _enRrhh => _paso.contains('RRHH');
+
+  /// Ya tiene una autorización y espera la de RRHH. El SQL manda el paso de
+  /// RRHH justamente cuando hay al menos una firma (`cantAprobaciones > 0`).
+  bool get _conAutorizacionPrevia => _enRrhh;
+
+  bool get _muestraSaldo {
+    final t = item.tipoPermiso.toLowerCase();
+    return item.diasDisponibles != null && (t == 'vac' || t == 'pva');
   }
 
-  IconData get _tipoIcon {
-    switch (item.tipoPermiso.toUpperCase()) {
-      case 'VAC':
-        return Icons.beach_access_rounded;
-      case 'PVA':
-        return Icons.monetization_on_rounded;
-      default:
-        return Icons.event_note_rounded;
+  String? get _autorizadoPor {
+    final a = (item.autorizador ?? '').trim();
+    return a.isEmpty || a == '—' ? null : a;
+  }
+
+  /// Hace cuánto se pidió, en días de calendario: ayuda a atender primero lo
+  /// que lleva más tiempo esperando.
+  String? get _antiguedad {
+    final f = item.fechaSolicitud;
+    if (f == null) return null;
+    final dias =
+        DateUtils.dateOnly(
+          DateTime.now(),
+        ).difference(DateUtils.dateOnly(f)).inDays;
+    if (dias <= 0) return 'hoy';
+    if (dias == 1) return 'ayer';
+    return 'hace $dias días';
+  }
+
+  /// Cuánto falta para que empiece: lo que vence antes se atiende antes. Sólo
+  /// en pendientes; en el historial no dice nada útil. Las fechas vienen del
+  /// SQL; aquí sólo se cuentan los días.
+  (String, TonoEtiqueta)? get _cercania {
+    if (!_hayPasos) return null;
+    final hoy = DateUtils.dateOnly(DateTime.now());
+    final desde = DateUtils.dateOnly(item.desde);
+    final hasta = DateUtils.dateOnly(item.hasta);
+    if (hasta.isBefore(hoy)) return ('Ya pasó', TonoEtiqueta.error);
+    if (desde.isBefore(hoy)) return ('En curso', TonoEtiqueta.aviso);
+    final dias = (desde.difference(hoy).inHours / 24).round();
+    if (dias == 0) {
+      return (desde == hasta ? 'Es hoy' : 'Empieza hoy', TonoEtiqueta.aviso);
     }
-  }
-
-  Widget _buildTipoLabelWidget(BuildContext context) {
-    return DisplayValue<TipoPermisoVacacionEntity>(
-      code: item.tipoPermiso,
-      provider: tiposPermisoProvider((
-        codEmpleado: item.codEmpleado,
-        codUsuarioLogueado: 0, // 0 = Mostrar todos para labels
-      )),
-      getCode: (e) => e.codTipos,
-      getDescription: (e) => e.nombre,
-      fallback: item.tipoPermiso,
-      style: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.bold,
-        color: _getColor(context),
-      ),
-    );
+    if (dias == 1) return ('Mañana', TonoEtiqueta.aviso);
+    return ('En $dias días', TonoEtiqueta.neutro);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final cs = Theme.of(context).colorScheme;
+    final conAutorizacion = _conAutorizacionPrevia;
 
-    final String textoFechas = item.fechasTxt ?? 'Sin fechas';
-    final String textoDias = item.diasSolicitadosTxt ?? '0 días';
+    // Con autorización previa la tarjeta toma el color primario (borde, franja
+    // a la izquierda y un velo apenas perceptible): RRHH distingue de un
+    // vistazo cuáles ya autorizó el jefe. Primario y no terciario porque el
+    // terciario es el de los avisos («sin anticipación») y esto no advierte
+    // nada: es avance, el mismo color del paso cumplido.
+    final fondo =
+        conAutorizacion
+            ? Color.alphaBlend(cs.primary.withValues(alpha: 0.04), cs.surface)
+            : cs.surface;
 
     return AnimatedOpacity(
-      duration: const Duration(milliseconds: 300),
-      opacity: isCargando ? 0.5 : 1.0,
-      child: Container(
-        decoration: BoxDecoration(
-          color:
-              isDark
-                  ? theme.colorScheme.surfaceContainerHighest
-                  : Colors.grey[50],
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: _getColor(context).withValues(alpha: 0.25)),
+      duration: const Duration(milliseconds: 250),
+      opacity: isCargando ? 0.55 : 1.0,
+      child: Material(
+        color: fondo,
+        shape: contornoSuperficie(
+          cs,
+          color: conAutorizacion ? cs.primary.withValues(alpha: 0.45) : null,
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          children: [
+            _contenido(context, fondo),
+            if (conAutorizacion)
+              Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                child: Container(width: Esp.xs, color: cs.primary),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _contenido(BuildContext context, Color fondo) {
+    return Padding(
+      padding: const EdgeInsets.all(Esp.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _cabecera(context, fondo),
+          const SizedBox(height: Esp.m),
+          _panelDeDatos(context),
+
+          // Pedida sin anticipación. El texto lo arma el SQL según quién
+          // mira: a RRHH le pide regularizarla (de palabra) con el empleado.
+          if (item.esImprevista &&
+              (item.avisoImprevisto ?? '').trim().isNotEmpty)
+            NotaDelDato(
+              texto: item.avisoImprevisto!.trim(),
+              tono: TonoNota.aviso,
+              icono: Icons.schedule_rounded,
+            ),
+
+          if ((item.motivoRechazo ?? '').trim().isNotEmpty)
+            NotaDelDato(
+              texto:
+                  item.estado == 4
+                      ? 'Motivo de anulación: ${item.motivoRechazo!.trim()}'
+                      : 'Motivo de rechazo: ${item.motivoRechazo!.trim()}',
+              tono: item.estado == 4 ? TonoNota.info : TonoNota.error,
+            ),
+
+          if (statusWidget != null) ...[
+            const SizedBox(height: Esp.s),
+            statusWidget!,
+          ],
+
+          _pie(context),
+
+          if (actionButtons != null) ...[
+            const Divider(height: Esp.xl),
+            actionButtons!,
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ── Cabecera: quién y qué ──────────────────────────────────────────────────
+
+  Widget _cabecera(BuildContext context, Color fondo) {
+    final tipo = _PastillaTipo(item: item);
+    final derecha = topTrailingWidget ?? tipo;
+
+    if (!showEmployeeInfo) {
+      return Row(
+        children: [
+          Expanded(child: Align(alignment: Alignment.centerLeft, child: tipo)),
+          if (topTrailingWidget != null) ...[
+            const SizedBox(width: Esp.s),
+            topTrailingWidget!,
+          ],
+        ],
+      );
+    }
+
+    return LayoutBuilder(
+      builder:
+          (context, cajon) => Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: _getColor(context).withValues(alpha: 0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(_tipoIcon, color: _getColor(context), size: 22),
+              Expanded(
+                // Align: el área del enlace abarca a la persona, no todo el
+                // ancho hasta la pastilla del tipo.
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: _Persona(
+                    nombre: _nombre,
+                    cargo: _cargo,
+                    conAutorizacion: _conAutorizacionPrevia,
+                    fondo: fondo,
+                    onTap: onVerEmpleado,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (showEmployeeInfo) ...[
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      _nombre,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    Text(
-                                      _cargo,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: Colors.grey[500],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              if (topTrailingWidget != null)
-                                topTrailingWidget!
-                              else
-                                ChipPaso(
-                                  color: _getColor(context),
-                                  child: _buildTipoLabelWidget(context),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                        ],
-                        if (!showEmployeeInfo) ...[
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: Wrap(
-                                  spacing: 8,
-                                  runSpacing: 4,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: [
-                                    _buildTipoLabelWidget(context),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: Colors.orange.withValues(
-                                          alpha: 0.1,
-                                        ),
-                                        borderRadius: BorderRadius.circular(4),
-                                      ),
-                                      child: Text(
-                                        textoDias,
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          color: Colors.orange[800],
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              if (topTrailingWidget != null) ...[
-                                const SizedBox(width: 8),
-                                topTrailingWidget!,
-                              ],
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                        ],
-                        if (showEmployeeInfo)
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 6,
-                            children: [
-                              InfoChip(
-                                icon: Icons.calendar_today_rounded,
-                                label: textoFechas,
-                                color: theme.colorScheme.primary,
-                              ),
-                              InfoChip(
-                                icon: Icons.timer_outlined,
-                                label: textoDias,
-                                color: Colors.orange[700]!,
-                              ),
-                            ],
-                          )
-                        else
-                          Text(
-                            textoFechas,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        if (item.diasDisponibles != null &&
-                            (item.tipoPermiso.toLowerCase() == 'vac' ||
-                                item.tipoPermiso.toLowerCase() == 'pva')) ...[
-                          const SizedBox(height: 8),
-                          InfoChip(
-                            icon: Icons.account_balance_wallet_outlined,
-                            label:
-                                'Saldo: ${item.diasDisponiblesTxt ?? "0 días"}',
-                            color: Colors.green[600]!,
-                          ),
-                        ],
-                        if (item.autorizador != null &&
-                            item.autorizador != '—' &&
-                            item.autorizador!.trim().isNotEmpty) ...[
-                          const SizedBox(height: 6),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.assignment_ind_outlined,
-                                size: 14,
-                                color:
-                                    isDark
-                                        ? Colors.grey[400]
-                                        : Colors.grey[600],
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  'Autorizado por: ${item.autorizador}',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color:
-                                        isDark
-                                            ? Colors.grey[400]
-                                            : Colors.grey[600],
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-
-              // ── Motivo ──
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color:
-                      isDark
-                          ? theme.colorScheme.surfaceContainerHighest
-                          : Colors.grey[100],
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(
-                      Icons.notes_rounded,
-                      size: 16,
-                      color: Colors.grey,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        item.motivo.isNotEmpty
-                            ? item.motivo
-                            : 'Sin motivo especificado',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isDark ? Colors.white70 : Colors.grey[800],
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
               ),
-
-              if (item.motivoRechazo != null &&
-                  item.motivoRechazo!.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color:
-                        item.estado == 4
-                            ? Colors.grey.withValues(alpha: 0.1)
-                            : Colors.red.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color:
-                          item.estado == 4
-                              ? Colors.grey.withValues(alpha: 0.3)
-                              : Colors.red.withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        item.estado == 4
-                            ? Icons.info_outline
-                            : Icons.error_outline,
-                        size: 16,
-                        color: item.estado == 4 ? Colors.grey[700] : Colors.red,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          item.estado == 4
-                              ? 'Motivo anulación: ${item.motivoRechazo}'
-                              : 'Motivo rechazo: ${item.motivoRechazo}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color:
-                                item.estado == 4
-                                    ? Colors.grey[700]
-                                    : Colors.red,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-
-              if (statusWidget != null) ...[
-                const SizedBox(height: 8),
-                statusWidget!,
-              ],
-
-              if (actionButtons != null) ...[
-                const SizedBox(height: 14),
-                actionButtons!,
-              ],
+              const SizedBox(width: Esp.s),
+              // Tope de ancho: el nombre del tipo puede ser largo («Permiso a
+              // cuenta de vacación») y en un teléfono no puede empujar al
+              // nombre del empleado fuera de la tarjeta.
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: cajon.maxWidth * 0.42),
+                child: derecha,
+              ),
             ],
           ),
-        ),
+    );
+  }
+
+  // ── Panel: cuándo, cuánto, con qué saldo y por qué ─────────────────────────
+
+  Widget _panelDeDatos(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final saldoNegativo = (item.diasDisponibles ?? 0) < 0;
+    final cercania = _cercania;
+    final motivo = item.motivo.trim();
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(Esp.m),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(Esquina.chica),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: Esp.xl,
+            runSpacing: Esp.m,
+            children: [
+              _Dato(
+                rotulo: 'Fechas',
+                texto: item.fechasTxt ?? 'Sin fechas',
+                extra:
+                    cercania == null
+                        ? null
+                        : Etiqueta(texto: cercania.$1, tono: cercania.$2),
+              ),
+              _Dato(
+                rotulo: 'Duración',
+                texto: item.diasSolicitadosTxt ?? '0 días',
+                fuerte: true,
+              ),
+              if (_muestraSaldo)
+                _Dato(
+                  rotulo: 'Saldo disponible',
+                  texto: item.diasDisponiblesTxt ?? '0 días',
+                  // Sólo el color sale del número: el texto es el del SQL.
+                  color: saldoNegativo ? cs.error : null,
+                ),
+            ],
+          ),
+          const SizedBox(height: Esp.m),
+          Text(
+            'Motivo',
+            style: t.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            motivo.isEmpty ? 'Sin motivo especificado' : motivo,
+            style: t.bodyMedium?.copyWith(
+              color: motivo.isEmpty ? cs.onSurfaceVariant : cs.onSurface,
+              fontStyle: motivo.isEmpty ? FontStyle.italic : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Pie: en qué paso va, cuándo se pidió y quién autorizó ──────────────────
+
+  Widget _pie(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final solicitado = (item.fechaSolicitudTxt ?? '').trim();
+    final antiguedad = _antiguedad;
+    final autorizadoPor = _autorizadoPor;
+
+    if (!_hayPasos && solicitado.isEmpty && autorizadoPor == null) {
+      return const SizedBox.shrink();
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: Esp.m),
+      child: Wrap(
+        spacing: Esp.l,
+        runSpacing: Esp.s,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (_hayPasos)
+            Tooltip(message: _paso, child: _Pasos(enRrhh: _enRrhh)),
+          // Cuándo se pidió: no cambia aunque la modifiquen.
+          if (solicitado.isNotEmpty)
+            Tooltip(
+              message: 'Fecha y hora en que se solicitó',
+              child: _Meta(
+                icono: Icons.history_rounded,
+                texto:
+                    antiguedad == null
+                        ? 'Solicitado el $solicitado'
+                        : 'Solicitado el $solicitado ($antiguedad)',
+              ),
+            ),
+          if (autorizadoPor != null)
+            _Meta(
+              icono: Icons.how_to_reg_outlined,
+              texto: 'Autorizado por $autorizadoPor',
+              // Mismo color que el paso cumplido: es la firma que lo cumplió.
+              colorIcono: cs.primary,
+            ),
+        ],
       ),
     );
   }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// WIDGETS AUXILIARES REUTILIZABLES
+// PIEZAS DE LA TARJETA
 // ─────────────────────────────────────────────────────────────────────────────
 
-class InfoChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-
-  const InfoChip({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.color,
+/// Quién pide: iniciales, nombre y cargo.
+///
+/// Con [onTap] es un enlace: al pasar el mouse el nombre se subraya en el color
+/// primario, y un ícono chico al lado avisa que lleva a otro lado (sin él, en
+/// un teléfono nadie adivinaría que el nombre se toca). Toda la persona es el
+/// área táctil, no sólo el texto: así llega a los 48 dp.
+class _Persona extends StatefulWidget {
+  const _Persona({
+    required this.nombre,
+    required this.cargo,
+    required this.conAutorizacion,
+    required this.fondo,
+    this.onTap,
   });
+
+  final String nombre;
+  final String cargo;
+  final bool conAutorizacion;
+  final Color fondo;
+  final VoidCallback? onTap;
+
+  @override
+  State<_Persona> createState() => _PersonaState();
+}
+
+class _PersonaState extends State<_Persona> {
+  bool _encima = false;
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final enlace = widget.onTap != null;
+    final resaltado = enlace && _encima;
+
+    final contenido = Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Iniciales(
+          nombre: widget.nombre,
+          conAutorizacion: widget.conAutorizacion,
+          fondo: widget.fondo,
+        ),
+        const SizedBox(width: Esp.m),
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      widget.nombre.isEmpty ? '—' : widget.nombre,
+                      style: context.tituloSeccion()?.copyWith(
+                        color: resaltado ? cs.primary : null,
+                        decoration: resaltado ? TextDecoration.underline : null,
+                        decorationColor: cs.primary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (enlace) ...[
+                    const SizedBox(width: Esp.xs),
+                    Icon(
+                      Icons.open_in_new_rounded,
+                      size: 14,
+                      color: resaltado ? cs.primary : cs.onSurfaceVariant,
+                    ),
+                  ],
+                ],
+              ),
+              if (widget.cargo.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  widget.cargo,
+                  style: context.apagado(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+
+    if (!enlace) return contenido;
+
+    return Tooltip(
+      message: 'Ver sus permisos en la ficha',
+      child: InkWell(
+        onTap: widget.onTap,
+        onHover: (v) => setState(() => _encima = v),
+        borderRadius: BorderRadius.circular(Esquina.chica),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: Esp.xs),
+          child: contenido,
+        ),
+      ),
+    );
+  }
+}
+
+/// Las iniciales del empleado: se reconoce a la persona antes de leer.
+///
+/// Con autorización previa lleva una insignia con un visto, que repite en la
+/// cabecera lo que dicen la franja y el paso: alguien ya autorizó.
+class _Iniciales extends StatelessWidget {
+  const _Iniciales({
+    required this.nombre,
+    required this.conAutorizacion,
+    required this.fondo,
+  });
+
+  final String nombre;
+  final bool conAutorizacion;
+
+  /// El fondo de la tarjeta: el aro de la insignia lo usa para recortarse
+  /// limpio sobre el círculo.
+  final Color fondo;
+
+  String get _letras {
+    final partes =
+        nombre.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (partes.isEmpty) return '?';
+    final primera = partes.first.characters.first;
+    final segunda = partes.length > 1 ? partes[1].characters.first : '';
+    return (primera + segunda).toUpperCase();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final circulo = CircleAvatar(
+      radius: 20,
+      backgroundColor: cs.primaryContainer,
+      child: Text(
+        _letras,
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+          color: cs.onPrimaryContainer,
+          fontWeight: Peso.titulo,
+        ),
+      ),
+    );
+    if (!conAutorizacion) return circulo;
+
+    return Tooltip(
+      message: 'Ya tiene una autorización',
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          circulo,
+          Positioned(
+            right: -2,
+            bottom: -2,
+            child: Container(
+              width: 18,
+              height: 18,
+              decoration: BoxDecoration(
+                color: cs.primary,
+                shape: BoxShape.circle,
+                border: Border.all(color: fondo, width: 2),
+              ),
+              child: Icon(Icons.check_rounded, size: 11, color: cs.onPrimary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// El tipo de permiso, con su ícono. Neutro: el tipo es una categoría, no un
+/// estado; el color de la tarjeta lo lleva el paso.
+class _PastillaTipo extends StatelessWidget {
+  const _PastillaTipo({required this.item});
+
+  final SolicitudPermisoEntity item;
+
+  IconData get _icono {
+    switch (item.tipoPermiso.toUpperCase()) {
+      case 'VAC':
+        return Icons.beach_access_rounded;
+      case 'PVA':
+        return Icons.monetization_on_outlined;
+      default:
+        return Icons.event_note_rounded;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: Esp.s, vertical: Esp.xs),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(6),
+        color: cs.secondaryContainer,
+        borderRadius: BorderRadius.circular(Esquina.pastilla),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: color),
-          const SizedBox(width: 4),
+          Icon(_icono, size: 14, color: cs.onSecondaryContainer),
+          const SizedBox(width: Esp.xs),
           Flexible(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                color: color,
-                fontWeight: FontWeight.bold,
+            child: DisplayValue<TipoPermisoVacacionEntity>(
+              code: item.tipoPermiso,
+              provider: tiposPermisoProvider((
+                codEmpleado: item.codEmpleado,
+                codUsuarioLogueado: 0, // 0 = todos, sólo para el nombre
+              )),
+              getCode: (e) => e.codTipos,
+              getDescription: (e) => e.nombre,
+              fallback: item.tipoPermiso,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: cs.onSecondaryContainer,
+                fontWeight: Peso.titulo,
               ),
             ),
           ),
@@ -405,22 +574,140 @@ class InfoChip extends StatelessWidget {
   }
 }
 
-class ChipPaso extends StatelessWidget {
-  final Color color;
-  final Widget child;
+/// Un dato con su rótulo. Más compacto que la `Metrica` de RRHH: en la
+/// tarjeta conviven tres y el rango de fechas puede traer horas.
+class _Dato extends StatelessWidget {
+  const _Dato({
+    required this.rotulo,
+    required this.texto,
+    this.fuerte = false,
+    this.color,
+    this.extra,
+  });
 
-  const ChipPaso({super.key, required this.color, required this.child});
+  final String rotulo;
+  final String texto;
+  final bool fuerte;
+  final Color? color;
+
+  /// Algo que va pegado al valor, como la etiqueta de cuánto falta.
+  final Widget? extra;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
+    final cs = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final valor = Text(
+      texto,
+      style: t.bodyMedium?.copyWith(
+        fontWeight: fuerte ? Peso.dato : Peso.titulo,
+        fontFeatures: cifrasTabulares,
+        color: color ?? cs.onSurface,
       ),
-      child: child,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(rotulo, style: t.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+        const SizedBox(height: 2),
+        if (extra == null)
+          valor
+        else
+          Wrap(
+            spacing: Esp.s,
+            runSpacing: Esp.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [valor, extra!],
+          ),
+      ],
+    );
+  }
+}
+
+/// Dónde está la solicitud: Jefatura → RRHH. Se ve de un vistazo qué falta.
+class _Pasos extends StatelessWidget {
+  const _Pasos({required this.enRrhh});
+
+  /// La jefatura ya firmó y falta RRHH.
+  final bool enRrhh;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _Paso(texto: 'Jefe inmediato', hecho: enRrhh, actual: !enRrhh),
+        Container(
+          width: Esp.l,
+          height: 2,
+          margin: const EdgeInsets.symmetric(horizontal: Esp.xs),
+          decoration: BoxDecoration(
+            color: enRrhh ? cs.primary : cs.outlineVariant,
+            borderRadius: BorderRadius.circular(1),
+          ),
+        ),
+        _Paso(texto: 'RRHH', hecho: false, actual: enRrhh),
+      ],
+    );
+  }
+}
+
+class _Paso extends StatelessWidget {
+  const _Paso({required this.texto, required this.hecho, required this.actual});
+
+  final String texto;
+  final bool hecho;
+  final bool actual;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final activo = hecho || actual;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          hecho
+              ? Icons.check_circle_rounded
+              : actual
+              ? Icons.radio_button_checked_rounded
+              : Icons.radio_button_unchecked_rounded,
+          size: 16,
+          color: activo ? cs.primary : cs.outline,
+        ),
+        const SizedBox(width: Esp.xs),
+        Text(
+          texto,
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+            color: actual ? cs.onSurface : cs.onSurfaceVariant,
+            fontWeight: actual ? Peso.titulo : Peso.normal,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Un dato secundario del pie, con su ícono.
+class _Meta extends StatelessWidget {
+  const _Meta({required this.icono, required this.texto, this.colorIcono});
+
+  final IconData icono;
+  final String texto;
+  final Color? colorIcono;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icono, size: 14, color: colorIcono ?? cs.onSurfaceVariant),
+        const SizedBox(width: Esp.xs),
+        Flexible(child: Text(texto, style: context.apagado())),
+      ],
     );
   }
 }

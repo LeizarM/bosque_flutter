@@ -32,7 +32,17 @@ class LoteFamilias {
     required this.onMarcar,
     required this.onAbrir,
     required this.onVerArticulos,
+    this.agregadas = const <int>{},
+    this.anclar = 0,
   });
+
+  /// Marcadas a mano que no son del escenario de donde sale la propuesta:
+  /// llevan la etiqueta «Agregada».
+  final Set<int> agregadas;
+
+  /// Las primeras [anclar] filas son las marcadas del escenario: tras ellas va
+  /// un separador. Cero: sin separador.
+  final int anclar;
 
   final TextEditingController Function(FilaFamilia) campo;
   final EstadoLote Function(FilaFamilia) estado;
@@ -180,9 +190,16 @@ class _ChipRango extends StatelessWidget {
 /// Familia, tipo y rango en una linea que baja si no entra, y debajo el
 /// proveedor y la presentacion. Nada se trunca.
 class CeldaFamiliaLote extends StatelessWidget {
-  const CeldaFamiliaLote({super.key, required this.fila});
+  const CeldaFamiliaLote({
+    super.key,
+    required this.fila,
+    this.agregada = false,
+  });
 
   final FilaFamilia fila;
+
+  /// Marcada a mano fuera de las del escenario.
+  final bool agregada;
 
   @override
   Widget build(BuildContext context) {
@@ -207,6 +224,12 @@ class CeldaFamiliaLote extends StatelessWidget {
                 color: fila.activa ? cs.onSurface : cs.error,
               ),
             ),
+            if (agregada)
+              _ChipTexto(
+                texto: 'Agregada',
+                fondo: cs.secondaryContainer,
+                letra: cs.onSecondaryContainer,
+              ),
             if (fila.tipo.isNotEmpty) _ChipTipo(tipo: fila.tipo),
             if (rango != null) _ChipRango(rango: rango),
             if (p != null) EtiquetaParcial(dentro: p.dentro, total: p.total),
@@ -562,8 +585,19 @@ class TablaLoteFamilias extends StatelessWidget {
             child: ListView.builder(
               padding: EdgeInsets.zero,
               itemCount: filas.length,
-              itemBuilder:
-                  (context, i) => _FilaAncha(fila: filas[i], lote: lote),
+              itemBuilder: (context, i) {
+                final fila = _FilaAncha(fila: filas[i], lote: lote);
+                // Tras las del escenario, un separador sutil.
+                if (lote.anclar > 0 &&
+                    lote.anclar < filas.length &&
+                    i == lote.anclar - 1) {
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [fila, const SeparadorLote()],
+                  );
+                }
+                return fila;
+              },
             ),
           ),
         ],
@@ -720,7 +754,10 @@ class _FilaAnchaState extends State<_FilaAncha> {
                 child: _enFila([
                   lote.casilla(f),
                   Text('${f.codigo}', style: context.numero(fuerte: true)),
-                  CeldaFamiliaLote(fila: f),
+                  CeldaFamiliaLote(
+                    fila: f,
+                    agregada: lote.agregadas.contains(f.codigo),
+                  ),
                   lote.botonArticulos(f),
                   celdaNumero(
                     context,
@@ -752,6 +789,28 @@ class _FilaAnchaState extends State<_FilaAncha> {
   }
 }
 
+/// La linea sutil entre las familias del escenario y las demas.
+class SeparadorLote extends StatelessWidget {
+  const SeparadorLote({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: Esp.m, vertical: Esp.xs),
+      margin: const EdgeInsets.only(bottom: Esp.xs),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerLow,
+        border: Border(
+          bottom: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.6)),
+        ),
+      ),
+      child: Text('Otras familias', style: context.apagado()),
+    );
+  }
+}
+
 // Tarjetas (telefono y tableta)
 
 /// Las tarjetas del lote. Con [columnas] = 2 (tableta) van de a dos por renglon.
@@ -771,27 +830,47 @@ class TarjetasLoteFamilias extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Las del escenario y el resto van en bloques separados: el separador
+    // queda entre renglones aunque haya dos columnas.
+    final arriba =
+        lote.anclar > 0 && lote.anclar < filas.length
+            ? filas.sublist(0, lote.anclar)
+            : filas;
+    final abajo =
+        identical(arriba, filas)
+            ? const <FilaFamilia>[]
+            : filas.sublist(lote.anclar);
+    int renglones(List<FilaFamilia> l) => (l.length + columnas - 1) ~/ columnas;
+
+    Widget renglon(List<FilaFamilia> l, int i) {
+      final tarjetas = [
+        for (var j = 0; j < columnas; j++)
+          if (i * columnas + j < l.length)
+            _TarjetaLote(fila: l[i * columnas + j], lote: lote)
+          else
+            const SizedBox.shrink(),
+      ];
+      if (columnas == 1) return tarjetas.first;
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var j = 0; j < tarjetas.length; j++) ...[
+            if (j > 0) const SizedBox(width: Esp.s),
+            Expanded(child: tarjetas[j]),
+          ],
+        ],
+      );
+    }
+
+    final hayCorte = abajo.isNotEmpty;
+    final nArriba = renglones(arriba);
     return ListView.builder(
       padding: EdgeInsets.fromLTRB(margen, Esp.xs, margen, Esp.l),
-      itemCount: (filas.length + columnas - 1) ~/ columnas,
+      itemCount: nArriba + (hayCorte ? 1 + renglones(abajo) : 0),
       itemBuilder: (context, i) {
-        final tarjetas = [
-          for (var j = 0; j < columnas; j++)
-            if (i * columnas + j < filas.length)
-              _TarjetaLote(fila: filas[i * columnas + j], lote: lote)
-            else
-              const SizedBox.shrink(),
-        ];
-        if (columnas == 1) return tarjetas.first;
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var j = 0; j < tarjetas.length; j++) ...[
-              if (j > 0) const SizedBox(width: Esp.s),
-              Expanded(child: tarjetas[j]),
-            ],
-          ],
-        );
+        if (i < nArriba) return renglon(arriba, i);
+        if (i == nArriba && hayCorte) return const SeparadorLote();
+        return renglon(abajo, i - nArriba - 1);
       },
     );
   }
@@ -844,7 +923,10 @@ class _TarjetaLote extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        CeldaFamiliaLote(fila: f),
+                        CeldaFamiliaLote(
+                          fila: f,
+                          agregada: lote.agregadas.contains(f.codigo),
+                        ),
                       ],
                     ),
                   ),

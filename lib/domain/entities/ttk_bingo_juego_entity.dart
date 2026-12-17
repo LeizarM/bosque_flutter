@@ -26,8 +26,14 @@ class TtkBingoJuegoEntity {
   final bool puedeComenzar;
   final bool puedeFinalizar;
 
-  /// Dos o más ganadores sin desempate: el juego no se cierra todavía.
+  /// Hay más de un candidato sin premio: falta resolver el desempate.
   final bool empatePendiente;
+
+  /// Cerrarlo ahora pide confirmación: faltan premios o ganadores sin premio.
+  final bool finalizaConAviso;
+  final int premiosTotal;
+  final int premiosPendientes;
+  final int ganadoresSinPremio;
   final BigInt? audUsuario;
   final DateTime? audFecha;
 
@@ -53,6 +59,10 @@ class TtkBingoJuegoEntity {
     this.puedeComenzar = false,
     this.puedeFinalizar = false,
     this.empatePendiente = false,
+    this.finalizaConAviso = false,
+    this.premiosTotal = 1,
+    this.premiosPendientes = 0,
+    this.ganadoresSinPremio = 0,
     this.audUsuario,
     this.audFecha,
   });
@@ -85,6 +95,10 @@ class TtkBingoJuegoEntity {
     puedeComenzar: puedeComenzar,
     puedeFinalizar: puedeFinalizar,
     empatePendiente: empatePendiente,
+    finalizaConAviso: finalizaConAviso,
+    premiosTotal: premiosTotal,
+    premiosPendientes: premiosPendientes,
+    ganadoresSinPremio: ganadoresSinPremio,
     audUsuario: audUsuario,
     audFecha: audFecha,
   );

@@ -53,9 +53,16 @@ class AppScrollBehavior extends MaterialScrollBehavior {
       return super.buildScrollbar(context, child, details);
     }
 
+    // El controller primario lo comparten todos los scrollables de la pantalla
+    // (menú, página, diálogos): con thumb fijo la Scrollbar exige UNA sola
+    // posición y revienta al redimensionar. Solo los controllers propios fijan.
+    final propio = !identical(
+      details.controller,
+      PrimaryScrollController.maybeOf(context),
+    );
     return Scrollbar(
       controller: details.controller,
-      thumbVisibility: true,
+      thumbVisibility: propio,
       child: child,
     );
   }

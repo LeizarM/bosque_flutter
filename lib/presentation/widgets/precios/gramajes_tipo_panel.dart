@@ -20,8 +20,7 @@ const double _anchoParaTabla = 700;
 /// Cuantos gramajes sin tipo se listan antes de decir «y N mas».
 const int _maxSinTipoVisibles = 12;
 
-typedef CambiarBandera =
-    void Function(GramajeTipoEntity fila, {bool? movible, bool? candado});
+typedef CambiarBandera = void Function(GramajeTipoEntity fila, {bool? candado});
 
 typedef AgregarGramaje = void Function({BigInt? idGrupo, double? gramaje});
 
@@ -398,10 +397,9 @@ class _TablaGramajes extends StatelessWidget {
       columnWidths: const {
         0: FixedColumnWidth(96),
         1: FlexColumnWidth(),
-        2: FixedColumnWidth(136),
-        3: FixedColumnWidth(88),
-        4: FixedColumnWidth(88),
-        5: FixedColumnWidth(104),
+        2: FixedColumnWidth(160),
+        3: FixedColumnWidth(96),
+        4: FixedColumnWidth(104),
       },
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       children: [
@@ -411,7 +409,6 @@ class _TablaGramajes extends StatelessWidget {
             titulo('Gramaje'),
             titulo('Tipo'),
             titulo('Artículos'),
-            titulo('Movible'),
             titulo('Candado'),
             titulo(''),
           ],
@@ -436,16 +433,6 @@ class _TablaGramajes extends StatelessWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: Semantics(
-                  label: 'Movible, ${f.gramajeLegible} g',
-                  child: Switch(
-                    value: f.movible,
-                    onChanged: ocupado ? null : (v) => onBandera(f, movible: v),
-                  ),
-                ),
-              ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Semantics(
                   label: 'Candado, ${f.gramajeLegible} g',
                   child: Switch(
                     value: f.candado,
@@ -457,11 +444,8 @@ class _TablaGramajes extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   IconButton(
-                    tooltip:
-                        f.movible
-                            ? 'Mover a otro tipo'
-                            : 'Márquelo como movible para poder moverlo',
-                    onPressed: ocupado || !f.movible ? null : () => onMover(f),
+                    tooltip: 'Mover a otro tipo',
+                    onPressed: ocupado ? null : () => onMover(f),
                     icon: const Icon(Icons.swap_horiz),
                   ),
                   IconButton(
@@ -585,7 +569,7 @@ class _TarjetaGramaje extends StatelessWidget {
                 ),
                 PopupMenuButton<_Accion>(
                   tooltip: 'Acciones del gramaje',
-                  enabled: !ocupado && (fila.movible || fila.movido),
+                  enabled: !ocupado,
                   onSelected:
                       (a) => switch (a) {
                         _Accion.mover => onMover(fila),
@@ -593,10 +577,9 @@ class _TarjetaGramaje extends StatelessWidget {
                       },
                   itemBuilder:
                       (_) => [
-                        PopupMenuItem(
+                        const PopupMenuItem(
                           value: _Accion.mover,
-                          enabled: fila.movible,
-                          child: const Text('Mover a otro tipo'),
+                          child: Text('Mover a otro tipo'),
                         ),
                         PopupMenuItem(
                           value: _Accion.volver,
@@ -627,14 +610,6 @@ class _TarjetaGramaje extends StatelessWidget {
               ),
             Row(
               children: [
-                Expanded(
-                  child: _Interruptor(
-                    etiqueta: 'Movible',
-                    valor: fila.movible,
-                    onChanged:
-                        ocupado ? null : (v) => onBandera(fila, movible: v),
-                  ),
-                ),
                 Expanded(
                   child: _Interruptor(
                     etiqueta: 'Candado',

@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:bosque_flutter/core/utils/tablas_utils.dart';
+import 'package:bosque_flutter/core/ui/piezas_bosque.dart';
+import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
+import 'package:bosque_flutter/core/utils/formato_moneda.dart';
 import 'package:bosque_flutter/domain/entities/tigo_ejecutado_entity.dart';
+import 'package:bosque_flutter/presentation/widgets/consumo_tigo/piezas_tigo.dart';
 
-/// Configuración centralizada para el árbol de Tigo (ejecutado y preview).
-/// Ambos árboles (Acción N y K) comparten la misma estructura de columnas
-/// y decoración, por lo que se centraliza aquí para evitar duplicación.
+/// Configuración del árbol de Tigo (ejecutado y preview): las dos vistas
+/// comparten columnas, así que se definen una sola vez aquí.
+///
+/// Sin colores fijos: el rojo de "sin asignar" lo pone [ArbolTigo] con la
+/// familia de error del tema (fila entera), y aquí las celdas heredan la letra
+/// de su fila. Antes cada celda pintaba `Colors.black`, que en oscuro era negro
+/// sobre gris oscuro.
 class TigoTreeConfig {
   TigoTreeConfig._(); // No instanciable
 
@@ -19,178 +26,158 @@ class TigoTreeConfig {
           : e.nombreCompleto;
 
   // ═══════════════════════════════════════════════════════════════════
-  // CONFIGURACIÓN PARA DESKTOP (BosqueTreeTable)
+  // ESCRITORIO (ArbolTigo)
   // ═══════════════════════════════════════════════════════════════════
 
-  /// Decoración estándar de filas del árbol Tigo
-  static BoxDecoration getRowDecoration(
-    TigoEjecutadoEntity e,
-    int index,
-    int nivel,
-  ) {
-    final sinAsignar = esSinAsignar(e);
-    final esHijo = nivel > 0;
-    return BoxDecoration(
-      color:
-          sinAsignar
-              ? Colors.red[100]
-              : esHijo
-              ? Colors.blue[50]
-              : (index % 2 == 0 ? Colors.white : Colors.grey[200]),
-      border: Border(
-        left:
-            (esHijo && !sinAsignar)
-                ? BorderSide(color: Colors.blue[300]!, width: 4)
-                : BorderSide.none,
-        bottom: const BorderSide(color: Colors.grey, width: 0.5),
-      ),
-    );
-  }
-
-  /// Columnas estándar del árbol Tigo para Desktop
-  static List<BosqueTreeColumn<TigoEjecutadoEntity>> getColumns({
+  static List<ColumnaArbolTigo<TigoEjecutadoEntity>> getColumns({
     required bool mostrarEstado,
   }) {
+    // El padre (nivel 0) va en peso de título: es el empleado, sus filas
+    // hijas son sus líneas.
+    TextStyle? peso(int nivel) =>
+        nivel == 0 ? const TextStyle(fontWeight: Peso.titulo) : null;
+
     return [
-      BosqueTreeColumn(
-        label: 'TELÉFONO',
+      ColumnaArbolTigo(
+        etiqueta: 'Teléfono',
         flex: 2,
-        cellBuilder:
-            (e, nivel) => Text(
-              e.corporativo ?? '',
-              style: TextStyle(color: esSinAsignar(e) ? Colors.red[700] : null),
+        celda:
+            (e, nivel) => Builder(
+              builder:
+                  (context) =>
+                      // El empleado con varias líneas no tiene un teléfono
+                      // propio: se dice cuántas tiene en vez de dejar el hueco.
+                      (e.corporativo ?? '').isEmpty && e.items.isNotEmpty
+                          ? Text(
+                            '${e.items.length} líneas',
+                            style: context.apagado(),
+                          )
+                          : Text(
+                            e.corporativo ?? '',
+                            style: context.numero(
+                              color: DefaultTextStyle.of(context).style.color,
+                            ),
+                          ),
             ),
       ),
-      BosqueTreeColumn(
-        label: 'NOMBRE',
+      ColumnaArbolTigo(
+        etiqueta: 'Nombre',
         flex: 4,
-        cellBuilder: (e, nivel) {
-          final nombre = nombreLimpio(e);
-          final sinAsignar = esSinAsignar(e);
-          return Row(
-            children: [
-              if (sinAsignar)
-                const Icon(Icons.warning, color: Colors.red, size: 16),
-              if (sinAsignar) const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  nombre,
-                  style: TextStyle(
-                    fontWeight:
-                        nivel == 0 ? FontWeight.bold : FontWeight.normal,
-                    color: sinAsignar ? Colors.red[700] : Colors.black,
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
+        celda:
+            (e, nivel) => Row(
+              children: [
+                if (esSinAsignar(e)) ...[
+                  const Icon(Icons.warning_amber_rounded, size: 16),
+                  const SizedBox(width: Esp.xs),
+                ],
+                Expanded(child: Text(nombreLimpio(e), style: peso(nivel))),
+              ],
+            ),
       ),
-      BosqueTreeColumn(
-        label: 'DESCRIPCIÓN',
+      ColumnaArbolTigo(
+        etiqueta: 'Descripción',
         flex: 3,
-        cellBuilder:
-            (e, nivel) => Text(
-              e.descripcion,
-              style: TextStyle(
-                fontWeight: nivel == 0 ? FontWeight.bold : FontWeight.normal,
-                color: esSinAsignar(e) ? Colors.red[700] : Colors.black,
-              ),
-            ),
+        // Sin negrita: es lo que imprime la factura (en la línea principal, los
+        // nombres del empleado) y en negrita competía con el nombre.
+        celda: (e, nivel) => Text(e.descripcion),
       ),
-      BosqueTreeColumn(
-        label: 'EMPRESA',
+      ColumnaArbolTigo(
+        etiqueta: 'Empresa',
         flex: 2,
-        cellBuilder:
-            (e, nivel) => Text(
-              e.empresa ?? '',
-              style: TextStyle(
-                color: esSinAsignar(e) ? Colors.red[700] : Colors.black,
-              ),
-            ),
+        celda: (e, nivel) => Text(e.empresa ?? ''),
       ),
       if (mostrarEstado)
-        BosqueTreeColumn(
-          label: 'ESTADO',
+        ColumnaArbolTigo(
+          etiqueta: 'Estado',
           flex: 2,
-          cellBuilder:
-              (e, nivel) => Text(
-                e.estado,
-                style: TextStyle(
-                  color: esSinAsignar(e) ? Colors.red[700] : Colors.black,
-                ),
-              ),
+          celda: (e, nivel) => buildEstadoWidget(e) ?? const SizedBox.shrink(),
         ),
-      BosqueTreeColumn(
-        label: 'TOTAL',
+      ColumnaArbolTigo(
+        etiqueta: 'Total',
         flex: 2,
-        alignment: Alignment.centerRight,
-        cellBuilder:
-            (e, nivel) => Text(
-              e.totalCobradoXCuenta.toStringAsFixed(2),
-              style: TextStyle(
-                color: esSinAsignar(e) ? Colors.red[700] : Colors.black,
-              ),
-            ),
+        alineacion: Alignment.centerRight,
+        celda: (e, nivel) => _celdaMonto(e.totalCobradoXCuenta),
       ),
-      BosqueTreeColumn(
-        label: 'MONTO EMPRESA',
+      ColumnaArbolTigo(
+        etiqueta: 'Empresa paga',
         flex: 2,
-        alignment: Alignment.centerRight,
-        cellBuilder:
-            (e, nivel) => Text(
-              e.montoCubiertoXEmpresa.toStringAsFixed(2),
-              style: TextStyle(
-                color: esSinAsignar(e) ? Colors.red[700] : Colors.black,
-              ),
-            ),
+        alineacion: Alignment.centerRight,
+        // Lo que cubre la empresa es secundario: sin negrita, así el ojo va
+        // al total y a lo que se descuenta al empleado.
+        celda:
+            (e, nivel) => _celdaMonto(e.montoCubiertoXEmpresa, fuerte: false),
       ),
-      BosqueTreeColumn(
-        label: 'MONTO EMPLEADO',
+      ColumnaArbolTigo(
+        etiqueta: 'Empleado paga',
         flex: 2,
-        alignment: Alignment.centerRight,
-        cellBuilder:
-            (e, nivel) => Text(
-              e.montoEmpleado.toStringAsFixed(2),
-              style: TextStyle(
-                color: esSinAsignar(e) ? Colors.red[700] : Colors.black,
-              ),
-            ),
+        alineacion: Alignment.centerRight,
+        celda: (e, nivel) => _celdaMonto(e.montoEmpleado),
       ),
     ];
   }
 
+  /// Monto de una celda: cifras tabulares para que los decimales queden en
+  /// columna. Sin color: hereda el de la fila (normal o "sin asignar").
+  static Widget _celdaMonto(double valor, {bool fuerte = true}) => Builder(
+    builder:
+        (context) => Text(
+          FormatoMoneda.monto.format(valor),
+          // numero() trae el color del textTheme; se pide el de la fila.
+          style: context.numero(
+            fuerte: fuerte,
+            color: DefaultTextStyle.of(context).style.color,
+          ),
+        ),
+  );
+
   // ═══════════════════════════════════════════════════════════════════
-  // CONFIGURACIÓN PARA MOBILE (TreeNode con ExpansionTile)
+  // LAYOUT ANGOSTO (tarjetas)
   // ═══════════════════════════════════════════════════════════════════
 
-  /// Construye la fila de montos para mobile (usada en hojas y padres)
+  /// Los tres montos en columnas (usada en hojas y padres, layout angosto).
+  ///
+  /// Antes era una sola línea "Total: … | Empresa: … | Empleado: …" que a
+  /// 360 px se partía en cualquier lado. En columnas, etiqueta arriba y cifra
+  /// tabular abajo, los montos de una tarjeta quedan alineados con los de la
+  /// siguiente y se comparan de un vistazo.
   static Widget buildMontosRow(TigoEjecutadoEntity nodo) {
-    return Text(
-      'Total: Bs ${nodo.totalCobradoXCuenta.toStringAsFixed(2)}  |  '
-      'Empresa: Bs ${nodo.montoCubiertoXEmpresa.toStringAsFixed(2)}  |  '
-      'Empleado: Bs ${nodo.montoEmpleado.toStringAsFixed(2)}',
-      style: const TextStyle(
-        fontWeight: FontWeight.w600,
-        fontSize: 12,
-        color: Colors.indigo,
-      ),
+    return Builder(
+      builder: (context) {
+        Widget monto(String etiqueta, double valor, {bool fuerte = false}) =>
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(etiqueta, style: context.apagado()),
+                  Text(
+                    FormatoMoneda.monto.format(valor),
+                    style: context.numero(fuerte: fuerte),
+                  ),
+                ],
+              ),
+            );
+        return Padding(
+          padding: const EdgeInsets.only(top: Esp.xs),
+          child: Row(
+            children: [
+              monto('Total Bs', nodo.totalCobradoXCuenta, fuerte: true),
+              monto('Empresa Bs', nodo.montoCubiertoXEmpresa),
+              monto('Empleado Bs', nodo.montoEmpleado, fuerte: true),
+            ],
+          ),
+        );
+      },
     );
   }
 
-  /// Widget de estado para mobile (solo se muestra si el estado no está vacío)
+  /// Estado de la línea (solo si viene). EJECUTADO es el estado final
+  /// esperado; cualquier otro todavía pide atención.
   static Widget? buildEstadoWidget(TigoEjecutadoEntity nodo) {
     if (nodo.estado.isEmpty) return null;
-    return Text(
-      'Estado: ${nodo.estado}',
-      style: TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w600,
-        color:
-            nodo.estado.toUpperCase() == 'EJECUTADO'
-                ? Colors.green[700]
-                : Colors.orange[800],
-      ),
+    final ejecutado = nodo.estado.toUpperCase() == 'EJECUTADO';
+    return Etiqueta(
+      texto: nodo.estado,
+      tono: ejecutado ? TonoEtiqueta.exito : TonoEtiqueta.aviso,
     );
   }
 }

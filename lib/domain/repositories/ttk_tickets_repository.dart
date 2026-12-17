@@ -8,6 +8,17 @@ import 'package:bosque_flutter/domain/entities/ttk_vale_impresion_entity.dart';
 /// que es el texto que se le muestra al usuario.
 typedef TtkRespuesta = ({BigInt id, String mensaje});
 
+/// 400 `confirmable`: el SP hace una pregunta; si la persona acepta, se
+/// reenvía la misma escritura confirmada (`cambiar` o `forzar`).
+class TtkConfirmacion implements Exception {
+  const TtkConfirmacion(this.mensaje);
+
+  final String mensaje;
+
+  @override
+  String toString() => mensaje;
+}
+
 /// Eventos, tipos de vale, participantes y vales (pantalla `ttkEventos/Eventos`).
 abstract class TtkTicketsRepository {
   Future<List<TtkEventoEntity>> listarEventos({

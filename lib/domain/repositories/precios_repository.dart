@@ -6,8 +6,11 @@ import 'package:bosque_flutter/domain/entities/articulo_precio_entity.dart';
 import 'package:bosque_flutter/domain/entities/articulo_propuesto_entity.dart';
 import 'package:bosque_flutter/domain/entities/clasificacion_precio_entity.dart';
 import 'package:bosque_flutter/domain/entities/color_producto_entity.dart';
+import 'package:bosque_flutter/domain/entities/config_sap_entity.dart';
+import 'package:bosque_flutter/domain/entities/costo_articulo_entity.dart';
 import 'package:bosque_flutter/domain/entities/costo_incremento_entity.dart';
 import 'package:bosque_flutter/domain/entities/costo_iva_it_entity.dart';
+import 'package:bosque_flutter/domain/entities/escenario_tipo_entity.dart';
 import 'package:bosque_flutter/domain/entities/gramaje_tipo_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_fam_tipo_rango_gram_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_familia_sap_entity.dart';
@@ -15,6 +18,7 @@ import 'package:bosque_flutter/domain/entities/historial_costo_familia_entity.da
 import 'package:bosque_flutter/domain/entities/porcentaje_precio_entity.dart';
 import 'package:bosque_flutter/domain/entities/presentacion_producto_entity.dart';
 import 'package:bosque_flutter/domain/entities/producto_familia_entity.dart';
+import 'package:bosque_flutter/domain/entities/propuesta_tipo_entity.dart';
 import 'package:bosque_flutter/domain/entities/proveedor_ext_sap_entity.dart';
 import 'package:bosque_flutter/domain/entities/rango_gramaje_entity.dart';
 import 'package:bosque_flutter/domain/entities/tc_ancla_entity.dart';
@@ -606,7 +610,6 @@ abstract class PreciosRepository {
   /// Filas de la tabla. Sin parametros trae todas.
   Future<List<GramajeTipoEntity>> obtenerGramajesTipo({
     BigInt? idGrpFamiliaSap,
-    bool? soloMovibles,
   });
 
   /// Gramajes con articulos en un grupo que ya usa la tabla pero sin fila.
@@ -625,7 +628,6 @@ abstract class PreciosRepository {
     required BigInt idGrpFamiliaSap,
     required double gramaje,
     required BigInt idTipo,
-    bool? movible,
     bool? candado,
     String? motivo,
   });
@@ -644,17 +646,122 @@ abstract class PreciosRepository {
     String? motivo,
   });
 
-  /// Cambia las banderas movible y candado (y el motivo). Lo que va en null no
-  /// se toca.
+  /// Cambia la bandera candado (y el motivo). Lo que va en null no se toca.
   Future<BigInt> actualizarGramajeTipo({
     required BigInt idGramajeTipo,
-    bool? movible,
     bool? candado,
     String? motivo,
   });
 
   /// Baja de la fila. El backend la rechaza si el gramaje esta movido.
   Future<BigInt> eliminarGramajeTipo(BigInt idGramajeTipo);
+
+  // ===================== ESCENARIO DE TIPOS ==============================
+  //
+  // Ventas prueba cambiar el tipo de un gramaje en un escenario propio
+  // (tpr_escenarioTipo) sin tocar nada real. Los costos salen de la foto por
+  // articulo de SAP (tpr_costoArticulo). El usuario del escenario lo toma el
+  // servidor del token. Un nombre vacio es "Sin cambios": lo real.
+
+  /// Los escenarios del usuario con sus cambios. Solo existen los que tienen
+  /// al menos un cambio.
+  Future<List<EscenarioResumenEntity>> obtenerEscenariosTipo();
+
+  /// Los gramajes de los grupos que se separan por tipo, con el tipo real y el
+  /// del escenario [nombre].
+  Future<List<EscenarioGramajeEntity>> obtenerGramajesEscenario(String nombre);
+
+  /// Costo promedio por grupo y tipo, real contra escenario.
+  Future<List<EscenarioResultadoEntity>> obtenerResultadoEscenario(
+    String nombre,
+  );
+
+  /// El reporte de articulos con tipo y costo promedio real y de escenario.
+  Future<List<EscenarioArticuloEntity>> obtenerArticulosEscenario({
+    required String nombre,
+    bool soloConDisponible = false,
+  });
+
+  /// Los articulos de un gramaje de un grupo, con su tipo real y el del
+  /// escenario. Lista vacia si no hay ninguno (204).
+  Future<List<EscenarioArticuloGramajeEntity>>
+  obtenerArticulosGramajeEscenario({
+    required String nombre,
+    required BigInt idGrpFamiliaSap,
+    required double gramaje,
+  });
+
+  /// Pone el gramaje en [idTipo] dentro del escenario (lo crea si hace falta).
+  /// Levanta el mensaje del 400.
+  Future<BigInt> ponerGramajeEscenario({
+    required String nombre,
+    required BigInt idGrpFamiliaSap,
+    required double gramaje,
+    required BigInt idTipo,
+  });
+
+  /// Devuelve el gramaje a su tipo real dentro del escenario.
+  Future<BigInt> volverGramajeEscenario({
+    required String nombre,
+    required BigInt idGrpFamiliaSap,
+    required double gramaje,
+  });
+
+  /// Borra el escenario entero.
+  Future<BigInt> borrarEscenario(String nombre);
+
+  /// Refresca la foto de costos desde SAP. Puede tardar minutos.
+  Future<BigInt> actualizarCostosSap();
+
+  /// Estado de la foto de costos. Null si el backend no manda nada.
+  Future<CorteCostosEntity?> obtenerCorteCostos();
+
+  /// El cruce del escenario [nombre]: por gramaje cambiado y familia, los
+  /// articulos y las propuestas abiertas que ya la incluyen.
+  Future<List<CruceEscenarioEntity>> obtenerCruceEscenario(String nombre);
+
+  // ===================== CAMBIOS DE TIPO EN UNA PROPUESTA =================
+  //
+  // tpr_propuestaTipo: los cambios de tipo del escenario viajan con una
+  // propuesta por familia Pendiente. Al aprobarla el tipo NO cambia: despues
+  // alguien aplica los cambios (escribe en SAP real y luego en Bosque).
+
+  /// Los cambios de tipo incluidos en una propuesta.
+  Future<List<PropuestaTipoListadoEntity>> obtenerCambiosTipoPropuesta(
+    BigInt idPropuesta,
+  );
+
+  /// Los cambios de propuestas aprobadas que esperan que los apliquen.
+  Future<List<PropuestaTipoListadoEntity>> obtenerCambiosTipoPendientes();
+
+  /// Copia los cambios del escenario [nombre] a la propuesta. Levanta el
+  /// mensaje del 400 (candado, gramaje ya incluido en otra propuesta, etc.).
+  Future<BigInt> incluirCambiosTipo({
+    required BigInt idPropuesta,
+    required String nombre,
+  });
+
+  /// Quita un cambio mientras la propuesta no este aprobada.
+  Future<BigInt> quitarCambioTipo(BigInt idPropuestaTipo);
+
+  // ===================== CONFIGURACION DE SAP ===========================
+
+  /// La configuracion del cambio de tipo en SAP: ambiente y campo.
+  Future<List<ConfigSapEntity>> obtenerConfigSap();
+
+  /// Guarda un valor de la configuracion. Solo administradores (403 si no);
+  /// levanta el mensaje del 400 si el valor no vale.
+  Future<BigInt> guardarConfigSap({
+    required String clave,
+    required String valor,
+  });
+
+  /// Aplica los cambios de una propuesta aprobada. Con [simular] no escribe en
+  /// SAP ni en Bosque y devuelve lo que haria. Puede tardar minutos.
+  Future<ResultadoAplicarTipoEntity> aplicarCambiosTipo({
+    required BigInt idPropuesta,
+    required bool simular,
+  });
 
   // ========================= LISTAS DE PRECIOS ===========================
 

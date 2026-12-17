@@ -7,6 +7,8 @@ import 'package:bosque_flutter/domain/entities/ttk_bingo_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_bingo_ganador_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_bingo_juego_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_bingo_participante_entity.dart';
+import 'package:bosque_flutter/domain/entities/ttk_bingo_premio_candidato_entity.dart';
+import 'package:bosque_flutter/domain/entities/ttk_bingo_premio_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_bingo_publico_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_bingo_sorteo_entity.dart';
 import 'package:bosque_flutter/domain/entities/ttk_empleado_bingo_entity.dart';
@@ -380,13 +382,17 @@ List<TtkBingoJuegoEntity> juegosFalsos({bool empatePendiente = false}) => [
       puedeEditarFigura: n > 3,
       puedeEditarPremio: n >= 3,
       premio: n == 3 ? 'Una canasta navideña' : null,
-      puedeFinalizar: n == 3 && !empatePendiente,
+      puedeFinalizar: n == 3,
       empatePendiente: n == 3 && empatePendiente,
       ganadoresConfirmados: n == 3 && empatePendiente ? 2 : 0,
+      ganadoresSinPremio: n == 3 && empatePendiente ? 2 : 0,
+      premiosTotal: n == 3 ? 2 : 1,
+      premiosPendientes: n == 3 ? 2 : 0,
+      finalizaConAviso: n == 3,
     ),
 ];
 
-/// Dos confirmados del juego 3 en curso, sin desempate resuelto.
+/// Dos confirmados del juego 3 en curso, sin premio asignado.
 List<TtkBingoGanadorEntity> empatadosFalsos() => [
   for (final (n, nombre) in [
     (7, 'ANA LUCÍA RÍOS VEGA'),
@@ -402,8 +408,39 @@ List<TtkBingoGanadorEntity> empatadosFalsos() => [
       nroCarton: n,
       nombreEmpleado: nombre,
       puedeAnular: true,
-      puedeResolverEmpate: true,
+      sinPremio: true,
     ),
+];
+
+/// Premios de los juegos 3 (principal sin titular y un secundario) y 2 (principal entregado).
+List<TtkBingoPremioEntity> premiosFalsos() => [
+  TtkBingoPremioEntity(
+    codPremio: BigInt.from(31),
+    codJuego: BigInt.from(3),
+    nroJuego: 3,
+    orden: 1,
+    tipoTexto: 'Principal',
+    descripcion: 'Una canasta navideña',
+    etiqueta: 'Principal: Una canasta navideña',
+    puedeEditar: true,
+    puedeAsignar: true,
+  ),
+  TtkBingoPremioEntity(
+    codPremio: BigInt.from(32),
+    codJuego: BigInt.from(3),
+    nroJuego: 3,
+    orden: 2,
+    tipoTexto: 'Secundario',
+    descripcion: 'Un vale de almuerzo',
+    etiqueta: 'Secundario: Un vale de almuerzo',
+    codGanador: BigInt.from(7),
+    nroCarton: 7,
+    nombreTitular: 'ANA LUCÍA RÍOS VEGA',
+    puedeEditar: true,
+    puedeQuitar: false,
+    puedeLiberar: true,
+    puedeEntregar: true,
+  ),
 ];
 
 /// Dos ganadores del juego 3: una empleada (con foto) y un invitado (iniciales).
@@ -439,8 +476,11 @@ TtkBingoPublicoEntity publicoFalso({
   bool hayGanador = false,
   bool puedeAvisar = false,
   int nroGanadores = 1,
+  bool verTablero = true,
+  bool? mostrarGanadores,
 }) => TtkBingoPublicoEntity(
   puedeAvisar: puedeAvisar,
+  verTablero: verTablero,
   codBingo: _uno,
   nombreEvento: 'Aniversario 2026',
   estado: 'EN_JUEGO',
@@ -471,6 +511,7 @@ TtkBingoPublicoEntity publicoFalso({
               ? '¡Empate! $nroGanadores cartones completaron la figura. $_reglaEmpate'
               : null),
   nroGanadores: hayGanador ? nroGanadores : 0,
+  mostrarGanadores: mostrarGanadores ?? hayGanador,
   mensaje:
       !hayGanador
           ? 'Juego 3: Letra L'
@@ -690,13 +731,26 @@ class TtkBingoFalso implements TtkBingoRepository {
     int? nroHasta,
     bool? soloAsignados,
     bool? soloImpresos,
+    bool? soloDisponibles,
   }) async => celdasFalsas(nroDesde ?? 1);
   @override
   Future<TtkRespuesta> comenzarJuego(BigInt codJuego) async =>
       _ok('Juego en curso.');
   @override
-  Future<TtkRespuesta> finalizarJuego(BigInt codJuego) async =>
-      _ok('Juego finalizado.');
+  Future<TtkRespuesta> finalizarJuego(
+    BigInt codJuego, {
+    bool forzar = false,
+  }) async {
+    cierres.add(forzar);
+    if (preguntarAlCerrar && !forzar) {
+      throw const TtkConfirmacion('Al juego 3 le falta: 1 premio(s) sin titular. ¿Cerrarlo de todos modos?');
+    }
+    return _ok('Juego finalizado.');
+  }
+
+  /// Cada cierre de juego (con o sin `forzar`) y si el SP pregunta antes.
+  final List<bool> cierres = [];
+  bool preguntarAlCerrar = false;
   @override
   Future<TtkRespuesta> marcarBolillo(BigInt codBingo, int nroBolillo) async =>
       _ok('Bolillo $nroBolillo marcado.');
@@ -715,12 +769,94 @@ class TtkBingoFalso implements TtkBingoRepository {
   Future<TtkRespuesta> anularGanador(BigInt codGanador) async =>
       _ok('Ganador anulado.');
 
-  /// Cada desempate resuelto: ganador y motivo que viajaron.
-  final List<(BigInt, String)> desempates = [];
+  /// Premios que devuelve el listado; null usa los de siempre.
+  List<TtkBingoPremioEntity>? premiosListado;
   @override
-  Future<TtkRespuesta> resolverEmpate(BigInt codGanador, String motivo) async {
-    desempates.add((codGanador, motivo));
-    return _ok('Desempate resuelto.');
+  Future<List<TtkBingoPremioEntity>> listarPremios({
+    BigInt? codBingo,
+    BigInt? codJuego,
+  }) async => _contar('listarPremios') ?? premiosListado ?? premiosFalsos();
+
+  /// Candidatos al premio; null usa los dos confirmados del juego 3 (con empate).
+  List<TtkBingoPremioCandidatoEntity>? candidatosListado;
+  @override
+  Future<List<TtkBingoPremioCandidatoEntity>> candidatosPremio(
+    BigInt codPremio,
+  ) async =>
+      candidatosListado ??
+      [
+        for (final g in empatadosFalsos())
+          TtkBingoPremioCandidatoEntity(
+            codGanador: g.codGanador,
+            nroJuego: 3,
+            nroCarton: g.nroCarton,
+            nombreEmpleado: g.nombreEmpleado,
+            esDelJuego: true,
+            empato: true,
+          ),
+      ];
+
+  final List<TtkBingoPremioEntity> premiosGuardados = [];
+  final List<BigInt> eliminados = [];
+  final List<BigInt> liberados = [];
+  final List<(BigInt, bool)> entregas = [];
+  @override
+  Future<TtkRespuesta> guardarPremio(TtkBingoPremioEntity premio) async {
+    premiosGuardados.add(premio);
+    return _ok('Premio guardado.');
+  }
+
+  @override
+  Future<TtkRespuesta> eliminarPremio(BigInt codPremio) async {
+    eliminados.add(codPremio);
+    return _ok('Premio quitado.');
+  }
+
+  /// Cada asignación: premio, ganador, motivo del desempate y `cambiar`.
+  final List<(BigInt, BigInt, String?, bool)> premiosAsignados = [];
+
+  /// Si el SP pregunta antes de cambiar el premio que la persona ya tenía.
+  bool preguntarAlAsignar = false;
+  @override
+  Future<TtkRespuesta> asignarPremio(
+    BigInt codPremio,
+    BigInt codGanador, {
+    String? motivoDesempate,
+    bool cambiar = false,
+  }) async {
+    if (preguntarAlAsignar && !cambiar) {
+      throw const TtkConfirmacion('«ANA» ya tiene el premio secundario del juego 3.');
+    }
+    premiosAsignados.add((codPremio, codGanador, motivoDesempate, cambiar));
+    return _ok('Premio asignado.');
+  }
+
+  @override
+  Future<TtkRespuesta> liberarPremio(BigInt codPremio) async {
+    liberados.add(codPremio);
+    return _ok('Premio liberado.');
+  }
+
+  @override
+  Future<TtkRespuesta> entregarPremio(
+    BigInt codPremio, {
+    bool entregado = true,
+  }) async {
+    entregas.add((codPremio, entregado));
+    return _ok('Premio entregado.');
+  }
+
+  /// Cada cambio de la pantalla pública: matriz, fotos y juego mostrado.
+  final List<(bool?, bool?, int?)> vistas = [];
+  @override
+  Future<TtkRespuesta> guardarVista(
+    BigInt codBingo, {
+    bool? verTablero,
+    bool? verGanadores,
+    int? nroJuegoPantalla,
+  }) async {
+    vistas.add((verTablero, verGanadores, nroJuegoPantalla));
+    return _ok('Pantalla pública actualizada.');
   }
 
   /// Ganadores que devuelve el listado; null usa el de siempre (uno del juego 1).
@@ -805,11 +941,14 @@ class TtkBingoFalso implements TtkBingoRepository {
         nroCarton: n * 3,
       ),
   ];
+  /// Si el cartón propio ya ganó el premio principal: queda fuera del bingo.
+  bool cartonFuera = false;
   @override
   Future<List<TtkBingoCartonEntity>> misCartones({BigInt? codBingo}) async =>
       _contar('misCartones') ??
       [
         TtkBingoCartonEntity(
+          fuera: cartonFuera,
           codCarton: BigInt.from(77),
           codBingo: _uno,
           nroCarton: 77,

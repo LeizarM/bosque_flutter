@@ -313,20 +313,21 @@ void main() {
       const TtkBingoPanelScreen(),
       tam: telefono,
     );
-    // Empate sin resolver: aviso, botón y el diálogo para elegir al ganador.
+    // Empate: pestaña «Premios» y el diálogo para asignar el premio con su desempate.
     await _capturar(
       t,
-      'panel_desempate_dialogo',
+      'panel_premios_asignar',
       const TtkBingoPanelScreen(),
       bingo:
           TtkBingoFalso()
             ..empateEnJuego = true
             ..ganadoresListado = empatadosFalsos(),
       antes: (t) async {
-        await tocar(t, find.text('Resolver empate del juego 3'));
+        await tocar(t, find.widgetWithText(Tab, 'Premios'));
+        await tocar(t, find.text('Asignar').first);
         await tocar(t, find.text('Invitado Pedro Gómez').last);
         await t.enterText(
-          find.widgetWithText(TextField, 'Cómo se resolvió'),
+          find.widgetWithText(TextField, 'Cómo se resolvió el desempate'),
           'Sacó 6 en el dado; Ana sacó 4.',
         );
         await t.pump();
