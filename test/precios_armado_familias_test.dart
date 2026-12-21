@@ -15,7 +15,6 @@ import 'package:bosque_flutter/core/utils/responsive_utils_bosque.dart';
 import 'package:bosque_flutter/data/models/armado_propuesta_model.dart';
 import 'package:bosque_flutter/domain/entities/armado_propuesta_entity.dart';
 import 'package:bosque_flutter/domain/entities/articulo_precio_entity.dart';
-import 'package:bosque_flutter/domain/entities/gramaje_tipo_entity.dart';
 import 'package:bosque_flutter/domain/repositories/precios_repository.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/armado_fila_familia.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/armado_lote_familias.dart';
@@ -185,11 +184,6 @@ class _RepoFalso implements PreciosRepository {
     for (final a in _articulos)
       if (codigosFamilia.contains(a.codigoFamilia)) a,
   ];
-
-  @override
-  Future<List<GramajeTipoEntity>> obtenerGramajesTipo({
-    BigInt? idGrpFamiliaSap,
-  }) async => const [];
 
   @override
   Future<List<CalculoFamiliaEntity>> calcularFamiliasArmado({

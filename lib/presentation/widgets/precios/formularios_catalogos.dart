@@ -499,6 +499,8 @@ class _FormularioGrupoFamiliaSapState extends State<FormularioGrupoFamiliaSap> {
           grpFam: _grpFam.text.trim(),
           alias: _alias.text.trim(),
           audUsuario: BigInt.zero,
+          // Se conserva: editar el nombre no debe apagar el costo por tipo.
+          costoPorTipo: widget.grupo?.costoPorTipo ?? false,
         ),
       );
       if (!mounted) return;

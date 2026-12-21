@@ -21,7 +21,6 @@ import 'package:bosque_flutter/data/models/rango_gramaje_model.dart';
 import 'package:bosque_flutter/data/models/tipo_producto_model.dart';
 import 'package:bosque_flutter/data/repositories/precios_impl.dart';
 import 'package:bosque_flutter/domain/entities/ajuste_rango_entity.dart';
-import 'package:bosque_flutter/domain/entities/gramaje_tipo_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_fam_tipo_rango_gram_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_familia_sap_entity.dart';
 import 'package:bosque_flutter/domain/entities/rango_gramaje_entity.dart';
@@ -247,14 +246,6 @@ class _RepoFalso implements PreciosRepository {
   Future<List<CostoIvaItEntity>> obtenerCostosIvaIt() async => const [];
   @override
   Future<List<TcAnclaEntity>> obtenerAnclasTipoCambio() async => const [];
-  @override
-  Future<List<GramajeTipoEntity>> obtenerGramajesTipo({
-    BigInt? idGrpFamiliaSap,
-  }) async => const [];
-  @override
-  Future<List<GramajeSinTipoEntity>> obtenerGramajesSinTipo({
-    BigInt? idGrpFamiliaSap,
-  }) async => const [];
 }
 
 Widget _app(Widget pantalla, _RepoFalso repo, {ThemeData? tema}) =>

@@ -16,6 +16,7 @@ class GrupoFamiliaSapModel {
   String alias;
   BigInt audUsuario;
   DateTime? audFecha;
+  bool costoPorTipo;
 
   GrupoFamiliaSapModel({
     required this.idGrpFamiliaSap,
@@ -26,6 +27,7 @@ class GrupoFamiliaSapModel {
     required this.alias,
     required this.audUsuario,
     this.audFecha,
+    this.costoPorTipo = false,
   });
 
   // Los tres codigos SAP son varchar(20) en la tabla, no numericos: se leen con
@@ -48,6 +50,7 @@ class GrupoFamiliaSapModel {
                 : BigInt.zero,
         audFecha:
             json["audFecha"] != null ? DateTime.parse(json["audFecha"]) : null,
+        costoPorTipo: json["costoPorTipo"] == true,
       );
 
   // audFecha no se envia: el procedimiento la pisa con GETDATE() cuando llega
@@ -65,6 +68,7 @@ class GrupoFamiliaSapModel {
     "grpFam": grpFam,
     "alias": alias,
     "audUsuario": audUsuario.toInt(),
+    "costoPorTipo": costoPorTipo,
   };
 
   GrupoFamiliaSapEntity toEntity() => GrupoFamiliaSapEntity(
@@ -76,6 +80,7 @@ class GrupoFamiliaSapModel {
     alias: alias,
     audUsuario: audUsuario,
     audFecha: audFecha,
+    costoPorTipo: costoPorTipo,
   );
 
   factory GrupoFamiliaSapModel.fromEntity(GrupoFamiliaSapEntity e) =>
@@ -88,5 +93,6 @@ class GrupoFamiliaSapModel {
         alias: e.alias,
         audUsuario: e.audUsuario,
         audFecha: e.audFecha,
+        costoPorTipo: e.costoPorTipo,
       );
 }

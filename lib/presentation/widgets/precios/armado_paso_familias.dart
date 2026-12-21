@@ -19,7 +19,6 @@ import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
 import 'package:bosque_flutter/core/utils/alcance_familias.dart';
 import 'package:bosque_flutter/domain/entities/armado_propuesta_entity.dart';
 import 'package:bosque_flutter/domain/entities/articulo_precio_entity.dart';
-import 'package:bosque_flutter/domain/entities/gramaje_tipo_entity.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/cabeza_y_lista.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/armado_editor_familia.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/armado_fila_familia.dart';
@@ -83,36 +82,6 @@ class _ArmadoPasoFamiliasState extends ConsumerState<ArmadoPasoFamilias> {
   final Map<int, TextEditingController> _costos = {};
 
   final Set<int> _marcadas = {};
-
-  /// «Solo las del escenario»: encendido por defecto cuando la propuesta sale
-  /// de un escenario de tipos.
-  bool _soloEscenario = true;
-
-  /// El interruptor se apago solo porque el usuario uso la busqueda o un
-  /// filtro: se dice en una nota hasta que lo vuelva a encender.
-  bool _apagadoSolo = false;
-
-  void _cambiarSoloEscenario(bool v) => setState(() {
-    _soloEscenario = v;
-    _apagadoSolo = false;
-  });
-
-  /// Con el interruptor encendido, escribir en el buscador o cambiar grupo,
-  /// tipo, marca o gramaje lo apaga: mandan los filtros del usuario.
-  void _alFiltrar() {
-    if (_soloEscenario) {
-      _soloEscenario = false;
-      _apagadoSolo = true;
-    }
-  }
-
-  static bool _cambiaFiltroPrincipal(FiltroAlcance a, FiltroAlcance b) =>
-      a.grupo != b.grupo ||
-      a.tipo != b.tipo ||
-      a.proveedores.length != b.proveedores.length ||
-      !a.proveedores.containsAll(b.proveedores) ||
-      a.gramajeDesde != b.gramajeDesde ||
-      a.gramajeHasta != b.gramajeHasta;
 
   /// La ultima vista previa de cada familia. Vale mientras el costo escrito
   /// sea el mismo con el que se calculo (lo decide [estadoLote]).
@@ -559,60 +528,31 @@ class _ArmadoPasoFamiliasState extends ConsumerState<ArmadoPasoFamilias> {
               }.toList()
               ..sort();
 
-        // Alcance: el tipo de un articulo sale de tpr_gramajeTipo cuando su
-        // grupo tiene filas. Si esa lectura falla se sigue con el tipo de la
-        // familia, como antes de que existiera la tabla.
-        final asyncGramajes = ref.watch(gramajesTipoProvider);
-        final gramajesTipo =
-            asyncGramajes.valueOrNull ?? const <GramajeTipoEntity>[];
         final familiasAlcance = [
           for (final f in filas)
             FamiliaAlcance(
               codigo: f.codigo,
               grupo: f.grupo,
-              idGrupo: f.familia?.idGrpFamiliaSap,
               tipo: f.familia?.tipo ?? '',
               proveedor: f.proveedor,
             ),
         ];
         final proveedoresAlcance = proveedoresDisponibles(familiasAlcance);
-        List<String> tiposPara(String? g) => tiposDisponibles(
-          familias: familiasAlcance,
-          gramajesTipo: gramajesTipo,
-          grupo: g,
-        );
+        List<String> tiposPara(String? g) =>
+            tiposDisponibles(familias: familiasAlcance, grupo: g);
 
-        // Los filtros de tipo y gramaje miran los articulos: hasta que lleguen
-        // no se sabe el alcance.
-        final datosListos =
-            !_alcance.filtraArticulos ||
-            (articulos.hasValue && !asyncGramajes.isLoading);
+        // El filtro de gramaje mira los articulos: hasta que lleguen no se sabe
+        // el alcance.
+        final datosListos = !_alcance.filtraArticulos || articulos.hasValue;
         final alcance =
             datosListos
                 ? aplicarAlcance(
                   familias: familiasAlcance,
                   articulosPorFamilia: articulos.valueOrNull ?? const {},
-                  gramajesTipo: gramajesTipo,
                   filtro: _alcance,
                 )
                 : null;
         final dentroDelAlcance = alcance?.familias.toSet() ?? const <int>{};
-
-        // Si la propuesta sale de un escenario de tipos, se arranca en lote con
-        // las familias que toca el cruce ya marcadas (solo las activas).
-        final preseleccion = estado.preseleccion;
-        if (preseleccion.isNotEmpty && filas.isNotEmpty) {
-          final marcar = preseleccion.toSet();
-          for (final f in filas) {
-            if (f.activa && marcar.contains(f.codigo)) _marcadas.add(f.codigo);
-          }
-          _enLote = true;
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) {
-              ref.read(armadoProvider.notifier).consumirPreseleccion();
-            }
-          });
-        }
 
         // En lote hay que esperar lo que ya tiene cargado la propuesta: los
         // campos nacen con el costo guardado.
@@ -637,25 +577,7 @@ class _ArmadoPasoFamiliasState extends ConsumerState<ArmadoPasoFamilias> {
                 (texto.isEmpty || f.textoBuscable.contains(texto)))
               f.conParcial(alcance?.parciales[f.codigo]),
         ];
-        // Si la propuesta sale de un escenario: la lista arranca reducida a sus
-        // familias (y a las que el usuario marque de mas, etiquetadas).
-        final delEscenario =
-            estado.cambiosTipo?.familias.toSet() ?? const <int>{};
-        final hayArranque = enLote && delEscenario.isNotEmpty;
-        final delEscenarioPresentes = {
-          for (final f in filas)
-            if (delEscenario.contains(f.codigo)) f.codigo,
-        };
-        final soloEscenario = hayArranque && _soloEscenario;
-        final candidatas =
-            soloEscenario
-                ? [
-                  for (final f in filtradas)
-                    if (delEscenarioPresentes.contains(f.codigo) ||
-                        _marcadas.contains(f.codigo))
-                      f,
-                ]
-                : filtradas;
+        final candidatas = filtradas;
 
         final visiblesSinOrden = [
           for (final f in candidatas)
@@ -665,23 +587,7 @@ class _ArmadoPasoFamiliasState extends ConsumerState<ArmadoPasoFamilias> {
                     (_marcadas.contains(f.codigo) && _estado(f) == verSolo)))
               f,
         ];
-        // Sin el interruptor, las marcadas del escenario van arriba, ancladas.
-        final ancladas = [
-          if (hayArranque && !soloEscenario)
-            for (final f in visiblesSinOrden)
-              if (f.activa &&
-                  delEscenarioPresentes.contains(f.codigo) &&
-                  _marcadas.contains(f.codigo))
-                f,
-        ];
-        final visibles =
-            ancladas.isEmpty
-                ? visiblesSinOrden
-                : [
-                  ...ancladas,
-                  for (final f in visiblesSinOrden)
-                    if (!ancladas.contains(f)) f,
-                ];
+        final visibles = visiblesSinOrden;
         int cuantas(_Vista v) => candidatas.where(v.deja).length;
 
         final cargadas = porCodigo.length;
@@ -711,9 +617,6 @@ class _ArmadoPasoFamiliasState extends ConsumerState<ArmadoPasoFamilias> {
           onMarcar: _alternarMarca,
           onAbrir: _abrir,
           onVerArticulos: _verArticulos,
-          agregadas:
-              hayArranque ? _marcadas.difference(delEscenario) : const <int>{},
-          anclar: ancladas.length,
         );
         Widget barraAcciones() => BarraAccionesLote(
           aire: widget.aire,
@@ -838,41 +741,13 @@ class _ArmadoPasoFamiliasState extends ConsumerState<ArmadoPasoFamilias> {
               child: PanelAlcance(
                 compacto: chico,
                 filtro: _alcance,
-                onCambio:
-                    (f) => setState(() {
-                      if (_cambiaFiltroPrincipal(_alcance, f)) _alFiltrar();
-                      _alcance = f;
-                    }),
+                onCambio: (f) => setState(() => _alcance = f),
                 grupos: grupos,
                 proveedores: proveedoresAlcance,
                 tiposPara: tiposPara,
                 resultado: alcance,
                 busqueda: _busqueda,
-                onBusqueda:
-                    (t) => setState(() {
-                      if (t.trim().isNotEmpty) _alFiltrar();
-                      _busqueda = t;
-                    }),
-                escenario:
-                    hayArranque
-                        ? (
-                          etiqueta:
-                              'Solo las del escenario (${delEscenarioPresentes.length})',
-                          activo: _soloEscenario,
-                          onCambio: _cambiarSoloEscenario,
-                          nota:
-                              soloEscenario
-                                  ? 'Mostrando ${delEscenarioPresentes.length} '
-                                      '${delEscenarioPresentes.length == 1 ? 'familia' : 'familias'} '
-                                      'del escenario ${estado.cambiosTipo!.nombre}. '
-                                      'Para agregar otra, apague el filtro o busque.'
-                                  : _apagadoSolo
-                                  ? 'Se apagó «Solo las del escenario» porque usó la '
-                                      'búsqueda o un filtro. Las familias marcadas se '
-                                      'conservan.'
-                                  : null,
-                        )
-                        : null,
+                onBusqueda: (t) => setState(() => _busqueda = t),
                 // En el telefono el campo es angosto: la pista corta no se corta.
                 pistaBusqueda:
                     chico
@@ -889,11 +764,6 @@ class _ArmadoPasoFamiliasState extends ConsumerState<ArmadoPasoFamilias> {
                         onElegir: () => setState(() => _vista = v),
                       ),
                 ],
-                aviso:
-                    asyncGramajes.hasError && _alcance.tipo != null
-                        ? 'No se pudo leer el tipo por gramaje: el filtro de '
-                            'tipo usa el tipo de la familia.'
-                        : null,
               ),
             ),
             // En escritorio la barra de acciones es parte de la tabla.

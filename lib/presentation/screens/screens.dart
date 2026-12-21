@@ -75,7 +75,6 @@ export 'package:bosque_flutter/presentation/screens/precios/precios_screen.dart'
 export 'package:bosque_flutter/presentation/screens/precios/listas_precio_screen.dart';
 export 'package:bosque_flutter/presentation/screens/precios/catalogos_precios_screen.dart';
 export 'package:bosque_flutter/presentation/screens/precios/parametros_precios_screen.dart';
-export 'package:bosque_flutter/presentation/screens/precios/escenario_tipo_screen.dart';
 export 'package:bosque_flutter/presentation/screens/precios/porcentajes_screen.dart';
 // Modulo de garantias de cobranza (tcbr): reemplaza a tcbrGarantia/garantia.xhtml.
 export 'package:bosque_flutter/presentation/screens/garantias/garantias_screen.dart';

@@ -1,12 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bosque_flutter/core/utils/alcance_familias.dart';
-import 'package:bosque_flutter/data/models/gramaje_tipo_model.dart';
+import 'package:bosque_flutter/core/utils/formato_gramaje.dart';
 import 'package:bosque_flutter/domain/entities/articulo_precio_entity.dart';
-import 'package:bosque_flutter/domain/entities/gramaje_tipo_entity.dart';
 
-// Datos con la forma de la base de PRUEBA (Couche y Papel Bond Blanco son los
-// unicos grupos con filas en tpr_gramajeTipo).
+// Datos con la forma de la base de PRUEBA. El tipo de un articulo es el de su
+// familia.
 
 ArticuloPrecioEntity _art(String cod, int familia, double gramaje) =>
     ArticuloPrecioEntity(
@@ -22,38 +21,8 @@ ArticuloPrecioEntity _art(String cod, int familia, double gramaje) =>
       audFecha: null,
     );
 
-GramajeTipoEntity _fila(int grupo, String nombre, double g, String tipo) =>
-    GramajeTipoEntity(
-      idGramajeTipo: BigInt.from(grupo * 1000 + g.round()),
-      idGrpFamiliaSap: BigInt.from(grupo),
-      grpFam: nombre,
-      gramaje: g,
-      idTipo: BigInt.one,
-      tipo: tipo,
-      idTipoBase: BigInt.one,
-      tipoBase: tipo,
-      movido: false,
-      candado: true,
-      motivo: '',
-      estado: 1,
-      articulos: 0,
-      familias: 0,
-      audUsuario: BigInt.zero,
-    );
-
 const _couche = 'Couche';
 const _bond = 'Papel Bond Blanco';
-
-final _tablaGramajes = [
-  for (final g in [57.0, 60.0, 88.0, 90.0]) _fila(8, _couche, g, 'LIVIANO'),
-  for (final g in [113.0, 115.0, 128.0, 130.0, 148.0, 150.0, 157.0])
-    _fila(8, _couche, g, 'MEDIANO A'),
-  for (final g in [170.0, 200.0, 210.0]) _fila(8, _couche, g, 'MEDIANO B'),
-  for (final g in [250.0, 300.0, 350.0]) _fila(8, _couche, g, 'PESADO'),
-  for (final g in [70.0, 75.0]) _fila(10, _bond, g, 'LIVIANO'),
-  for (final g in [90.0, 120.0]) _fila(10, _bond, g, 'MEDIANO'),
-  for (final g in [150.0, 180.0]) _fila(10, _bond, g, 'PESADO'),
-];
 
 FamiliaAlcance _fam(
   int codigo,
@@ -103,7 +72,6 @@ void main() {
   ResultadoAlcance couchePor(FiltroAlcance f) => aplicarAlcance(
     familias: familiasCouche,
     articulosPorFamilia: articulosCouche,
-    gramajesTipo: _tablaGramajes,
     filtro: f,
   );
 
@@ -145,7 +113,6 @@ void main() {
         articulosPorFamilia: {
           1: [_art('a', 1, 115), _art('b', 1, 150), _art('c', 1, 150.01)],
         },
-        gramajesTipo: _tablaGramajes,
         filtro: const FiltroAlcance(gramajeDesde: 115, gramajeHasta: 150),
       );
       expect(e.articulos, 2);
@@ -154,8 +121,8 @@ void main() {
   });
 
   group('Papel Bond Blanco + PESADO', () {
-    // 7 familias con 39 articulos de 150 g (PESADO); dos de ellas tienen ademas
-    // dos de 70 g (LIVIANO). El tipo de la familia es MEDIANO: no debe contar.
+    // 7 familias PESADO con 39 articulos de 150 g; dos de ellas tienen ademas
+    // dos de 70 g. La 108 es MEDIANO y solo tiene 70 g.
     final pesados = {
       101: (6, 2),
       102: (6, 2),
@@ -164,76 +131,59 @@ void main() {
       105: (5, 0),
       106: (5, 0),
       107: (5, 0),
-      108: (0, 4), // solo 70 g: fuera
+      108: (0, 4),
     };
-    final familias = [for (final c in pesados.keys) _fam(c, _bond)];
+    final familias = [
+      for (final c in pesados.keys)
+        _fam(c, _bond, tipo: c == 108 ? 'MEDIANO' : 'PESADO'),
+    ];
     final articulos = {
       ..._articulos(pesados, g: 150, gFuera: 70),
-      109: <ArticuloPrecioEntity>[], // sin articulos en un grupo con filas
+      109: <ArticuloPrecioEntity>[], // sin articulos
     };
-    final todas = [...familias, _fam(109, _bond)];
+    final todas = [...familias, _fam(109, _bond, tipo: 'PESADO')];
 
-    ResultadoAlcance bondPesado(List<FamiliaAlcance> fs, [String? tipo]) =>
+    ResultadoAlcance bondPesado([String tipo = 'PESADO', double? g]) =>
         aplicarAlcance(
-          familias: fs,
+          familias: todas,
           articulosPorFamilia: articulos,
-          gramajesTipo: _tablaGramajes,
-          filtro: FiltroAlcance(grupo: _bond, tipo: tipo ?? 'PESADO'),
+          filtro: FiltroAlcance(
+            grupo: _bond,
+            tipo: tipo,
+            gramajeDesde: g,
+            gramajeHasta: g,
+          ),
         );
 
-    test('7 familias y 39 articulos, con el tipo del gramaje', () {
-      final r = bondPesado(todas);
-      expect(r.familias, [101, 102, 103, 104, 105, 106, 107]);
-      expect(r.articulos, 39);
-      expect(r.parciales.keys, [101, 102]);
+    test('el tipo decide por la familia: sin parciales', () {
+      final r = bondPesado();
+      // La 109 no tiene articulos y es PESADO: entra.
+      expect(r.familias, [101, 102, 103, 104, 105, 106, 107, 109]);
+      expect(r.articulos, 43);
+      expect(r.cantidadParciales, 0);
     });
 
     test('el tipo se compara sin importar mayusculas', () {
-      expect(bondPesado(todas, 'pesado').familias.length, 7);
+      expect(bondPesado('pesado').familias.length, 8);
     });
 
-    test('un grupo sin filas usa el tipo de la familia', () {
-      final adhesivo = _fam(900, 'Adhesivos', tipo: 'Pesado');
-      final r = aplicarAlcance(
-        familias: [...todas, adhesivo],
-        articulosPorFamilia: {
-          ...articulos,
-          900: [_art('x', 900, 31), _art('y', 900, 400)],
-        },
-        gramajesTipo: _tablaGramajes,
-        filtro: const FiltroAlcance(tipo: 'PESADO'),
-      );
-      expect(r.familias, [101, 102, 103, 104, 105, 106, 107, 900]);
-      expect(r.articulos, 41);
-      expect(r.parciales.containsKey(900), isFalse);
+    test('tipo y gramaje juntos: las de 70 g quedan parciales', () {
+      final r = bondPesado('PESADO', 150);
+      expect(r.familias, [101, 102, 103, 104, 105, 106, 107]);
+      expect(r.articulos, 39);
+      expect(r.parciales.keys, [101, 102]);
+      expect(r.parciales[101], (dentro: 6, total: 8));
     });
 
-    test('un gramaje sin fila no tiene tipo: no entra en ningun tipo', () {
-      final r = aplicarAlcance(
-        familias: [_fam(1, _couche, tipo: 'PESADO')],
-        articulosPorFamilia: {
-          1: [_art('a', 1, 99), _art('b', 1, 300)],
-        },
-        gramajesTipo: _tablaGramajes,
-        filtro: const FiltroAlcance(tipo: 'PESADO'),
-      );
-      expect(r.articulos, 1);
-      expect(r.parciales[1], (dentro: 1, total: 2));
-    });
-  });
-
-  group('Couche + MEDIANO A', () {
-    test('toma el tipo del gramaje y no el de la familia', () {
+    test('el gramaje de un articulo no cambia su tipo', () {
       final r = aplicarAlcance(
         familias: [_fam(1, _couche, tipo: 'LIVIANO')],
         articulosPorFamilia: {
           1: [_art('a', 1, 113), _art('b', 1, 90), _art('c', 1, 157)],
         },
-        gramajesTipo: _tablaGramajes,
         filtro: const FiltroAlcance(tipo: 'MEDIANO A'),
       );
-      expect(r.articulos, 2);
-      expect(r.parciales[1], (dentro: 2, total: 3));
+      expect(r.familias, isEmpty);
     });
   });
 
@@ -254,7 +204,6 @@ void main() {
         articulosPorFamilia: {
           1: [_art('a', 1, 0)],
         },
-        gramajesTipo: const [],
         filtro: const FiltroAlcance(gramajeDesde: 0, gramajeHasta: 500),
       );
       expect(r.familias, isEmpty);
@@ -270,7 +219,6 @@ void main() {
     ResultadoAlcance por(Set<String> p) => aplicarAlcance(
       familias: familias,
       articulosPorFamilia: const {},
-      gramajesTipo: const [],
       filtro: FiltroAlcance(proveedores: p),
     );
 
@@ -299,7 +247,6 @@ void main() {
         ResultadoAlcance por(FiltroAlcance f) => aplicarAlcance(
           familias: fs,
           articulosPorFamilia: const {},
-          gramajesTipo: const [],
           filtro: f,
         );
         expect(por(const FiltroAlcance()).familias, [1]);
@@ -311,25 +258,24 @@ void main() {
   });
 
   group('Opciones del filtro de tipo', () {
-    test('une los tipos de las filas y los de los grupos sin filas', () {
-      final tipos = tiposDisponibles(
-        familias: [
-          _fam(1, _couche, tipo: 'OTROS'), // grupo con filas: no cuenta
-          _fam(2, 'Adhesivos', tipo: 'Mediano'),
-          _fam(3, 'Adhesivos', tipo: 'MEDIANO'),
-        ],
-        gramajesTipo: _tablaGramajes,
-      );
-      expect(tipos, ['LIVIANO', 'MEDIANO', 'MEDIANO A', 'MEDIANO B', 'PESADO']);
+    final familias = [
+      _fam(1, _couche, tipo: 'PESADO'),
+      _fam(2, 'Adhesivos', tipo: 'Mediano'),
+      _fam(3, 'Adhesivos', tipo: 'MEDIANO'),
+      _fam(4, _bond, tipo: 'LIVIANO'),
+      _fam(5, _bond, tipo: ' '),
+    ];
+
+    test('los tipos de las familias, sin repetidos y ordenados', () {
+      expect(tiposDisponibles(familias: familias), [
+        'LIVIANO',
+        'Mediano',
+        'PESADO',
+      ]);
     });
 
     test('con grupo solo ofrece los de ese grupo', () {
-      final tipos = tiposDisponibles(
-        familias: const [],
-        gramajesTipo: _tablaGramajes,
-        grupo: _bond,
-      );
-      expect(tipos, ['LIVIANO', 'MEDIANO', 'PESADO']);
+      expect(tiposDisponibles(familias: familias, grupo: _bond), ['LIVIANO']);
     });
   });
 
@@ -337,7 +283,7 @@ void main() {
     test('activo y filtraArticulos', () {
       expect(const FiltroAlcance().activo, isFalse);
       expect(const FiltroAlcance(grupo: 'x').filtraArticulos, isFalse);
-      expect(const FiltroAlcance(tipo: 'x').filtraArticulos, isTrue);
+      expect(const FiltroAlcance(tipo: 'x').filtraArticulos, isFalse);
       expect(const FiltroAlcance(gramajeHasta: 5).filtraArticulos, isTrue);
     });
 
@@ -362,79 +308,11 @@ void main() {
     });
   });
 
-  group('Modelos de gramaje por tipo', () {
-    test('GramajeTipoModel lee bit como bool, 0/1 o cadena', () {
-      final m = GramajeTipoModel.fromJson({
-        'idGramajeTipo': 7,
-        'idGrpFamiliaSap': '8',
-        'grpFam': 'Couche',
-        'gramaje': 90,
-        'idTipo': 1,
-        'tipo': 'LIVIANO',
-        'idTipoBase': 1,
-        'tipoBase': 'LIVIANO',
-        'movido': 0,
-        'candado': 'true',
-        'motivo': null,
-        'estado': 1,
-        'articulos': 14,
-        'familias': 3,
-        'audUsuario': 5,
-        'audFecha': '2026-11-25T10:00:00',
-      });
-      final e = m.toEntity();
-      expect(e.idGramajeTipo, BigInt.from(7));
-      expect(e.idGrpFamiliaSap, BigInt.from(8));
-      expect(e.movido, isFalse);
-      expect(e.candado, isTrue);
-      expect(e.motivo, '');
-      expect(e.articulos, 14);
-      expect(e.audFecha, DateTime(2026, 11, 25, 10));
-      expect(GramajeTipoModel.fromEntity(e).toJson()['idTipo'], 1);
-    });
-
-    test('CandadoListaModel conserva el costo nulo y el ok', () {
-      final sin =
-          CandadoListaModel.fromJson({
-            'vpp': 1,
-            'nombrePrecio': 'Lista 1',
-            'precioMasBajo': 900.5,
-            'costoTon': null,
-            'costoConIvaIt': null,
-            'holgura': null,
-            'ok': true,
-            'familias': 4,
-          }).toEntity();
-      expect(sin.sinCosto, isTrue);
-      expect(sin.ok, isTrue);
-
-      final falla =
-          CandadoListaModel.fromJson({
-            'vpp': 2,
-            'nombrePrecio': 'Lista 2',
-            'precioMasBajo': 900,
-            'costoTon': 800,
-            'costoConIvaIt': 928,
-            'holgura': -28,
-            'ok': 0,
-            'familias': 2,
-          }).toEntity();
-      expect(falla.ok, isFalse);
-      expect(falla.holgura, -28);
-    });
-
-    test('GramajeSinTipoModel y el texto del gramaje', () {
-      final e =
-          GramajeSinTipoModel.fromJson({
-            'idGrpFamiliaSap': 8,
-            'grpFam': 'Couche',
-            'gramaje': 57.25,
-            'articulos': 2,
-            'familias': 1,
-          }).toEntity();
-      expect(e.gramajeLegible, '57,25');
+  group('Texto del gramaje', () {
+    test('sin ceros de relleno y con coma decimal', () {
       expect(gramajeATexto(90), '90');
       expect(gramajeATexto(90.5), '90,5');
+      expect(gramajeATexto(57.25), '57,25');
     });
   });
 }

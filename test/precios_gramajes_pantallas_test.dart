@@ -15,10 +15,8 @@ import 'package:bosque_flutter/data/models/grupo_familia_sap_model.dart';
 import 'package:bosque_flutter/data/models/rango_gramaje_model.dart';
 import 'package:bosque_flutter/data/models/tipo_producto_model.dart';
 import 'package:bosque_flutter/domain/entities/articulo_precio_entity.dart';
-import 'package:bosque_flutter/domain/entities/gramaje_tipo_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_fam_tipo_rango_gram_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_familia_sap_entity.dart';
-import 'package:bosque_flutter/domain/entities/propuesta_tipo_entity.dart';
 import 'package:bosque_flutter/domain/entities/rango_gramaje_entity.dart';
 import 'package:bosque_flutter/domain/entities/tipo_producto_entity.dart';
 import 'package:bosque_flutter/domain/repositories/precios_repository.dart';
@@ -26,13 +24,12 @@ import 'package:bosque_flutter/presentation/screens/precios/parametros_precios_s
 import 'package:bosque_flutter/presentation/widgets/precios/armado_paso_familias.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/dialogo_familia.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/familia_vista.dart';
-import 'package:bosque_flutter/presentation/widgets/precios/gramajes_tipo_panel.dart';
 
-/// Pantallas del tipo por gramaje (tpr_gramajeTipo): el panel Alcance del paso
-/// de familias, la seccion "Gramajes por tipo" de Parametros y la ficha de
-/// familia con grupo -> tipo -> rango. Se monta cada una en ancho de telefono y
-/// de escritorio y falla ante cualquier excepcion de Flutter (desbordes
-/// incluidos).
+/// Pantallas de gramaje y tipo: el panel Alcance del paso de familias, la
+/// pantalla de Parametros y la ficha de familia con grupo -> tipo -> rango. El
+/// tipo de un articulo es el de su familia. Se monta cada una en ancho de
+/// telefono y de escritorio y falla ante cualquier excepcion de Flutter
+/// (desbordes incluidos).
 
 ArticuloPrecioEntity _art(String cod, int familia, double g) =>
     ArticuloPrecioEntity(
@@ -48,103 +45,12 @@ ArticuloPrecioEntity _art(String cod, int familia, double g) =>
       audFecha: null,
     );
 
-GramajeTipoEntity _fila(
-  int id,
-  int grupo,
-  String nombre,
-  double g,
-  (int, String) tipo, {
-  (int, String)? base,
-  bool candado = true,
-  String motivo = '',
-}) {
-  final b = base ?? tipo;
-  return GramajeTipoEntity(
-    idGramajeTipo: BigInt.from(id),
-    idGrpFamiliaSap: BigInt.from(grupo),
-    grpFam: nombre,
-    gramaje: g,
-    idTipo: BigInt.from(tipo.$1),
-    tipo: tipo.$2,
-    idTipoBase: BigInt.from(b.$1),
-    tipoBase: b.$2,
-    movido: tipo.$1 != b.$1,
-    candado: candado,
-    motivo: motivo,
-    estado: 1,
-    articulos: 12,
-    familias: 3,
-    audUsuario: BigInt.one,
-  );
-}
-
 const _liviano = (1, 'LIVIANO');
 const _medianoA = (5, 'MEDIANO A');
 const _medianoB = (6, 'MEDIANO B');
 const _pesado = (3, 'PESADO');
 
-final _gramajes = [
-  _fila(1, 8, 'Couche', 57, _liviano),
-  _fila(2, 8, 'Couche', 90, _liviano),
-  _fila(3, 8, 'Couche', 115, _medianoA),
-  _fila(8, 8, 'Couche', 128, _medianoA),
-  _fila(4, 8, 'Couche', 170, _medianoB),
-  _fila(5, 8, 'Couche', 250, _pesado),
-  _fila(
-    6,
-    10,
-    'Papel Bond Blanco',
-    70,
-    _pesado,
-    base: _liviano,
-    motivo: 'Costo de la bobina de este mes',
-  ),
-  _fila(7, 10, 'Papel Bond Blanco', 150, _pesado),
-];
-
-final _sinTipo = [
-  GramajeSinTipoEntity(
-    idGrpFamiliaSap: BigInt.from(8),
-    grpFam: 'Couche',
-    gramaje: 99,
-    articulos: 3,
-    familias: 1,
-  ),
-];
-
 final _idCouche = BigInt.from(8);
-
-const _listaOk = CandadoListaEntity(
-  vpp: 1,
-  nombrePrecio: 'Mayorista Santa Cruz',
-  precioMasBajo: 1250.5,
-  costoTon: 1000,
-  costoConIvaIt: 1160,
-  holgura: 90.5,
-  ok: true,
-  familias: 4,
-  familiaMasBarata: 8301,
-);
-const _listaFalla = CandadoListaEntity(
-  vpp: 2,
-  nombrePrecio: 'Minorista La Paz con un nombre bastante largo',
-  precioMasBajo: 1100,
-  costoTon: 1000,
-  costoConIvaIt: 1160,
-  holgura: -60,
-  ok: false,
-  familias: 2,
-);
-const _listaSinCosto = CandadoListaEntity(
-  vpp: 3,
-  nombrePrecio: 'Exportacion',
-  precioMasBajo: 1500,
-  costoTon: null,
-  costoConIvaIt: null,
-  holgura: null,
-  ok: true,
-  familias: 1,
-);
 
 final _grupos = [
   for (final g in [(8, 'Couche'), (10, 'Papel Bond Blanco'), (11, 'Adhesivos')])
@@ -253,7 +159,6 @@ final _familias = [
       8301 => 'SUZANO 2',
       _ => 'Asia Pulp',
     }),
-  // Un grupo sin filas en tpr_gramajeTipo: manda el tipo de la familia.
   _familia(9001, 'Adhesivos', 'Henkel', tipo: 'PESADO'),
 ];
 
@@ -271,17 +176,6 @@ final _articulos = [
 class _RepoFalso implements PreciosRepository {
   @override
   dynamic noSuchMethod(Invocation i) => Future<BigInt>.value(BigInt.one);
-
-  List<CandadoListaEntity> candado = [_listaOk, _listaSinCosto];
-
-  /// Si se llena, mover responde como el backend con el candado fallando.
-  String? rechazoMover;
-  bool gramajesFallan = false;
-
-  final movidos = <(BigInt, BigInt, String)>[];
-  final volvidos = <BigInt>[];
-  final actualizados = <(BigInt, bool?)>[];
-  final agregados = <(BigInt, double, BigInt)>[];
 
   @override
   Future<List<Map<String, dynamic>>> obtenerFamilias({
@@ -304,72 +198,6 @@ class _RepoFalso implements PreciosRepository {
     for (final a in _articulos)
       if (codigosFamilia.contains(a.codigoFamilia)) a,
   ];
-
-  // Los cambios de tipo por aplicar no son de esta prueba.
-  @override
-  Future<List<PropuestaTipoListadoEntity>>
-  obtenerCambiosTipoPendientes() async => const [];
-
-  @override
-  Future<List<GramajeTipoEntity>> obtenerGramajesTipo({
-    BigInt? idGrpFamiliaSap,
-  }) async {
-    if (gramajesFallan) throw Exception('sin conexion');
-    return _gramajes;
-  }
-
-  @override
-  Future<List<GramajeSinTipoEntity>> obtenerGramajesSinTipo({
-    BigInt? idGrpFamiliaSap,
-  }) async => _sinTipo;
-
-  @override
-  Future<List<CandadoListaEntity>> obtenerCandadoGramaje({
-    required BigInt idGrpFamiliaSap,
-    required double gramaje,
-  }) async => candado;
-
-  @override
-  Future<BigInt> moverGramajeTipo({
-    required BigInt idGramajeTipo,
-    required BigInt idTipo,
-    required String motivo,
-  }) async {
-    if (rechazoMover != null) throw Exception(rechazoMover);
-    movidos.add((idGramajeTipo, idTipo, motivo));
-    return idGramajeTipo;
-  }
-
-  @override
-  Future<BigInt> volverGramajeTipo({
-    required BigInt idGramajeTipo,
-    String? motivo,
-  }) async {
-    volvidos.add(idGramajeTipo);
-    return idGramajeTipo;
-  }
-
-  @override
-  Future<BigInt> actualizarGramajeTipo({
-    required BigInt idGramajeTipo,
-    bool? candado,
-    String? motivo,
-  }) async {
-    actualizados.add((idGramajeTipo, candado));
-    return idGramajeTipo;
-  }
-
-  @override
-  Future<BigInt> agregarGramajeTipo({
-    required BigInt idGrpFamiliaSap,
-    required double gramaje,
-    required BigInt idTipo,
-    bool? candado,
-    String? motivo,
-  }) async {
-    agregados.add((idGrpFamiliaSap, gramaje, idTipo));
-    return BigInt.from(99);
-  }
 
   // Parametros
   @override
@@ -606,9 +434,7 @@ void main() {
     });
   }
 
-  prueba('Alcance en escritorio: tipo MEDIANO A sale del gramaje', (
-    tester,
-  ) async {
+  prueba('Alcance en escritorio: el tipo es el de la familia', (tester) async {
     await _montar(
       tester,
       ArmadoPasoFamilias(aire: Aire.de(1280)),
@@ -618,36 +444,12 @@ void main() {
     await _tocar(tester, find.text('Tipo'));
     await _tocar(tester, find.text('MEDIANO A').last);
     _sinErrores(tester, 'tipo elegido');
-    // Las familias de Couche tienen tipo MEDIANO A pero lo que cuenta son los
-    // articulos de 128 g (MEDIANO A) y no los de 90 g (LIVIANO).
-    expect(_contador('11 familias'), findsOneWidget);
-    expect(_contador('88 artículos'), findsOneWidget);
-    expect(find.text('8 parciales'), findsOneWidget);
+    // Las 12 familias de Couche son MEDIANO A con todos sus articulos (los de
+    // 90 g tambien): ninguna queda a medias.
+    expect(_contador('12 familias'), findsOneWidget);
+    expect(_contador('${_articulos.length - 2} artículos'), findsOneWidget);
+    expect(find.textContaining('parcial'), findsNothing);
   });
-
-  prueba(
-    'Alcance: si falla tpr_gramajeTipo se sigue con el tipo de la familia',
-    (tester) async {
-      final repo = _RepoFalso()..gramajesFallan = true;
-      await _montar(
-        tester,
-        ArmadoPasoFamilias(aire: Aire.de(1280)),
-        1280,
-        repo,
-      );
-      await _tocar(tester, find.text('Tipo'));
-      await _tocar(tester, find.text('MEDIANO A').last);
-      _sinErrores(tester, 'sin gramaje-tipo');
-      // El tipo de la familia: las 12 de Couche son MEDIANO A, con todos sus
-      // articulos.
-      expect(
-        find.textContaining('No se pudo leer el tipo por gramaje'),
-        findsOneWidget,
-      );
-      expect(_contador('12 familias'), findsOneWidget);
-      expect(find.textContaining('parcial'), findsNothing);
-    },
-  );
 
   // Capturas de Parametros de precios (no son pruebas): CAPTURA=1
   //   flutter test test/precios_gramajes_pantallas_test.dart --plain-name "Captura"
@@ -687,205 +489,26 @@ void main() {
     );
   }
 
-  // Seccion "Gramajes por tipo"
+  // Parametros de precios: sin la tarjeta de tipo por gramaje
 
-  for (final ancho in const <double>[360, 800, 1000, 1400]) {
-    final tabla = ancho >= 1000;
-
-    group('Gramajes por tipo a $ancho px', () {
-      Future<_RepoFalso> abrir(WidgetTester tester, {_RepoFalso? repo}) async {
-        final r = repo ?? _RepoFalso();
+  for (final ancho in const <double>[360, 800, 1400]) {
+    prueba(
+      'Parametros a $ancho px: impuestos, gramaje y ancla, sin gramajes por tipo',
+      (tester) async {
         await _montar(
           tester,
           const ParametrosPreciosScreen(),
           ancho,
-          r,
-          alto: 1000,
+          _RepoFalso(),
+          alto: 1400,
         );
-        return r;
-      }
-
-      prueba('se dibuja sin desbordes', (tester) async {
-        await abrir(tester);
         _sinErrores(tester, 'montaje');
-        expect(find.text('Gramajes por tipo'), findsOneWidget);
-        expect(find.text('Papel Bond Blanco'), findsWidgets);
-        expect(find.textContaining('1 gramaje no tiene tipo'), findsOneWidget);
-        // Las fichas coloreadas: una por gramaje.
-        expect(find.byType(Ficha), findsWidgets);
-        // El gramaje movido lleva su tipo normal.
-        await tester.ensureVisible(find.text('normal: LIVIANO').first);
-        expect(find.text('normal: LIVIANO'), findsWidgets);
-        if (tabla) {
-          expect(find.byType(Table), findsWidgets);
-        }
-      });
-
-      prueba('mover: dice que familias y articulos se mueven', (tester) async {
-        await abrir(tester);
-        await _abrirMover90(tester, tabla);
-        _sinErrores(tester, 'dialogo abierto');
-
-        expect(find.text('Qué se mueve'), findsOneWidget);
-        expect(find.text('elija el tipo'), findsOneWidget);
-        if (ancho < 600) {
-          // Movil: pantalla completa y el detalle plegado bajo un resumen.
-          expect(find.byType(AppBar), findsWidgets);
-          expect(find.text('Ver familias y artículos'), findsOneWidget);
-          expect(find.textContaining('Ver las '), findsOneWidget);
-          expect(find.textContaining('Familia 8300 · SUZANO'), findsNothing);
-          // Primero el de abajo: al abrir las familias la lista se alarga y el
-          // candado queda fuera de la pantalla (la lista no lo construye).
-          await _tocar(tester, find.textContaining('Ver las '));
-          await _tocar(tester, find.text('Ver familias y artículos'));
-          _sinErrores(tester, 'secciones abiertas');
-        } else {
-          // Tableta y escritorio: todo a la vista, sin plegar.
-          expect(find.text('Ver familias y artículos'), findsNothing);
-          expect(find.textContaining('Ver las '), findsNothing);
-        }
-        // Solo las familias con articulos de 90 g, con su proveedor y la
-        // cantidad de articulos de ese gramaje y de otros.
-        expect(find.textContaining('Familia 8300 · SUZANO'), findsOneWidget);
-        expect(find.textContaining('13 artículos de 90 g'), findsOneWidget);
-        expect(find.textContaining('20 de otros gramajes'), findsWidgets);
-        expect(find.textContaining('Familia 8306'), findsNothing);
-        expect(
-          find.textContaining('Mover solo cambia el tipo'),
-          findsOneWidget,
-        );
-        // El candado dice que familia cobra el precio mas bajo de la lista.
-        if (ancho < 600) {
-          await tester.scrollUntilVisible(
-            find.text('Familia 8301'),
-            300,
-            scrollable:
-                find
-                    .descendant(
-                      of: find.byType(Dialog),
-                      matching: find.byType(Scrollable),
-                    )
-                    .first,
-          );
-        }
-        expect(find.text('Familia 8301'), findsOneWidget);
-        // Las familias de otro grupo no cuentan.
-        expect(find.textContaining('Familia 9001'), findsNothing);
-      });
-
-      prueba('mover: la revision del candado bloquea si falla', (tester) async {
-        final repo = await abrir(
-          tester,
-          repo: _RepoFalso()..candado = [_listaOk, _listaFalla, _listaSinCosto],
-        );
-        await _abrirMover90(tester, tabla);
-        _sinErrores(tester, 'dialogo abierto');
-
-        expect(find.text('Mover 90 g'), findsOneWidget);
-        expect(find.text('Candado de utilidad'), findsOneWidget);
-        expect(find.textContaining('Lista 1 · Mayorista'), findsOneWidget);
-        expect(find.textContaining('Lista 2 · Minorista'), findsOneWidget);
-        expect(find.textContaining('Lista 3 · Exportacion'), findsOneWidget);
-        expect(find.textContaining('no se puede mover'), findsOneWidget);
-
-        // Aunque se elija destino y motivo, el boton sigue apagado.
-        await _llenarDestinoYMotivo(tester);
-        final boton = tester.widget<FilledButton>(
-          find.widgetWithText(FilledButton, 'Mover'),
-        );
-        expect(boton.onPressed, isNull);
-        expect(repo.movidos, isEmpty);
-      });
-
-      prueba('mover: con el candado en orden se confirma', (tester) async {
-        final repo = await abrir(tester);
-        await _abrirMover90(tester, tabla);
-        expect(find.textContaining('no se puede mover'), findsNothing);
-
-        // Sin destino ni motivo no se puede.
-        expect(
-          tester
-              .widget<FilledButton>(find.widgetWithText(FilledButton, 'Mover'))
-              .onPressed,
-          isNull,
-        );
-        await _llenarDestinoYMotivo(tester);
-        await _tocar(tester, find.widgetWithText(FilledButton, 'Mover'));
-        _sinErrores(tester, 'confirmado');
-
-        expect(repo.movidos, [(BigInt.two, BigInt.from(5), 'Costo del mes')]);
-        expect(find.text('Mover 90 g'), findsNothing);
-      });
-
-      prueba('mover: el mensaje del 400 se queda en el dialogo', (
-        tester,
-      ) async {
-        final repo = await abrir(
-          tester,
-          repo:
-              _RepoFalso()
-                ..rechazoMover =
-                    'Candado de utilidad: el gramaje 90 g cuesta 1160 por tonelada '
-                    'y queda por encima del precio en 1 de 2 listas. No se movio.',
-        );
-        await _abrirMover90(tester, tabla);
-        await _llenarDestinoYMotivo(tester);
-        await _tocar(tester, find.widgetWithText(FilledButton, 'Mover'));
-        _sinErrores(tester, 'rechazado');
-
-        expect(
-          find.textContaining('Candado de utilidad: el gramaje'),
-          findsOneWidget,
-        );
-        expect(find.text('Mover 90 g'), findsOneWidget);
-        expect(repo.movidos, isEmpty);
-      });
-
-      prueba('volver y las banderas piden lo que corresponde', (tester) async {
-        final repo = await abrir(tester);
-
-        // Bond 70 g esta movido (PESADO, su normal es LIVIANO).
-        await _tocarVolver70(tester, tabla);
-        expect(find.text('¿Volver a LIVIANO?'), findsOneWidget);
-        await _tocar(tester, find.text('Volver').last);
-        _sinErrores(tester, 'volver');
-        expect(repo.volvidos, [BigInt.from(6)]);
-
-        // Quitar el candado de Couche 90 g pide confirmar.
-        final interruptores = find.byType(Switch);
-        // Couche: 57, 90, ... -> el candado de la fila 90 g es el segundo.
-        await _tocar(tester, interruptores.at(1));
-        expect(find.text('¿Quitar el candado?'), findsOneWidget);
-        await _tocar(tester, find.text('Quitar el candado'));
-        _sinErrores(tester, 'candado');
-        expect(repo.actualizados, [(BigInt.two, false)]);
-
-        // Cancelar la confirmacion no escribe nada.
-        await _tocar(tester, interruptores.at(1));
-        expect(find.text('¿Quitar el candado?'), findsOneWidget);
-        await _tocar(tester, find.text('Cancelar'));
-        expect(repo.actualizados, hasLength(1));
-      });
-
-      prueba('agregar un gramaje sin tipo abre el alta ya llena', (
-        tester,
-      ) async {
-        final repo = await abrir(tester);
-        await _tocar(tester, find.textContaining('Couche · 99 g · 3 art.'));
-        _sinErrores(tester, 'alta abierta');
-        expect(find.text('Agregar gramaje'), findsWidgets);
-        expect(find.text('99'), findsOneWidget, reason: 'gramaje precargado');
-
-        // Sin tipo no deja.
-        await _tocar(tester, find.widgetWithText(FilledButton, 'Agregar'));
-        expect(find.text('Elija un tipo'), findsOneWidget);
-        await _tocar(tester, find.text('Tipo normal *'));
-        await _tocar(tester, find.text('MEDIANO B').last);
-        await _tocar(tester, find.widgetWithText(FilledButton, 'Agregar'));
-        _sinErrores(tester, 'alta confirmada');
-        expect(repo.agregados, [(BigInt.from(8), 99.0, BigInt.from(6))]);
-      });
-    });
+        expect(find.text('Impuestos'), findsOneWidget);
+        expect(find.text('Parámetros de gramaje'), findsOneWidget);
+        expect(find.text('Tipo de cambio ancla'), findsOneWidget);
+        expect(find.text('Gramajes por tipo'), findsNothing);
+      },
+    );
   }
 
   // Ficha de familia: grupo -> tipo -> rango
@@ -1005,51 +628,4 @@ void main() {
       expect(campo, findsOneWidget);
     },
   );
-}
-
-// Pasos de la seccion de gramajes
-
-/// Abre «Mover» del Couche 90 g: en la tabla es un boton con tooltip (el
-/// segundo del grupo, tras el 57 g); en tarjetas, un menu.
-Future<void> _abrirMover90(WidgetTester tester, bool tabla) async {
-  if (tabla) {
-    await _tocar(tester, find.byTooltip('Mover a otro tipo').at(1));
-  } else {
-    final tarjeta = find.byKey(const ValueKey('gramaje-2'));
-    await _tocar(
-      tester,
-      find.descendant(
-        of: tarjeta,
-        matching: find.byTooltip('Acciones del gramaje'),
-      ),
-    );
-    await _tocar(tester, find.text('Mover a otro tipo'));
-  }
-  await tester.pump(const Duration(milliseconds: 500));
-}
-
-Future<void> _llenarDestinoYMotivo(WidgetTester tester) async {
-  await _tocar(tester, find.text('Pasar a'));
-  await _tocar(tester, find.text('MEDIANO A').last);
-  await tester.enterText(
-    find.widgetWithText(TextField, 'Motivo *'),
-    'Costo del mes',
-  );
-  await tester.pump();
-}
-
-Future<void> _tocarVolver70(WidgetTester tester, bool tabla) async {
-  if (tabla) {
-    await _tocar(tester, find.byTooltip('Volver a LIVIANO').first);
-  } else {
-    final tarjeta = find.byKey(const ValueKey('gramaje-6'));
-    await _tocar(
-      tester,
-      find.descendant(
-        of: tarjeta,
-        matching: find.byTooltip('Acciones del gramaje'),
-      ),
-    );
-    await _tocar(tester, find.text('Volver a LIVIANO'));
-  }
 }

@@ -33,8 +33,8 @@ import 'package:bosque_flutter/core/ui/mensajes_usuario.dart';
 import 'package:bosque_flutter/core/ui/piezas_bosque.dart';
 import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
 import 'package:bosque_flutter/core/utils/solapes_rango.dart';
+import 'package:bosque_flutter/core/utils/formato_gramaje.dart';
 import 'package:bosque_flutter/domain/entities/ajuste_rango_entity.dart';
-import 'package:bosque_flutter/domain/entities/gramaje_tipo_entity.dart';
 
 /// Lo que devuelve aplicar: cuantos pares quedaron ajustados, o el mensaje de
 /// error del backend.

@@ -5,8 +5,8 @@ library;
 
 import 'package:flutter/foundation.dart';
 
+import 'package:bosque_flutter/core/utils/formato_gramaje.dart';
 import 'package:bosque_flutter/domain/entities/armado_propuesta_entity.dart';
-import 'package:bosque_flutter/domain/entities/gramaje_tipo_entity.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/familia_vista.dart';
 
 @immutable

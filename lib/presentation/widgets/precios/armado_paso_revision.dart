@@ -23,7 +23,6 @@ import 'package:bosque_flutter/domain/entities/articulo_precio_entity.dart';
 import 'package:bosque_flutter/domain/entities/articulo_propuesto_entity.dart';
 import 'package:bosque_flutter/domain/entities/autorizacion_precio_entity.dart';
 import 'package:bosque_flutter/domain/entities/propuesta_precio_entity.dart';
-import 'package:bosque_flutter/presentation/widgets/precios/cambios_tipo_propuesta.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/armado_editor_familia.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/armado_lote_familias.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/articulos_de_familia.dart';
@@ -136,7 +135,7 @@ class ArmadoPasoRevision extends ConsumerWidget {
     final margen = chico ? Esp.m : Esp.xl;
 
     final cabecera = _Cabecera(fila: fila, estado: estado, compacto: chico);
-    final contenidoBase =
+    final contenido =
         estado.esPorFamilia
             ? _Familias(
               idPropuesta: estado.idPropuesta!,
@@ -148,21 +147,6 @@ class ArmadoPasoRevision extends ConsumerWidget {
               compacto: !amplio,
               chico: chico,
             );
-    // Los cambios de tipo que viajan con la propuesta (solo por familia).
-    final contenido =
-        estado.esPorFamilia
-            ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                contenidoBase,
-                CambiosTipoPropuesta(
-                  idPropuesta: estado.idPropuesta!,
-                  puedeQuitar: true,
-                  margen: const EdgeInsets.only(top: Esp.l),
-                ),
-              ],
-            )
-            : contenidoBase;
     final queSigue = _QueSigue(
       puedeEnviar: puedeEnviar,
       enviando: enviando,

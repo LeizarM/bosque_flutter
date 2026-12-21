@@ -538,18 +538,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                     const ParametrosPreciosScreen(),
                   ),
             ),
-            // Escenario de tipos: Ventas prueba cambiar el tipo de un gramaje
-            // sin tocar lo real.
-            GoRoute(
-              path: '/dashboard/${AppConstants.rutaPreciosEscenario}',
-              name: 'tprEscenario',
-              builder:
-                  (context, state) => _pantallaConTitulo(
-                    context,
-                    'Bosque - Escenario de Tipos',
-                    const EscenarioTipoScreen(),
-                  ),
-            ),
             // Parámetros de la recuperación de acceso por correo (solo ROLE_ADM).
             GoRoute(
               path: '/dashboard/${AppConstants.rutaConfiguracionRecuperacion}',
@@ -1614,12 +1602,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           redirect:
               (context, state) =>
                   '/dashboard/${AppConstants.rutaPreciosParametros}',
-        ),
-        GoRoute(
-          path: '/${AppConstants.rutaPreciosEscenario}',
-          redirect:
-              (context, state) =>
-                  '/dashboard/${AppConstants.rutaPreciosEscenario}',
         ),
         GoRoute(
           path: '/${AppConstants.rutaConfiguracionRecuperacion}',

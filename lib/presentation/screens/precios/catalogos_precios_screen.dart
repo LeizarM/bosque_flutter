@@ -12,6 +12,7 @@ import 'package:bosque_flutter/domain/entities/presentacion_producto_entity.dart
 import 'package:bosque_flutter/domain/entities/proveedor_ext_sap_entity.dart';
 import 'package:bosque_flutter/domain/entities/rango_gramaje_entity.dart';
 import 'package:bosque_flutter/domain/entities/tipo_producto_entity.dart';
+import 'package:bosque_flutter/presentation/widgets/precios/boton_reporte_tonelada.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/cifra_resumen.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/formularios_catalogos.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/panel_catalogo.dart';
@@ -731,7 +732,15 @@ class _PanelGruposFamiliaSap extends ConsumerWidget {
       contar: (n) => n == 1 ? '1 grupo' : '$n grupos',
       onReintentar: () => ref.invalidate(gruposFamiliaSapProvider),
       etiquetaNuevo: 'Nuevo grupo',
-      accionExtra: (compacto) => BotonSincronizarSap(compacto: compacto),
+      accionExtra:
+          (compacto) => Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              BotonReporteTonelada(compacto: compacto),
+              SizedBox(width: compacto ? 0 : Esp.s),
+              BotonSincronizarSap(compacto: compacto),
+            ],
+          ),
       onNuevo: () => _editarGrupo(context, ref, null),
       onEditar: (g) => _editarGrupo(context, ref, g),
       onEliminar: (g) => _eliminarGrupo(context, ref, g),

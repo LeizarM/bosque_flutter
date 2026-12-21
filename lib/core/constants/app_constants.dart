@@ -1980,6 +1980,9 @@ class AppConstants {
       '$_preciosCatalogo/grupo-familia-sap/registrar';
   static const String preciosGrupoFamiliaSapEliminar =
       '$_preciosCatalogo/grupo-familia-sap/eliminar';
+  // Excel «Precios por tonelada de todos los articulos» (viaja crudo, como bytes)
+  static const String preciosReportePreciosPorTonelada =
+      '$_preciosCatalogo/grupo-familia-sap/reportePreciosPorTonelada';
 
   // --- Catalogo: proveedor externo SAP (tpr_proveedorExtSap) ---
   static const String preciosProveedorSapListar =
@@ -2017,86 +2020,6 @@ class AppConstants {
       '$_preciosCatalogo/grupo-fam-tipo-rango/impacto-ajuste';
   static const String preciosGrupoFamTipoRangoAjustarRangos =
       '$_preciosCatalogo/grupo-fam-tipo-rango/ajustar-rangos';
-
-  // --- Catalogo: tipo de cada gramaje (tpr_gramajeTipo) ---
-  // Los 8 son POST. Las escrituras toman el usuario del token; mover responde
-  // 400 con el motivo si el candado falla.
-  static const String _preciosGramajeTipo = '$_preciosCatalogo/gramaje-tipo';
-  static const String preciosGramajeTipoListar = '$_preciosGramajeTipo/listar';
-  // Gramajes con articulos en un grupo que ya usa la tabla, pero sin fila.
-  static const String preciosGramajeTipoSinTipo =
-      '$_preciosGramajeTipo/sin-tipo';
-  // Una fila por lista activa: precio mas bajo contra costo real con IVA/IT.
-  static const String preciosGramajeTipoCandado =
-      '$_preciosGramajeTipo/candado';
-  static const String preciosGramajeTipoAgregar =
-      '$_preciosGramajeTipo/agregar';
-  static const String preciosGramajeTipoMover = '$_preciosGramajeTipo/mover';
-  static const String preciosGramajeTipoVolver = '$_preciosGramajeTipo/volver';
-  static const String preciosGramajeTipoActualizar =
-      '$_preciosGramajeTipo/actualizar';
-  static const String preciosGramajeTipoEliminar =
-      '$_preciosGramajeTipo/eliminar';
-
-  // --- Escenario de tipos (tpr_escenarioTipo, tpr_costoArticulo) ---
-  // Los 9 son POST y el usuario del escenario lo toma el servidor del token.
-  // Nada de esto toca los datos reales: los cambios viven solo en el escenario.
-  // El costo de SAP sale de una foto por articulo que refresca actualizar-costos
-  // (puede tardar minutos).
-  static const String _preciosEscenarioTipo = '$_precios/escenario-tipo';
-  static const String preciosEscenarioTipoEscenarios =
-      '$_preciosEscenarioTipo/escenarios';
-  static const String preciosEscenarioTipoGramajes =
-      '$_preciosEscenarioTipo/gramajes';
-  static const String preciosEscenarioTipoResultado =
-      '$_preciosEscenarioTipo/resultado';
-  static const String preciosEscenarioTipoArticulos =
-      '$_preciosEscenarioTipo/articulos';
-  // Los articulos de UN gramaje de un grupo (el conteo sale de la foto de SAP:
-  // puede incluir articulos sin familia en Bosque). 204 si no hay ninguno.
-  static const String preciosEscenarioTipoArticulosGramaje =
-      '$_preciosEscenarioTipo/articulos-gramaje';
-  static const String preciosEscenarioTipoPoner =
-      '$_preciosEscenarioTipo/poner';
-  static const String preciosEscenarioTipoVolver =
-      '$_preciosEscenarioTipo/volver';
-  static const String preciosEscenarioTipoBorrar =
-      '$_preciosEscenarioTipo/borrar';
-  static const String preciosEscenarioTipoActualizarCostos =
-      '$_preciosEscenarioTipo/actualizar-costos';
-  static const String preciosEscenarioTipoCorte =
-      '$_preciosEscenarioTipo/corte';
-
-  // Cruce del escenario: por gramaje cambiado, las familias y articulos que toca
-  // y cuantas propuestas abiertas ya incluyen cada familia.
-  static const String preciosEscenarioTipoCruce =
-      '$_preciosEscenarioTipo/cruce';
-
-  // --- Cambios de tipo en una propuesta (tpr_propuestaTipo) ---
-  // Todo POST. Incluir y quitar piden la pantalla de Propuestas; aplicar pide el
-  // boton [botonAplicarTipo] de la vista 66 o ser administrador (403 si no).
-  // Aplicar escribe en SAP real (3 empresas) salvo con simular: puede tardar.
-  static const String _preciosPropuestaTipo = '$_precios/propuesta-tipo';
-  static const String preciosPropuestaTipoListar =
-      '$_preciosPropuestaTipo/listar';
-  static const String preciosPropuestaTipoPendientes =
-      '$_preciosPropuestaTipo/pendientes';
-  static const String preciosPropuestaTipoIncluir =
-      '$_preciosPropuestaTipo/incluir';
-  static const String preciosPropuestaTipoQuitar =
-      '$_preciosPropuestaTipo/quitar';
-  static const String preciosPropuestaTipoAplicar =
-      '$_preciosPropuestaTipo/aplicar';
-
-  // --- Configuracion del cambio de tipo en SAP (tpr_configSap) ---
-  // Ambiente (PRUEBA o PRODUCCION) y campo del Service Layer. Todo POST. Guardar
-  // es solo de administradores (403 si no; 400 con mensaje si el valor no vale).
-  static const String _preciosConfigSap = '$_precios/config-sap';
-  static const String preciosConfigSapListar = '$_preciosConfigSap/listar';
-  static const String preciosConfigSapGuardar = '$_preciosConfigSap/guardar';
-
-  /// Boton de la vista 66 que permite aplicar los cambios de tipo.
-  static const String botonAplicarTipo = 'btnTipoAplicar';
 
   // --- Catalogo: listas de precios (tpr_clasificacionPrecio) ---
   static const String preciosClasificacionListar =
@@ -2157,10 +2080,6 @@ class AppConstants {
   static const String rutaPreciosListas = 'tprListasPrecio/Listas';
   static const String rutaPreciosCatalogos = 'tprCatalogos/Catalogos';
   static const String rutaPreciosParametros = 'tprParametros/Parametros';
-  // Escenario de tipos para Ventas: prueba cambiar el tipo de un gramaje sin
-  // tocar nada real (tpr_escenarioTipo). La fila de tb_vista la crea el script
-  // SQL del modulo; hasta que se corra, el menu no la muestra.
-  static const String rutaPreciosEscenario = 'tprEscenario/Escenario';
   // Porcentajes por familia y lista de precios (tpr_porcentaje). Reemplaza a
   // los dialogos dlgPorcen y dlgPorcGrupo de la pantalla legacy.
   static const String rutaPreciosPorcentajes = 'tprPorcentajes/Porcentajes';

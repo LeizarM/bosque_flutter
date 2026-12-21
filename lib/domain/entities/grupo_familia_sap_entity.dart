@@ -41,6 +41,10 @@ class GrupoFamiliaSapEntity {
   /// de solo lectura y puede llegar en null en registros antiguos.
   final DateTime? audFecha;
 
+  /// true = el reporte Precios Por Tonelada calcula el costo promedio por tipo
+  /// (LIVIANO, MEDIANO, PESADO) en este grupo; false = un solo costo por grupo.
+  final bool costoPorTipo;
+
   const GrupoFamiliaSapEntity({
     required this.idGrpFamiliaSap,
     required this.codGrpFamSap,
@@ -50,6 +54,7 @@ class GrupoFamiliaSapEntity {
     required this.alias,
     required this.audUsuario,
     this.audFecha,
+    this.costoPorTipo = false,
   });
 
   /// Registro todavia no guardado: el IDENTITY aun no asigno la PK.
@@ -132,6 +137,7 @@ class GrupoFamiliaSapEntity {
     String? alias,
     BigInt? audUsuario,
     DateTime? audFecha,
+    bool? costoPorTipo,
   }) => GrupoFamiliaSapEntity(
     idGrpFamiliaSap: idGrpFamiliaSap ?? this.idGrpFamiliaSap,
     codGrpFamSap: codGrpFamSap ?? this.codGrpFamSap,
@@ -141,5 +147,6 @@ class GrupoFamiliaSapEntity {
     alias: alias ?? this.alias,
     audUsuario: audUsuario ?? this.audUsuario,
     audFecha: audFecha ?? this.audFecha,
+    costoPorTipo: costoPorTipo ?? this.costoPorTipo,
   );
 }

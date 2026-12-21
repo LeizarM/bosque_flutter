@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:bosque_flutter/core/state/precios_provider.dart';
-import 'package:bosque_flutter/core/state/config_sap_provider.dart';
-import 'package:bosque_flutter/core/state/propuesta_tipo_provider.dart';
 import 'package:bosque_flutter/core/state/user_provider.dart';
 import 'package:bosque_flutter/core/ui/aviso.dart';
 import 'package:bosque_flutter/core/ui/confirmacion.dart';
@@ -13,21 +11,15 @@ import 'package:bosque_flutter/core/ui/tokens_bosque.dart';
 import 'package:bosque_flutter/core/utils/solapes_rango.dart';
 import 'package:bosque_flutter/domain/entities/ajuste_rango_entity.dart';
 import 'package:bosque_flutter/domain/entities/costo_iva_it_entity.dart';
-import 'package:bosque_flutter/domain/entities/gramaje_tipo_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_fam_tipo_rango_gram_entity.dart';
 import 'package:bosque_flutter/domain/entities/grupo_familia_sap_entity.dart';
 import 'package:bosque_flutter/domain/entities/rango_gramaje_entity.dart';
 import 'package:bosque_flutter/domain/entities/tipo_producto_entity.dart';
 import 'package:bosque_flutter/domain/repositories/precios_repository.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/aviso_solapes_rango.dart';
-import 'package:bosque_flutter/presentation/widgets/precios/dialogo_agregar_gramaje.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/dialogo_corregir_rangos.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/dialogo_impuestos_precio.dart';
-import 'package:bosque_flutter/presentation/widgets/precios/dialogo_mover_gramaje.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/dialogo_parametro_gramaje.dart';
-import 'package:bosque_flutter/presentation/widgets/precios/gramajes_tipo_panel.dart';
-import 'package:bosque_flutter/presentation/widgets/precios/seccion_aplicar_tipo.dart';
-import 'package:bosque_flutter/presentation/widgets/precios/seccion_config_sap.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/tabla_parametros_gramaje.dart';
 import 'package:bosque_flutter/presentation/widgets/precios/tarjeta_tc_ancla.dart';
 
@@ -237,55 +229,18 @@ class _EscriturasParametros extends StateNotifier<bool> {
     return (aplicados: aplicados, error: error);
   }
 
-  // Tipo de cada gramaje (tpr_gramajeTipo). El backend toma el usuario del token.
-
-  Future<String?> agregarGramajeTipo(ResultadoAgregarGramaje r) => _ejecutar(
-    () => _repo.agregarGramajeTipo(
-      idGrpFamiliaSap: r.idGrpFamiliaSap,
-      gramaje: r.gramaje,
-      idTipo: r.idTipo,
-      candado: r.candado,
-      motivo: r.motivo,
-    ),
-    _lecturasDeGramajeTipo,
-  );
-
-  Future<String?> moverGramajeTipo(
-    GramajeTipoEntity fila,
-    BigInt idTipo,
-    String motivo,
+  /// Prende o apaga el costo por tipo de un grupo. Reusa el registrar del
+  /// catalogo: el procedimiento reescribe los codigos SAP, asi que se manda la
+  /// fila completa y no solo la bandera.
+  Future<String?> definirCostoPorTipo(
+    GrupoFamiliaSapEntity grupo,
+    bool valor,
   ) => _ejecutar(
-    () => _repo.moverGramajeTipo(
-      idGramajeTipo: fila.idGramajeTipo,
-      idTipo: idTipo,
-      motivo: motivo,
+    () => _repo.registrarGrupoFamiliaSap(
+      grupo.copyWith(costoPorTipo: valor, audUsuario: _usuario),
     ),
-    _lecturasDeGramajeTipo,
+    [gruposFamiliaSapProvider, gruposFamiliaSapFiltradosProvider],
   );
-
-  Future<String?> volverGramajeTipo(GramajeTipoEntity fila) => _ejecutar(
-    () => _repo.volverGramajeTipo(idGramajeTipo: fila.idGramajeTipo),
-    _lecturasDeGramajeTipo,
-  );
-
-  Future<String?> actualizarGramajeTipo(
-    GramajeTipoEntity fila, {
-    bool? candado,
-  }) => _ejecutar(
-    () => _repo.actualizarGramajeTipo(
-      idGramajeTipo: fila.idGramajeTipo,
-      candado: candado,
-    ),
-    _lecturasDeGramajeTipo,
-  );
-
-  /// Las filas, los gramajes sin tipo y la revision del candado (que depende de
-  /// los precios y del candado de cada fila).
-  List<ProviderOrFamily> get _lecturasDeGramajeTipo => [
-    gramajesTipoProvider,
-    gramajesSinTipoProvider,
-    candadoGramajeProvider,
-  ];
 
   /// Todo lo que muestra parámetros de gramaje queda viejo tras escribirlos,
   /// incluidas las consultas por grupo y clave natural de otras pantallas: se
@@ -333,14 +288,8 @@ class _ParametrosPreciosScreenState
   // Con la clave, Flutter las mueve enteras, con su estado.
   final _claveImpuestos = GlobalKey();
   final _claveGramaje = GlobalKey();
-  final _claveGramajeTipo = GlobalKey();
-  final _claveAplicarTipo = GlobalKey();
-  final _claveConfigSap = GlobalKey();
-
-  /// La seccion "Aplicar cambios de tipo" esta oculta: ahora el tipo se aplica al aprobar la propuesta
-  /// (dialogo "Aprobar y aplicar a SAP"). Ponerla en `true` la devuelve tal como estaba.
-  static const bool _mostrarAplicarTipo = false;
   final _claveTcAncla = GlobalKey();
+  final _claveCostoPorTipo = GlobalKey();
 
   @override
   Widget build(BuildContext context) {
@@ -394,6 +343,8 @@ class _ParametrosPreciosScreenState
               children: [
                 _SeccionImpuestos(key: _claveImpuestos, aire: aireFichas),
                 const SizedBox(height: Esp.l),
+                _SeccionCostoPorTipo(key: _claveCostoPorTipo, aire: aireFichas),
+                const SizedBox(height: Esp.l),
                 _SeccionTcAncla(key: _claveTcAncla, aire: aireFichas),
               ],
             ),
@@ -409,23 +360,6 @@ class _ParametrosPreciosScreenState
                   key: _claveGramaje,
                   aire: Aire.de(ancho - _anchoColumnaFichas),
                 ),
-                const SizedBox(height: Esp.l),
-                _SeccionGramajeTipo(
-                  key: _claveGramajeTipo,
-                  aire: Aire.de(ancho - _anchoColumnaFichas),
-                ),
-                const SizedBox(height: Esp.l),
-                SeccionConfigSap(
-                  key: _claveConfigSap,
-                  aire: Aire.de(ancho - _anchoColumnaFichas),
-                ),
-                if (_mostrarAplicarTipo) ...[
-                  const SizedBox(height: Esp.l),
-                  SeccionAplicarTipo(
-                    key: _claveAplicarTipo,
-                    aire: Aire.de(ancho - _anchoColumnaFichas),
-                  ),
-                ],
               ],
             ),
           ),
@@ -445,13 +379,7 @@ class _ParametrosPreciosScreenState
         const SizedBox(height: Esp.l),
         _SeccionGramaje(key: _claveGramaje, aire: aire),
         const SizedBox(height: Esp.l),
-        _SeccionGramajeTipo(key: _claveGramajeTipo, aire: aire),
-        const SizedBox(height: Esp.l),
-        SeccionConfigSap(key: _claveConfigSap, aire: aire),
-        if (_mostrarAplicarTipo) ...[
-          const SizedBox(height: Esp.l),
-          SeccionAplicarTipo(key: _claveAplicarTipo, aire: aire),
-        ],
+        _SeccionCostoPorTipo(key: _claveCostoPorTipo, aire: aire),
         const SizedBox(height: Esp.l),
         _SeccionTcAncla(key: _claveTcAncla, aire: aire),
       ],
@@ -498,8 +426,8 @@ class _Encabezado extends ConsumerWidget {
                 // dice nada que no se vea en los titulos de cada seccion.
                 if (!aire.esChico)
                   Text(
-                    'Impuestos, rangos de gramaje, tipo de cada gramaje y el '
-                    'ancla del reprecio automático.',
+                    'Impuestos, rangos de gramaje, costo por tipo y el ancla '
+                    'del reprecio automático.',
                     style: context.apagado(),
                   ),
               ],
@@ -520,10 +448,6 @@ class _Encabezado extends ConsumerWidget {
     ref.invalidate(costoIvaItVigenteProvider);
     ref.invalidate(parametrosGramajeProvider);
     ref.invalidate(parametrosGramajePivoteProvider);
-    ref.invalidate(gramajesTipoProvider);
-    ref.invalidate(cambiosTipoPendientesProvider);
-    ref.invalidate(configSapProvider);
-    ref.invalidate(gramajesSinTipoProvider);
     ref.invalidate(gruposFamiliaSapProvider);
     ref.invalidate(tiposProductoProvider);
     ref.invalidate(rangosGramajeProvider);
@@ -1115,218 +1039,201 @@ class _Paginador extends StatelessWidget {
   );
 }
 
-// 2b. Tipo de cada gramaje (tpr_gramajeTipo)
+// 3. Costo por tipo (tpr_grupoFamiliaSap.costoPorTipo)
 
-class _SeccionGramajeTipo extends ConsumerWidget {
-  const _SeccionGramajeTipo({super.key, required this.aire});
+class _SeccionCostoPorTipo extends ConsumerWidget {
+  const _SeccionCostoPorTipo({super.key, required this.aire});
 
   final Aire aire;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final async = ref.watch(gramajesTipoProvider);
-    final ocupado = ref.watch(_escrituraProvider);
-    // Sin esta lectura el panel igual sirve: solo falta el aviso de sin tipo.
-    final sinTipo =
-        ref.watch(gramajesSinTipoProvider).valueOrNull ??
-        const <GramajeSinTipoEntity>[];
-
-    void agregar({BigInt? idGrupo, double? gramaje}) =>
-        _agregar(context, ref, idGrupo: idGrupo, gramaje: gramaje);
+    final async = ref.watch(gruposFamiliaSapProvider);
+    final grupos = async.valueOrNull;
+    final activos =
+        (grupos ?? const <GrupoFamiliaSapEntity>[])
+            .where((g) => g.costoPorTipo)
+            .toList()
+          ..sort(
+            (a, b) => a.nombreVisible.toLowerCase().compareTo(
+              b.nombreVisible.toLowerCase(),
+            ),
+          );
+    final hayParaAgregar = grupos != null && activos.length < grupos.length;
+    final VoidCallback? alAgregar =
+        hayParaAgregar ? () => _agregar(context, ref, grupos) : null;
 
     return _Seccion(
       icono: Icons.layers_outlined,
-      titulo: 'Gramajes por tipo',
+      titulo: 'Costo por tipo',
       descripcion:
-          'El tipo de papel de cada gramaje de un grupo. Un grupo con '
-          'gramajes aquí toma el tipo de cada artículo de su gramaje; uno sin '
-          'gramajes usa el tipo de la familia.',
+          'Los grupos de esta lista calculan el costo promedio por tipo '
+          '(liviano, mediano, pesado) en el reporte Precios Por Tonelada. '
+          'Los demás usan un solo costo por grupo.',
       aire: aire,
       accion:
           aire.esChico
               ? IconButton.filledTonal(
-                tooltip: 'Agregar gramaje',
-                onPressed: ocupado ? null : agregar,
+                tooltip: 'Agregar grupo',
+                onPressed: alAgregar,
                 icon: const Icon(Icons.add),
               )
               : FilledButton.tonalIcon(
-                onPressed: ocupado ? null : agregar,
+                onPressed: alAgregar,
                 icon: const Icon(Icons.add),
-                label: const Text('Agregar gramaje'),
+                label: const Text('Agregar grupo'),
               ),
       child: async.when(
         loading:
-            () => const SizedBox(height: 240, child: EsqueletoLista(filas: 4)),
+            () => const SizedBox(height: 120, child: EsqueletoLista(filas: 3)),
         error:
             (e, _) => MensajeError(
               compacto: true,
               error: e,
-              onReintentar: () => ref.invalidate(gramajesTipoProvider),
+              onReintentar: () => ref.invalidate(gruposFamiliaSapProvider),
             ),
         data:
-            (filas) => PanelGramajesTipo(
-              filas: filas,
-              sinTipo: sinTipo,
-              ocupado: ocupado,
-              onMover: (f) => _mover(context, ref, f, filas),
-              onVolver: (f) => _volver(context, ref, f),
-              onBandera:
-                  (f, {bool? candado}) =>
-                      _bandera(context, ref, f, candado: candado),
-              onAgregar: agregar,
-            ),
+            (_) =>
+                activos.isEmpty
+                    ? const NotaDelDato(
+                      tono: TonoNota.aviso,
+                      texto:
+                          'Ningún grupo calcula el costo por tipo: el reporte '
+                          'muestra un solo costo por grupo.',
+                    )
+                    : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final g in activos)
+                          ListTile(
+                            key: ValueKey('costo-tipo-${g.idGrpFamiliaSap}'),
+                            dense: aire.esChico,
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(g.nombreVisible),
+                            trailing: IconButton(
+                              tooltip: 'Quitar ${g.nombreVisible}',
+                              icon: const Icon(Icons.delete_outline),
+                              onPressed: () => _quitar(context, ref, g),
+                            ),
+                          ),
+                      ],
+                    ),
       ),
     );
   }
 
-  Future<void> _mover(
+  Future<void> _agregar(
     BuildContext context,
     WidgetRef ref,
-    GramajeTipoEntity fila,
-    List<GramajeTipoEntity> todas,
+    List<GrupoFamiliaSapEntity> grupos,
   ) async {
-    // El backend solo deja ir a un tipo que el grupo ya use como tipo normal
-    // de alguno de sus gramajes.
-    final destinos = <BigInt, String>{
-      for (final f in todas)
-        if (f.idGrpFamiliaSap == fila.idGrpFamiliaSap &&
-            f.idTipoBase != fila.idTipo)
-          f.idTipoBase: f.tipoBase,
-    };
-    if (destinos.isEmpty) {
-      avisar(
-        context,
-        'Este grupo no tiene otro tipo al que mover el gramaje.',
-        esError: true,
-      );
-      return;
-    }
-
-    final hecho = await showDialog<bool>(
+    final elegido = await showDialog<GrupoFamiliaSapEntity>(
       context: context,
       builder:
-          (_) => DialogoMoverGramaje(
-            fila: fila,
-            destinos: [
-              for (final e in destinos.entries) (id: e.key, nombre: e.value),
-            ],
-            onConfirmar:
-                (idTipo, motivo) => ref
-                    .read(_escrituraProvider.notifier)
-                    .moverGramajeTipo(fila, idTipo, motivo),
+          (_) => _DialogoAgregarGrupoCostoTipo(
+            disponibles: [
+              for (final g in grupos)
+                if (!g.costoPorTipo) g,
+            ]..sort(
+              (a, b) => a.nombreVisible.toLowerCase().compareTo(
+                b.nombreVisible.toLowerCase(),
+              ),
+            ),
           ),
     );
-    if (hecho == true && context.mounted) {
-      avisar(context, 'Gramaje ${fila.gramajeLegible} g movido.');
-    }
+    if (elegido == null || !context.mounted) return;
+    await _escribir(context, ref, elegido, true, 'agregado');
   }
 
-  Future<void> _volver(
+  Future<void> _quitar(
     BuildContext context,
     WidgetRef ref,
-    GramajeTipoEntity fila,
+    GrupoFamiliaSapEntity g,
   ) async {
     final aceptado = await confirmar(
       context,
-      titulo: '¿Volver a ${fila.tipoBase}?',
+      titulo: '¿Quitar ${g.nombreVisible}?',
       detalle:
-          'El gramaje ${fila.gramajeLegible} g de ${fila.grpFam} deja de ser '
-          '${fila.tipo} y vuelve a su tipo normal, ${fila.tipoBase}. Los '
-          'filtros de tipo lo toman de inmediato.',
-      textoConfirmar: 'Volver',
+          'El reporte Precios Por Tonelada volverá a mostrar un solo costo '
+          'promedio para este grupo, sin separarlo por tipo.',
+      textoConfirmar: 'Quitar',
+      destructiva: true,
     );
     if (!aceptado || !context.mounted) return;
-
-    final error = await ref
-        .read(_escrituraProvider.notifier)
-        .volverGramajeTipo(fila);
-    if (!context.mounted) return;
-    avisar(
-      context,
-      error ?? 'Gramaje ${fila.gramajeLegible} g vuelto a ${fila.tipoBase}.',
-      esError: error != null,
-    );
+    await _escribir(context, ref, g, false, 'quitado');
   }
 
-  Future<void> _bandera(
+  Future<void> _escribir(
     BuildContext context,
     WidgetRef ref,
-    GramajeTipoEntity fila, {
-    bool? candado,
-  }) async {
-    // Apagar el candado quita la unica revision de utilidad al mover: se pide
-    // confirmacion. Encenderlo no pide nada.
-    if (candado == false) {
-      final aceptado = await confirmar(
-        context,
-        titulo: '¿Quitar el candado?',
-        detalle:
-            'Sin el candado, ${fila.gramajeLegible} g de ${fila.grpFam} se '
-            'puede mover aunque su costo real con IVA/IT supere el precio de '
-            'alguna lista.',
-        textoConfirmar: 'Quitar el candado',
-        destructiva: true,
-      );
-      if (!aceptado || !context.mounted) return;
-    }
-
+    GrupoFamiliaSapEntity g,
+    bool valor,
+    String hecho,
+  ) async {
     final error = await ref
         .read(_escrituraProvider.notifier)
-        .actualizarGramajeTipo(fila, candado: candado);
+        .definirCostoPorTipo(g, valor);
     if (!context.mounted) return;
-    if (error != null) avisar(context, error, esError: true);
-  }
-
-  Future<void> _agregar(
-    BuildContext context,
-    WidgetRef ref, {
-    BigInt? idGrupo,
-    double? gramaje,
-  }) async {
-    final List<GrupoFamiliaSapEntity> grupos;
-    final List<TipoProductoEntity> tipos;
-    try {
-      grupos = await ref.read(gruposFamiliaSapProvider.future);
-      tipos = await ref.read(tiposProductoActivosProvider.future);
-    } catch (_) {
-      if (context.mounted) {
-        avisar(
-          context,
-          'Los catálogos no se pudieron cargar. Inténtelo de nuevo.',
-          esError: true,
-        );
-      }
-      return;
-    }
-    if (!context.mounted) return;
-
-    final conFilas = {
-      for (final f
-          in ref.read(gramajesTipoProvider).valueOrNull ??
-              const <GramajeTipoEntity>[])
-        f.idGrpFamiliaSap,
-    };
-    final hecho = await showDialog<bool>(
-      context: context,
-      builder:
-          (_) => DialogoAgregarGramaje(
-            grupos: grupos,
-            tipos: tipos,
-            gruposConFilas: conFilas,
-            idGrupo: idGrupo,
-            gramaje: gramaje,
-            onConfirmar:
-                (r) =>
-                    ref.read(_escrituraProvider.notifier).agregarGramajeTipo(r),
-          ),
-    );
-    if (hecho == true && context.mounted) {
-      avisar(context, 'Gramaje agregado.');
+    if (error == null) {
+      avisar(context, 'Grupo ${g.nombreVisible} $hecho.');
+    } else {
+      avisar(context, error, esError: true);
     }
   }
 }
 
-// 3. Ancla del tipo de cambio (tpr_tcAncla)
+/// Selector de un grupo que aun no calcula el costo por tipo.
+class _DialogoAgregarGrupoCostoTipo extends StatefulWidget {
+  const _DialogoAgregarGrupoCostoTipo({required this.disponibles});
+
+  final List<GrupoFamiliaSapEntity> disponibles;
+
+  @override
+  State<_DialogoAgregarGrupoCostoTipo> createState() =>
+      _DialogoAgregarGrupoCostoTipoState();
+}
+
+class _DialogoAgregarGrupoCostoTipoState
+    extends State<_DialogoAgregarGrupoCostoTipo> {
+  GrupoFamiliaSapEntity? _elegido;
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Agregar grupo'),
+    content: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: DropdownButtonFormField<GrupoFamiliaSapEntity>(
+        isExpanded: true,
+        value: _elegido,
+        decoration: const InputDecoration(
+          labelText: 'Grupo de familia',
+          border: OutlineInputBorder(),
+        ),
+        items: [
+          for (final g in widget.disponibles)
+            DropdownMenuItem(
+              value: g,
+              child: Text(g.nombreVisible, overflow: TextOverflow.ellipsis),
+            ),
+        ],
+        onChanged: (g) => setState(() => _elegido = g),
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancelar'),
+      ),
+      FilledButton(
+        onPressed:
+            _elegido == null ? null : () => Navigator.pop(context, _elegido),
+        child: const Text('Agregar'),
+      ),
+    ],
+  );
+}
+
+// 4. Ancla del tipo de cambio (tpr_tcAncla)
 
 class _SeccionTcAncla extends ConsumerWidget {
   const _SeccionTcAncla({super.key, required this.aire});

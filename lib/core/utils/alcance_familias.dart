@@ -1,7 +1,7 @@
 /// Alcance de un cambio de precios: que familias y articulos entran segun grupo,
 /// tipo, proveedor y gramaje.
 ///
-/// El precio se fija por FAMILIA. Un filtro de articulos (tipo o gramaje) puede
+/// El precio se fija por FAMILIA. Un filtro de articulos (el gramaje) puede
 /// dejar una familia a medias: parte de sus articulos dentro y parte fuera. Esa
 /// familia es "parcial", y cambiarle el precio cambia tambien a los de fuera.
 ///
@@ -11,7 +11,6 @@ library;
 import 'package:flutter/foundation.dart';
 
 import 'package:bosque_flutter/domain/entities/articulo_precio_entity.dart';
-import 'package:bosque_flutter/domain/entities/gramaje_tipo_entity.dart';
 
 /// Lo que el alcance necesita saber de una familia.
 @immutable
@@ -21,17 +20,14 @@ class FamiliaAlcance {
     required this.grupo,
     required this.tipo,
     required this.proveedor,
-    this.idGrupo,
   });
 
   final int codigo;
 
-  /// Nombre del grupo de familia SAP. El listado de familias no trae el id, asi
-  /// que el cruce con tpr_gramajeTipo es por nombre cuando [idGrupo] es null.
+  /// Nombre del grupo de familia SAP.
   final String grupo;
-  final BigInt? idGrupo;
 
-  /// Tipo de la familia: solo cuenta en los grupos sin filas en tpr_gramajeTipo.
+  /// Tipo de la familia: es el de todos sus articulos.
   final String tipo;
   final String proveedor;
 }
@@ -72,9 +68,9 @@ class FiltroAlcance {
 
   bool get tieneGramaje => gramajeDesde != null || gramajeHasta != null;
 
-  /// El resultado depende de los articulos (tipo por gramaje, rango o parciales)
-  /// y no solo de la familia.
-  bool get filtraArticulos => tipo != null || tieneGramaje || soloCompletas;
+  /// El resultado depende de los articulos (gramaje o parciales) y no solo de
+  /// la familia.
+  bool get filtraArticulos => tieneGramaje || soloCompletas;
 
   /// Cada campo con su bandera de limpieza: un null no distingue «no lo toques»
   /// de «quitalo».
@@ -146,31 +142,18 @@ class ResultadoAlcance {
 
 /// Aplica [filtro] a [familias].
 ///
-/// **Tipo de un articulo.** Si el grupo de la familia tiene filas en
-/// [gramajesTipo], el tipo sale de la fila de SU gramaje (a dos decimales); un
-/// gramaje sin fila no tiene tipo y no entra en ningun filtro de tipo. Si el
-/// grupo no tiene filas, el tipo es el de la familia.
+/// **Tipo.** El de la familia: todos sus articulos lo comparten, asi que el
+/// filtro de tipo decide por la familia y no deja familias parciales.
 ///
 /// **Gramaje.** Un articulo sin gramaje (0) no entra en un filtro por gramaje.
 ///
-/// **Familia sin articulos.** Sin nada que contradiga, entra: solo la dejan
-/// fuera un filtro de gramaje, o un filtro de tipo que no se pueda decidir por
-/// la familia (grupo con filas) o que sea de otro tipo.
+/// **Familia sin articulos.** Sin nada que contradiga, entra: solo la deja
+/// fuera un filtro de gramaje.
 ResultadoAlcance aplicarAlcance({
   required List<FamiliaAlcance> familias,
   required Map<int, List<ArticuloPrecioEntity>> articulosPorFamilia,
-  required List<GramajeTipoEntity> gramajesTipo,
   required FiltroAlcance filtro,
 }) {
-  final porId = <int, Map<int, String>>{};
-  final porNombre = <String, Map<int, String>>{};
-  for (final r in gramajesTipo) {
-    final clave = _claveGramaje(r.gramaje);
-    final tipo = _normal(r.tipo);
-    (porId[r.idGrpFamiliaSap.toInt()] ??= {})[clave] = tipo;
-    (porNombre[_normal(r.grpFam)] ??= {})[clave] = tipo;
-  }
-
   final grupoBuscado = filtro.grupo == null ? null : _normal(filtro.grupo!);
   final tipoBuscado = filtro.tipo == null ? null : _normal(filtro.tipo!);
   final proveedores = {for (final p in filtro.proveedores) _normal(p)};
@@ -187,19 +170,9 @@ ResultadoAlcance aplicarAlcance({
       continue;
     }
 
-    // Null = el grupo no usa tpr_gramajeTipo: manda el tipo de la familia.
-    final tiposDelGrupo =
-        (f.idGrupo == null ? null : porId[f.idGrupo!.toInt()]) ??
-        porNombre[_normal(f.grupo)];
+    if (tipoBuscado != null && _normal(f.tipo) != tipoBuscado) continue;
 
     bool entra(ArticuloPrecioEntity a) {
-      if (tipoBuscado != null) {
-        final tipo =
-            tiposDelGrupo == null
-                ? _normal(f.tipo)
-                : tiposDelGrupo[_claveGramaje(a.gramajeSap)];
-        if (tipo != tipoBuscado) return false;
-      }
       if (desde != null || hasta != null) {
         final g = a.gramajeSap;
         if (g <= 0) return false;
@@ -217,10 +190,7 @@ ResultadoAlcance aplicarAlcance({
     if (total > 0) {
       enAlcance = dentro > 0;
     } else {
-      enAlcance =
-          !filtro.tieneGramaje &&
-          (tipoBuscado == null ||
-              (tiposDelGrupo == null && _normal(f.tipo) == tipoBuscado));
+      enAlcance = !filtro.tieneGramaje;
     }
     if (!enAlcance) continue;
 
@@ -239,31 +209,19 @@ ResultadoAlcance aplicarAlcance({
   );
 }
 
-/// Los tipos que se pueden elegir en el filtro: los de las filas de
-/// tpr_gramajeTipo y los de las familias de los grupos que no tienen filas.
-/// Con [grupo] solo los de ese grupo. Sin repetidos (sin importar mayusculas) y
+/// Los tipos que se pueden elegir en el filtro: los de las familias. Con
+/// [grupo] solo los de ese grupo. Sin repetidos (sin importar mayusculas) y
 /// ordenados.
 List<String> tiposDisponibles({
   required List<FamiliaAlcance> familias,
-  required List<GramajeTipoEntity> gramajesTipo,
   String? grupo,
 }) {
   final grupoN = grupo == null ? null : _normal(grupo);
-  final gruposConFilas = {for (final r in gramajesTipo) _normal(r.grpFam)};
   final vistos = <String, String>{};
-  void agregar(String tipo) {
-    final n = _normal(tipo);
-    if (n.isNotEmpty) vistos.putIfAbsent(n, () => tipo.trim());
-  }
-
-  for (final r in gramajesTipo) {
-    if (grupoN == null || _normal(r.grpFam) == grupoN) agregar(r.tipo);
-  }
   for (final f in familias) {
-    final g = _normal(f.grupo);
-    if (!gruposConFilas.contains(g) && (grupoN == null || g == grupoN)) {
-      agregar(f.tipo);
-    }
+    if (grupoN != null && _normal(f.grupo) != grupoN) continue;
+    final n = _normal(f.tipo);
+    if (n.isNotEmpty) vistos.putIfAbsent(n, () => f.tipo.trim());
   }
   final claves = vistos.keys.toList()..sort();
   return [for (final k in claves) vistos[k]!];
@@ -284,9 +242,6 @@ List<String> proveedoresDisponibles(List<FamiliaAlcance> familias) {
 /// Un articulo con gramaje de 0.004 g de diferencia es el mismo gramaje: la
 /// base guarda dos decimales.
 const double _tolerancia = 0.005;
-
-/// El gramaje a centesimas, como en la base (decimal con dos decimales).
-int _claveGramaje(double g) => (g * 100).round();
 
 /// Para comparar nombres: sin espacios de mas y sin importar mayusculas.
 String _normal(String s) =>
