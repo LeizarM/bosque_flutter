@@ -13,6 +13,10 @@ import 'package:bosque_flutter/presentation/screens/ventas/ciudades_por_usuario_
 import 'package:bosque_flutter/core/state/ventas_ciudades_provider.dart';
 import 'package:bosque_flutter/core/state/ventas_tipo_cambio_provider.dart';
 import 'package:bosque_flutter/presentation/widgets/shared/aviso.dart';
+import 'package:bosque_flutter/core/state/venta_pedido_provider.dart';
+import 'package:bosque_flutter/presentation/widgets/ventas/agregar_pedido_dialog.dart';
+import 'package:bosque_flutter/presentation/widgets/ventas/carrito_venta_screen.dart';
+import 'package:bosque_flutter/presentation/widgets/ventas/mis_pedidos_screen.dart';
 import 'package:bosque_flutter/presentation/widgets/shared/permission_widget.dart';
 import 'dart:async';
 
@@ -324,7 +328,10 @@ class _VentasArticulosViewState extends ConsumerState<VentasArticulosView>
     );
     final verticalPadding = ResponsiveUtilsBosque.getVerticalPadding(context);
 
-    return Padding(
+    final puedePedir =
+        ref.watch(ventaPerfilProvider).valueOrNull?.puedePedir ?? false;
+
+    final contenido = Padding(
       padding: EdgeInsets.symmetric(
         horizontal: horizontalPadding,
         vertical: verticalPadding,
@@ -378,6 +385,8 @@ class _VentasArticulosViewState extends ConsumerState<VentasArticulosView>
                   child: _buildBotonGestionCiudades(compacto: isMobile),
                 ),
               ),
+              _buildBotonesPedido(puedePedir, isMobile),
+              if (puedePedir) _buildBotonPedido(isMobile),
               _buildBotonActualizar(cargando, compacto: isMobile),
             ],
           ),
@@ -452,6 +461,8 @@ class _VentasArticulosViewState extends ConsumerState<VentasArticulosView>
         ],
       ),
     );
+
+    return contenido;
   }
 
   // --- Search & Filter Bar ---
@@ -495,13 +506,18 @@ class _VentasArticulosViewState extends ConsumerState<VentasArticulosView>
             : viejo
             ? 'TC SAP · hace $dias ${dias == 1 ? 'día' : 'días'}'
             : 'TC SAP · hoy';
-    final valor = tc == null ? null : FormatoMoneda.tipoCambio.format(tc.tipoCambio);
+    final valor =
+        tc == null ? null : FormatoMoneda.tipoCambio.format(tc.tipoCambio);
 
     final Widget contenido;
     if (valor == null) {
       contenido = Text(
         etiqueta,
-        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: texto),
+        style: TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: texto,
+        ),
       );
     } else if (compacto) {
       contenido = Text.rich(
@@ -604,6 +620,68 @@ class _VentasArticulosViewState extends ConsumerState<VentasArticulosView>
       style: FilledButton.styleFrom(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       ),
+    );
+  }
+
+  /// "Mis pedidos", solo para quien puede pedir (ejecutivo comercial o administrador).
+  Widget _buildBotonesPedido(bool puedePedir, bool compacto) {
+    if (!puedePedir) return const SizedBox.shrink();
+    void abrir() => Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const MisPedidosScreen()));
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child:
+          compacto
+              ? IconButton.outlined(
+                tooltip: 'Mis pedidos',
+                onPressed: abrir,
+                icon: const Icon(Icons.receipt_long_rounded),
+              )
+              : OutlinedButton.icon(
+                onPressed: abrir,
+                icon: const Icon(Icons.receipt_long_rounded, size: 20),
+                label: const Text('Mis pedidos'),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                ),
+              ),
+    );
+  }
+
+  /// El pedido en curso, en la cabecera (no tapa los artículos): lleva la cantidad de líneas y el total.
+  Widget _buildBotonPedido(bool compacto) {
+    final c = ref.watch(carritoVentaProvider);
+    final n = c.lineas.length;
+    void abrir() => Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const CarritoVentaScreen()));
+    final icono = Badge(
+      isLabelVisible: n > 0,
+      label: Text('$n'),
+      child: const Icon(Icons.shopping_cart_rounded, size: 20),
+    );
+    final texto =
+        n == 0 ? 'Nuevo pedido' : 'Pedido · ${FormatoMoneda.bs(c.total)}';
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child:
+          compacto
+              ? IconButton.filled(tooltip: texto, onPressed: abrir, icon: icono)
+              : FilledButton.icon(
+                onPressed: abrir,
+                icon: icono,
+                label: Text(texto),
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 14,
+                  ),
+                ),
+              ),
     );
   }
 
@@ -1967,6 +2045,9 @@ class _VentasArticulosViewState extends ConsumerState<VentasArticulosView>
     final cs = Theme.of(context).colorScheme;
     final precios = _preciosOrdenados(variantes);
     final unidad = _titulo((a.unidadMedida ?? '').toString()).toLowerCase();
+    // Ya cargado por la pantalla: aquí no se puede usar ref.watch.
+    final puedePedir =
+        ref.read(ventaPerfilProvider).valueOrNull?.puedePedir ?? false;
 
     Widget accion(IconData icono, String ayuda, VoidCallback onTap) =>
         IconButton(
@@ -2132,6 +2213,33 @@ class _VentasArticulosViewState extends ConsumerState<VentasArticulosView>
                 },
               ),
             ),
+            if (puedePedir)
+              Container(
+                decoration: BoxDecoration(
+                  color: cs.surfaceContainerLow,
+                  border: Border(top: BorderSide(color: cs.outlineVariant)),
+                ),
+                padding: const EdgeInsets.fromLTRB(
+                  _margenHoja,
+                  10,
+                  _margenHoja,
+                  10,
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                      onPressed: () => mostrarAgregarAlPedido(context, precios),
+                      icon: const Icon(Icons.add_shopping_cart_rounded),
+                      label: const Text('Agregar al pedido'),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

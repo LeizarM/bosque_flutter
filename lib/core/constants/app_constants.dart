@@ -84,6 +84,25 @@ class AppConstants {
   static const String ventasUsuarioCiudadEliminar =
       '/paginaXApp/usuarioCiudad/eliminar';
 
+  // Pedidos de venta a SAP (orden u oferta). Todo el flujo vive en el backend.
+  static const String ventaPedidoEnviar = '/ventas-pedidos/enviar';
+  static const String ventaPedidoReenviar = '/ventas-pedidos/reenviar';
+  static const String ventaPedidoAprobar = '/ventas-pedidos/aprobar';
+  static const String ventaPedidoModificar = '/ventas-pedidos/modificar';
+  static const String ventaPedidoPdf = '/ventas-pedidos/pdf';
+  static const String ventaPedidoClientes = '/ventas-pedidos/clientes';
+  static const String ventaPedidoArticulos = '/ventas-pedidos/articulos';
+  static const String ventaPedidoPerfil = '/ventas-pedidos/perfil';
+  static const String ventaPedidoListar = '/ventas-pedidos/listar';
+  static const String ventaPedidoDetalle = '/ventas-pedidos/detalle';
+  static const String ventaPedidoFactura = '/ventas-pedidos/factura';
+  static const String ventaPedidoAlmacenes = '/ventas-pedidos/almacenes';
+  // Ejecutivos comerciales (tvta_VendedorUsuario), en Ciudades por usuario.
+  static const String ventaVinculos = '/ventas-pedidos/vinculos';
+  static const String ventaVendedores = '/ventas-pedidos/vendedores';
+  static const String ventaVinculoGuardar = '/ventas-pedidos/vinculo/guardar';
+  static const String ventaVinculoEliminar = '/ventas-pedidos/vinculo/eliminar';
+
   // ═══════════════════════════════════════════════════════════════════════════════
   // RUTAS MODULO: ENTREGAS Y RUTAS DE CHOFERES
   // ═══════════════════════════════════════════════════════════════════════════════

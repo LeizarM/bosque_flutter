@@ -1,8 +1,10 @@
 import 'package:bosque_flutter/core/state/user_provider.dart';
+import 'package:bosque_flutter/core/state/venta_pedido_provider.dart';
 import 'package:bosque_flutter/core/state/ventas_ciudades_provider.dart';
 import 'package:bosque_flutter/core/ui/aviso.dart';
 import 'package:bosque_flutter/domain/entities/ciudad_venta_entity.dart';
 import 'package:bosque_flutter/domain/entities/login_entity.dart';
+import 'package:bosque_flutter/presentation/screens/ventas/ejecutivo_comercial_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,7 +15,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// - Con ciudades marcadas: ve SOLO esas, más "Todas las mías".
 /// - Administradores: ven todo; no hace falta marcarles nada.
 ///
-/// Cada casilla se guarda al tocarla (`p_abm_tven_UsuarioCiudad` I/D).
+/// Cada casilla se guarda al tocarla (`p_abm_tven_UsuarioCiudad` I/D). Debajo,
+/// el alta/cambio/baja del ejecutivo comercial para pedidos (`tvta_VendedorUsuario`).
 class CiudadesPorUsuarioScreen extends ConsumerStatefulWidget {
   const CiudadesPorUsuarioScreen({super.key});
 
@@ -32,6 +35,9 @@ class _CiudadesPorUsuarioScreenState
   /// Copia local de las asignaciones: se actualiza al guardar cada casilla,
   /// sin volver a pedir toda la lista.
   Map<int, Set<int>>? _asignaciones;
+
+  /// Usuarios con fila en `tvta_VendedorUsuario` (la lista los marca).
+  Set<int> _ejecutivos = {};
 
   @override
   void dispose() {
@@ -74,6 +80,10 @@ class _CiudadesPorUsuarioScreenState
     final usuarios = ref.watch(usersListProvider);
     final ciudades = ref.watch(ciudadesVentaProvider);
     final asignaciones = ref.watch(asignacionesCiudadProvider);
+    _ejecutivos = {
+      for (final v in ref.watch(vinculosVentaProvider).valueOrNull ?? const [])
+        v.codUsuario,
+    };
 
     // La primera carga llena la copia local; después manda la copia.
     if (_asignaciones == null && asignaciones.hasValue) {
@@ -367,12 +377,19 @@ class _CiudadesPorUsuarioScreenState
       ),
       title: Text(nombre, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
-        '${u.login} · $resumen',
+        '${u.login} · $resumen${_ejecutivos.contains(u.codUsuario) ? ' · Puede pedir ventas' : ''}',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(color: colorResumen, fontSize: 12.5),
       ),
-      trailing: const Icon(Icons.chevron_right_rounded),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_ejecutivos.contains(u.codUsuario))
+            Icon(Icons.badge_rounded, size: 20, color: Colors.teal.shade700),
+          const Icon(Icons.chevron_right_rounded),
+        ],
+      ),
     );
   }
 }
@@ -478,6 +495,7 @@ class _PanelCiudadesState extends State<_PanelCiudades> {
                     )
                     : null,
           ),
+        EjecutivoComercialPanel(usuario: u, ciudades: widget.ciudades),
       ],
     );
   }
