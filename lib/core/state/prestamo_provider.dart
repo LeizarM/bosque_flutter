@@ -577,7 +577,13 @@ final prestamoDetallesProvider = FutureProvider.family.autoDispose<
 
 final prestamoEmpleadosAsignadosProvider = FutureProvider.family.autoDispose<
   List<PrestamoEntity>,
-  ({int codEmpresa, String db, int transIdSAP, int? codPrestamo})
+  ({
+    int codEmpresa,
+    String db,
+    int transIdSAP,
+    int? codPrestamo,
+    int? lineIdSAP,
+  })
 >((ref, args) async {
   final repo = PrestamoImpl();
   return await repo.listarEmpleadosAsignados(
@@ -585,5 +591,6 @@ final prestamoEmpleadosAsignadosProvider = FutureProvider.family.autoDispose<
     db: args.db,
     transIdSAP: args.transIdSAP,
     codPrestamo: args.codPrestamo,
+    lineIdSAP: args.lineIdSAP,
   );
 });

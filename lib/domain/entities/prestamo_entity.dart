@@ -5,6 +5,11 @@ class PrestamoEntity {
   final String nombreCuenta;
   final DateTime fechaAsiento;
   final String numAsiento;
+
+  /// Línea del asiento SAP (JDT1.Line_ID). Un asiento puede traer varias
+  /// líneas en la cuenta de préstamos (p. ej. amortización por aguinaldo de
+  /// varios empleados), así que el asiento solo no identifica el movimiento.
+  final int? lineIdSAP;
   final String concepto;
   final String referencia;
   final String? observacion;
@@ -48,6 +53,7 @@ class PrestamoEntity {
     required this.nombreCuenta,
     required this.fechaAsiento,
     required this.numAsiento,
+    this.lineIdSAP,
     required this.concepto,
     required this.referencia,
     this.observacion,

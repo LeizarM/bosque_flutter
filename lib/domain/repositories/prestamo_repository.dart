@@ -87,6 +87,8 @@ abstract class PrestamoRepository {
     required String db,
     required int transIdSAP,
     int? codPrestamo,
+    // Para filas de pago: limita a la línea del asiento (JDT1.Line_ID).
+    int? lineIdSAP,
   });
   Future<List<TipoPrestamoEntity>> getEstadosPrestamo();
   Future<List<TipoPrestamoEntity>> getTiposPagoPrestamo();

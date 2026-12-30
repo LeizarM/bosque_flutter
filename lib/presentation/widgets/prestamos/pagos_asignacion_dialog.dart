@@ -282,12 +282,19 @@ class PagosAsignacionController extends ChangeNotifier {
 
   String generarXml() {
     final sb = StringBuffer();
+    // La línea identifica el movimiento dentro del asiento; sin ella dos
+    // líneas del mismo asiento se confunden. Se omite si el SP no la trae.
+    final linea =
+        sapRecord.lineIdSAP != null
+            ? 'lineIdSAP_pago="${sapRecord.lineIdSAP}" '
+            : '';
     sb.writeln('<prestamos>');
     for (final e in prestamosSeleccionados.values) {
       if (e.montoCalculado > 0) {
         sb.writeln(
           '  <prestamo codPrestamo="${e.codPrestamo}" '
           'montoPago="${e.montoCalculado}" transIdSAP_pago="${sapRecord.numAsiento}" '
+          '$linea'
           'concepto="${sapRecord.concepto.replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}" />',
         );
       }

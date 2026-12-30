@@ -45,15 +45,29 @@ class SolicitudPermisoCard extends ConsumerWidget {
   String get _cargo => (item.cargoEmpleado ?? '').trim();
   String get _paso => (item.pasoActual ?? '').trim();
 
-  /// El listado de pendientes manda «Esperando Firma de Jefatura» o «Esperando
-  /// Autorización de RRHH». Fuera de esos dos (historial) no hay pasos que
-  /// mostrar.
+  /// El listado de pendientes manda «Esperando Firma de Jefatura», «Esperando
+  /// Autorización de RRHH» o, si RRHH firmó primero, «Esperando Firma de
+  /// Jefatura (ya autorizó Recursos Humanos)» (en «mis solicitudes»: «… (ya
+  /// autorizó RRHH)»). Fuera de esos (historial) no hay pasos que mostrar.
   bool get _hayPasos => _paso.contains('Jefatura') || _paso.contains('RRHH');
-  bool get _enRrhh => _paso.contains('RRHH');
 
-  /// Ya tiene una autorización y espera la de RRHH. El SQL manda el paso de
-  /// RRHH justamente cuando hay al menos una firma (`cantAprobaciones > 0`).
-  bool get _conAutorizacionPrevia => _enRrhh;
+  /// RRHH firmó primero y falta la jefatura (o el otro RRHH / el gerente).
+  bool get _rrhhPrimero => _esRrhhPrimero(_paso);
+
+  /// La jefatura firmó y falta RRHH.
+  bool get _enRrhh => _paso.contains('RRHH') && !_rrhhPrimero;
+
+  bool get _conAutorizacionPrevia => tieneAutorizacionPrevia(item);
+
+  static bool _esRrhhPrimero(String paso) => paso.contains('ya autorizó');
+
+  /// Ya tiene una firma y espera la otra, sea cual sea el orden. El SQL pone
+  /// esos pasos justamente cuando hay al menos una (`cantAprobaciones > 0`).
+  /// La usa también el contador «con autorización previa» del listado.
+  static bool tieneAutorizacionPrevia(SolicitudPermisoEntity s) {
+    final paso = (s.pasoActual ?? '').trim();
+    return paso.contains('RRHH') || _esRrhhPrimero(paso);
+  }
 
   bool get _muestraSaldo {
     final t = item.tipoPermiso.toLowerCase();
@@ -101,15 +115,14 @@ class SolicitudPermisoCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     final conAutorizacion = _conAutorizacionPrevia;
+    final morado = moradoAutorizacion(context);
 
-    // Con autorización previa la tarjeta toma el color primario (borde, franja
-    // a la izquierda y un velo apenas perceptible): RRHH distingue de un
-    // vistazo cuáles ya autorizó el jefe. Primario y no terciario porque el
-    // terciario es el de los avisos («sin anticipación») y esto no advierte
-    // nada: es avance, el mismo color del paso cumplido.
+    // Con autorización previa la tarjeta lleva borde, franja a la izquierda y
+    // un velo apenas perceptible en morado: RRHH distingue de un vistazo
+    // cuáles ya tienen una firma, sea del jefe o de RRHH.
     final fondo =
         conAutorizacion
-            ? Color.alphaBlend(cs.primary.withValues(alpha: 0.04), cs.surface)
+            ? Color.alphaBlend(morado.withValues(alpha: 0.05), cs.surface)
             : cs.surface;
 
     return AnimatedOpacity(
@@ -119,7 +132,7 @@ class SolicitudPermisoCard extends ConsumerWidget {
         color: fondo,
         shape: contornoSuperficie(
           cs,
-          color: conAutorizacion ? cs.primary.withValues(alpha: 0.45) : null,
+          color: conAutorizacion ? morado : null,
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -130,7 +143,7 @@ class SolicitudPermisoCard extends ConsumerWidget {
                 left: 0,
                 top: 0,
                 bottom: 0,
-                child: Container(width: Esp.xs, color: cs.primary),
+                child: Container(width: Esp.xs, color: morado),
               ),
           ],
         ),
@@ -316,7 +329,10 @@ class SolicitudPermisoCard extends ConsumerWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           if (_hayPasos)
-            Tooltip(message: _paso, child: _Pasos(enRrhh: _enRrhh)),
+            Tooltip(
+              message: _paso,
+              child: _Pasos(enRrhh: _enRrhh, rrhhPrimero: _rrhhPrimero),
+            ),
           // Cuándo se pidió: no cambia aunque la modifiquen.
           if (solicitado.isNotEmpty)
             Tooltip(
@@ -341,6 +357,16 @@ class SolicitudPermisoCard extends ConsumerWidget {
     );
   }
 }
+
+/// Morado de «ya tiene una autorización» (borde, franja, velo e insignia).
+///
+/// Excepción pedida a la regla de colores del tema: es fijo y no cambia con la
+/// semilla, para que se reconozca igual en cualquier tema. En oscuro va más
+/// claro para que se lea sobre el fondo.
+Color moradoAutorizacion(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFFB39DDB)
+        : const Color(0xFF7E57C2);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PIEZAS DE LA TARJETA
@@ -503,15 +529,17 @@ class _Iniciales extends StatelessWidget {
           Positioned(
             right: -2,
             bottom: -2,
+            // El visto toma el color del fondo: contrasta con el morado en
+            // claro y en oscuro.
             child: Container(
               width: 18,
               height: 18,
               decoration: BoxDecoration(
-                color: cs.primary,
+                color: moradoAutorizacion(context),
                 shape: BoxShape.circle,
                 border: Border.all(color: fondo, width: 2),
               ),
-              child: Icon(Icons.check_rounded, size: 11, color: cs.onPrimary),
+              child: Icon(Icons.check_rounded, size: 11, color: fondo),
             ),
           ),
         ],
@@ -625,30 +653,38 @@ class _Dato extends StatelessWidget {
   }
 }
 
-/// Dónde está la solicitud: Jefatura → RRHH. Se ve de un vistazo qué falta.
+/// Dónde está la solicitud: Jefatura → RRHH, o RRHH → Jefatura si RRHH firmó
+/// primero. Los pasos van en el orden en que se firmaron: se ve de un vistazo
+/// qué falta.
 class _Pasos extends StatelessWidget {
-  const _Pasos({required this.enRrhh});
+  const _Pasos({required this.enRrhh, required this.rrhhPrimero});
 
   /// La jefatura ya firmó y falta RRHH.
   final bool enRrhh;
 
+  /// RRHH ya firmó y falta la jefatura.
+  final bool rrhhPrimero;
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final primeroHecho = enRrhh || rrhhPrimero;
+    final (primero, segundo) =
+        rrhhPrimero ? ('RRHH', 'Jefe inmediato') : ('Jefe inmediato', 'RRHH');
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _Paso(texto: 'Jefe inmediato', hecho: enRrhh, actual: !enRrhh),
+        _Paso(texto: primero, hecho: primeroHecho, actual: !primeroHecho),
         Container(
           width: Esp.l,
           height: 2,
           margin: const EdgeInsets.symmetric(horizontal: Esp.xs),
           decoration: BoxDecoration(
-            color: enRrhh ? cs.primary : cs.outlineVariant,
+            color: primeroHecho ? cs.primary : cs.outlineVariant,
             borderRadius: BorderRadius.circular(1),
           ),
         ),
-        _Paso(texto: 'RRHH', hecho: false, actual: enRrhh),
+        _Paso(texto: segundo, hecho: false, actual: primeroHecho),
       ],
     );
   }

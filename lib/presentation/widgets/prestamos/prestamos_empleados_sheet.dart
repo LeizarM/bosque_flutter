@@ -26,13 +26,21 @@ class _PrestamosEmpleadosSheetState
     extends ConsumerState<PrestamosEmpleadosSheet> {
   @override
   Widget build(BuildContext ctx) {
-    final ({int codEmpresa, String db, int transIdSAP, int? codPrestamo}) args =
-        (
-          codEmpresa: widget.prestamo.codEmpresa,
-          db: widget.prestamo.db,
-          transIdSAP: int.tryParse(widget.prestamo.numAsiento) ?? 0,
-          codPrestamo: widget.prestamo.codPrestamo,
-        );
+    final ({
+      int codEmpresa,
+      String db,
+      int transIdSAP,
+      int? codPrestamo,
+      int? lineIdSAP,
+    })
+    args = (
+      codEmpresa: widget.prestamo.codEmpresa,
+      db: widget.prestamo.db,
+      transIdSAP: int.tryParse(widget.prestamo.numAsiento) ?? 0,
+      codPrestamo: widget.prestamo.codPrestamo,
+      // En una fila de pago, solo los préstamos de esa línea del asiento.
+      lineIdSAP: widget.prestamo.haber > 0 ? widget.prestamo.lineIdSAP : null,
+    );
 
     final stAsync = ref.watch(prestamoEmpleadosAsignadosProvider(args));
     final p = widget.prestamo;

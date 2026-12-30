@@ -73,9 +73,9 @@ class SolicitudesPendientesWidget extends ConsumerWidget {
                 context,
                 ref,
                 lista.length,
-                // El SQL pone el paso de RRHH cuando ya hay una firma.
+                // Las que ya tienen una firma (del jefe o de RRHH).
                 lista
-                    .where((s) => (s.pasoActual ?? '').contains('RRHH'))
+                    .where(SolicitudPermisoCard.tieneAutorizacionPrevia)
                     .length,
                 codUsuario,
               ),

@@ -296,6 +296,7 @@ class PrestamoImpl extends BaseApiRepository implements PrestamoRepository {
     required String db,
     required int transIdSAP,
     int? codPrestamo,
+    int? lineIdSAP,
   }) async {
     final modelos = await postAndReturnList<PrestamoModel>(
       endpoint: AppConstants.prestamoListarEmpleadosAsignados,
@@ -304,6 +305,7 @@ class PrestamoImpl extends BaseApiRepository implements PrestamoRepository {
         'db': db,
         'transIdSAP': transIdSAP,
         if (codPrestamo != null) 'codPrestamo': codPrestamo,
+        if (lineIdSAP != null) 'lineIdSAP': lineIdSAP,
       },
       fromJson: (json) => PrestamoModel.fromJson(json),
     );

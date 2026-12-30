@@ -77,6 +77,7 @@ class PrestamosAsignacionController extends ChangeNotifier {
           db: cabecera.db,
           transIdSAP: int.tryParse(cabecera.numAsiento) ?? 0,
           codPrestamo: cabecera.codPrestamo,
+          lineIdSAP: null,
         )).future,
       );
 

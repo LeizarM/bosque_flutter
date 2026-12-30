@@ -56,6 +56,7 @@ class PrestamoModel {
   String nombreCuenta;
   DateTime fechaAsiento;
   String numAsiento;
+  int? lineIdSAP;
   String concepto;
   String? observacion;
   String referencia;
@@ -100,6 +101,7 @@ class PrestamoModel {
     required this.nombreCuenta,
     required this.fechaAsiento,
     required this.numAsiento,
+    this.lineIdSAP,
     this.observacion,
     required this.concepto,
     required this.referencia,
@@ -143,6 +145,7 @@ class PrestamoModel {
             ? DateTime.tryParse(json["fechaAsiento"]) ?? DateTime.now()
             : DateTime.now(),
     numAsiento: json["numAsiento"] ?? '',
+    lineIdSAP: (json["lineIdSAP"] as num?)?.toInt(),
     concepto: json["concepto"] ?? '',
     observacion: json["observacion"]?.toString(),
     referencia: json["referencia"] ?? json["referencia1"] ?? '',
@@ -184,6 +187,7 @@ class PrestamoModel {
     "fechaAsiento":
         "${fechaAsiento.year.toString().padLeft(4, '0')}-${fechaAsiento.month.toString().padLeft(2, '0')}-${fechaAsiento.day.toString().padLeft(2, '0')}",
     "numAsiento": numAsiento,
+    "lineIdSAP": lineIdSAP,
     "concepto": concepto,
     "observacion": observacion,
     "referencia": referencia,
@@ -224,6 +228,7 @@ class PrestamoModel {
     nombreCuenta: nombreCuenta,
     fechaAsiento: fechaAsiento,
     numAsiento: numAsiento,
+    lineIdSAP: lineIdSAP,
     concepto: concepto,
     observacion: observacion,
     referencia: referencia,
@@ -264,6 +269,7 @@ class PrestamoModel {
     nombreCuenta: entity.nombreCuenta,
     fechaAsiento: entity.fechaAsiento,
     numAsiento: entity.numAsiento,
+    lineIdSAP: entity.lineIdSAP,
     concepto: entity.concepto,
     observacion: entity.observacion,
     referencia: entity.referencia,
